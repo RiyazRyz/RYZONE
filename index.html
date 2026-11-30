@@ -9,42 +9,49 @@
 <style>
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
-body{position:relative;display:grid;place-items:center;border:1px solid #D4AF37;color:#F4D27A}
-.splash{width:min(76vw,280px);display:flex;flex-direction:column;align-items:center;gap:13px;animation:logoEnter 1.15s cubic-bezier(.2,.8,.2,1) both}
-.logo-wrap{position:relative;width:100%;filter:drop-shadow(0 0 7px rgba(212,175,55,.48));animation:logoPulse 2.1s ease-in-out 1.05s infinite,logoFloat 2.8s ease-in-out 1.15s infinite}
-.logo-wrap img{display:block;width:100%;height:auto;object-fit:contain}
-.logo-wrap:after{content:"";position:absolute;inset:-12% -8%;background:linear-gradient(110deg,transparent 34%,rgba(255,239,181,.75) 49%,transparent 62%);transform:translateX(-130%);animation:goldShine 1.15s ease-out .65s 1;pointer-events:none;mix-blend-mode:screen}
-.tagline{font:600 9px/1.4 Arial,sans-serif;letter-spacing:2.3px;color:#D4AF37;text-align:center;opacity:0;animation:taglineIn .65s ease 1s forwards}
-
-@keyframes logoEnter{0%{opacity:0;transform:translateY(12px) scale(.78);filter:blur(5px)}65%{opacity:1;transform:translateY(-2px) scale(1.04);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes goldShine{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
-@keyframes logoPulse{0%,100%{filter:drop-shadow(0 0 6px rgba(212,175,55,.35))}50%{filter:drop-shadow(0 0 16px rgba(212,175,55,.85))}}
-@keyframes taglineIn{to{opacity:1}}
-@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@media(prefers-reduced-motion:reduce){.splash,.logo-wrap,.logo-wrap:after,.tagline{animation:none}.tagline{opacity:1}}
+body{position:relative;border:1px solid #D4AF37;color:#F4D27A}
+#splashVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px}
+#fallback[hidden]{display:none}
+.fallback-logo{width:min(76vw,280px);height:auto;filter:drop-shadow(0 0 12px rgba(212,175,55,.65))}
+.tagline{font:600 9px/1.4 Arial,sans-serif;letter-spacing:2.3px;color:#D4AF37;text-align:center}
 </style>
 </head>
 <body>
-<main class="splash" aria-label="RYZONE loading">
-  <div class="logo-wrap">
-    <img src="./assets/ryzone-wordmark.svg" alt="RYZONE logo" width="220" height="74">
-  </div>
+<video id="splashVideo" autoplay muted playsinline webkit-playsinline preload="auto" aria-label="RYZONE splash animation">
+  <source src="./assets/ryzone-splash-h264-1.mp4" type="video/mp4">
+</video>
+<main id="fallback" aria-label="RYZONE loading" hidden>
+  <img class="fallback-logo" src="./assets/ryzone-wordmark.svg" alt="RYZONE logo">
   <div class="tagline">ONE APP • ENDLESS POSSIBILITIES</div>
 </main>
 <script>
 (function(){
   let moved=false;
+  let fallbackTimer;
   function openLanguage(){
     if(moved)return;
     moved=true;
     location.replace("./language-select.html");
   }
-  window.setTimeout(openLanguage,2600);
-  document.addEventListener("visibilitychange",function(){
-    if(document.visibilityState==="visible" && !moved){
-      window.setTimeout(openLanguage,1600);
-    }
-  });
+  const video=document.getElementById("splashVideo");
+  const fallback=document.getElementById("fallback");
+  function showFallback(){
+    video.style.display="none";
+    fallback.hidden=false;
+    clearTimeout(fallbackTimer);
+    fallbackTimer=window.setTimeout(openLanguage,2600);
+  }
+  video.addEventListener("ended",openLanguage,{once:true});
+  video.addEventListener("error",showFallback,{once:true});
+  const playAttempt=video.play();
+  if(playAttempt && typeof playAttempt.catch==="function"){
+    playAttempt.catch(showFallback);
+  }
+  window.setTimeout(function(){
+    if(!moved && !video.ended && video.currentTime<0.1)showFallback();
+  },1800);
+  window.setTimeout(openLanguage,12000);
 })();
 </script>
 </body>
