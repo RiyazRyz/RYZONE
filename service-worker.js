@@ -4,7 +4,6 @@ const CACHE_NAME = "ryzon-cache-v3";
 const APP_FILES = [
   "./",
   "./index.html",
-  "./splash.html",
   "./language-select.html",
   "./otp.html",
   "./home.html",
