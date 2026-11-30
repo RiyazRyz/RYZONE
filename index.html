@@ -16,23 +16,24 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
 </style>
 </head>
 <body>
-<video id="v" autoplay muted playsinline webkit-playsinline controls preload="auto">
- <source src="https://riyazryz.github.io/RYZONE/assets/Untitled%202026-11-30%2009.36.04.mp4" type="video/mp4">
+<video id="v" autoplay muted playsinline webkit-playsinline preload="auto">
+ <source src="./assets/ryzone-splash-h264-1.mp4" type="video/mp4">
 </video>
 <div id="hint">RYZONE</div>
-<button class="play" id="play">▶ Play RYZONE</button>
+<button class="play" id="play" hidden>▶ Play RYZONE</button>
 <button class="skip" id="skip">Skip</button>
 <script>
 (function(){
  const v=document.getElementById("v"),p=document.getElementById("play"),h=document.getElementById("hint");
  let done=false;
  function next(){if(done)return;done=true;location.replace("./language-select.html");}
- function play(){v.play().catch(function(){h.textContent="Tap Play RYZONE to start";});}
+ function play(){v.play().then(function(){p.hidden=true;h.textContent="";}).catch(function(){p.hidden=false;h.textContent="Tap Play RYZONE to start";});}
  v.addEventListener("playing",function(){p.hidden=true;h.textContent="";});
  v.addEventListener("ended",next);
  v.addEventListener("error",function(){h.textContent="Video load error — use Skip";p.hidden=false;});
  p.addEventListener("click",play);
  document.getElementById("skip").addEventListener("click",next);
+ play();
  setTimeout(function(){if(v.readyState<2&&!done){h.textContent="Loading RYZONE video…";}},1200);
 })();
 </script>
