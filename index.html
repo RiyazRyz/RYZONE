@@ -14,31 +14,57 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
 body{display:grid;place-items:center;border:1px solid #D4AF37}
 video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
-.skip{position:fixed;right:18px;bottom:max(22px,env(safe-area-inset-bottom));z-index:2;padding:11px 19px;border:1px solid #D4AF37;border-radius:24px;background:rgba(0,0,0,.72);color:#F4D27A;font-weight:700;font-size:14px}
+.skip,.play{position:fixed;z-index:3;padding:12px 20px;border:1px solid #D4AF37;border-radius:26px;background:rgba(0,0,0,.82);color:#F4D27A;font-weight:700;font-size:15px}
+.skip{right:18px;bottom:max(22px,env(safe-area-inset-bottom))}
+.play{left:50%;top:50%;transform:translate(-50%,-50%);min-width:150px}
+.status{position:fixed;left:16px;right:16px;top:16px;z-index:2;text-align:center;color:#F4D27A;font:14px Arial,sans-serif;text-shadow:0 1px 4px #000}
 </style>
 </head>
 <body>
-<video id="splashVideo" autoplay muted playsinline preload="auto">
+<video id="splashVideo" autoplay muted playsinline controls preload="auto">
  <source src="./assets/Untitled%202026-11-30%2009.36.04.mp4" type="video/mp4">
+ Your browser does not support MP4 video.
 </video>
+<button class="play" id="playButton" type="button" hidden>▶ Play RYZONE</button>
+<div class="status" id="status" aria-live="polite"></div>
 <button class="skip" id="skipButton" type="button">Skip</button>
 <script>
 (function(){
  const video=document.getElementById("splashVideo");
+ const playButton=document.getElementById("playButton");
+ const status=document.getElementById("status");
  let moved=false;
  function openLanguage(){
    if(moved)return;
    moved=true;
    window.location.replace("./language-select.html");
  }
- video.addEventListener("ended",openLanguage,{once:true});
- video.addEventListener("error",openLanguage,{once:true});
- document.getElementById("skipButton").addEventListener("click",openLanguage);
- const playPromise=video.play();
- if(playPromise&&typeof playPromise.catch==="function"){
-   playPromise.catch(function(){ /* Skip remains available; fallback continues to language page. */ });
+ function startVideo(){
+   status.textContent="";
+   video.play().then(function(){
+     playButton.hidden=true;
+   }).catch(function(){
+     playButton.hidden=false;
+     status.textContent="Tap Play to watch the RYZONE intro";
+   });
  }
- window.setTimeout(openLanguage,15000);
+ video.addEventListener("playing",function(){
+   playButton.hidden=true;
+   status.textContent="";
+ });
+ video.addEventListener("ended",openLanguage,{once:true});
+ video.addEventListener("error",function(){
+   playButton.hidden=true;
+   status.textContent="Video could not load. Use Skip to continue.";
+ });
+ video.addEventListener("loadedmetadata",function(){
+   if(!video.videoWidth||!video.videoHeight){
+     status.textContent="Waiting for video…";
+   }
+ });
+ playButton.addEventListener("click",startVideo);
+ document.getElementById("skipButton").addEventListener("click",openLanguage);
+ startVideo();
 })();
 </script>
 </body>
