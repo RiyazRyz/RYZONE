@@ -4,67 +4,36 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/svg+xml" href="./assets/ryzon-logo.svg">
 <title>RYZONE</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
-body{display:grid;place-items:center;border:1px solid #D4AF37}
-video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
-.skip,.play{position:fixed;z-index:3;padding:12px 20px;border:1px solid #D4AF37;border-radius:26px;background:rgba(0,0,0,.82);color:#F4D27A;font-weight:700;font-size:15px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
+body{border:1px solid #D4AF37;position:relative}
+video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.play,.skip{position:fixed;z-index:5;padding:13px 21px;border:1px solid #D4AF37;border-radius:28px;background:rgba(0,0,0,.88);color:#F4D27A;font:700 16px Arial,sans-serif}
+.play{left:50%;top:50%;transform:translate(-50%,-50%);min-width:170px}
 .skip{right:18px;bottom:max(22px,env(safe-area-inset-bottom))}
-.play{left:50%;top:50%;transform:translate(-50%,-50%);min-width:150px}
-.status{position:fixed;left:16px;right:16px;top:16px;z-index:2;text-align:center;color:#F4D27A;font:14px Arial,sans-serif;text-shadow:0 1px 4px #000}
+#hint{position:fixed;top:15px;left:10px;right:10px;text-align:center;color:#F4D27A;font:14px Arial,sans-serif;z-index:4;text-shadow:0 1px 5px #000}
 </style>
 </head>
 <body>
-<video id="splashVideo" autoplay muted playsinline controls preload="auto">
- <source src="./assets/Untitled%202026-11-30%2009.36.04.mp4" type="video/mp4">
- Your browser does not support MP4 video.
+<video id="v" autoplay muted playsinline webkit-playsinline controls preload="auto">
+ <source src="https://riyazryz.github.io/RYZONE/assets/Untitled%202026-11-30%2009.36.04.mp4" type="video/mp4">
 </video>
-<button class="play" id="playButton" type="button" hidden>▶ Play RYZONE</button>
-<div class="status" id="status" aria-live="polite"></div>
-<button class="skip" id="skipButton" type="button">Skip</button>
+<div id="hint">RYZONE</div>
+<button class="play" id="play">▶ Play RYZONE</button>
+<button class="skip" id="skip">Skip</button>
 <script>
 (function(){
- const video=document.getElementById("splashVideo");
- const playButton=document.getElementById("playButton");
- const status=document.getElementById("status");
- let moved=false;
- function openLanguage(){
-   if(moved)return;
-   moved=true;
-   window.location.replace("./language-select.html");
- }
- function startVideo(){
-   status.textContent="";
-   video.play().then(function(){
-     playButton.hidden=true;
-   }).catch(function(){
-     playButton.hidden=false;
-     status.textContent="Tap Play to watch the RYZONE intro";
-   });
- }
- video.addEventListener("playing",function(){
-   playButton.hidden=true;
-   status.textContent="";
- });
- video.addEventListener("ended",openLanguage,{once:true});
- video.addEventListener("error",function(){
-   playButton.hidden=true;
-   status.textContent="Video could not load. Use Skip to continue.";
- });
- video.addEventListener("loadedmetadata",function(){
-   if(!video.videoWidth||!video.videoHeight){
-     status.textContent="Waiting for video…";
-   }
- });
- playButton.addEventListener("click",startVideo);
- document.getElementById("skipButton").addEventListener("click",openLanguage);
- startVideo();
+ const v=document.getElementById("v"),p=document.getElementById("play"),h=document.getElementById("hint");
+ let done=false;
+ function next(){if(done)return;done=true;location.replace("./language-select.html");}
+ function play(){v.play().catch(function(){h.textContent="Tap Play RYZONE to start";});}
+ v.addEventListener("playing",function(){p.hidden=true;h.textContent="";});
+ v.addEventListener("ended",next);
+ v.addEventListener("error",function(){h.textContent="Video load error — use Skip";p.hidden=false;});
+ p.addEventListener("click",play);
+ document.getElementById("skip").addEventListener("click",next);
+ setTimeout(function(){if(v.readyState<2&&!done){h.textContent="Loading RYZONE video…";}},1200);
 })();
 </script>
 </body>
