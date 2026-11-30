@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "ryzon-cache-v4";
+const CACHE_NAME = "ryzon-cache-v5";
 
 const APP_FILES = [
   "./",
