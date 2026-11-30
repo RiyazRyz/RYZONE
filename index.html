@@ -4,37 +4,48 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="description" content="RYZONE — ONE APP • ENDLESS POSSIBILITIES">
 <title>RYZONE</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
-body{border:1px solid #D4AF37;position:relative}
-video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
-.play,.skip{position:fixed;z-index:5;padding:13px 21px;border:1px solid #D4AF37;border-radius:28px;background:rgba(0,0,0,.88);color:#F4D27A;font:700 16px Arial,sans-serif}
-.play{left:50%;top:50%;transform:translate(-50%,-50%);min-width:170px}
-.skip{right:18px;bottom:max(22px,env(safe-area-inset-bottom))}
-#hint{position:fixed;top:15px;left:10px;right:10px;text-align:center;color:#F4D27A;font:14px Arial,sans-serif;z-index:4;text-shadow:0 1px 5px #000}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
+body{position:relative;display:grid;place-items:center;border:1px solid #D4AF37;color:#F4D27A}
+.splash{width:min(76vw,280px);display:flex;flex-direction:column;align-items:center;gap:13px;animation:logoEnter 1.15s cubic-bezier(.2,.8,.2,1) both}
+.logo-wrap{position:relative;width:100%;filter:drop-shadow(0 0 7px rgba(212,175,55,.48));animation:logoPulse 2.1s ease-in-out 1.05s infinite}
+.logo-wrap img{display:block;width:100%;height:auto;object-fit:contain}
+.logo-wrap:after{content:"";position:absolute;inset:-12% -8%;background:linear-gradient(110deg,transparent 34%,rgba(255,239,181,.75) 49%,transparent 62%);transform:translateX(-130%);animation:goldShine 1.15s ease-out .65s 1;pointer-events:none;mix-blend-mode:screen}
+.tagline{font:600 9px/1.4 Arial,sans-serif;letter-spacing:2.3px;color:#D4AF37;text-align:center;opacity:0;animation:taglineIn .65s ease 1s forwards}
+.ring{width:34px;height:34px;border:1px solid rgba(212,175,55,.2);border-top-color:#D4AF37;border-right-color:#D4AF37;border-radius:50%;margin-top:13px;animation:spin .95s linear 2}
+@keyframes logoEnter{0%{opacity:0;transform:translateY(12px) scale(.78);filter:blur(5px)}65%{opacity:1;transform:translateY(-2px) scale(1.04);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes goldShine{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes logoPulse{0%,100%{filter:drop-shadow(0 0 6px rgba(212,175,55,.35))}50%{filter:drop-shadow(0 0 16px rgba(212,175,55,.85))}}
+@keyframes taglineIn{to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.splash,.logo-wrap,.logo-wrap:after,.tagline,.ring{animation:none}.tagline{opacity:1}}
 </style>
 </head>
 <body>
-<video id="v" autoplay muted playsinline webkit-playsinline preload="auto">
- <source src="./assets/ryzone-splash-h264-1.mp4" type="video/mp4">
-</video>
-<div id="hint">RYZONE</div>
-<button class="play" id="play" hidden>▶ Play RYZONE</button>
-<button class="skip" id="skip">Skip</button>
+<main class="splash" aria-label="RYZONE loading">
+  <div class="logo-wrap">
+    <img src="./assets/ryzone-wordmark.svg" alt="RYZONE logo" width="220" height="74">
+  </div>
+  <div class="tagline">ONE APP • ENDLESS POSSIBILITIES</div>
+  <div class="ring" aria-hidden="true"></div>
+</main>
 <script>
 (function(){
- const v=document.getElementById("v"),p=document.getElementById("play"),h=document.getElementById("hint");
- let done=false;
- function next(){if(done)return;done=true;location.replace("./language-select.html");}
- function play(){v.play().then(function(){p.hidden=true;h.textContent="";}).catch(function(){p.hidden=false;h.textContent="Tap Play RYZONE to start";});}
- v.addEventListener("playing",function(){p.hidden=true;h.textContent="";});
- v.addEventListener("ended",next);
- v.addEventListener("error",function(){h.textContent="Video load error — use Skip";p.hidden=false;});
- p.addEventListener("click",play);
- document.getElementById("skip").addEventListener("click",next);
- play();
- setTimeout(function(){if(v.readyState<2&&!done){h.textContent="Loading RYZONE video…";}},1200);
+  let moved=false;
+  function openLanguage(){
+    if(moved)return;
+    moved=true;
+    location.replace("./language-select.html");
+  }
+  window.setTimeout(openLanguage,2900);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible" && !moved){
+      window.setTimeout(openLanguage,1800);
+    }
+  });
 })();
 </script>
 </body>
