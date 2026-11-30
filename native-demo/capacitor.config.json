@@ -1,0 +1,16 @@
+{
+  "appId": "com.ryzone.app",
+  "appName": "RYZONE",
+  "webDir": "www",
+  "server": {
+    "url": "https://riyazryz.github.io/RYZONE/",
+    "cleartext": false,
+    "allowNavigation": [
+      "riyazryz.github.io",
+      "*.workers.dev"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
