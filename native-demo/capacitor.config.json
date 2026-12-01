@@ -3,7 +3,7 @@
   "appName": "RYZONE",
   "webDir": "www",
   "server": {
-    "url": "https://riyazryz.github.io/RYZONE/language-select.html",
+    "url": "https://riyazryz.github.io/RYZONE/",
     "cleartext": false,
     "allowNavigation": [
       "riyazryz.github.io",
