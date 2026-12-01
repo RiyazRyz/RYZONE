@@ -56,6 +56,12 @@ jobs:
       - name: Enable splash video autoplay in Android WebView
         run: python3 scripts/enable-video-autoplay.py
 
+      - name: Generate gold RYZONE Android launcher icon
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin python3-pil
+          python3 scripts/install-ryzone-launcher-icon.py
+
       - name: Sync Capacitor
         run: npx cap sync android
 
