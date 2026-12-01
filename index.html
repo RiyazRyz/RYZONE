@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
 body{position:relative;border:1px solid #D4AF37;color:#F4D27A}
-#splashVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#splashVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 #fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px}
 #fallback[hidden]{display:none}
 .fallback-logo{width:min(76vw,280px);height:auto;filter:drop-shadow(0 0 12px rgba(212,175,55,.65))}
@@ -29,29 +29,58 @@ body{position:relative;border:1px solid #D4AF37;color:#F4D27A}
 (function(){
   let moved=false;
   let fallbackTimer;
+  let navigationTimer;
+  let started=false;
+  const video=document.getElementById("splashVideo");
+  const fallback=document.getElementById("fallback");
+
   function openLanguage(){
     if(moved)return;
     moved=true;
+    clearTimeout(fallbackTimer);
+    clearTimeout(navigationTimer);
     location.replace("./language-select.html");
   }
-  const video=document.getElementById("splashVideo");
-  const fallback=document.getElementById("fallback");
+
   function showFallback(){
+    if(moved || started)return;
     video.style.display="none";
     fallback.hidden=false;
     clearTimeout(fallbackTimer);
     fallbackTimer=window.setTimeout(openLanguage,2600);
   }
+
+  function tryPlay(){
+    if(moved || started)return;
+    video.muted=true;
+    const attempt=video.play();
+    if(attempt && typeof attempt.catch==="function"){
+      attempt.catch(function(){
+        // Keep the video screen available while WebView finishes loading media.
+        // A later loadeddata/canplay event will retry playback.
+      });
+    }
+  }
+
+  video.addEventListener("playing",function(){
+    started=true;
+    clearTimeout(fallbackTimer);
+  });
+  video.addEventListener("loadeddata",tryPlay);
+  video.addEventListener("canplay",tryPlay);
   video.addEventListener("ended",openLanguage,{once:true});
   video.addEventListener("error",showFallback,{once:true});
-  const playAttempt=video.play();
-  if(playAttempt && typeof playAttempt.catch==="function"){
-    playAttempt.catch(showFallback);
-  }
-  window.setTimeout(function(){
-    if(!moved && !video.ended && video.currentTime<0.1)showFallback();
-  },1800);
-  window.setTimeout(openLanguage,12000);
+
+  tryPlay();
+
+  // Do not replace the user's animation after a short 1.8-second delay.
+  // Allow slow mobile networks and Android WebView enough time to load it.
+  fallbackTimer=window.setTimeout(function(){
+    if(!started && video.readyState===0)showFallback();
+  },20000);
+
+  // Safety exit only if media cannot finish or load at all.
+  navigationTimer=window.setTimeout(openLanguage,30000);
 })();
 </script>
 </body>
