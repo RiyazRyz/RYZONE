@@ -53,6 +53,9 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Enable splash video autoplay in Android WebView
+        run: python3 scripts/enable-video-autoplay.py
+
       - name: Sync Capacitor
         run: npx cap sync android
 
