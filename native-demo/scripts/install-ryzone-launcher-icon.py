@@ -1,5 +1,5 @@
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
 root = Path(__file__).resolve().parents[2]
 source = root / "assets" / "RYZON Apk logo.png"
@@ -9,34 +9,18 @@ if not source.is_file():
     raise SystemExit(f"Launcher logo not found: {source}")
 
 original = Image.open(source).convert("RGBA")
-w, h = original.size
-
-# Remove only the white outside-corner background from the rounded-square artwork.
 pixels = original.load()
-for y in range(h):
-    for x in range(w):
+for y in range(original.height):
+    for x in range(original.width):
         red, green, blue, alpha = pixels[x, y]
         if red > 246 and green > 246 and blue > 246:
             pixels[x, y] = (0, 0, 0, 0)
 
+# Use the uploaded artwork as-is: no extra pearl, glow, shadow, or 3D overlay.
+# A little safe margin keeps the original pearl and logo inside launcher masks.
 canvas = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
-main_art = original.resize((320, 320), Image.Resampling.LANCZOS)
-canvas.alpha_composite(main_art, (96, 96))
-
-# Extract and enlarge the large gold pearl from the top-right corner.
-unit = min(w, h)
-pearl_crop = int(unit * 0.115)
-pearl_box = (
-    max(0, w - pearl_crop),
-    0,
-    w,
-    min(h, pearl_crop)
-)
-pearl = original.crop(pearl_box).resize((112, 112), Image.Resampling.LANCZOS)
-mask = Image.new("L", (112, 112), 0)
-ImageDraw.Draw(mask).ellipse((2, 2, 110, 110), fill=255)
-pearl.putalpha(mask.filter(ImageFilter.GaussianBlur(1.0)))
-canvas.alpha_composite(pearl, (354, 24))
+art = original.resize((360, 360), Image.Resampling.LANCZOS)
+canvas.alpha_composite(art, (76, 76))
 
 for density, size in {"mdpi":48, "hdpi":72, "xhdpi":96, "xxhdpi":144, "xxxhdpi":192}.items():
     folder = res / f"mipmap-{density}"
@@ -62,4 +46,4 @@ values.mkdir(parents=True, exist_ok=True)
 (values / "ryzone_launcher_colors.xml").write_text(
     '<resources><color name="ryzone_launcher_background">#000000</color></resources>'
 )
-print("Generated RYZONE launcher icon from the latest uploaded PNG, including the enlarged gold pearl.")
+print("Generated clean RYZONE launcher icon from uploaded artwork without extra graphic overlays.")
