@@ -31,10 +31,20 @@ if marker not in src:
         enableRyzoneVideoAutoplay();
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        enableRyzoneVideoAutoplay();
+    }
+
     private void enableRyzoneVideoAutoplay() {
-        if (getBridge() != null && getBridge().getWebView() != null) {
-            getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
-        }
+        if (getBridge() == null || getBridge().getWebView() == null) return;
+        android.webkit.WebView webView = getBridge().getWebView();
+        webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
+        webView.post(() -> webView.evaluateJavascript(
+            "(function(){var v=document.getElementById('splashVideo');if(v){v.controls=false;v.removeAttribute('controls');v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});}})();",
+            null
+        ));
     }
 """
     else:
@@ -50,8 +60,20 @@ if marker not in src:
         enableRyzoneVideoAutoplay()
     }
 
+    override fun onResume() {
+        super.onResume()
+        enableRyzoneVideoAutoplay()
+    }
+
     private fun enableRyzoneVideoAutoplay() {
-        bridge?.webView?.settings?.mediaPlaybackRequiresUserGesture = false
+        val webView = bridge?.webView ?: return
+        webView.settings.mediaPlaybackRequiresUserGesture = false
+        webView.post {
+            webView.evaluateJavascript(
+                "(function(){var v=document.getElementById('splashVideo');if(v){v.controls=false;v.removeAttribute('controls');v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});}})();",
+                null
+            )
+        }
     }
 """
     pos = src.rfind("}")
@@ -60,4 +82,4 @@ if marker not in src:
     src = src[:pos] + method + src[pos:]
 
 p.write_text(src)
-print(f"Enabled RYZONE WebView autoplay in onCreate and onStart: {p}")
+print(f"Enabled forced muted splash autoplay and hidden controls: {p}")
