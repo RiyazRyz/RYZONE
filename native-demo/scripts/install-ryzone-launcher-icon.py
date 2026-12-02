@@ -2,7 +2,7 @@ from pathlib import Path
 from PIL import Image
 
 root = Path(__file__).resolve().parents[2]
-source = root / "assets" / "RYZONE-final-apk-icon.jpg"
+source = root / "assets" / "Apk logo.jpg"
 res = Path("android/app/src/main/res")
 
 if not source.is_file():
