@@ -7,11 +7,10 @@ if not files:
 
 p = files[0]
 src = p.read_text()
+marker = "RYZONE_WEBVIEW_AUTOPLAY"
 
-# Apply the WebView media policy in onStart, after Capacitor has created its Bridge/WebView.
-if p.suffix == ".java":
-    marker = "RYZONE_WEBVIEW_AUTOPLAY"
-    if marker not in src:
+if marker not in src:
+    if p.suffix == ".java":
         if "import android.os.Bundle;" not in src:
             src = src.replace(
                 "import com.getcapacitor.BridgeActivity;",
@@ -21,31 +20,44 @@ if p.suffix == ".java":
         method = """
     // RYZONE_WEBVIEW_AUTOPLAY
     @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        enableRyzoneVideoAutoplay();
+    }
+
+    @Override
     public void onStart() {
         super.onStart();
+        enableRyzoneVideoAutoplay();
+    }
+
+    private void enableRyzoneVideoAutoplay() {
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
         }
     }
 """
-        pos = src.rfind("}")
-        if pos < 0:
-            raise SystemExit("Could not find MainActivity class closing brace")
-        src = src[:pos] + method + src[pos:]
-else:
-    marker = "RYZONE_WEBVIEW_AUTOPLAY"
-    if marker not in src:
+    else:
         method = """
     // RYZONE_WEBVIEW_AUTOPLAY
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableRyzoneVideoAutoplay()
+    }
+
     override fun onStart() {
         super.onStart()
+        enableRyzoneVideoAutoplay()
+    }
+
+    private fun enableRyzoneVideoAutoplay() {
         bridge?.webView?.settings?.mediaPlaybackRequiresUserGesture = false
     }
 """
-        pos = src.rfind("}")
-        if pos < 0:
-            raise SystemExit("Could not find MainActivity class closing brace")
-        src = src[:pos] + method + src[pos:]
+    pos = src.rfind("}")
+    if pos < 0:
+        raise SystemExit("Could not find MainActivity class closing brace")
+    src = src[:pos] + method + src[pos:]
 
 p.write_text(src)
-print(f"Enabled Android WebView video autoplay after Bridge initialization in {p}")
+print(f"Enabled RYZONE WebView autoplay in onCreate and onStart: {p}")
