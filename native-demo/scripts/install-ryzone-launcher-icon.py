@@ -2,14 +2,14 @@ from pathlib import Path
 from PIL import Image
 
 root = Path(__file__).resolve().parents[2]
-source = root / "assets" / "Ryzone apk folder logo.webp"
+source = root / "assets" / "Ryzone Blue apk logo.jpg"
 res = Path("android/app/src/main/res")
 
 if not source.is_file():
     raise SystemExit(f"Launcher logo not found: {source}")
 
-# Use the exact user-approved RYZONE folder logo. Keep its black-and-gold
-# artwork intact; do not add effects, recolor, or remove any details.
+# Use the exact blue-neon RYZONE logo approved by the user.
+# Preserve its artwork and colors without adding effects or recoloring.
 original = Image.open(source).convert("RGBA")
 
 # Place the complete square artwork on a transparent, mask-safe canvas.
