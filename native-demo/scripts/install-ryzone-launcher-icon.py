@@ -2,35 +2,40 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 root = Path(__file__).resolve().parents[2]
-source = root / "assets" / "RYZONE apk logo.jpg"
+source = root / "assets" / "RYZON Apk logo.png"
 res = Path("android/app/src/main/res")
 
 if not source.is_file():
     raise SystemExit(f"Launcher logo not found: {source}")
 
 original = Image.open(source).convert("RGBA")
-# Remove the white outside-corner pixels from the supplied rounded-square image.
+w, h = original.size
+
+# Remove only the white outside-corner background from the rounded-square artwork.
 pixels = original.load()
-for y in range(original.height):
-    for x in range(original.width):
+for y in range(h):
+    for x in range(w):
         red, green, blue, alpha = pixels[x, y]
-        if red > 242 and green > 242 and blue > 242:
+        if red > 246 and green > 246 and blue > 246:
             pixels[x, y] = (0, 0, 0, 0)
 
-# Keep the main RYZONE artwork inside Android's adaptive-icon safe area.
 canvas = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
 main_art = original.resize((320, 320), Image.Resampling.LANCZOS)
-canvas.alpha_composite(main_art, ((512 - 320) // 2, (512 - 320) // 2))
+canvas.alpha_composite(main_art, (96, 96))
 
-# Enlarge the original upper-right gold pearl as a separate, clearly visible detail.
-# Crop only the large pearl, apply a soft circular mask, then place it within
-# the adaptive-icon safe area so Android's launcher mask does not cut it off.
-pearl = original.crop((460, 0, 512, 52)).resize((112, 112), Image.Resampling.LANCZOS)
+# Extract and enlarge the large gold pearl from the top-right corner.
+unit = min(w, h)
+pearl_crop = int(unit * 0.115)
+pearl_box = (
+    max(0, w - pearl_crop),
+    0,
+    w,
+    min(h, pearl_crop)
+)
+pearl = original.crop(pearl_box).resize((112, 112), Image.Resampling.LANCZOS)
 mask = Image.new("L", (112, 112), 0)
-draw = ImageDraw.Draw(mask)
-draw.ellipse((3, 3, 109, 109), fill=255)
-mask = mask.filter(ImageFilter.GaussianBlur(1.2))
-pearl.putalpha(mask)
+ImageDraw.Draw(mask).ellipse((2, 2, 110, 110), fill=255)
+pearl.putalpha(mask.filter(ImageFilter.GaussianBlur(1.0)))
 canvas.alpha_composite(pearl, (354, 24))
 
 for density, size in {"mdpi":48, "hdpi":72, "xhdpi":96, "xxhdpi":144, "xxxhdpi":192}.items():
@@ -57,4 +62,4 @@ values.mkdir(parents=True, exist_ok=True)
 (values / "ryzone_launcher_colors.xml").write_text(
     '<resources><color name="ryzone_launcher_background">#000000</color></resources>'
 )
-print("Generated RYZONE launcher icon with enlarged upper-right gold pearl.")
+print("Generated RYZONE launcher icon from the latest uploaded PNG, including the enlarged gold pearl.")
