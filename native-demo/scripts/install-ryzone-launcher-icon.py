@@ -1,26 +1,36 @@
 from pathlib import Path
+import numpy as np
 from PIL import Image
 
 root = Path(__file__).resolve().parents[2]
-source = root / "assets" / "apk logo.jpg"
+source = root / "assets" / "Apk Ryzone logo.jpg"
 res = Path("android/app/src/main/res")
 
 if not source.is_file():
     raise SystemExit(f"Launcher logo not found: {source}")
 
-# Use the exact black-marble and gold RYZONE logo approved by the user.
-# Preserve its artwork and colors without adding effects or recoloring.
-original = Image.open(source).convert("RGBA")
+# Center the uploaded RYZONE folder artwork and remove the outer white canvas.
+original = Image.open(source).convert("RGB")
+pixels = np.asarray(original)
+mask = np.min(pixels, axis=2) < 242
+ys, xs = np.where(mask)
+if len(xs) == 0:
+    raise SystemExit("Launcher logo artwork could not be detected.")
 
-# Place the complete square artwork on a transparent, mask-safe canvas.
-canvas = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
-art = original.resize((460, 460), Image.Resampling.LANCZOS)
-canvas.alpha_composite(art, (26, 26))
+left, right = int(xs.min()), int(xs.max()) + 1
+top, bottom = int(ys.min()), int(ys.max()) + 1
+art = original.crop((left, top, right, bottom))
+
+# Black square background; keep the full logo centered with adaptive-icon safe padding.
+side = max(art.width, art.height)
+square = Image.new("RGB", (side, side), (0, 0, 0))
+square.paste(art, ((side - art.width) // 2, (side - art.height) // 2))
+square = square.resize((512, 512), Image.Resampling.LANCZOS).convert("RGBA")
 
 for density, size in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
     folder = res / f"mipmap-{density}"
     folder.mkdir(parents=True, exist_ok=True)
-    resized = canvas.resize((size, size), Image.Resampling.LANCZOS)
+    resized = square.resize((size, size), Image.Resampling.LANCZOS)
     resized.save(folder / "ic_launcher.png", optimize=True)
     resized.save(folder / "ic_launcher_round.png", optimize=True)
     resized.save(folder / "ic_launcher_foreground.png", optimize=True)
@@ -41,4 +51,5 @@ values.mkdir(parents=True, exist_ok=True)
 (values / "ryzone_launcher_colors.xml").write_text(
     '<resources><color name="ryzone_launcher_background">#000000</color></resources>'
 )
-print(f"Generated RYZONE launcher icons from {source.name} ({original.width}x{original.height}) without adding effects.")
+
+print(f"Generated centered RYZONE launcher icons from {source.name} ({original.width}x{original.height}).")
