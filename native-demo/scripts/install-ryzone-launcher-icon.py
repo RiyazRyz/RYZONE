@@ -1,6 +1,5 @@
 from pathlib import Path
-import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 root = Path(__file__).resolve().parents[2]
 source = root / "assets" / "Apk Ryzone logo.jpg"
@@ -11,15 +10,13 @@ if not source.is_file():
 
 # Center the uploaded RYZONE folder artwork and remove the outer white canvas.
 original = Image.open(source).convert("RGB")
-pixels = np.asarray(original)
-mask = np.min(pixels, axis=2) < 242
-ys, xs = np.where(mask)
-if len(xs) == 0:
+gray = ImageOps.grayscale(original)
+mask = gray.point(lambda value: 255 if value < 242 else 0)
+bounds = mask.getbbox()
+if bounds is None:
     raise SystemExit("Launcher logo artwork could not be detected.")
 
-left, right = int(xs.min()), int(xs.max()) + 1
-top, bottom = int(ys.min()), int(ys.max()) + 1
-art = original.crop((left, top, right, bottom))
+art = original.crop(bounds)
 
 # Black square background; keep the full logo centered with adaptive-icon safe padding.
 side = max(art.width, art.height)
