@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
 body{position:relative;border:0;color:#F4D27A}
-#splashVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;border:0;display:block;pointer-events:none}
+#splashVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;border:0;display:block;pointer-events:none;visibility:hidden}
 #splashVideo::-webkit-media-controls,
 #splashVideo::-webkit-media-controls-panel,
 #splashVideo::-webkit-media-controls-play-button,
@@ -74,7 +74,9 @@ body{position:relative;border:0;color:#F4D27A}
   }
 
   video.addEventListener("playing",function(){
+    if(moved || !fallback.hidden){video.pause();return;}
     started=true;
+    video.style.visibility="visible";
     clearTimeout(fallbackTimer);
   });
   video.addEventListener("loadeddata",tryPlay);
@@ -84,8 +86,8 @@ body{position:relative;border:0;color:#F4D27A}
 
   tryPlay();
   fallbackTimer=window.setTimeout(function(){
-    if(!started && video.readyState===0)showFallback();
-  },20000);
+    if(!started)showFallback();
+  },2500);
   navigationTimer=window.setTimeout(openLanguage,30000);
 })();
 </script>
