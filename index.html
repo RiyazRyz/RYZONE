@@ -34,6 +34,7 @@ body{position:relative;border:0;color:#F4D27A}
   let moved=false;
   let fallbackTimer;
   let navigationTimer;
+  let retryTimer;
   let started=false;
   const video=document.getElementById("splashVideo");
   const fallback=document.getElementById("fallback");
@@ -74,20 +75,28 @@ body{position:relative;border:0;color:#F4D27A}
   }
 
   video.addEventListener("playing",function(){
-    if(moved || !fallback.hidden){video.pause();return;}
+    if(moved)return;
     started=true;
+    fallback.hidden=true;
+    video.style.display="block";
     video.style.visibility="visible";
     clearTimeout(fallbackTimer);
+    clearInterval(retryTimer);
   });
+  video.addEventListener("loadedmetadata",tryPlay);
   video.addEventListener("loadeddata",tryPlay);
   video.addEventListener("canplay",tryPlay);
+  window.addEventListener("pageshow",tryPlay);
+  window.addEventListener("focus",tryPlay);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)tryPlay();});
   video.addEventListener("ended",openLanguage,{once:true});
   video.addEventListener("error",showFallback,{once:true});
 
   tryPlay();
+  retryTimer=window.setInterval(tryPlay,800);
   fallbackTimer=window.setTimeout(function(){
     if(!started)showFallback();
-  },2500);
+  },15000);
   navigationTimer=window.setTimeout(openLanguage,30000);
 })();
 </script>
