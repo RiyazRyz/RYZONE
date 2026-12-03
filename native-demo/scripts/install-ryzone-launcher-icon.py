@@ -1,32 +1,23 @@
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw
 
 root = Path(__file__).resolve().parents[2]
-source = root / "assets" / "loading page.webp"
+source = root / "assets" / "Apk Ryzone logo.jpg"
 res = Path("android/app/src/main/res")
 
 if not source.is_file():
     raise SystemExit(f"Launcher logo not found: {source}")
 
-# Crop the white canvas around the uploaded RYZONE folder artwork.
-original = Image.open(source).convert("RGB")
-gray = ImageOps.grayscale(original)
-mask = gray.point(lambda value: 255 if value < 242 else 0)
-bounds = mask.getbbox()
-if bounds is None:
-    raise SystemExit("Launcher logo artwork could not be detected.")
-art = original.crop(bounds)
-
-# Place the artwork inside a clearly visible white circular badge.
+# Preserve the complete uploaded APK logo; never crop its edges.
+original = Image.open(source).convert("RGBA")
 canvas_size = 512
 icon = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
 draw = ImageDraw.Draw(icon)
 draw.ellipse((8, 8, canvas_size - 8, canvas_size - 8), fill=(255, 255, 255, 255))
 
-max_art = int(canvas_size * 0.72)
-art.thumbnail((max_art, max_art), Image.Resampling.LANCZOS)
-art = art.convert("RGBA")
-icon.alpha_composite(art, ((canvas_size - art.width) // 2, (canvas_size - art.height) // 2))
+max_art = int(canvas_size * 0.82)
+original.thumbnail((max_art, max_art), Image.Resampling.LANCZOS)
+icon.alpha_composite(original, ((canvas_size - original.width) // 2, (canvas_size - original.height) // 2))
 
 for density, size in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
     folder = res / f"mipmap-{density}"
@@ -53,4 +44,4 @@ values.mkdir(parents=True, exist_ok=True)
     '<resources><color name="ryzone_launcher_background">#FFFFFF</color></resources>'
 )
 
-print(f"Generated centered RYZONE icon with a white circular badge from {source.name}.")
+print(f"Generated full, uncropped APK launcher icon from {source.name}.")
