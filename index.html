@@ -36,6 +36,8 @@ body{position:relative;border:0;color:#F4D27A}
   let navigationTimer;
   let retryTimer;
   let started=false;
+  let recoveryCount=0;
+  let recoveryTimer;
   const video=document.getElementById("splashVideo");
   const fallback=document.getElementById("fallback");
 
@@ -65,7 +67,10 @@ body{position:relative;border:0;color:#F4D27A}
 
   function tryPlay(){
     if(moved || started)return;
+    video.controls=false;
     video.muted=true;
+    video.defaultMuted=true;
+    if(video.ended){try{video.currentTime=0;}catch(e){}}
     const attempt=video.play();
     if(attempt && typeof attempt.catch==="function"){
       attempt.catch(function(){
@@ -90,14 +95,27 @@ body{position:relative;border:0;color:#F4D27A}
   window.addEventListener("focus",tryPlay);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)tryPlay();});
   video.addEventListener("ended",openLanguage,{once:true});
-  video.addEventListener("error",showFallback,{once:true});
+  video.addEventListener("error",function(){
+    if(moved || started || recoveryCount>=4)return;
+    recoveryCount++;
+    clearTimeout(recoveryTimer);
+    recoveryTimer=window.setTimeout(function(){
+      if(moved || started)return;
+      try{video.pause();video.currentTime=0;}catch(e){}
+      video.load();
+      tryPlay();
+    },700*recoveryCount);
+  });
 
+  // Always restart the splash media from its first frame on each fresh app page load.
+  try{video.pause();video.currentTime=0;}catch(e){}
+  video.load();
   tryPlay();
   retryTimer=window.setInterval(tryPlay,800);
   fallbackTimer=window.setTimeout(function(){
     if(!started)showFallback();
-  },15000);
-  navigationTimer=window.setTimeout(openLanguage,30000);
+  },30000);
+  navigationTimer=window.setTimeout(openLanguage,45000);
 })();
 </script>
 </body>
