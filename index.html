@@ -15,9 +15,9 @@ body{position:relative;border:0;color:#F4D27A}
 #splashVideo::-webkit-media-controls-panel,
 #splashVideo::-webkit-media-controls-play-button,
 #splashVideo::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none!important;opacity:0!important}
-#fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px}
+#fallback{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden}
 #fallback[hidden]{display:none}
-.fallback-logo{width:min(76vw,280px);height:auto;filter:drop-shadow(0 0 12px rgba(212,175,55,.65))}
+.fallback-logo{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;background:#000}
 .tagline{font:600 9px/1.4 Arial,sans-serif;letter-spacing:2.3px;color:#D4AF37;text-align:center}
 </style>
 </head>
@@ -26,8 +26,7 @@ body{position:relative;border:0;color:#F4D27A}
   <source src="./assets/RYZONE-splash-H264-3.mp4" type="video/mp4">
 </video>
 <main id="fallback" aria-label="RYZONE loading" hidden>
-  <img class="fallback-logo" src="./assets/ryzone-wordmark.svg" alt="RYZONE logo">
-  <div class="tagline">ONE APP • ENDLESS POSSIBILITIES</div>
+  <img class="fallback-logo" src="./assets/loading%20page.webp" alt="RYZONE — ONE APP • ENDLESS POSSIBILITIES">
 </main>
 <script>
 (function(){
