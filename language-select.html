@@ -36,11 +36,14 @@ body {
   text-align: center;
 }
 
-.brand {
-  font-size: clamp(42px, 9vw, 68px);
-  font-weight: bold;
-  letter-spacing: 5px;
-  margin-bottom: 16px;
+.brand-logo {
+  display: block;
+  width: min(82vw, 380px);
+  max-height: 190px;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  margin: 0 auto 16px;
 }
 
 .tagline {
@@ -168,7 +171,7 @@ footer {
 
 <main class="container">
 
-  <div class="brand" aria-label="RYZONE">RYZONE</div>
+  <img class="brand-logo" src="./assets/Apk%20Ryzone%20logo.jpg" alt="RYZONE" />
 
   <section class="card">
 
