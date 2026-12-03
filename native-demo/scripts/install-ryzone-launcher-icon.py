@@ -20,7 +20,7 @@ art = original.crop(bounds)
 
 # Black square background; keep the full logo centered with adaptive-icon safe padding.
 side = max(art.width, art.height)
-square = Image.new("RGB", (side, side), (0, 0, 0))
+square = Image.new("RGB", (side, side), (255, 255, 255))
 square.paste(art, ((side - art.width) // 2, (side - art.height) // 2))
 square = square.resize((512, 512), Image.Resampling.LANCZOS).convert("RGBA")
 
@@ -46,7 +46,7 @@ xml = (
 values = res / "values"
 values.mkdir(parents=True, exist_ok=True)
 (values / "ryzone_launcher_colors.xml").write_text(
-    '<resources><color name="ryzone_launcher_background">#000000</color></resources>'
+    '<resources><color name="ryzone_launcher_background">#FFFFFF</color></resources>'
 )
 
 print(f"Generated centered RYZONE launcher icons from {source.name} ({original.width}x{original.height}).")
