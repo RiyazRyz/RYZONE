@@ -7,10 +7,10 @@
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="RYZONE - One App, Endless Possibilities!">
+<meta name="description" content="RIYZONE - One App, Endless Possibilities!">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./assets/ryzon-logo.svg">
-<title>RYZONE - Select Your Language</title>
+<title>RIYZONE - Select Your Language</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -171,7 +171,7 @@ footer {
 
 <main class="container">
 
-  <img class="brand-logo" src="./assets/Apk%20Ryzone%20logo.jpg" alt="RYZONE" />
+  <img class="brand-logo" src="./assets/Apk%20Ryzone%20logo.jpg" alt="RIYZONE" />
 
   <section class="card">
 
@@ -223,7 +223,7 @@ footer {
   </section>
 
   <footer>
-    © RYZONE | One App, Endless Possibilities
+    © RIYZONE | One App, Endless Possibilities
   </footer>
 
 </main>
@@ -310,7 +310,7 @@ document.getElementById("language").addEventListener("change", function() {
 </script>
 
 <script>
-/* RYZONE PWA AUTO UPDATE */
+/* RIYZONE PWA AUTO UPDATE */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -340,9 +340,9 @@ if ("serviceWorker" in navigator) {
         updateBanner.id = "ryzone-update-banner";
         updateBanner.setAttribute("role", "status");
         const heading = document.createElement("strong");
-        heading.textContent = "RYZONE update ready";
+        heading.textContent = "RIYZONE update ready";
         const message = document.createElement("p");
-        message.textContent = "A new version is downloaded. Update now to use the latest RYZONE features.";
+        message.textContent = "A new version is downloaded. Update now to use the latest RIYZONE features.";
         const actions = document.createElement("div");
         actions.id = "ryzone-update-actions";
         const updateButton = document.createElement("button");
@@ -352,7 +352,7 @@ if ("serviceWorker" in navigator) {
         updateButton.addEventListener("click", () => {
           if (!registration.waiting) return;
           reloadAfterUpdate = true;
-          registration.waiting.postMessage({ type: "RYZONE_SKIP_WAITING" });
+          registration.waiting.postMessage({ type: "RIYZONE_SKIP_WAITING" });
         });
         const laterButton = document.createElement("button");
         laterButton.id = "ryzone-update-later";
@@ -388,14 +388,14 @@ if ("serviceWorker" in navigator) {
       // Check periodically while the app's language/start page remains open.
       window.setInterval(() => {
         registration.update().catch(error => {
-          console.log("RYZONE update check failed:", error);
+          console.log("RIYZONE update check failed:", error);
         });
       }, 60 * 60 * 1000);
 
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") {
           registration.update().catch(error => {
-            console.log("RYZONE update check failed:", error);
+            console.log("RIYZONE update check failed:", error);
           });
           if (registration.waiting) showUpdateBanner();
         }
