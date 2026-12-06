@@ -62,3 +62,22 @@ body:has(#randomHub) .social-shell{background:#fff!important;color:var(--rz-ink)
 body:has(#randomHub) .shorts-stage{background:#102143!important;border-color:#fff3!important}
 body:has(#randomHub) .shorts-brand-name,body:has(#randomHub) h1,body:has(#randomHub) h2{color:var(--rz-ink)!important}
 body:has(#randomHub) .social-bottom{background:#fff!important;border-color:var(--rz-line)!important}
+
+/* Consistent shared components throughout the app */
+body{background:linear-gradient(145deg,#142343 0%,#203968 100%)!important;color:#fff}
+header,.app-header,.topbar,.page-header,.navbar{background:#142343!important;color:#fff!important;border-color:#ffffff2b!important}
+.card,.panel,.section-card,.content-card,.setting-card,.form-card,.profile-card,.wallet-card,.service-card,.premium-card,.modal,.modal-content,.dialog,.sheet,.list-card,.info-card{
+ background:#fff!important;color:#17243a!important;border:1px solid #d5dce7!important;border-radius:18px!important;box-shadow:0 8px 24px #071a3020!important
+}
+.card h1,.card h2,.card h3,.panel h1,.panel h2,.panel h3,.section-card h1,.section-card h2,.section-card h3,
+.content-card h1,.content-card h2,.content-card h3,.setting-card h1,.setting-card h2,.setting-card h3{color:#17243a!important}
+input:not([type=checkbox]):not([type=radio]),select,textarea{
+ background:#fff!important;color:#17243a!important;border:1px solid #d5dce7!important;border-radius:12px!important
+}
+input::placeholder,textarea::placeholder{color:#8994a4!important}
+button,.btn,.primary-button,.action-button{
+ background:#2856d7!important;color:#fff!important;border:0!important;border-radius:12px!important
+}
+button.secondary,.secondary,.back-button,.cancel-button{background:#eaf0ff!important;color:#294b91!important;border:1px solid #d5dce7!important}
+a{color:#2856d7}
+footer{color:#d1dcf4}
