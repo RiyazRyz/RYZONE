@@ -1,8 +1,8 @@
-# RYZONE
+# RIYZONE
 
 ### One App, Endless Possibilities!
 
-RYZONE is a multilingual Indian Super App designed to connect people with opportunities and essential services.
+RIYZONE is a multilingual Indian Super App designed to connect people with opportunities and essential services.
 ## Main Features
 
 - Language Selection – 22 Indian Languages
