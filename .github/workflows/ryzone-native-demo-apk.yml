@@ -1,4 +1,4 @@
-name: RYZONE Android APK
+name: RIYZONE Android APK
 
 on:
   push:
@@ -58,7 +58,7 @@ jobs:
       - name: Enable splash video autoplay in Android WebView
         run: python3 scripts/enable-video-autoplay.py
 
-      - name: Generate gold RYZONE Android launcher icon
+      - name: Generate gold RIYZONE Android launcher icon
         run: |
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin python3-pil
@@ -76,7 +76,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RYZONE-APK
+          name: RIYZONE-APK
           path: native-demo/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
