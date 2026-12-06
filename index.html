@@ -23,10 +23,10 @@ body{position:relative;border:0;color:#F4D27A}
 </head>
 <body>
 <video id="splashVideo" autoplay muted playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload noremoteplayback" aria-label="RIYZONE splash animation">
-  <source src="./assets/RIYZONE-splash-H264-3.mp4" type="video/mp4">
+  <source src="./assets/RYZONE-splash-H264-3.mp4.mp4" type="video/mp4">
 </video>
 <main id="fallback" aria-label="RIYZONE loading">
-  <img class="fallback-logo" src="./assets/assetsryzonewordmark.webp.png" alt="RIYZONE — ONE APP • ENDLESS POSSIBILITIES">
+  <img class="fallback-logo" src="./assets/assetsryzonewordmarkwebp.png" alt="RIYZONE — ONE APP • ENDLESS POSSIBILITIES">
 </main>
 <script>
 (function(){
@@ -95,8 +95,9 @@ body{position:relative;border:0;color:#F4D27A}
   document.addEventListener("visibilitychange",function(){if(!document.hidden)tryPlay();});
   video.addEventListener("ended",openLanguage,{once:true});
   video.addEventListener("error",function(){
-    if(moved || started || recoveryCount>=4)return;
+    if(moved || started || recoveryCount>=1)return;
     recoveryCount++;
+    showFallback();
     clearTimeout(recoveryTimer);
     recoveryTimer=window.setTimeout(function(){
       if(moved || started)return;
@@ -113,7 +114,7 @@ body{position:relative;border:0;color:#F4D27A}
   retryTimer=window.setInterval(tryPlay,800);
   fallbackTimer=window.setTimeout(function(){
     if(!started)showFallback();
-  },30000);
+  },5000);
   navigationTimer=window.setTimeout(openLanguage,45000);
 })();
 </script>
