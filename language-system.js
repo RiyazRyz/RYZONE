@@ -1,3 +1,12 @@
+/* Load the shared RIYZONE reference theme on every language-enabled page. */
+(function loadRIYZONEBranding(){
+  if (document.querySelector('script[src*="ryzon-branding.js"]')) return;
+  const script = document.createElement("script");
+  script.src = "./ryzon-branding.js?v=20261206-blue";
+  script.defer = true;
+  document.head.appendChild(script);
+})();
+
 
 const RYZON_LANG_KEY = "ryzonLanguage";
 const RYZON_TEMP_LANG_KEY = "ryzonTemporaryEnglish";
