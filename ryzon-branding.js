@@ -150,7 +150,7 @@
       coral:["#51251f","#67342c","#80473c","#ff9b86","#fff7f3","#dfb9af","#95594d"],
       galaxy:["#10102f","#1b1b48","#292963","#a98aff","#f8f5ff","#c0b8df","#55518c"]
     };
-    const palette = ["#000000","#090909","#141414","#D4AF37","#FFFFFF","#D9C78D","#6E571B"];
+    const palette = ["#14264a","#ffffff","#eef3fb","#2856d7","#17243a","#727b8a","#d5dce7"];
     const safeFont = "Noto Sans";
     const root = document.documentElement;
     const variableNames = ["--ryzon-bg","--ryzon-card","--ryzon-card2","--ryzon-accent","--ryzon-text","--ryzon-muted","--ryzon-border"];
@@ -164,7 +164,7 @@
       root.style.setProperty(key,value);
       document.body.style.setProperty(key,value);
     });
-    root.dataset.ryzonTheme = themeKey;
+    root.dataset.ryzonTheme = "reference-blue";
     root.style.setProperty("--ryzon-font", '"Noto Sans", "Noto Sans Tamil", Arial, sans-serif');
     let fontLink = document.getElementById("ryzon-selected-google-font");
     if (!fontLink) {
