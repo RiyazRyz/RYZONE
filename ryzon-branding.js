@@ -197,6 +197,13 @@
 
   function start() {
     addStyles();
+    if (!document.getElementById("ryzone-reference-blue-css")) {
+      const referenceTheme = document.createElement("link");
+      referenceTheme.id = "ryzone-reference-blue-css";
+      referenceTheme.rel = "stylesheet";
+      referenceTheme.href = "./ryzone-reference-design.css?v=20261206-blue";
+      document.head.appendChild(referenceTheme);
+    }
     applyUserAppearance();
     applyRYZONBranding();
     if (!document.querySelector('link[rel="icon"][data-ryzon-logo]')) {
