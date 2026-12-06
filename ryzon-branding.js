@@ -29,13 +29,8 @@
       const lockup = document.createElement("div");
       lockup.className = "ryzon-unified-brand";
 
-      const logoImage = document.createElement("img");
-      logoImage.className = "ryzon-unified-mark";
-      logoImage.src = "./assets/ryzone-wordmark.svg";
-      logoImage.alt = "RIYZONE";
-      logoImage.decoding = "async";
-      if (mark) mark.replaceWith(logoImage);
-      mark = logoImage;
+      if (mark) mark.remove();
+      mark = null;
 
       const stack = document.createElement("span");
       stack.className = "ryzon-unified-copy";
@@ -47,7 +42,7 @@
       tagline.textContent = "One App, Endless Possibilities!";
 
       stack.append(name, tagline);
-      lockup.append(mark, stack);
+      lockup.append(stack);
       parent.insertBefore(lockup, target);
       if (mark.parentElement !== lockup) mark.remove();
       target.remove();
@@ -61,13 +56,13 @@
     style.textContent = `
       .ryzon-unified-brand {
         display: inline-flex !important;
-        flex-direction: row !important;
+        flex-direction: column !important;
         align-items: center !important;
         justify-content: center !important;
-        gap: 10px !important;
+        gap: 4px !important;
         max-width: 100%;
         margin: 8px auto 14px !important;
-        text-align: left !important;
+        text-align: center !important;
         vertical-align: middle;
       }
       .ryzon-unified-mark {
@@ -102,9 +97,9 @@
         display: block !important;
         margin: 0 !important;
         padding: 0 !important;
-        color: #e6bd62 !important;
-        font: 600 22px/1.1 "Trebuchet MS", "Segoe UI", sans-serif !important;
-        letter-spacing: 1.2px !important;
+        color: #ffffff !important;
+        font: 800 30px/1.1 "Trebuchet MS", "Segoe UI", sans-serif !important;
+        letter-spacing: 3px !important;
         text-align: left !important;
         white-space: nowrap;
       }
@@ -112,8 +107,8 @@
         display: block !important;
         margin: 0 !important;
         padding: 0 !important;
-        color: #d8c28d !important;
-        font: 400 10px/1.25 Arial,sans-serif !important;
+        color: #d1dcf4 !important;
+        font: 400 12px/1.25 Arial,sans-serif !important;
         letter-spacing: .15px !important;
         text-align: left !important;
         white-space: normal;
