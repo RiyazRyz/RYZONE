@@ -2,7 +2,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 root = Path(__file__).resolve().parents[2]
-source = root / "assets" / "Apk Ryzone logo.jpg"
+source = root / "assets" / "home page apk logo.jpg"
 res = Path("android/app/src/main/res")
 
 if not source.is_file():
