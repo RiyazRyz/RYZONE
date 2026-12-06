@@ -2,7 +2,7 @@
   "name": "ryzone-native-demo",
   "version": "1.0.0",
   "private": true,
-  "description": "Standalone Capacitor Android wrapper for the existing RYZONE web app",
+  "description": "Standalone Capacitor Android wrapper for the existing RIYZONE web app",
   "scripts": {
     "android:add": "cap add android",
     "android:sync": "cap sync android"
