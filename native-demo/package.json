@@ -1,5 +1,5 @@
 {
-  "name": "ryzone-native-demo",
+  "name": "riyzone-native-demo",
   "version": "1.0.0",
   "private": true,
   "description": "Standalone Capacitor Android wrapper for the existing RIYZONE web app",
