@@ -1000,6 +1000,74 @@ body{
  text-align:left!important;
 }
 
+
+/* LOGIN SCREEN — match the user's supplied clean white/navy reference */
+html,body{background:#f5f6fa!important;color:#17243a!important}
+body{min-height:100vh!important;display:flex!important;align-items:flex-start!important;justify-content:center!important;padding:22px 14px 34px!important;font-family:Arial,"Noto Sans Tamil",sans-serif!important}
+.container{width:100%!important;max-width:670px!important;min-height:calc(100vh - 44px)!important;margin:0 auto!important;padding:0 0 24px!important;border:1px solid #e0e3e9!important;border-radius:30px!important;background:#fff!important;box-shadow:0 5px 24px #17243a0b!important;overflow:hidden!important}
+.top{position:absolute!important;top:30px!important;right:max(22px,calc((100vw - 670px)/2 + 18px))!important}
+.top button{background:#eef2fb!important;color:#263956!important;border:1px solid #dce3f0!important}
+.brand-banner{display:flex!important;min-height:0!important;padding:28px 20px 0!important;justify-content:center!important;background:transparent!important;border:0!important}
+.brand-lockup{display:flex!important;justify-content:center!important;text-align:center!important}
+.brand-mark,.brand-lockup img{display:none!important}
+.brand-copy{display:flex!important;flex-direction:column!important;align-items:center!important}
+.brand-name{color:#17243a!important;font:800 46px/1.1 Arial,sans-serif!important;letter-spacing:1px!important;text-shadow:none!important}
+.brand-tagline{display:none!important}
+.secure-access,.hero-banner,.logo{display:none!important}
+.auth-panel{min-height:calc(100vh - 180px)!important;margin:24px 0 0!important;padding:22px 30px 28px!important;background:#fff!important;color:#26364d!important;border:0!important;border-radius:0!important}
+#subtitle{display:block!important;margin:0 0 22px!important;text-align:center!important;color:#737b88!important;font-size:23px!important}
+.access-title,.access-subtitle,#accountTabs{display:none!important}
+#premiumSection{display:block!important;margin:10px 0 28px!important;padding:24px 0 26px!important;border:0!important;border-bottom:1px solid #e2e5eb!important;border-radius:0!important;background:#fff!important;box-shadow:none!important}
+.premium-heading{color:#b47b08!important;font-size:21px!important;font-weight:800!important;text-align:left!important}
+.premium-subtitle{display:none!important}
+.premium-entry{display:flex!important;gap:8px!important;margin-top:12px!important}
+.premium-entry .premium-pin{height:58px!important;flex:1 1 auto!important;border:2px solid #2469d7!important;border-radius:30px!important;background:linear-gradient(180deg,#276be9,#06339f)!important;color:#fff!important;font-size:20px!important;letter-spacing:3px!important;box-shadow:0 3px 9px #2856d733!important}
+.premium-entry .premium-pin::placeholder{color:#e7efff!important}
+.premium-entry .premium-login{height:58px!important;flex:0 0 30%!important;width:30%!important;border:2px solid #e6a900!important;border-radius:30px!important;background:linear-gradient(180deg,#ffe36b,#f0a900)!important;color:#211500!important;font-size:20px!important;font-weight:900!important;box-shadow:0 3px 9px #dca32b44!important}
+.premium-actions{justify-content:flex-end!important;margin-top:8px!important}
+.premium-forgot{display:none!important}
+.premium-signup{min-height:0!important;padding:3px 0!important;border:0!important;background:transparent!important;color:#b47b08!important;text-decoration:underline!important;font-size:13px!important}
+.method-tabs{display:flex!important;gap:14px!important;margin:0 0 24px!important}
+.method-tabs button{height:62px!important;border:0!important;border-radius:32px!important;background:#f0f2f6!important;color:#697487!important;font-size:20px!important;font-weight:800!important;box-shadow:none!important}
+.method-tabs button.active{background:#e9edff!important;color:#243b65!important}
+.field-label{display:block!important;margin:0 0 7px 5px!important;color:#555d6a!important;font-size:16px!important;font-weight:700!important}
+.auth-panel input:not([type=checkbox]){height:68px!important;margin:5px 0 24px!important;padding:0 22px!important;border:2px solid #dce0e6!important;border-radius:36px!important;background:#fff!important;color:#26364d!important;font-size:18px!important;box-shadow:none!important}
+.auth-panel input::placeholder{color:#9aa1aa!important}
+.password-row .password-toggle{top:8px!important;right:10px!important;color:#2856d7!important}
+.login-options{min-height:30px!important;margin-top:0!important}
+.auth-panel .remember-row{color:#657084!important}
+.auth-panel .small-link{margin-top:0!important;color:#596579!important;font-size:15px!important;text-decoration:none!important}
+.auth-panel #mainButton,.auth-panel #sendOtpButton,.auth-panel #verifyOtpButton{min-height:68px!important;margin-top:10px!important;border:0!important;border-radius:36px!important;background:#1c2c56!important;color:#fff!important;font-size:20px!important;font-weight:800!important;box-shadow:none!important}
+.auth-panel .divider{color:#7b8492!important}
+.auth-panel .divider:before,.auth-panel .divider:after{background:#e2e5eb!important}
+.auth-panel .google-button{min-height:56px!important;border:1px solid #dce2eb!important;border-radius:30px!important;background:#fff!important;color:#24364b!important}
+.auth-panel .bottom-text{margin-top:26px!important;color:#727b88!important;font-size:16px!important}
+.auth-panel .bottom-text a{color:#52617b!important}
+.consent-line{color:#77808c!important}
+#lastLogin{color:#7b8492!important}
+#message{background:#eef3ff!important;border:1px solid #d7e2fb!important;color:#26364d!important}
+.footer-links{margin:24px 30px 0!important;padding:18px 0 12px!important;border-color:#e2e5eb!important}
+.footer-links a{color:#77808c!important;font-size:14px!important}
+#successOverlay{background:#17243acc!important}
+.success-card{background:#fff!important;border:1px solid #dce3ef!important}
+.success-card h2{color:#1c2c56!important}
+@media(max-width:480px){
+ body{padding:0!important;background:#f5f6fa!important}
+ .container{max-width:none!important;min-height:100vh!important;border-radius:0 0 28px 28px!important;border-left:0!important;border-right:0!important}
+ .brand-banner{padding:26px 16px 0!important}
+ .brand-name{font-size:42px!important}
+ .auth-panel{margin-top:22px!important;padding:20px 28px 26px!important;min-height:calc(100vh - 145px)!important}
+ #subtitle{font-size:22px!important;margin-bottom:20px!important}
+ #premiumSection{padding:20px 0 24px!important;margin-bottom:26px!important}
+ .premium-heading{font-size:19px!important}
+ .premium-entry .premium-pin,.premium-entry .premium-login{height:58px!important}
+ .premium-entry .premium-login{font-size:18px!important}
+ .method-tabs button{height:62px!important;font-size:19px!important}
+ .auth-panel input:not([type=checkbox]){height:68px!important;font-size:18px!important}
+ .auth-panel #mainButton{height:68px!important;font-size:19px!important}
+ .top{top:12px!important;right:12px!important}
+}
+
 </style>
 <script src="./ryzon-branding.js" defer></script>
 <link rel="stylesheet" href="./responsive-system.css">
@@ -1055,6 +1123,24 @@ body{
   <button id="loginTab" class="active" type="button" data-ryzon-text="login">Login</button>
   <button id="signupTab" type="button" data-ryzon-text="signUp">Sign Up</button>
  </div>
+
+ <section class="premium-box" id="premiumSection">
+  <div class="premium-heading" id="premiumHeading">👑 PREMIUM QUICK LOGIN</div>
+  <div class="premium-subtitle" id="premiumSubtitle">Exclusive RIYZONE Premium Members</div>
+
+  <div class="premium-entry">
+  <input id="premiumPin" class="premium-pin" type="password" inputmode="numeric"
+   maxlength="8" placeholder="ENTER PREMIUM PIN" autocomplete="off" aria-label="Premium PIN">
+  <button type="button" class="premium-login" id="premiumLoginButton">👑 LOGIN</button>
+  </div>
+
+  <div class="premium-actions">
+   <div class="premium-forgot" id="premiumForgot" role="button" tabindex="0">Forget PIN?</div>
+   <div class="premium-signup" id="premiumSignup" role="button" tabindex="0">Premium Sign Up</div>
+  </div>
+
+  <div class="premium-note" id="premiumNote" role="status"></div>
+ </section>
 
  <div class="method-tabs" id="methodTabs">
   <button id="emailTab" class="active" type="button" data-ryzon-text="email">Email</button>
@@ -1112,23 +1198,7 @@ body{
 
  <div class="divider" id="divider" data-ryzon-text="or">OR</div>
  <button id="googleButton" class="google-button" type="button"><span>G</span><span data-ryzon-text="googleLogin">Continue with Google</span></button>
- <section class="premium-box" id="premiumSection">
-  <div class="premium-heading" id="premiumHeading">👑 PREMIUM QUICK LOGIN</div>
-  <div class="premium-subtitle" id="premiumSubtitle">Exclusive RIYZONE Premium Members</div>
 
-  <div class="premium-entry">
-  <input id="premiumPin" class="premium-pin" type="password" inputmode="numeric"
-   maxlength="8" placeholder="ENTER PREMIUM PIN" autocomplete="off" aria-label="Premium PIN">
-  <button type="button" class="premium-login" id="premiumLoginButton">👑 LOGIN</button>
-  </div>
-
-  <div class="premium-actions">
-   <div class="premium-forgot" id="premiumForgot" role="button" tabindex="0">Forget PIN?</div>
-   <div class="premium-signup" id="premiumSignup" role="button" tabindex="0">Premium Sign Up</div>
-  </div>
-
-  <div class="premium-note" id="premiumNote" role="status"></div>
- </section>
 
  <!-- PREMIUM QUICK LOGIN -->
 
