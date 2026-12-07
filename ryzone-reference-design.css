@@ -81,3 +81,27 @@ button,.btn,.primary-button,.action-button{
 button.secondary,.secondary,.back-button,.cancel-button{background:#eaf0ff!important;color:#294b91!important;border:1px solid #d5dce7!important}
 a{color:#2856d7}
 footer{color:#d1dcf4}
+
+
+/* RIYZONE Premium Blue refresh — Dec 07 */
+:root{color-scheme:light}
+html,body{background:#14264a!important;color:#fff!important}
+body{background:radial-gradient(ellipse at 50% 0%,#31518b 0%,#1b315a 44%,#101f3c 100%)!important}
+header,.topbar,.app-header,.page-header,.navbar{background:#102143!important;color:#fff!important}
+.brand-lockup h1,.ryzon-unified-name{color:#fff!important;text-shadow:0 5px 20px #0005!important}
+.brand-lockup p,.ryzon-unified-tagline{color:#dce8ff!important}
+.card,.panel,.section-card,.content-card,.setting-card,.form-card,.profile-card,.wallet-card,.service-card,.premium-card,.modal,.modal-content,.dialog,.sheet,.list-card,.info-card,.auth-panel,.social-shell{
+ background:#fff!important;color:#17243a!important;border:1px solid #e1e8f3!important;border-radius:22px!important;box-shadow:0 14px 34px #07152f35!important
+}
+.card h1,.card h2,.card h3,.panel h1,.panel h2,.panel h3,.section-card h1,.section-card h2,.section-card h3,.auth-panel h1,.auth-panel h2,.auth-panel h3{color:#17243a!important}
+.card p,.panel p,.section-card p,.auth-panel p,.auth-panel label,.auth-panel small{color:#52627a!important}
+button,.btn,.primary-button,.action-button,input[type=submit]{background:linear-gradient(135deg,#3674f5,#2454ce)!important;color:#fff!important;border:0!important;border-radius:14px!important;font-weight:700!important;box-shadow:0 6px 16px #2856d733!important}
+button.secondary,.secondary,.back-button,.cancel-button,.method-tabs button{background:#eaf0ff!important;color:#294b91!important;border:1px solid #d5dff0!important;box-shadow:none!important}
+input:not([type=checkbox]):not([type=radio]),select,textarea{background:#fff!important;color:#17243a!important;border:1px solid #cfd9e8!important;border-radius:13px!important}
+input::placeholder,textarea::placeholder{color:#8794a8!important}
+.tile,.feature-card,.update-card,.activity-row,.empty-state,.shortcut,.icon-btn{border-radius:18px!important}
+.bottom-nav{background:#fff!important;border-top:1px solid #d5dce7!important}
+.bottom-nav button{background:transparent!important;color:#65738a!important;box-shadow:none!important}
+.bottom-nav button.active{color:#2856d7!important}
+a{color:#2856d7!important}
+footer{color:#dce8ff!important}
