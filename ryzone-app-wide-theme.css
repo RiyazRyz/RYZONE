@@ -1,0 +1,105 @@
+/* RIYZONE app-wide reference theme: deep navy, white surfaces, royal blue actions */
+:root{
+ --rz-app-navy:#142343;--rz-app-navy2:#203968;--rz-app-blue:#2856d7;
+ --rz-app-blue-soft:#eaf0ff;--rz-app-white:#fff;--rz-app-ink:#172440;
+ --rz-app-muted:#687487;--rz-app-line:#d8deea;
+}
+@media (prefers-reduced-motion:no-preference){body{transition:background-color .18s ease,color .18s ease}}
+/* Preserve the exact supplied language-select and login reference layouts. */
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)){
+ background:linear-gradient(145deg,var(--rz-app-navy) 0%,var(--rz-app-navy2) 100%)!important;
+ color:#fff!important;
+}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) header,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .topbar,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .app-header{
+ background:var(--rz-app-navy)!important;color:#fff!important;
+ border-color:#30466f!important;box-shadow:0 5px 20px #07152d35!important;
+}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) header h1,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) header h2,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .brand,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .brand h1,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .brand h2{color:#fff!important}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .card,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .panel,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .section,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .account-box,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .balance,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .stat,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .item,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .intro,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .hero,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .hub-action,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .chat-area,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .chat-header,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .message,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .setting,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .setting-icon,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .profile-card,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .content-card{
+ background:#fff!important;color:var(--rz-app-ink)!important;
+ border:1px solid var(--rz-app-line)!important;box-shadow:0 8px 24px #07152d18!important;
+}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .card h1,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .card h2,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .panel h1,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .panel h2,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .intro h1,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .hero h1,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .page-title,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .section-title,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .setting-info strong{color:var(--rz-app-ink)!important}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) p,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) small,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .sub,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .subtitle,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .setting-info small,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) footer{color:var(--rz-app-muted)!important}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) button,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .btn,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .primary,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .primary-btn,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .action.primary,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .continue-btn{
+ background:var(--rz-app-blue)!important;color:#fff!important;
+ border:1px solid var(--rz-app-blue)!important;box-shadow:none!important;
+}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .secondary,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .btn-secondary,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .head-btn,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .tab,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .action:not(.primary){
+ background:var(--rz-app-blue-soft)!important;color:#244477!important;
+ border:1px solid #d8e2ff!important;
+}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .tab.active,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .bottom a.active{background:var(--rz-app-blue)!important;color:#fff!important}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) input,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) textarea,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) select{
+ background:#fff!important;color:var(--rz-app-ink)!important;
+ border:1px solid #cfd7e5!important;
+}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) input::placeholder,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) textarea::placeholder{color:#8993a3!important}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .bottom,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) nav.bottom{
+ background:#fff!important;border-top:1px solid var(--rz-app-line)!important;
+ box-shadow:0 -5px 20px #07152d12!important;
+}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .bottom a,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) nav.bottom a{color:#53627b!important}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .bottom a.active,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) nav.bottom a.active{color:var(--rz-app-blue)!important;background:transparent!important}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .status,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .empty,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .policy{color:#53627b!important}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .danger,
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .btn-danger{background:#b9384b!important;color:#fff!important;border-color:#b9384b!important}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) a{color:var(--rz-app-blue)}
+body:not(:has(.auth-panel)):not(:has(.brand-lockup)) .badge{background:#eaf0ff!important;color:#244477!important}
+@media(max-width:480px){
+ body:not(:has(.auth-panel)):not(:has(.brand-lockup)){background:linear-gradient(145deg,#142343,#203968)!important}
+ body:not(:has(.auth-panel)):not(:has(.brand-lockup)) main{padding-left:14px;padding-right:14px}
+}
