@@ -44,7 +44,7 @@
       stack.append(name, tagline);
       lockup.append(stack);
       parent.insertBefore(lockup, target);
-      if (mark.parentElement !== lockup) mark.remove();
+      if (mark && mark.parentElement !== lockup) mark.remove();
       target.remove();
     });
   }
@@ -196,7 +196,7 @@
       const referenceTheme = document.createElement("link");
       referenceTheme.id = "ryzone-reference-blue-css";
       referenceTheme.rel = "stylesheet";
-      referenceTheme.href = "./ryzone-reference-design.css?v=20261206-blue";
+      referenceTheme.href = "./ryzone-reference-design.css?v=20261207-premium1";
       document.head.appendChild(referenceTheme);
     }
     applyUserAppearance();
