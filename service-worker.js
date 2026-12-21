@@ -1,4 +1,4 @@
-const CACHE_NAME = "ryzon-cache-v6";
+const CACHE_NAME = "ryzon-cache-v7";
 
 const APP_FILES = [
   "./",
@@ -25,6 +25,8 @@ const APP_FILES = [
   "./language-system.js",
   "./ryzon-branding.js",
   "./responsive-system.css",
+  "./ryzone-reference-design.css",
+  "./otp-reference-login.css",
   "./assets/ryzon-logo.svg",
   "./assets/ryzone-app-icon.svg",
   "./assets/ryzone-wordmark.svg",
