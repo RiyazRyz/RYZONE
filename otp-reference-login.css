@@ -65,3 +65,39 @@ body{min-height:100vh!important;display:flex!important;align-items:flex-start!im
  .top{top:12px!important;right:12px!important}
 }
 
+/* FINAL LOGIN OVERRIDES — prevent legacy gold styles and keep the supplied reference */
+.top{display:none!important}
+.brand-banner{background:#f5f6fa!important}
+.brand-name{color:#17243a!important}
+.brand-tagline{color:#727b8a!important}
+#ryzonSplash{
+ background:radial-gradient(ellipse at 50% 38%,#203968 0%,#142343 58%,#0d1932 100%)!important;
+ color:#fff!important;
+}
+#ryzonSplash>img{display:none!important;filter:none!important}
+.splash-word{
+ color:#fff!important;
+ font-family:Arial,"Noto Sans",sans-serif!important;
+ letter-spacing:5px!important;
+ text-shadow:none!important;
+}
+.splash-tag{color:#d1dcf4!important;letter-spacing:1.8px!important}
+.splash-rays{
+ background:repeating-conic-gradient(from 0deg at 50% 48%,transparent 0deg 17deg,#8fb4ff0b 18deg 18.5deg,transparent 19deg 35deg)!important;
+}
+.splash-planet{
+ border-top-color:#4e82ee!important;
+ background:radial-gradient(ellipse at 50% 0%,#2856d755 0%,#20396822 26%,#142343 68%)!important;
+ box-shadow:0 -8px 28px #2856d755,0 -28px 80px #2856d730!important;
+}
+.splash-planet:before{background:linear-gradient(90deg,transparent,#a9c5ff,transparent)!important}
+.planet-lights{
+ background:repeating-linear-gradient(90deg,transparent 0 13px,#8fb4ff33 14px 15px,transparent 16px 25px)!important;
+}
+.splash-loader{color:#dce7ff!important}
+.splash-loader span{
+ border-color:#344d7b!important;
+ border-top-color:#fff!important;
+ border-right-color:#5c8cff!important;
+ box-shadow:0 0 12px #2856d755!important;
+}
