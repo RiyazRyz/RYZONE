@@ -1,8 +1,10 @@
-/* Load the shared RIYZONE reference theme on every language-enabled page. */
+/* Load shared branding on app pages. The login page has its own
+   screenshot-matched stylesheet and must not receive the global override. */
 (function loadRIYZONEBranding(){
+  if (/\/otp\.html$/i.test(window.location.pathname)) return;
   if (document.querySelector('script[src*="ryzon-branding.js"]')) return;
   const script = document.createElement("script");
-  script.src = "./ryzon-branding.js?v=20261206-blue";
+  script.src = "./ryzon-branding.js?v=20261221-blue";
   script.defer = true;
   document.head.appendChild(script);
 })();
