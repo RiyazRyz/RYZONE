@@ -40,11 +40,13 @@ public sealed class MobileControlUI : MonoBehaviour
             Vector2.zero, new Color(0.35f, 0.68f, 1f, 0.8f));
         MobileJoystickPad pad = joystick.gameObject.AddComponent<MobileJoystickPad>();
         pad.Initialize(player, joystick, knob, 75f);
+        joystick.gameObject.AddComponent<MobileControlLayoutEditor>();
 
         CreateActionButton(canvas.transform, "RUN", new Vector2(1f, 0f),
             new Vector2(-300f, 150f), new Vector2(145f, 110f), player, false);
         CreateActionButton(canvas.transform, "JUMP", new Vector2(1f, 0f),
             new Vector2(-145f, 245f), new Vector2(145f, 145f), player, true);
+        CreateLayoutButton(canvas.transform);
     }
 
     private static void CreateActionButton(Transform parent, string label, Vector2 anchor,
@@ -62,6 +64,27 @@ public sealed class MobileControlUI : MonoBehaviour
         text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
         text.fontSize = 30; text.color = Color.white;
         rect.gameObject.AddComponent<MobileActionButton>().Initialize(controller, jump);
+        rect.gameObject.AddComponent<MobileControlLayoutEditor>();
+    }
+
+    private static void CreateLayoutButton(Transform parent)
+    {
+        RectTransform rect = MakePanel(parent, "Control Layout Edit Button",
+            new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(150f, 64f),
+            new Vector2(-105f, -55f), new Color(0.08f, 0.25f, 0.48f, 0.82f));
+        GameObject textObject = new GameObject("Label");
+        textObject.transform.SetParent(rect, false);
+        RectTransform textRect = textObject.AddComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = Vector2.zero; textRect.offsetMax = Vector2.zero;
+        Text label = textObject.AddComponent<Text>();
+        label.text = "EDIT"; label.alignment = TextAnchor.MiddleCenter;
+        label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        label.fontSize = 26; label.color = Color.white;
+        Button button = rect.gameObject.AddComponent<Button>();
+        button.onClick.AddListener(() => MobileControlLayoutEditor.ToggleEditing(label));
+        Button reset = rect.gameObject.AddComponent<Button>();
+        reset.onClick.AddListener(MobileControlLayoutEditor.ResetLayout);
     }
 
     private static RectTransform MakePanel(Transform parent, string objectName,
@@ -93,7 +116,7 @@ public sealed class MobileJoystickPad : MonoBehaviour, IPointerDownHandler, IDra
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (player == null || baseRect == null) return;
+        if (MobileControlLayoutEditor.IsEditing || player == null || baseRect == null) return;
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
             baseRect, eventData.position, eventData.pressEventCamera, out Vector2 local)) return;
         Vector2 input = Vector2.ClampMagnitude(local / radius, 1f);
@@ -117,11 +140,11 @@ public sealed class MobileActionButton : MonoBehaviour, IPointerDownHandler, IPo
     { player = controller; jump = isJump; }
 
     public void OnPointerDown(PointerEventData eventData)
-    { if (!jump && player != null) player.SetRunHeld(true); }
+    { if (!MobileControlLayoutEditor.IsEditing && !jump && player != null) player.SetRunHeld(true); }
 
     public void OnPointerUp(PointerEventData eventData)
     { if (!jump && player != null) player.SetRunHeld(false); }
 
     public void OnPointerClick(PointerEventData eventData)
-    { if (jump && player != null) player.JumpPressed(); }
+    { if (!MobileControlLayoutEditor.IsEditing && jump && player != null) player.JumpPressed(); }
 }
