@@ -10,6 +10,7 @@ public sealed class CrystalHeartMysteryTrial : MonoBehaviour
     [SerializeField] private AncientGuardianSentinel guardian;
     [SerializeField] private Transform[] memoryNodes = new Transform[3];
     [SerializeField] private Renderer crystalHeart;
+    [SerializeField] private CrystalHeartExitPortal exitPortal;
     [SerializeField, Min(0.1f)] private float interactionRange = 3f;
 
     private readonly int[] sequence = { 2, 0, 1 };
@@ -18,12 +19,13 @@ public sealed class CrystalHeartMysteryTrial : MonoBehaviour
     private string status = "The Guardian's trial is not yet ready.";
 
     public void Configure(Transform playerTransform, AncientGuardianSentinel guardianSentinel,
-        Transform[] nodes, Renderer heartRenderer)
+        Transform[] nodes, Renderer heartRenderer, CrystalHeartExitPortal portal = null)
     {
         player = playerTransform;
         guardian = guardianSentinel;
         memoryNodes = nodes;
         crystalHeart = heartRenderer;
+        exitPortal = portal;
     }
 
     private void Update()
@@ -87,7 +89,8 @@ public sealed class CrystalHeartMysteryTrial : MonoBehaviour
         if (progress >= sequence.Length)
         {
             completed = true;
-            status = "Trial complete! The Crystal Heart has awakened.";
+            status = "Trial complete! The Crystal Heart has awakened. The exit is open.";
+            if (exitPortal != null) exitPortal.Unlock();
             if (crystalHeart != null)
             {
                 Material material = crystalHeart.material;
