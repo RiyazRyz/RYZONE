@@ -114,6 +114,15 @@ public static class CrystalRewardRoomBuilder
         cameraObject.transform.LookAt(new Vector3(0f, 1.4f, 6f));
         cameraObject.AddComponent<AudioListener>();
 
+        RiyzoneController movement = player.AddComponent<RiyzoneController>();
+        SetObjectReference(movement, "cameraTransform", cameraObject.transform);
+
+        RiyzoneCameraFollow follow = cameraObject.AddComponent<RiyzoneCameraFollow>();
+        follow.SetTarget(player.transform);
+
+        GameObject mobileHud = new GameObject("Mobile Controls Runtime");
+        mobileHud.AddComponent<MobileControlUI>();
+
         CreatePointLight("Chamber Ambient Blue", new Vector3(0f, 4.5f, 5f),
             new Color(0.18f, 0.34f, 0.58f), 1.6f, 13f);
         RenderSettings.ambientLight = new Color(0.16f, 0.19f, 0.27f);
