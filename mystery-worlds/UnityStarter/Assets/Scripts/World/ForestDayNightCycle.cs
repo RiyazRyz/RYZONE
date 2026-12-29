@@ -48,7 +48,7 @@ public class ForestDayNightCycle : MonoBehaviour
     private void ApplyLighting()
     {
         float sunAngle = timeOfDay * 360f - 90f;
-        float daylight = Mathf.Clamp01(Mathf.Sin(timeOfDay * Mathf.PI * 2f) * 1.35f + 0.12f);
+        float daylight = Mathf.Clamp01(Mathf.Sin((timeOfDay - 0.25f) * Mathf.PI * 2f) * 1.35f + 0.12f);
         float horizon = 1f - Mathf.Clamp01(Mathf.Abs(daylight - 0.45f) * 2.2f);
 
         Color night = new Color(0.035f, 0.055f, 0.12f);
