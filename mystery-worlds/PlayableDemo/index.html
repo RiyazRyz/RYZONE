@@ -29,7 +29,7 @@
 <body>
 <div id="scene"></div>
 <div id="load"><div><strong>🌿 MYSTERY WORLDS</strong><small id="loadtext">Building the 3D forest…</small></div></div>
-<div id="top"><div class="chip"><b>MYSTERY WORLDS</b><br>3D Forest Trial</div><div class="chip" id="progress">Memory: 0 / 3</div><div class="chip" id="wallet">✦ 0 Coins</div></div>
+<div id="top"><div class="chip"><b>MYSTERY WORLDS</b><br>3D Forest Trial</div><div class="chip" id="progress">Memory: 0 / 3</div><div class="chip" id="discoveries">Secrets: 0 / 3</div><div class="chip" id="wallet">✦ 0 Coins</div></div>
 <div id="hint">Explore the forest. Find the three memory crystals.</div>
 <div id="rewardToast" class="chip" style="position:fixed;top:112px;left:50%;transform:translateX(-50%);display:none;border-color:#f4d77a;color:#ffe9a5;font-weight:800;pointer-events:none;z-index:2"></div>
 <button id="shopOpen">✦ HERO SHOP</button>
@@ -167,10 +167,32 @@ nodePositions.forEach((p,i)=>{const pedestal=mesh(new THREE.CylinderGeometry(1.6
 const portal=new THREE.Group();scene.add(portal);portal.position.set(91,0,62);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(3.2,.32,12,48),mat(0x5b9eaa,.25,.5));ring.position.y=4;portal.add(ring);
 const portalCore=new THREE.Mesh(new THREE.CircleGeometry(2.85,40),new THREE.MeshBasicMaterial({color:0x164c61,transparent:true,opacity:.82,side:THREE.DoubleSide}));portalCore.position.y=4;portal.add(portalCore);portal.visible=false;
+// Three optional hidden places: discover by walking close and pressing INTERACT.
+const discoveries=[];
+const discoverySpecs=[
+ {name:'Mossy Watchtower',x:-62,z:-68,reward:30,color:0x9be7c2},
+ {name:'Whispering Stone',x:48,z:-74,reward:30,color:0x9bdfff},
+ {name:'Forgotten Shrine',x:67,z:12,reward:40,color:0xd8b4ff}
+];
+for(const spec of discoverySpecs){
+ const marker=new THREE.Group();marker.position.set(spec.x,0,spec.z);scene.add(marker);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.65,.35,8),mat(0x53685b));base.position.y=.18;marker.add(base);
+ const rune=new THREE.Mesh(new THREE.TorusGeometry(1.05,.075,8,32),new THREE.MeshBasicMaterial({color:spec.color,emissive:spec.color,emissiveIntensity:.8,transparent:true,opacity:.9}));rune.rotation.x=Math.PI/2;rune.position.y=.55;marker.add(rune);
+ const beacon=new THREE.Mesh(new THREE.OctahedronGeometry(.48,1),new THREE.MeshStandardMaterial({color:spec.color,emissive:spec.color,emissiveIntensity:1.5,metalness:.25,roughness:.25}));beacon.position.y=1.7;marker.add(beacon);
+ const light=new THREE.PointLight(spec.color,1.3,12);light.position.y=1.8;marker.add(light);
+ const found=storage.get('mw_secret_'+spec.name)==='found';
+ discoveries.push({...spec,marker,rune,beacon,found});
+ if(found)marker.visible=false;
+}
+const discoveriesHud=document.getElementById('discoveries');
+function refreshDiscoveries(){discoveriesHud.textContent='Secrets: '+discoveries.filter(d=>d.found).length+' / '+discoveries.length}
+refreshDiscoveries();
 let expected=0,trialDone=false,portalDone=false;const keys={};let notice='Explore the forest. Find the three memory crystals.';let noticeTime=0;
 function say(t){notice=t;hint.textContent=t;noticeTime=4.2}
 function nearest(){let best=null,dist=1e9;for(const n of nodes){if(n.done)continue;const d=player.position.distanceTo(n.gem.position);if(d<dist){best=n;dist=d}}return {node:best,dist}}
 function interact(){const n=nearest();if(n.node&&n.dist<6){if(n.node.index!==expected){say('The runes are out of order. Follow the Moon → River → Star symbols.');return}n.node.done=true;n.node.gem.material.emissiveIntensity=.15;n.node.gem.scale.setScalar(.1);expected++;progress.textContent='Memory: '+expected+' / 3';awardCoins(25,'Memory crystal found');say(['Moon memory awakened.','River memory awakened.','Star memory awakened.'][n.node.index]);if(expected===3){trialDone=true;portal.visible=true;say('The Guardian bows. The secret exit portal has awakened!')}return}
+const hidden=discoveries.filter(d=>!d.found).map(d=>({d,dist:player.position.distanceTo(d.marker.position)})).sort((a,b)=>a.dist-b.dist)[0];
+if(hidden&&hidden.dist<5.5){hidden.d.found=true;hidden.d.marker.visible=false;storage.set('mw_secret_'+hidden.d.name,'found');awardCoins(hidden.d.reward,'Secret discovered: '+hidden.d.name);refreshDiscoveries();say('Secret found: '+hidden.d.name+'! Exploration reward unlocked.');return}
 if(player.position.distanceTo(guardian.position)<7){say('The Ancient Guardian is peaceful. The memory trial is your path forward.');return}
 if(portal.visible&&player.position.distanceTo(portal.position)<8){portalDone=true;if(storage.get('mw_demo_forest_trial_reward')!=='claimed'){awardCoins(100,'Forest Trial complete');storage.set('mw_demo_forest_trial_reward','claimed')}say('Secret exit reached! Forest Trial complete. You can explore freely.');return}
 say('Nothing to interact with nearby. Find the glowing memory crystals.')}
@@ -203,12 +225,13 @@ leftBoot.position.y=.16;rightBoot.position.y=.16;
 cape.rotation.x=-.12+(isMoving?Math.abs(gait)*.09:Math.sin(t*2)*.025);
 player.position.x=THREE.MathUtils.clamp(player.position.x,-116,116);player.position.z=THREE.MathUtils.clamp(player.position.z,-116,116);
 windTrees.forEach((tree)=>{tree.rotation.z=tree.userData.baseRotation+Math.sin(t*.72+tree.userData.windPhase)*.025;tree.rotation.x=Math.cos(t*.58+tree.userData.windPhase)*.012});
+discoveries.forEach((d,i)=>{if(!d.found){d.beacon.rotation.y+=dt*.8;d.beacon.position.y=1.7+Math.sin(t*2+i)*.18;d.rune.rotation.z+=dt*.28}});
 auraRing.rotation.z+=dt*.55;auraRing.position.y=.18+Math.sin(t*2)*.05;nodes.forEach((n,i)=>{if(!n.done){n.gem.rotation.y+=dt*.75;n.gem.position.y=2+Math.sin(t*2+i)*.25;n.halo.rotation.z+=dt*.35;n.halo.scale.setScalar(1+Math.sin(t*2.4+i)*.055);n.crystalLight.intensity=1.8+Math.sin(t*3+i)*.45}});guardian.position.y=Math.sin(t*1.3)*.16;gHead.rotation.y=Math.sin(t*.8)*.18;gBody.rotation.y+=dt*.12;gRing.rotation.z+=dt*.3;guardianRunes.forEach((r,i)=>{const angle=t*.65+i*Math.PI/2;r.position.set(Math.cos(angle)*3.5,2.4+Math.sin(t*1.5+i)*.35,Math.sin(angle)*3.5);r.rotation.y+=dt});portal.rotation.y=Math.sin(t*.7)*.12;ring.rotation.z+=dt*.5;spray.forEach(p=>{p.position.y+=p.userData.v;if(p.position.y>10)p.position.y=.2});
 for(let i=0;i<pondPosition.count;i++){const x=pondBase[i*3],z=pondBase[i*3+2];pondPosition.setY(i,pondBase[i*3+1]+Math.sin(x*.34+t*1.15)*.045+Math.cos(z*.42-t*.9)*.035)}
 pondPosition.needsUpdate=true;pondGeo.computeVertexNormals();
 pondRipples.forEach(r=>{const phase=(t*.18+r.phase/6)%1;r.mesh.scale.setScalar(.55+phase*2.6);r.mesh.material.opacity=(1-phase)*.22});
 const target=new THREE.Vector3(player.position.x,player.position.y+2,player.position.z);const desired=new THREE.Vector3(player.position.x,player.position.y+7,player.position.z+12);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
-if(noticeTime>0)noticeTime-=dt;else if(portalDone){hint.textContent='Trial complete — explore the forest freely.'}else{const near=nearest();const guardianDist=player.position.distanceTo(guardian.position);const portalDist=player.position.distanceTo(portal.position);if(near.node&&near.dist<9){const rune=['Moon','River','Star'][near.node.index];hint.textContent=near.dist<6?'Press INTERACT to collect the '+rune+' memory crystal.':rune+' memory crystal nearby — move closer.'}else if(portal.visible&&portalDist<11){hint.textContent=portalDist<8?'Press INTERACT to enter the secret portal.':'Secret portal nearby — move closer.'}else if(guardianDist<10){hint.textContent='The Ancient Guardian watches over the forest.'}else if(trialDone){hint.textContent='All memories found. Follow the path to the awakened portal.'}else{hint.textContent='Explore the forest and find the Moon, River and Star crystals.'}}renderer.render(scene,camera)}
+if(noticeTime>0)noticeTime-=dt;else if(portalDone){hint.textContent='Trial complete — explore the forest freely.'}else{const near=nearest();const guardianDist=player.position.distanceTo(guardian.position);const portalDist=player.position.distanceTo(portal.position);if(near.node&&near.dist<9){const rune=['Moon','River','Star'][near.node.index];hint.textContent=near.dist<6?'Press INTERACT to collect the '+rune+' memory crystal.':rune+' memory crystal nearby — move closer.'}else if(portal.visible&&portalDist<11){hint.textContent=portalDist<8?'Press INTERACT to enter the secret portal.':'Secret portal nearby — move closer.'}else if(discoveries.some(d=>!d.found&&player.position.distanceTo(d.marker.position)<15)){const d=discoveries.filter(d=>!d.found).sort((a,b)=>player.position.distanceTo(a.marker.position)-player.position.distanceTo(b.marker.position))[0];hint.textContent=player.position.distanceTo(d.marker.position)<5.5?'Press INTERACT to discover '+d.name+'.':'A strange glow is nearby. Explore to uncover a secret.'}else if(guardianDist<10){hint.textContent='The Ancient Guardian watches over the forest.'}else if(trialDone){hint.textContent='All memories found. Follow the path to the awakened portal.'}else{hint.textContent='Explore the forest and find the Moon, River and Star crystals.'}}renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
 if(!renderer.capabilities.isWebGL2&&!renderer.capabilities.isWebGL1){throw new Error('WebGL is unavailable in this browser.')}
 say('Find the Moon, River and Star memory crystals in order.');load.classList.add('hide');animate();
