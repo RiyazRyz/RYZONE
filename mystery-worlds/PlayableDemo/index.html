@@ -16,6 +16,11 @@
 #pad{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:5px}
 .ctrl{border:1px solid #b4ead2aa;background:#0b3a30cc;color:#fff;border-radius:15px;font-size:21px;font-weight:700;touch-action:none;box-shadow:0 4px 12px #0004}#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
 #interact{position:fixed;right:18px;bottom:calc(25px + env(safe-area-inset-bottom));width:82px;height:82px;border-radius:50%;border:2px solid #d0f4df;background:#12614edb;color:#fff;font-weight:800;font-size:13px;box-shadow:0 5px 20px #0006;touch-action:none}
+#jump{position:fixed;right:112px;bottom:calc(34px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:50%;border:2px solid #d7eaff;background:#175c9ddd;color:#fff;font-size:12px;font-weight:800;touch-action:none;box-shadow:0 5px 18px #0006}
+#sprint{position:fixed;right:112px;bottom:calc(108px + env(safe-area-inset-bottom));width:62px;height:42px;border-radius:13px;border:1px solid #f4dfa0;background:#70551cdd;color:#fff;font-size:11px;font-weight:800;touch-action:none}
+#staminaWrap{position:fixed;right:18px;bottom:calc(116px + env(safe-area-inset-bottom));width:156px;color:#fff;font-size:10px;text-shadow:0 1px 3px #000}
+#staminaTrack{height:7px;margin-top:4px;background:#182b32cc;border:1px solid #ffffff77;border-radius:8px;overflow:hidden}
+#staminaFill{height:100%;width:100%;background:#f3d36c;border-radius:8px;transition:width .08s linear}
 #foot{position:fixed;bottom:8px;left:180px;right:112px;text-align:center;font-size:10px;color:#e0f5e9;text-shadow:0 2px 4px #000;pointer-events:none}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#092a24,#061712);z-index:5;text-align:center;padding:24px}#load small{display:block;color:#a8d9c2;margin-top:8px}#load.hide{display:none}
 @media(hover:hover) and (pointer:fine){#pad,#interact{opacity:.7}}
@@ -39,6 +44,8 @@
 <p class="shopDesc" id="shopMessage">Coins are local to this browser in this prototype.</p>
 </section>
 <div id="pad"><button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button></div>
+<div id="staminaWrap">STAMINA<div id="staminaTrack"><div id="staminaFill"></div></div></div>
+<button id="sprint">SPRINT</button>
 <button id="jump">JUMP</button>
 <button id="interact">INTERACT</button>
 <div id="foot">Move: WASD / arrows · Mobile: touch controls · INTERACT near crystals and portal</div>
@@ -169,20 +176,27 @@ if(portal.visible&&player.position.distanceTo(portal.position)<8){portalDone=tru
 say('Nothing to interact with nearby. Find the glowing memory crystals.')}
 function bind(id,k){const el=document.getElementById(id);const on=e=>{e.preventDefault();keys[k]=true;try{el.setPointerCapture(e.pointerId)}catch(_){}};const off=e=>{e.preventDefault();keys[k]=false};el.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,off))}
 ['up','down','left','right'].forEach(k=>bind(k,k));
-let jumpVelocity=0,onGround=true;
+let jumpVelocity=0,onGround=true,sprinting=false,stamina=100;
+const staminaFill=document.getElementById('staminaFill'),sprintButton=document.getElementById('sprint');
+function setSprint(active){sprinting=active}
+sprintButton.addEventListener('pointerdown',e=>{e.preventDefault();sprintButton.setPointerCapture?.(e.pointerId);setSprint(true)});
+['pointerup','pointercancel','lostpointercapture'].forEach(type=>sprintButton.addEventListener(type,()=>setSprint(false)));
 function jump(){if(onGround){jumpVelocity=7.2;onGround=false}}
 document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 const keyMap={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
-addEventListener('keydown',e=>{const k=keyMap[e.key];if(k){keys[k]=true;e.preventDefault()}if(e.key==='e'||e.key==='E'){e.preventDefault();interact()}if(e.key===' '){e.preventDefault();jump()}});
-addEventListener('keyup',e=>{const k=keyMap[e.key];if(k)keys[k]=false});
-addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false)});
+addEventListener('keydown',e=>{const k=keyMap[e.key];if(k){keys[k]=true;e.preventDefault()}if(e.key==='e'||e.key==='E'){e.preventDefault();interact()}if(e.key===' '){e.preventDefault();jump()}if(e.key==='Shift')setSprint(true)});
+addEventListener('keyup',e=>{const k=keyMap[e.key];if(k)keys[k]=false;if(e.key==='Shift')setSprint(false)});
+addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);setSprint(false)});
 document.getElementById('interact').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
 const clock=new THREE.Clock();const move=new THREE.Vector3();
 const pondPosition=pondGeo.attributes.position;camera.position.set(-96,8,72);
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;move.set(0,0,0);const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const cameraRight=new THREE.Vector3(-forward.z,0,forward.x);if(keys.up)move.add(forward);if(keys.down)move.sub(forward);if(keys.left)move.sub(cameraRight);if(keys.right)move.add(cameraRight);const isMoving=move.lengthSq()>0;
-if(isMoving){move.normalize();player.position.addScaledVector(move,dt*10);player.rotation.y=Math.atan2(move.x,move.z)}
+const canSprint=sprinting&&isMoving&&stamina>0;
+if(canSprint)stamina=Math.max(0,stamina-dt*28);else stamina=Math.min(100,stamina+dt*17);
+staminaFill.style.width=stamina+'%';sprintButton.style.opacity=stamina>0?'1':'.55';
+if(isMoving){move.normalize();player.position.addScaledVector(move,dt*(canSprint?16:10));player.rotation.y=Math.atan2(move.x,move.z)}
 if(!onGround||player.position.y>0){jumpVelocity-=19*dt;player.position.y+=jumpVelocity*dt;if(player.position.y<=0){player.position.y=0;jumpVelocity=0;onGround=true}}
-const gait=isMoving?Math.sin(t*11):0, bob=isMoving?Math.abs(gait)*.055:0;
+const gait=isMoving?Math.sin(t*(canSprint?15:11)):0, bob=isMoving?Math.abs(gait)*(canSprint?.075:.055):0;
 body.position.y=1.45+bob;head.position.y=2.55+bob;chest.position.y=1.65+bob;
 leftArm.rotation.x=gait*.72;rightArm.rotation.x=-gait*.72;leftLeg.rotation.x=-gait*.72;rightLeg.rotation.x=gait*.72;
 leftBoot.position.y=.16;rightBoot.position.y=.16;
