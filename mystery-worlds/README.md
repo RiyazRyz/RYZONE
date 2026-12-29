@@ -1,0 +1,43 @@
+# MYSTERY WORLDS — Game Development
+
+This game is being developed inside the existing RiyazRyz/RYZONE repository. Keep the existing RYZONE app/site files intact. Game work belongs in this `mystery-worlds/` area; do not create a separate repository.
+
+## Identity and creative direction
+- Game title: MYSTERY WORLDS
+- Hero: RIYZONE
+- Genre: original open-world mystery adventure; not a PUBG/Free Fire-style battle royale.
+- Visual target: realistic 3D environments, natural green landscapes, detailed water, forests, caves, lighting and weather; mobile quality settings.
+- All characters, creatures, maps, story, UI, sounds, music and assets must be original or properly licensed. Do not copy identifiable assets from other games.
+
+## Core gameplay
+- 1,000 challenging but fair levels with varied exploration, creature encounters, powers, boss challenges, rescue/adventure missions and occasional puzzles. Avoid making every level a puzzle.
+- World 1: Mystery Forest. Level 1: “The Lost Golden Egg”.
+- Planned regions: Living Forest, Waterfall Valley, Rock Titan Territory, Secret Crystal Cave, Ancient Temple and Golden Egg Chamber.
+- Confirmed creature name: Rock Titan.
+- Hidden powers can be found through exploration and earned through fair creature/boss challenges. Optional purchases must not be required to finish levels or create pay-to-win advantages.
+- Weather and day/night changes can affect clues, routes and creature behaviour.
+- Secret dimensions may include Mirror, Time, Invisible, Floating and Shadow dimensions.
+- Red Coin, Blue Coin and Black Hole are special adventure items for opening distinct secret routes/dimensions.
+
+## Character and companions
+- RIYZONE needs walk, run, jump, climb, swim, magic, shield and landing animations.
+- Proposed AI avatar creator: player photo to a previewable avatar, with consent, privacy safeguards and guardian approval where required. A generated picture alone is not a rigged playable 3D character.
+- Pet companions and an AI guide/clone are planned features; they may guide but must not complete challenges for the player.
+
+## Multiplayer and safety
+- Planned co-op: up to four players, with safe rejoin and progress synchronisation.
+- Use age-appropriate communication, reporting, blocking and privacy controls. No open stranger voice/video chat by default.
+- Keep combat non-graphic and skill-based.
+
+## Sponsor and purchase hall
+- A shared Purchase Home / Sponsor Hall is planned for players.
+- Three large screens: TV 1, TV 2 and TV 3, each able to play different approved sponsor ads.
+- Ads are optional; no forced viewing.
+- Sponsor dresses must show the sponsor company name clearly on the front chest and back; logo may also appear.
+- Sponsor missions can offer clearly described cosmetic rewards. No purchase should be required to complete a mission or the game.
+- Any real-money purchase flow must follow platform rules and age/guardian protections.
+
+## Development status
+- This file records the agreed design direction; it does not mean a playable game has been built.
+- First implementation milestone: inspect and establish a game-engine foundation, then create a small playable prototype with RIYZONE movement, camera follow, a simple forest test scene and mobile controls.
+- Keep changes incremental, test each milestone, and preserve all existing app functionality in this repository.
