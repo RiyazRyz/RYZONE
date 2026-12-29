@@ -12,12 +12,14 @@ public sealed class RandomMatchUI : MonoBehaviour
     public event Action SoloRequested;
     public event Action RandomMatchRequested;
     public event Action FriendsRoomRequested;
+    public event Action CancelMatchmakingRequested;
 
     [Header("Match settings")]
     [SerializeField, Range(1, 4)] private int maximumPlayers = 4;
 
     private GameObject panel;
     private Text statusText;
+    private Button cancelSearchButton;
 
     private void Start()
     {
@@ -71,7 +73,12 @@ public sealed class RandomMatchUI : MonoBehaviour
 
         statusText = MakeText(panel.transform,
             "Online matchmaking is not connected yet. This screen is a UI prototype.",
-            19, new Vector2(0.08f, 0.12f), new Vector2(0.92f, 0.25f), TextAnchor.MiddleCenter);
+            19, new Vector2(0.08f, 0.18f), new Vector2(0.92f, 0.29f), TextAnchor.MiddleCenter);
+
+        cancelSearchButton = MakeButton(panel.transform, "CANCEL SEARCH", new Vector2(0.5f, 0.105f),
+            new Vector2(0f, 0f), new Vector2(280f, 56f));
+        cancelSearchButton.onClick.AddListener(CancelMatchmaking);
+        cancelSearchButton.gameObject.SetActive(false);
 
         Button close = MakeButton(panel.transform, "CLOSE", new Vector2(0.5f, 0.045f),
             new Vector2(0f, 0f), new Vector2(190f, 58f));
@@ -87,7 +94,8 @@ public sealed class RandomMatchUI : MonoBehaviour
 
     public void RequestRandomMatch()
     {
-        SetStatus("Random Match requested. A secure online matchmaking service is still required.");
+        SetStatus("Searching for a suitable team... Waiting for the online matchmaking service.");
+        if (cancelSearchButton != null) cancelSearchButton.gameObject.SetActive(true);
         RandomMatchRequested?.Invoke();
     }
 
@@ -101,6 +109,22 @@ public sealed class RandomMatchUI : MonoBehaviour
     public void SetMatchStatus(string message)
     {
         SetStatus(message);
+    }
+
+    /// <summary>Called by the trusted matchmaking adapter when a room is ready.</summary>
+    public void SetMatchFound(int playerCount, string roomLabel)
+    {
+        int safeCount = Mathf.Clamp(playerCount, 1, maximumPlayers);
+        SetStatus("TEAM READY: " + safeCount + " / " + maximumPlayers + " players\\n" +
+            (string.IsNullOrWhiteSpace(roomLabel) ? "Adventure room found." : roomLabel));
+        if (cancelSearchButton != null) cancelSearchButton.gameObject.SetActive(false);
+    }
+
+    public void CancelMatchmaking()
+    {
+        if (cancelSearchButton != null) cancelSearchButton.gameObject.SetActive(false);
+        SetStatus("Match search cancelled.");
+        CancelMatchmakingRequested?.Invoke();
     }
 
     public void SetMaximumPlayers(int count)
