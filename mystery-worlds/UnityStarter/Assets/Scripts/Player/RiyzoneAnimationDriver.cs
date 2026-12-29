@@ -16,11 +16,15 @@ public sealed class RiyzoneAnimationDriver : MonoBehaviour
     [SerializeField] private string groundedParameter = "Grounded";
     [SerializeField] private string verticalSpeedParameter = "VerticalSpeed";
     [SerializeField] private string jumpTrigger = "Jump";
+    [SerializeField] private string climbingParameter = "Climbing";
+    [SerializeField] private string swimmingParameter = "Swimming";
 
     private int speedHash;
     private int groundedHash;
     private int verticalSpeedHash;
     private int jumpHash;
+    private int climbingHash;
+    private int swimmingHash;
     private bool wasGrounded;
 
     private void Awake()
@@ -32,6 +36,8 @@ public sealed class RiyzoneAnimationDriver : MonoBehaviour
         groundedHash = Animator.StringToHash(groundedParameter);
         verticalSpeedHash = Animator.StringToHash(verticalSpeedParameter);
         jumpHash = Animator.StringToHash(jumpTrigger);
+        climbingHash = Animator.StringToHash(climbingParameter);
+        swimmingHash = Animator.StringToHash(swimmingParameter);
 
         wasGrounded = characterController != null && characterController.isGrounded;
         if (animator == null)
@@ -55,5 +61,13 @@ public sealed class RiyzoneAnimationDriver : MonoBehaviour
             animator.SetTrigger(jumpHash);
 
         wasGrounded = grounded;
+    }
+
+    /// <summary>Optional traversal states; add matching bools to the Animator Controller.</summary>
+    public void SetTraversalState(bool climbing, bool swimming)
+    {
+        if (animator == null) return;
+        animator.SetBool(climbingHash, climbing);
+        animator.SetBool(swimmingHash, swimming);
     }
 }
