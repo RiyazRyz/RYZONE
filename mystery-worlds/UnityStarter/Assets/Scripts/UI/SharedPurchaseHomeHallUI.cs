@@ -84,8 +84,8 @@ public sealed class SharedPurchaseHomeHallUI : MonoBehaviour
             float y = i < 4 ? 0.54f : 0.43f;
             Button store = MakeButton(hallPanel.transform, categories[i],
                 new Vector2(0.08f + x * 0.88f, y), Vector2.zero, new Vector2(205f, 58f));
-            store.onClick.AddListener(() => ShowInfo(categories[index] +
-                "\nStore preview only. Connect approved inventory and age-appropriate purchase services before release."));
+            store.onClick.AddListener(() => {\n                PurchaseCategorySelected?.Invoke(categories[index]);\n                ShowInfo(categories[index] +
+                "\nStore preview only. Connect approved inventory and age-appropriate purchase services before release.");\n            });
         }
 
         MakeText(hallPanel.transform, "SPONSOR & SAFETY SCREENS", 20,
