@@ -37,9 +37,29 @@ const sun=new THREE.DirectionalLight(0xffe5b5,2.4);sun.position.set(-55,90,45);s
 const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const groundMat=mat(0x477d50),pathMat=mat(0x9a8b62),barkMat=mat(0x59402d),leafMats=[mat(0x276344),mat(0x34774c),mat(0x3e8552)],rockMat=mat(0x65766b),waterMat=new THREE.MeshPhysicalMaterial({color:0x45a9b6,roughness:.19,metalness:.12,transparent:true,opacity:.88});
 function mesh(geo,material,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-mesh(new THREE.PlaneGeometry(260,260),groundMat,0,-.7,0,1,1,1).rotation.x=-Math.PI/2;
-// gentle forest floor undulations
-for(let i=0;i<24;i++){const h=2+((i*7)%5);mesh(new THREE.SphereGeometry(1,10,8),groundMat,((i*37)%190)-95,-.1,((i*53)%190)-95,8,h,7)}
+// Procedural natural ground texture and gently rolling terrain (generated locally).
+function noiseTexture(base, speckle, count=18000){
+ const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
+ const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,256,256);
+ for(let i=0;i<count;i++){ctx.globalAlpha=.05+Math.random()*.18;ctx.fillStyle=speckle;const s=.5+Math.random()*2.2;ctx.fillRect(Math.random()*256,Math.random()*256,s,s)}
+ ctx.globalAlpha=1;const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(12,12);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+}
+groundMat.map=noiseTexture('#527d48','#c0bd83',22000);groundMat.color.set(0xffffff);
+barkMat.map=noiseTexture('#59402d','#c6a17a',9000);barkMat.color.set(0xffffff);
+const terrainGeo=new THREE.PlaneGeometry(260,260,100,100);
+const pos=terrainGeo.attributes.position;
+function terrainHeight(x,z){return -.72+Math.sin(x*.055)*.34+Math.cos(z*.047)*.28+Math.sin((x+z)*.032)*.18}
+for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getY(i);pos.setZ(i,terrainHeight(x,z)+.72)}
+terrainGeo.computeVertexNormals();
+const terrain=new THREE.Mesh(terrainGeo,groundMat);terrain.rotation.x=-Math.PI/2;terrain.position.y=-.72;terrain.receiveShadow=true;scene.add(terrain);
+// Small instanced grass clumps add scale without hundreds of draw calls.
+const grassGeo=new THREE.ConeGeometry(.12,.72,4);grassGeo.translate(0,.36,0);
+const grassMat=mat(0x5c9954,.95);const grass=new THREE.InstancedMesh(grassGeo,grassMat,420);const grassDummy=new THREE.Object3D();
+let grassCount=0;
+for(let i=0;i<420;i++){const x=((i*73)%238)-119,z=((i*97)%238)-119;
+ if(Math.hypot(x+5,z-8)<15||Math.hypot(x-65,z+60)<24||Math.abs(x)<0.01)continue;
+ grassDummy.position.set(x,terrainHeight(x,z),z);grassDummy.rotation.y=(i*1.7)%6.28;const s=.65+((i*11)%60)/100;grassDummy.scale.set(s,s,s);grassDummy.updateMatrix();grass.setMatrixAt(grassCount++,grassDummy.matrix)}
+grass.count=grassCount;scene.add(grass);
 // winding stone-and-earth trail
 const trailPts=[new THREE.Vector3(-92,.02,62),new THREE.Vector3(-55,.02,42),new THREE.Vector3(-20,.02,54),new THREE.Vector3(12,.02,25),new THREE.Vector3(45,.02,5),new THREE.Vector3(80,.02,-22)];
 const trailCurve=new THREE.CatmullRomCurve3(trailPts);const trail=mesh(new THREE.TubeGeometry(trailCurve,100,4.5,8,false),pathMat,0,0,0);trail.position.y=-.28;trail.castShadow=false;
