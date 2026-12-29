@@ -176,7 +176,24 @@ const portal=new THREE.Group();scene.add(portal);portal.position.set(91,0,62);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(3.2,.32,12,48),mat(0x5b9eaa,.25,.5));ring.position.y=4;portal.add(ring);
 const portalCore=new THREE.Mesh(new THREE.CircleGeometry(2.85,40),new THREE.MeshBasicMaterial({color:0x164c61,transparent:true,opacity:.82,side:THREE.DoubleSide}));portalCore.position.y=4;portal.add(portalCore);portal.visible=false;
 // Three optional hidden places: discover by walking close and pressing INTERACT.
-const discoveries=[];
+// Hidden Moonroot Cave: a stone arch and three rune pillars guard its entrance.
+const cavePuzzle={opened:storage.get('mw_moonroot_cave')==='opened',step:0,order:[1,2,0],names:['Moon','Leaf','Star'],pillars:[],x:82,z:-42};
+const caveRock=mat(0x52635e,.98),caveDark=mat(0x101d26,.95);
+mesh(new THREE.BoxGeometry(2.2,7,2.5),caveRock,75,3.5,-42);
+mesh(new THREE.BoxGeometry(2.2,7,2.5),caveRock,89,3.5,-42);
+mesh(new THREE.BoxGeometry(16,2.3,2.8),caveRock,82,7.2,-42);
+const caveMouth=new THREE.Mesh(new THREE.CircleGeometry(5.1,24),new THREE.MeshBasicMaterial({color:0x07131b,side:THREE.DoubleSide}));caveMouth.position.set(82,3.1,-40.55);scene.add(caveMouth);
+const caveGlow=new THREE.PointLight(0x58c9ef,cavePuzzle.opened?2.4:.25,24);caveGlow.position.set(82,3,-35);scene.add(caveGlow);
+const caveRunes=[0x77c9ff,0x9de7b1,0xd5b0ff];
+[0,1,2].forEach(i=>{const x=73+i*9,z=-32;const pillar=new THREE.Group();pillar.position.set(x,0,z);scene.add(pillar);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.35,.55,7),caveRock);base.position.y=.28;pillar.add(base);
+ const shaft=new THREE.Mesh(new THREE.BoxGeometry(1.25,2.8,1.15),caveRock);shaft.position.y=1.85;pillar.add(shaft);
+ const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.52,1),new THREE.MeshStandardMaterial({color:caveRunes[i],emissive:caveRunes[i],emissiveIntensity:cavePuzzle.opened?1.8:.65}));rune.position.y=3.45;pillar.add(rune);
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(.83,.055,7,24),new THREE.MeshBasicMaterial({color:caveRunes[i],transparent:true,opacity:.7}));halo.position.y=3.45;pillar.add(halo);
+ cavePuzzle.pillars.push({group:pillar,rune,halo,index:i,lit:cavePuzzle.opened});
+});
+const caveDiscoverySaved=cavePuzzle.opened;
+
 const discoverySpecs=[
  {name:'Mossy Watchtower',x:-62,z:-68,reward:30,color:0x9be7c2},
  {name:'Whispering Stone',x:48,z:-74,reward:30,color:0x9bdfff},
@@ -199,7 +216,7 @@ let expected=0,trialDone=false,portalDone=false;
 function refreshJournal(){
  if(!missionList)return;
  const crystals=nodes.filter(n=>n.done).length,secrets=discoveries.filter(d=>d.found).length;
- const tasks=[["Awaken the memory crystals",crystals+"/3",crystals===3?"Complete":"Find Moon → River → Star"],["Discover hidden places",secrets+"/3",secrets===3?"Complete":"Search for the Watchtower, Whispering Stone and Shrine"],["Meet the forest deer",deerFieldNote?"Complete":"Nearby","Approach gently and press INTERACT"],["Reach the awakened portal",portalDone?"Complete":trialDone?"Ready":"Locked",portalDone?"Forest Trial finished":trialDone?"Follow the trail to the portal":"Collect all three memory crystals first"]];
+ const tasks=[["Awaken the memory crystals",crystals+"/3",crystals===3?"Complete":"Find Moon → River → Star"],["Discover hidden places",secrets+"/3",secrets===3?"Complete":"Search for the Watchtower, Whispering Stone and Shrine"],["Meet the forest deer",deerFieldNote?"Complete":"Nearby","Approach gently and press INTERACT"],["Unlock Moonroot Cave",cavePuzzle.opened?"Complete":cavePuzzle.step+"/3","Solve the runes: Leaf → Star → Moon"],["Reach the awakened portal",portalDone?"Complete":trialDone?"Ready":"Locked",portalDone?"Forest Trial finished":trialDone?"Follow the trail to the portal":"Collect all three memory crystals first"]];
  missionList.innerHTML=tasks.map(([name,count,detail])=>'<div class="mission"><b>'+(count==="Complete"?"✓":"◇")+' '+name+'</b><small>'+count+' · '+detail+'</small></div>').join("");
 }
 refreshJournal();const keys={};let notice='Explore the forest. Find the three memory crystals.';let noticeTime=0;
@@ -208,6 +225,7 @@ function nearest(){let best=null,dist=1e9;for(const n of nodes){if(n.done)contin
 function interact(){const n=nearest();if(n.node&&n.dist<6){if(n.node.index!==expected){say('The runes are out of order. Follow the Moon → River → Star symbols.');return}n.node.done=true;n.node.gem.material.emissiveIntensity=.15;n.node.gem.scale.setScalar(.1);expected++;progress.textContent='Memory: '+expected+' / 3';refreshJournal();awardCoins(25,'Memory crystal found');say(['Moon memory awakened.','River memory awakened.','Star memory awakened.'][n.node.index]);if(expected===3){trialDone=true;portal.visible=true;say('The Guardian bows. The secret exit portal has awakened!')}return}
 const hidden=discoveries.filter(d=>!d.found).map(d=>({d,dist:player.position.distanceTo(d.marker.position)})).sort((a,b)=>a.dist-b.dist)[0];
 if(hidden&&hidden.dist<5.5){hidden.d.found=true;hidden.d.marker.visible=false;storage.set('mw_secret_'+hidden.d.name,'found');awardCoins(hidden.d.reward,'Secret discovered: '+hidden.d.name);refreshDiscoveries();refreshJournal();say('Secret found: '+hidden.d.name+'! Exploration reward unlocked.');return}
+if(!cavePuzzle.opened){const nearPillar=cavePuzzle.pillars.map(p=>({p,dist:player.position.distanceTo(p.group.position)})).sort((a,b)=>a.dist-b.dist)[0];if(nearPillar&&nearPillar.dist<5.5){const expectedRune=cavePuzzle.order[cavePuzzle.step];if(nearPillar.p.index!==expectedRune){cavePuzzle.step=0;cavePuzzle.pillars.forEach(p=>{p.lit=false;p.rune.material.emissiveIntensity=.65});say('The cave runes reset. Follow the clue: Leaf → Star → Moon.');refreshJournal();return}nearPillar.p.lit=true;nearPillar.p.rune.material.emissiveIntensity=2.4;cavePuzzle.step++;say(cavePuzzle.step===3?'All runes aligned. Moonroot Cave is opening!':'Rune aligned: '+cavePuzzle.names[nearPillar.p.index]);if(cavePuzzle.step===3){cavePuzzle.opened=true;storage.set('mw_moonroot_cave','opened');caveGlow.intensity=2.4;caveMouth.material.color.setHex(0x16445a);awardCoins(50,'Moonroot Cave unlocked');refreshJournal()}else refreshJournal();return}}
 if(!deerFieldNote&&player.position.distanceTo(forestDeer.position)<5.2){storage.set('mw_deer_field_note','found');deerFieldNote=true;say('Forest field note: A gentle deer visits this trail at dawn. Wildlife discovered!');refreshJournal();return}
 if(player.position.distanceTo(guardian.position)<7){say('The Ancient Guardian is peaceful. The memory trial is your path forward.');return}
 if(portal.visible&&player.position.distanceTo(portal.position)<8){portalDone=true;refreshJournal();if(storage.get('mw_demo_forest_trial_reward')!=='claimed'){awardCoins(100,'Forest Trial complete');storage.set('mw_demo_forest_trial_reward','claimed')}say('Secret exit reached! Forest Trial complete. You can explore freely.');return}
@@ -301,6 +319,7 @@ scene.fog.density=.0075+night*.003;
 scene.background.setRGB(.012+daylight*.54,.025+daylight*.62,.055+daylight*.58);
 skyDome.material.color.copy(scene.background);
 clouds.forEach((cloud,i)=>{cloud.position.x+=dt*(.75+i*.035);if(cloud.position.x>135)cloud.position.x=-135;cloud.position.z+=Math.sin(t*.12+i)*dt*.08});
+cavePuzzle.pillars.forEach((p,i)=>{p.halo.rotation.z=t*.25+i*.4;p.rune.rotation.y=t*.5});if(!cavePuzzle.opened)caveGlow.intensity=.18+Math.sin(t*2)*.08;
 const deerPhase=t*.42;forestDeer.position.set(-24+Math.sin(deerPhase)*5,0,24+Math.cos(deerPhase*.7)*3);forestDeer.rotation.y=Math.atan2(Math.cos(deerPhase)*5,-Math.sin(deerPhase*.7)*2.1);deerLegs.forEach((leg,i)=>{leg.rotation.x=Math.sin(t*3.2+(i%2)*Math.PI)*.12});
 forestBirds.forEach((b,i)=>{const phase=t*.22+b.phase;b.bird.position.set(b.centerX+Math.cos(phase)*b.radius,17+Math.sin(t*1.1+b.phase)*1.3+(i%2)*2,b.centerZ+Math.sin(phase)*b.radius);b.bird.rotation.y=-phase+Math.PI/2;b.wingL.rotation.z=Math.sin(t*8+b.phase)*.48;b.wingR.rotation.z=-Math.sin(t*8+b.phase)*.48});
 butterflies.forEach((b,i)=>{const phase=t*1.35+b.phase;b.flyer.position.set(b.origin.x+Math.sin(phase*.7)*3,b.origin.y+Math.sin(phase*2)*.65,b.origin.z+Math.cos(phase*.65)*2.5);b.flyer.rotation.y=Math.sin(phase*.7)*.65;b.leftWing.rotation.y=-.25-Math.abs(Math.sin(phase*9))*.85;b.rightWing.rotation.y=.25+Math.abs(Math.sin(phase*9))*.85});
