@@ -71,6 +71,8 @@ public static class MysteryForestSceneBuilder
         cameraObject.transform.position = new Vector3(0f, 4.2f, -10f);
         cameraObject.transform.LookAt(player.transform.position + Vector3.up * 1.2f);
         cameraObject.AddComponent<AudioListener>();
+        RiyzoneCameraFollow follow = cameraObject.AddComponent<RiyzoneCameraFollow>();
+        follow.SetTarget(player.transform);
 
         GameObject sun = new GameObject("Forest Sun");
         Light light = sun.AddComponent<Light>();
