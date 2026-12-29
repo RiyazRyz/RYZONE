@@ -108,7 +108,9 @@ public static class SecretCrystalCaveInteriorBuilder
         cameraObject.AddComponent<AudioListener>();
         RiyzoneCameraFollow follow = cameraObject.AddComponent<RiyzoneCameraFollow>();
         follow.SetTarget(player.transform);
-        movement.SetCameraTransform(cameraObject.transform);
+        SerializedObject movementSerialized = new SerializedObject(movement);
+        movementSerialized.FindProperty("cameraTransform").objectReferenceValue = cameraObject.transform;
+        movementSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         GameObject puzzleObject = new GameObject("Four Rune Pillars Puzzle");
         FourRunePillarsPuzzle puzzle = puzzleObject.AddComponent<FourRunePillarsPuzzle>();
