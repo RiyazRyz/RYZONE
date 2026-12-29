@@ -99,6 +99,8 @@ public static class MysteryForestSceneBuilder
         nightSky.AddComponent<ForestNightSkyEffect>();
         GameObject soundscape = new GameObject("Forest Soundscape");
         soundscape.AddComponent<ForestSoundscape>();
+        GameObject wildlife = new GameObject("Forest Wildlife");
+        wildlife.AddComponent<ForestWildlifeSpawner>();
 
         RenderSettings.ambientLight = new Color(0.48f, 0.52f, 0.46f);
         RenderSettings.fog = true;
