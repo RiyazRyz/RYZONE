@@ -121,6 +121,24 @@ grass.count=grassCount;scene.add(grass);
 const trailCoords=[[-92,62],[-55,42],[-20,54],[12,25],[45,5],[80,-22]];
 const trailPts=trailCoords.map(([x,z])=>new THREE.Vector3(x,terrainHeight(x,z)+.035,z));
 const trailCurve=new THREE.CatmullRomCurve3(trailPts);const trail=mesh(new THREE.TubeGeometry(trailCurve,140,4.5,8,false),pathMat,0,0,0);trail.castShadow=false;
+// Wildflowers, tall meadow grass and trail stones make the one-person path feel alive.
+const flowerStemGeo=new THREE.CylinderGeometry(.025,.035,.42,5);flowerStemGeo.translate(0,.21,0);
+const flowerHeadGeo=new THREE.IcosahedronGeometry(.105,0);
+const flowerStemMat=mat(0x4f8a48,.95),flowerMats=[mat(0xffdf83,.72),mat(0xf5a8c8,.72),mat(0xe5eaff,.72),mat(0xc6a4f5,.72)];
+const flowerStems=new THREE.InstancedMesh(flowerStemGeo,flowerStemMat,96),flowerHeads=flowerMats.map(m=>new THREE.InstancedMesh(flowerHeadGeo,m,24));
+const meadowDummy=new THREE.Object3D();let flowerCount=0,flowerCounts=[0,0,0,0];
+for(let i=0;i<96;i++){
+ const u=.035+(i/95)*.93,p=trailCurve.getPointAt(u),tan=trailCurve.getTangentAt(u);
+ const side=i%2?1:-1,offset=5.4+((i*17)%31)/10;
+ const x=p.x-tan.z*offset*side,z=p.z+tan.x*offset*side,y=terrainHeight(x,z);
+ meadowDummy.position.set(x,y,z);meadowDummy.rotation.set(0,(i*2.17)%6.28,((i%5)-2)*.08);const s=.72+((i*13)%50)/100;meadowDummy.scale.set(s,s,s);meadowDummy.updateMatrix();flowerStems.setMatrixAt(flowerCount++,meadowDummy.matrix);
+ const colorIndex=i%4;meadowDummy.position.y=y+.36*s;meadowDummy.scale.setScalar(s);meadowDummy.updateMatrix();flowerHeads[colorIndex].setMatrixAt(flowerCounts[colorIndex]++,meadowDummy.matrix);
+}
+flowerStems.count=flowerCount;scene.add(flowerStems);flowerHeads.forEach((m,i)=>{m.count=flowerCounts[i];scene.add(m)});
+// Smooth rounded stones sit at the path edges, leaving the riding line clear.
+const trailStoneGeo=new THREE.DodecahedronGeometry(.42,0),trailStoneMat=mat(0x777f79,.98),trailStones=new THREE.InstancedMesh(trailStoneGeo,trailStoneMat,54);let stoneCount=0;
+for(let i=0;i<54;i++){const u=.04+(i/53)*.92,p=trailCurve.getPointAt(u),tan=trailCurve.getTangentAt(u),side=i%2?1:-1,offset=5.1+((i*7)%18)/10;const x=p.x-tan.z*offset*side,z=p.z+tan.x*offset*side;meadowDummy.position.set(x,terrainHeight(x,z)+.12,z);meadowDummy.rotation.set(i*.17,(i*1.91)%6.28,i*.11);const s=.55+((i*19)%75)/100;meadowDummy.scale.set(s,.55*s,.8*s);meadowDummy.updateMatrix();trailStones.setMatrixAt(stoneCount++,meadowDummy.matrix)}
+trailStones.count=stoneCount;scene.add(trailStones);
 // pond + waterfall landmark
 mesh(new THREE.CylinderGeometry(19,20,.6,48),waterMat,65,-.2,-60,1,1,.72);
 // Gently animated pond surface: low-amplitude vertex waves and soft concentric ripples.
