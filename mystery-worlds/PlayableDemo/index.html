@@ -101,7 +101,10 @@ function terrainHeight(x,z){
  const bump=(cx,cz,rx,rz,h)=>h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2));
  const hillA=bump(-70,50,13,10,2.0),hillB=bump(-37,46,12,11,2.7),hillC=bump(-3,34,15,12,2.2);
  const dipA=bump(-54,43,8,7,-1.35),dipB=bump(-20,53,9,8,-1.5),dipC=bump(24,18,10,9,-1.15);
- return rolling+hillA+hillB+hillC+dipA+dipB+dipC;
+ // More rolling rises and shallow hollows follow the narrow bicycle trail.
+ const trailRiseA=bump(-82,57,9,7,1.35),trailRiseB=bump(-43,47,8,7,1.55),trailRiseC=bump(-8,38,10,8,1.25),trailRiseD=bump(28,14,9,8,1.1);
+ const trailDipA=bump(-68,46,7,6,-.72),trailDipB=bump(-31,51,7,6,-.82),trailDipC=bump(8,28,8,6,-.68),trailDipD=bump(62,-8,9,7,-.62);
+ return rolling+hillA+hillB+hillC+dipA+dipB+dipC+trailRiseA+trailRiseB+trailRiseC+trailRiseD+trailDipA+trailDipB+trailDipC+trailDipD;
 }
 for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getY(i);pos.setZ(i,terrainHeight(x,z)+.72)}
 terrainGeo.computeVertexNormals();
@@ -505,7 +508,7 @@ const canSprint=sprinting&&isMoving&&stamina>0;
 if(canSprint)stamina=Math.max(0,stamina-dt*28);else stamina=Math.min(100,stamina+dt*17);
 staminaFill.style.width=stamina+'%';sprintButton.style.opacity=stamina>0?'1':'.55';
 if(isMoving){move.normalize();player.position.addScaledVector(move,dt*(isCycling?(canSprint?23:18):(canSprint?16:10)));player.rotation.y=Math.atan2(move.x,move.z);player.position.x=THREE.MathUtils.clamp(player.position.x,-124,124);player.position.z=THREE.MathUtils.clamp(player.position.z,-124,124)}
-if(isCycling){bicycle.position.set(player.position.x,0,player.position.z);bicycle.rotation.y=player.rotation.y;bikeWheels.forEach(w=>{w.rotation.x-=isMoving?dt*(canSprint?24:19):0});pedal.rotation.x+=isMoving?dt*(canSprint?14:10):0;leftLeg.rotation.x=Math.sin(t*12)*.55;rightLeg.rotation.x=-Math.sin(t*12)*.55;leftArm.rotation.x=-.18;rightArm.rotation.x=-.18;cape.rotation.x=-.28}else{bicycle.position.set(isCycling?player.position.x:bicycle.position.x,0,isCycling?player.position.z:bicycle.position.z)}
+if(isCycling){const bikeGround=terrainHeight(player.position.x,player.position.z);const fx=Math.sin(player.rotation.y),fz=Math.cos(player.rotation.y);const frontGround=terrainHeight(player.position.x+fx*.92,player.position.z+fz*.92),rearGround=terrainHeight(player.position.x-fx*.92,player.position.z-fz*.92);bicycle.position.set(player.position.x,bikeGround+(isMoving?Math.sin(t*12)*.025:0),player.position.z);bicycle.rotation.set(-Math.atan2(frontGround-rearGround,1.84),player.rotation.y,0);bikeWheels.forEach(w=>{w.rotation.x-=isMoving?dt*(canSprint?24:19):0});pedal.rotation.x+=isMoving?dt*(canSprint?14:10):0;leftLeg.rotation.x=Math.sin(t*12)*.55;rightLeg.rotation.x=-Math.sin(t*12)*.55;leftArm.rotation.x=-.18;rightArm.rotation.x=-.18;cape.rotation.x=-.28}else{bicycle.position.set(isCycling?player.position.x:bicycle.position.x,0,isCycling?player.position.z:bicycle.position.z)}
 const walkPhase=t*(canSprint?13:9);const grounded=onGround&&player.position.y<.04;const stride=isMoving&&grounded?Math.sin(walkPhase):0;leftArm.rotation.x=stride*.62;rightArm.rotation.x=-stride*.62;leftLeg.rotation.x=-stride*.72;rightLeg.rotation.x=stride*.72;cape.rotation.x=-.12+(isMoving?Math.sin(walkPhase*.5)*.09:Math.sin(t*1.6)*.025);cape.rotation.z=isMoving?Math.sin(walkPhase*.5)*.045:Math.sin(t*1.2)*.018;body.rotation.z=isMoving?Math.sin(walkPhase)*.025:0;head.rotation.y=isMoving?Math.sin(t*2)*.035:0;if(isMoving&&grounded&&t-lastFootstep>(canSprint?.27:.42)){playFootstep();lastFootstep=t}
 const groundY=terrainHeight(player.position.x,player.position.z);if(!onGround||player.position.y>groundY+.015){jumpVelocity-=19*dt;player.position.y+=jumpVelocity*dt;if(player.position.y<=groundY){player.position.y=groundY;jumpVelocity=0;onGround=true}}else{player.position.y=groundY}
 // A full in-game day lasts about six real minutes; the sun and sky blend smoothly.
