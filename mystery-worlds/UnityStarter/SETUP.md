@@ -66,3 +66,10 @@ The team lobby supports **1–4 players** (solo through four-player co-op). It d
 - Sponsor TV messages rotate automatically in the background without requiring clicks or interrupting practice. These are visual placeholders only, not real ad playback or revenue integration.
 - Connect `TeamSizeSelected`, `DemoPowerSelected` and `AdventureStartRequested` to the future game flow. The current UI does not create online rooms, synchronise players, or validate team readiness over a server.
 - This Pre-Game Practice Hall is separate from the Shared Purchase Home Hall. Not compiled or tested in Unity.
+
+
+## Practice hall player appearance showcase
+- `Assets/Scripts/UI/PracticeHallPlayerShowcaseUI.cs`: adds a TEAM LOOKS panel for up to four players, showing each player's display name, selected avatar, outfit and pet.
+- The room/profile adapter can update slots with `SetPlayerAppearance` or `SetTeamAppearances`, and clear a departing teammate with `ClearPlayer`.
+- Attach this component to an active scene object alongside `PreGamePracticeHallUI`. The values currently shown are local preview defaults; connect them to verified profile and inventory data.
+- This is a UI showcase only. Actual 3D avatar, outfit and pet models, animation, and online synchronisation are separate integration work. Not compiled or tested in Unity.
