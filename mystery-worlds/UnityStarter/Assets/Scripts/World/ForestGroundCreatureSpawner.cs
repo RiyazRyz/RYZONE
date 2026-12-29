@@ -103,8 +103,10 @@ public sealed class ForestGroundCreatureAI : MonoBehaviour
     private float nextWander;
     private float bobPhase;
     private bool feeding;
+    private bool friendly;
 
     public void SetFeeding(bool value) { feeding = value; }
+    public void SetFriendly(bool value) { friendly = value; }
 
     public void Configure(Transform root, Transform playerTarget, float roamRadius,
         float reactionDistance, float moveSpeed)
@@ -127,7 +129,7 @@ public sealed class ForestGroundCreatureAI : MonoBehaviour
             if (found != null) player = found.transform;
         }
 
-        bool playerNearby = player != null &&
+        bool playerNearby = !friendly && player != null &&
             Vector3.Distance(transform.position, player.position) < alertDistance;
 
         if (playerNearby)
@@ -230,6 +232,8 @@ public sealed class ForestCreatureFeedingInteraction : MonoBehaviour
     private float nextFeedTime;
     private float feedingUntil;
     private float reactionPhase;
+    private int trustPoints;
+    private const int TrustNeeded = 3;
     private string message = "";
 
     public void Configure(bool isSquirrel)
@@ -289,10 +293,15 @@ public sealed class ForestCreatureFeedingInteraction : MonoBehaviour
         float width = Mathf.Min(260f, Screen.width * 0.62f);
         Rect button = new Rect((Screen.width - width) * 0.5f,
             Screen.height - Mathf.Max(92f, Screen.height * 0.15f), width, 54f);
-        string label = Time.time < nextFeedTime ? "Give the creature a moment" :
-            "Offer a forest snack";
-        if (GUI.Button(button, label, style) && Time.time >= nextFeedTime)
+        string label = trustPoints >= TrustNeeded ? "Trusted forest friend" :
+            (Time.time < nextFeedTime ? "Give the creature a moment" : "Offer a forest snack");
+        if (trustPoints < TrustNeeded && GUI.Button(button, label, style) && Time.time >= nextFeedTime)
             BeginFeeding();
+        if (player != null && Vector3.Distance(player.position, transform.position) <= 2.6f)
+        {
+            string status = trustPoints >= TrustNeeded ? "Forest friend  ★★★" : "Trust " + trustPoints + "/" + TrustNeeded;
+            GUI.Label(new Rect(12f, Screen.height - 184f, Screen.width - 24f, 32f), status, GUI.skin.box);
+        }
         if (!string.IsNullOrEmpty(message) && Time.time < feedingUntil)
         {
             Rect note = new Rect(12f, Screen.height - 145f, Screen.width - 24f, 36f);
@@ -304,9 +313,15 @@ public sealed class ForestCreatureFeedingInteraction : MonoBehaviour
     {
         feedingUntil = Time.time + 2.4f;
         nextFeedTime = Time.time + 9f;
-        message = squirrel ? "The squirrel happily accepts the snack!" :
-            "The rabbit happily accepts the snack!";
-        if (creatureAI != null) creatureAI.SetFeeding(true);
+        trustPoints = Mathf.Min(TrustNeeded, trustPoints + 1);
+        message = trustPoints >= TrustNeeded
+            ? (squirrel ? "A new squirrel friend trusts you!" : "A new rabbit friend trusts you!")
+            : (squirrel ? "The squirrel is getting used to you!" : "The rabbit is getting used to you!");
+        if (creatureAI != null)
+        {
+            creatureAI.SetFeeding(true);
+            creatureAI.SetFriendly(trustPoints >= TrustNeeded);
+        }
         if (creatureAnimation != null) creatureAnimation.enabled = false;
     }
 }
