@@ -7,6 +7,7 @@ This is the first code milestone for MYSTERY WORLDS, kept inside the existing RY
 - `Assets/Scripts/Camera/RiyzoneCameraFollow.cs`: smooth follow camera.
 - `Assets/Editor/MysteryForestSceneBuilder.cs`: creates a placeholder forest test scene from the Unity Editor.
 - `Assets/Scripts/UI/MobileControlUI.cs`: creates a touch joystick, Run button and Jump button at runtime.
+- `Assets/Scripts/Player/RiyzoneAnimationDriver.cs`: sends movement speed, grounded state, vertical speed and jump events to an Animator.
 
 ## Create and test locally
 1. Install a supported Unity Editor version through Unity Hub on a computer.
@@ -16,10 +17,11 @@ This is the first code milestone for MYSTERY WORLDS, kept inside the existing RY
 5. Open `Assets/Scenes/MysteryForest_Test.unity` and press Play.
 6. Add the `MobileControlUI` component to the RIYZONE placeholder player. It creates the touch HUD at runtime. In the Editor, set **Show In Editor** to test the touch UI with a mouse.
 7. For desktop movement, use WASD/arrow keys, Shift to run, and Space to jump. On a touch device, use the joystick, RUN and JUMP buttons.
+8. When an original RIYZONE rig and animation clips are ready, add an Animator to the character (or its child), create an Animator Controller with float `Speed`, bool `Grounded`, float `VerticalSpeed`, and trigger `Jump`, then add `RiyzoneAnimationDriver` to the player. Connect your own Idle/Walk/Run/Jump/Fall clips in the Animator Controller.
 
 ## Current limitations
 - Forest geometry, water, trees and the player capsule are placeholders, not finished art.
-- No final RIYZONE model, rig, animations, sound, multiplayer, store, or mobile build is included yet.
+- No final RIYZONE model, rig, animation clips/controller, sound, multiplayer, store, or mobile build is included yet. The new animation driver is only a parameter bridge; it does not create animation clips.
 - The desktop fallback uses Unity's legacy Input Manager. If the project is configured for the new Input System only, enable the old Input Manager or replace that input adapter.
 - Test touch input, collisions, slopes, camera clipping, and device performance in Unity before calling this milestone complete.
 - The scripts have not yet been imported into Unity or compiled/tested in the Editor.
