@@ -50,3 +50,6 @@ This game is being developed inside the existing RiyazRyz/RYZONE repository. Kee
 - Climb/swim traversal prototype added: `UnityStarter/Assets/Scripts/Player/RiyzoneTraversalZone.cs` marks trigger volumes as climb or swim areas; `RiyzoneTraversalController.cs` switches from ground movement to vertical climbing or water movement. `RiyzoneAnimationDriver.cs` exposes optional `Climbing` and `Swimming` Animator bools. Mobile joystick input must be forwarded to the traversal controller while in a zone. These scripts have not been compiled or tested in Unity.
 - Next implementation milestone: obtain/create the original RIYZONE model and skeleton, validate bone mapping and animation retargeting in Unity, then test the forest movement loop.
 - Keep changes incremental, test each milestone, and preserve all existing app functionality in this repository.
+
+
+- Team-size decision confirmed: MYSTERY WORLDS supports **1–4 players**. A player can start solo, or play with 1, 2 or 3 teammates. The team lobby prototype now displays the occupied team count out of four. This is local UI logic only; real online Random Match, room discovery and network synchronisation still need a backend and testing.
