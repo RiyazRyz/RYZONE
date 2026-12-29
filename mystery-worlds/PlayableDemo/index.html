@@ -1277,7 +1277,7 @@ const handlebar=new THREE.Mesh(new THREE.BoxGeometry(.78,.07,.09),bikeMetal);han
 const pedal=new THREE.Group();pedal.position.copy(crank);bicycle.add(pedal);bikeRod(new THREE.Vector3(-.3,0,0),new THREE.Vector3(.3,0,0),.035,bikeSilver,pedal);
 bicycle.visible=false;let isCycling=false;
 const cycleButton=document.createElement('button');cycleButton.textContent='🚲 RIDE';cycleButton.style.cssText='position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;padding:12px 19px;border:2px solid #b9e5ff;border-radius:24px;background:#104b75ed;color:#fff;font-weight:900;font-size:12px;letter-spacing:.5px;box-shadow:0 5px 18px #0007;touch-action:manipulation';document.body.appendChild(cycleButton);
-function toggleCycle(){if(!isCycling){const d=player.position.distanceTo(bicycle.position);if(d>5.5){say('Walk closer to the blue bicycle beside the forest trail.');return}isCycling=true;bicycle.visible=true;bicycle.position.set(player.position.x,player.position.y,player.position.z);bicycle.rotation.y=player.rotation.y;cycleButton.textContent='GET OFF';say('Cycle ride started! Follow the narrow forest trail and explore.');}else{isCycling=false;bicycle.visible=false;cycleButton.textContent='🚲 RIDE';say('You got off the bicycle. Keep exploring!')}}
+function toggleCycle(){if(isCarDriving){isCarDriving=false;powerCar.visible=false;cycleButton.textContent='🚲 RIDE';say('You got out of the Power Car.');return}if(!isCycling){const d=player.position.distanceTo(bicycle.position);if(d>5.5){say('Walk closer to the blue bicycle beside the forest trail.');return}isCycling=true;bicycle.visible=true;bicycle.position.set(player.position.x,player.position.y,player.position.z);bicycle.rotation.y=player.rotation.y;cycleButton.textContent='GET OFF BIKE';say('Cycle ride started! Follow the narrow forest trail and explore.');}else{isCycling=false;bicycle.visible=false;cycleButton.textContent='🚲 RIDE';say('You got off the bicycle. Keep exploring!')}}
 cycleButton.addEventListener('click',toggleCycle);
 let isCarDriving=false,phoneBoostUntil=0,phoneCooldownUntil=0,phoneMarker=null;
 const phonePanel=document.getElementById('phonePanel'),phoneCode=document.getElementById('phoneCode'),phoneStatus=document.getElementById('phoneStatus');
@@ -1299,7 +1299,7 @@ function summonPhoneVehicle(kind){
  const dir=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));
  const spot=player.position.clone().addScaledVector(dir,5);spot.y=terrainHeight(spot.x,spot.z);
  if(kind==='bike'){bicycle.position.copy(spot);bicycle.rotation.y=player.rotation.y;bicycle.visible=true;isCycling=true;cycleButton.textContent='GET OFF BIKE';phoneStatus.textContent='Trail Bike ready. Ride safely!'}
- else{powerCar.position.copy(spot);powerCar.rotation.y=player.rotation.y;powerCar.visible=true;isCarDriving=true;phoneStatus.textContent='Power Car ready. Drive with the movement controls.'}
+ else{powerCar.position.copy(spot);powerCar.rotation.y=player.rotation.y;powerCar.visible=true;isCarDriving=true;cycleButton.textContent='GET OFF CAR';phoneStatus.textContent='Power Car ready. Use movement controls; tap GET OFF CAR to leave.'}
  say(kind==='bike'?'Trail Bike summoned at the safe pad.':'Power Car summoned at the safe pad.');
 }
 function callGameCode(){
