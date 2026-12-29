@@ -1,0 +1,47 @@
+name: MYSTERY WORLDS Download Package
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "mystery-worlds/PlayableDemo/**"
+      - ".github/workflows/mystery-worlds-package.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package browser game
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create downloadable ZIP
+        run: |
+          mkdir -p dist
+          cat > mystery-worlds/PlayableDemo/README-DOWNLOAD.txt <<'EOF'
+          MYSTERY WORLDS - Browser Game Package
+
+          This ZIP contains the current browser-based prototype.
+          It is not a Unity project and does not contain an Android APK or iOS app.
+
+          To play:
+          1. Open the live GitHub Pages game link, or
+          2. Serve this folder from a local web server.
+          Opening index.html directly as a file may not work because browser modules
+          and external resources can require an HTTP(S) origin.
+
+          Current live game:
+          https://riyazryz.github.io/RYZONE/mystery-worlds/PlayableDemo/
+          EOF
+          zip -r dist/MYSTERY-WORLDS-Web.zip mystery-worlds/PlayableDemo
+
+      - name: Upload downloadable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: MYSTERY-WORLDS-Web-Build
+          path: dist/MYSTERY-WORLDS-Web.zip
+          if-no-files-found: error
+          retention-days: 30
