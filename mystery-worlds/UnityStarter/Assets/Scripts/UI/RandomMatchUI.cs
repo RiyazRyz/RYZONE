@@ -115,7 +115,7 @@ public sealed class RandomMatchUI : MonoBehaviour
     public void SetMatchFound(int playerCount, string roomLabel)
     {
         int safeCount = Mathf.Clamp(playerCount, 1, maximumPlayers);
-        SetStatus("TEAM READY: " + safeCount + " / " + maximumPlayers + " players\\n" +
+        SetStatus("TEAM READY: " + safeCount + " / " + maximumPlayers + " players\n" +
             (string.IsNullOrWhiteSpace(roomLabel) ? "Adventure room found." : roomLabel));
         if (cancelSearchButton != null) cancelSearchButton.gameObject.SetActive(false);
     }
