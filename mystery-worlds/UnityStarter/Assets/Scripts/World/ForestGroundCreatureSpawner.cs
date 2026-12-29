@@ -61,6 +61,8 @@ public sealed class ForestGroundCreatureSpawner : MonoBehaviour
             ai.Configure(transform, player, roamRadius, reactionDistance, squirrel ? 1.7f : 1.25f);
             ForestGroundCreatureAnimation animation = animal.AddComponent<ForestGroundCreatureAnimation>();
             animation.Configure(squirrel);
+            ForestCreatureFeedingInteraction feeding = animal.AddComponent<ForestCreatureFeedingInteraction>();
+            feeding.Configure(squirrel);
             creatures.Add(animal);
         }
     }
@@ -100,6 +102,9 @@ public sealed class ForestGroundCreatureAI : MonoBehaviour
     private float fleeUntil;
     private float nextWander;
     private float bobPhase;
+    private bool feeding;
+
+    public void SetFeeding(bool value) { feeding = value; }
 
     public void Configure(Transform root, Transform playerTarget, float roamRadius,
         float reactionDistance, float moveSpeed)
@@ -115,6 +120,7 @@ public sealed class ForestGroundCreatureAI : MonoBehaviour
 
     private void Update()
     {
+        if (feeding) return;
         if (player == null)
         {
             GameObject found = GameObject.Find("RIYZONE_Player_Placeholder");
@@ -205,5 +211,107 @@ public sealed class ForestGroundCreatureAnimation : MonoBehaviour
             if (leftEar != null) leftEar.localRotation = Quaternion.Euler(0f, 0f, -8f + Mathf.Sin(wave) * 9f);
             if (rightEar != null) rightEar.localRotation = Quaternion.Euler(0f, 0f, 8f - Mathf.Sin(wave) * 9f);
         }
+    }
+}
+
+
+/// <summary>
+/// Optional proximity feeding interaction. Uses a simple OnGUI button so it
+/// works with mouse, touch and keyboard without requiring a separate UI prefab.
+/// </summary>
+public sealed class ForestCreatureFeedingInteraction : MonoBehaviour
+{
+    private static ForestCreatureFeedingInteraction nearest;
+    private static float nearestDistance = float.MaxValue;
+    private Transform player;
+    private ForestGroundCreatureAI creatureAI;
+    private ForestGroundCreatureAnimation creatureAnimation;
+    private bool squirrel;
+    private float nextFeedTime;
+    private float feedingUntil;
+    private float reactionPhase;
+    private string message = "";
+
+    public void Configure(bool isSquirrel)
+    {
+        squirrel = isSquirrel;
+        creatureAI = GetComponent<ForestGroundCreatureAI>();
+        creatureAnimation = GetComponent<ForestGroundCreatureAnimation>();
+        reactionPhase = Random.Range(0f, 6.28f);
+    }
+
+    private void Update()
+    {
+        if (player == null)
+        {
+            GameObject found = GameObject.Find("RIYZONE_Player_Placeholder");
+            if (found != null) player = found.transform;
+        }
+
+        if (Time.time < feedingUntil)
+        {
+            if (creatureAI != null) creatureAI.SetFeeding(true);
+            if (creatureAnimation != null) creatureAnimation.enabled = false;
+            transform.localScale = Vector3.one * (1f + Mathf.Sin(Time.time * 9f + reactionPhase) * 0.025f);
+            return;
+        }
+
+        if (creatureAI != null) creatureAI.SetFeeding(false);
+        if (creatureAnimation != null) creatureAnimation.enabled = true;
+        transform.localScale = Vector3.one;
+
+        if (player == null) return;
+        float distance = Vector3.Distance(player.position, transform.position);
+        if (distance <= 2.6f && distance < nearestDistance)
+        {
+            nearest = this;
+            nearestDistance = distance;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        // The first creature update in each frame resets the shared candidate.
+        if (Time.frameCount != lastResetFrame)
+        {
+            lastResetFrame = Time.frameCount;
+            nearest = null;
+            nearestDistance = float.MaxValue;
+        }
+    }
+
+    private static int lastResetFrame = -1;
+
+    private void OnGUI()
+    {
+        if (nearest != this || Time.time < feedingUntil) return;
+        GUIStyle style = new GUIStyle(GUI.skin.button)
+        {
+            fontSize = Mathf.Max(16, Screen.height / 38),
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter
+        };
+        float width = Mathf.Min(260f, Screen.width * 0.62f);
+        Rect button = new Rect((Screen.width - width) * 0.5f,
+            Screen.height - Mathf.Max(92f, Screen.height * 0.15f), width, 54f);
+        string label = Time.time < nextFeedTime ? "Give the creature a moment" :
+            (squirrel ? "Offer a forest snack" : "Offer a forest snack") + "  •  E";
+        if (GUI.Button(button, label, style) && Time.time >= nextFeedTime)
+            BeginFeeding();
+        if (!string.IsNullOrEmpty(message) && Time.time < feedingUntil)
+        {
+            Rect note = new Rect(12f, Screen.height - 145f, Screen.width - 24f, 36f);
+            GUI.Label(note, message, GUI.skin.box);
+        }
+    }
+
+    private void BeginFeeding()
+    {
+        feedingUntil = Time.time + 2.4f;
+        nextFeedTime = Time.time + 9f;
+        message = squirrel ? "The squirrel happily accepts the snack!" :
+            "The rabbit happily accepts the snack!";
+        if (creatureAI != null) creatureAI.SetFeeding(true);
+        if (creatureAnimation != null) creatureAnimation.enabled = false;
     }
 }
