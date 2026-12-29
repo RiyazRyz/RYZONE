@@ -188,14 +188,59 @@ public static class MysteryForestSceneBuilder
     {
         GameObject tree = new GameObject("Forest Tree");
         tree.transform.position = position;
+
         GameObject stem = CreatePrimitive("Trunk", PrimitiveType.Cylinder,
-            position + Vector3.up * (1.5f * scale),
-            new Vector3(0.42f, 1.5f, 0.42f) * scale, bark);
+            position + Vector3.up * (1.55f * scale),
+            new Vector3(0.42f, 1.55f, 0.42f) * scale, bark);
         stem.transform.SetParent(tree.transform, true);
-        GameObject crown = CreatePrimitive("Canopy", PrimitiveType.Sphere,
-            position + Vector3.up * (3.4f * scale),
-            new Vector3(2.5f, 2.8f, 2.5f) * scale, canopy);
-        crown.transform.SetParent(tree.transform, true);
+
+        // Four angled limbs break up the single-pole silhouette.
+        Vector3[] branchDirections =
+        {
+            new Vector3(1f, 1.1f, 0.15f).normalized,
+            new Vector3(-0.85f, 1f, 0.35f).normalized,
+            new Vector3(0.15f, 1.05f, -1f).normalized,
+            new Vector3(-0.25f, 0.95f, 1f).normalized
+        };
+        for (int i = 0; i < branchDirections.Length; i++)
+        {
+            Vector3 direction = branchDirections[i];
+            Vector3 start = position + Vector3.up * (2.05f * scale);
+            float length = 1.05f * scale;
+            GameObject branch = CreatePrimitive("Tree Branch", PrimitiveType.Cylinder,
+                start + direction * (length * 0.5f),
+                new Vector3(0.15f, length * 0.5f, 0.15f) * scale, bark);
+            branch.transform.rotation = Quaternion.FromToRotation(Vector3.up, direction);
+            branch.transform.SetParent(tree.transform, true);
+            RemoveDecorativeCollider(branch);
+        }
+
+        // Overlapping canopy clusters create a fuller, less geometric tree crown.
+        Vector3 crownCenter = position + Vector3.up * (3.35f * scale);
+        Vector3[] crownOffsets =
+        {
+            new Vector3(0f, 0.35f, 0f),
+            new Vector3(0.82f, -0.08f, 0.12f),
+            new Vector3(-0.78f, -0.12f, -0.18f),
+            new Vector3(0.12f, -0.10f, 0.82f),
+            new Vector3(-0.12f, 0.02f, -0.78f)
+        };
+        for (int i = 0; i < crownOffsets.Length; i++)
+        {
+            float size = (i == 0 ? 1.9f : 1.45f) * scale;
+            GameObject crown = CreatePrimitive("Canopy Cluster", PrimitiveType.Sphere,
+                crownCenter + crownOffsets[i] * scale,
+                new Vector3(size * 1.12f, size, size * 1.08f), canopy);
+            crown.transform.SetParent(tree.transform, true);
+            RemoveDecorativeCollider(crown);
+        }
+    }
+
+    private static void RemoveDecorativeCollider(GameObject item)
+    {
+        Collider decorativeCollider = item.GetComponent<Collider>();
+        if (decorativeCollider != null)
+            Object.DestroyImmediate(decorativeCollider);
     }
 
     private static GameObject CreatePrimitive(string objectName, PrimitiveType type,
