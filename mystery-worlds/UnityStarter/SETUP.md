@@ -10,6 +10,7 @@ This is the first code milestone for MYSTERY WORLDS, kept inside the existing RY
 - `Assets/Scripts/Player/RiyzoneAnimationDriver.cs`: sends movement speed, grounded state, vertical speed and jump events to an Animator.
 - `Assets/Editor/RiyzonePlaceholderBuilder.cs`: generates a temporary blue/white RIYZONE blockout prefab and basic Idle/Walk/Run/Jump/Fall animation clips/controller.
 - `Assets/Editor/RiyzoneHumanoidRigSetup.cs`: prepares a selected original RIYZONE FBX for Unity Humanoid import and saves a prefab after checking Avatar validity.
+- `Assets/Editor/RiyzoneCharacterValidator.cs`: checks a selected character prefab for a valid Humanoid Avatar, core body bones, skinned meshes, bone references and basic material/controller setup.
 
 ## Create and test locally
 1. Install a supported Unity Editor version through Unity Hub on a computer.
@@ -18,9 +19,10 @@ This is the first code milestone for MYSTERY WORLDS, kept inside the existing RY
 4. In Unity, select **Tools > MYSTERY WORLDS > Build Forest Test Scene**.
 5. Select **Tools > MYSTERY WORLDS > Build RIYZONE Placeholder Character** to generate a temporary character prefab and simple animation assets.
 6. If you have an original, properly modeled and rigged RIYZONE FBX, select it in the Project window and run **Tools > MYSTERY WORLDS > Prepare Selected RIYZONE FBX as Humanoid**. Check the FBX Rig tab and configure bone mapping if Unity reports an invalid Avatar. The utility saves `Assets/MysteryWorlds/Characters/RIYZONE_Humanoid.prefab`.
-7. Open `Assets/Scenes/MysteryForest_Test.unity` and press Play. For an early placeholder test, drag `Assets/MysteryWorlds/Characters/RIYZONE_Placeholder.prefab` into the scene and remove the old capsule. For the final model workflow, use the validated `RIYZONE_Humanoid.prefab`. Point the camera follow target to the character root.
-8. Add the `MobileControlUI` component to the RIYZONE placeholder player. It creates the touch HUD at runtime. In the Editor, set **Show In Editor** to test the touch UI with a mouse.
-9. For desktop movement, use WASD/arrow keys, Shift to run, and Space to jump. On a touch device, use the joystick, RUN and JUMP buttons.
+7. Select the saved `RIYZONE_Humanoid.prefab` and run **Tools > MYSTERY WORLDS > Validate Selected RIYZONE Character**. Resolve reported errors; warnings should also be reviewed.
+8. Open `Assets/Scenes/MysteryForest_Test.unity` and press Play. For an early placeholder test, drag `Assets/MysteryWorlds/Characters/RIYZONE_Placeholder.prefab` into the scene and remove the old capsule. For the final model workflow, use the validated `RIYZONE_Humanoid.prefab`. Point the camera follow target to the character root.
+9. Add the `MobileControlUI` component to the RIYZONE placeholder player. It creates the touch HUD at runtime. In the Editor, set **Show In Editor** to test the touch UI with a mouse.
+10. For desktop movement, use WASD/arrow keys, Shift to run, and Space to jump. On a touch device, use the joystick, RUN and JUMP buttons.
 8. When an original RIYZONE rig and animation clips are ready, add an Animator to the character (or its child), create an Animator Controller with float `Speed`, bool `Grounded`, float `VerticalSpeed`, and trigger `Jump`, then add `RiyzoneAnimationDriver` to the player. Connect your own Idle/Walk/Run/Jump/Fall clips in the Animator Controller.
 
 ## Current limitations
