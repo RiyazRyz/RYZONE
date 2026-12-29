@@ -95,6 +95,8 @@ public static class MysteryForestSceneBuilder
         sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
         GameObject dayNight = new GameObject("Forest Day Night Cycle");
         dayNight.AddComponent<ForestDayNightCycle>();
+        GameObject nightSky = new GameObject("Forest Night Sky");
+        nightSky.AddComponent<ForestNightSkyEffect>();
 
         RenderSettings.ambientLight = new Color(0.48f, 0.52f, 0.46f);
         RenderSettings.fog = true;
