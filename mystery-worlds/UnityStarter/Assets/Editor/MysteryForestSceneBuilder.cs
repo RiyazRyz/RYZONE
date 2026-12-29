@@ -107,6 +107,83 @@ public static class MysteryForestSceneBuilder
                   ". Placeholder geometry only; test and replace art in Unity.");
     }
 
+
+    // Combined meshes keep ground decoration lightweight and avoid extra colliders.
+    private static void CreateGroundDetails()
+    {
+        var grassVertices = new System.Collections.Generic.List<Vector3>();
+        var grassTriangles = new System.Collections.Generic.List<int>();
+        var flowerVertices = new System.Collections.Generic.List<Vector3>();
+        var flowerTriangles = new System.Collections.Generic.List<int>();
+        System.Random random = new System.Random(1842);
+
+        for (int i = 0; i < 520; i++)
+        {
+            float x = (float)random.NextDouble() * 22f - 11f;
+            float z = (float)random.NextDouble() * 22f - 9f;
+            if (Mathf.Abs(x) < 2.15f && z > -7f) continue;
+            if (x > 4.2f && z > 4.2f) continue;
+
+            Vector3 basePoint = new Vector3(x, 0.06f, z);
+            float height = 0.18f + (float)random.NextDouble() * 0.28f;
+            float width = 0.035f + (float)random.NextDouble() * 0.035f;
+            float lean = ((float)random.NextDouble() - 0.5f) * 0.18f;
+            AddGrassBlade(grassVertices, grassTriangles, basePoint, height, width, lean);
+            if (i % 22 == 0)
+                AddWildflower(flowerVertices, flowerTriangles, basePoint, 0.12f);
+        }
+
+        CreateDetailMesh("Grass Patches", grassVertices, grassTriangles,
+            MakeMaterial("Forest Grass Green", new Color(0.20f, 0.43f, 0.16f)));
+        CreateDetailMesh("Small Wildflowers", flowerVertices, flowerTriangles,
+            MakeMaterial("Forest Wildflower", new Color(0.92f, 0.72f, 0.30f)));
+    }
+
+    private static void AddGrassBlade(System.Collections.Generic.List<Vector3> vertices,
+        System.Collections.Generic.List<int> triangles, Vector3 origin, float height, float width, float lean)
+    {
+        int start = vertices.Count;
+        vertices.Add(origin + Vector3.left * width);
+        vertices.Add(origin + Vector3.right * width);
+        vertices.Add(origin + new Vector3(lean, height, lean * 0.4f));
+        triangles.Add(start); triangles.Add(start + 1); triangles.Add(start + 2);
+        triangles.Add(start + 2); triangles.Add(start + 1); triangles.Add(start);
+    }
+
+    private static void AddWildflower(System.Collections.Generic.List<Vector3> vertices,
+        System.Collections.Generic.List<int> triangles, Vector3 origin, float size)
+    {
+        Vector3[] petals = {
+            new Vector3(-size, 0.02f, 0f), new Vector3(size, 0.02f, 0f),
+            new Vector3(0f, 0.02f, -size), new Vector3(0f, 0.02f, size),
+            new Vector3(0f, 0.08f, 0f)
+        };
+        int start = vertices.Count;
+        foreach (Vector3 petal in petals) vertices.Add(origin + petal);
+        for (int i = 0; i < 4; i++)
+        {
+            triangles.Add(start + i);
+            triangles.Add(start + ((i + 1) % 4));
+            triangles.Add(start + 4);
+        }
+    }
+
+    private static void CreateDetailMesh(string objectName,
+        System.Collections.Generic.List<Vector3> vertices,
+        System.Collections.Generic.List<int> triangles, Material material)
+    {
+        if (vertices.Count == 0) return;
+        Mesh mesh = new Mesh();
+        mesh.name = objectName + " Mesh";
+        mesh.SetVertices(vertices);
+        mesh.SetTriangles(triangles, 0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        GameObject detail = new GameObject(objectName);
+        detail.AddComponent<MeshFilter>().sharedMesh = mesh;
+        detail.AddComponent<MeshRenderer>().sharedMaterial = material;
+    }
+
     private static void CreateTree(Vector3 position, Material bark, Material canopy, float scale)
     {
         GameObject tree = new GameObject("Forest Tree");
