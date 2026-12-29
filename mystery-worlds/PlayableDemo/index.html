@@ -20,15 +20,22 @@
 <body>
 <div id="scene"></div>
 <div id="load"><div><strong>🌿 MYSTERY WORLDS</strong><small id="loadtext">Building the 3D forest…</small></div></div>
-<div id="top"><div class="chip"><b>MYSTERY WORLDS</b><br>3D Forest Trial</div><div class="chip" id="progress">Memory: 0 / 3</div></div>
+<div id="top"><div class="chip"><b>MYSTERY WORLDS</b><br>3D Forest Trial</div><div class="chip" id="progress">Memory: 0 / 3</div><div class="chip" id="wallet">✦ 0 Coins</div></div>
 <div id="hint">Explore the forest. Find the three memory crystals.</div>
+<div id="rewardToast" class="chip" style="position:fixed;top:112px;left:50%;transform:translateX(-50%);display:none;border-color:#f4d77a;color:#ffe9a5;font-weight:800;pointer-events:none;z-index:2"></div>
 <div id="pad"><button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button></div>
 <button id="interact">INTERACT</button>
 <div id="foot">Move: WASD / arrows · Mobile: touch controls · INTERACT near crystals and portal</div>
 <script type="module">
 (async()=>{try{
 const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-const host=document.getElementById('scene'),hint=document.getElementById('hint'),progress=document.getElementById('progress'),load=document.getElementById('load');
+const host=document.getElementById('scene'),hint=document.getElementById('hint'),progress=document.getElementById('progress'),load=document.getElementById('load'),wallet=document.getElementById('wallet'),rewardToast=document.getElementById('rewardToast');
+// Prototype rewards are local-only, non-cash game points stored on this device.
+const storage={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+let mysteryCoins=Math.max(0,Math.min(1000000,Number(storage.get('mw_demo_coins'))||0));
+function refreshWallet(){wallet.textContent='✦ '+mysteryCoins+' Coins'}
+function awardCoins(amount,label){mysteryCoins=Math.min(1000000,mysteryCoins+amount);storage.set('mw_demo_coins',String(mysteryCoins));refreshWallet();rewardToast.textContent='+'+amount+' Mystery Coins · '+label;rewardToast.style.display='block';clearTimeout(awardCoins.timer);awardCoins.timer=setTimeout(()=>rewardToast.style.display='none',2600)}
+refreshWallet();
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8db9a4);scene.fog=new THREE.FogExp2(0x9abda7,.0085);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;host.appendChild(renderer.domElement);
@@ -109,9 +116,9 @@ const portalCore=new THREE.Mesh(new THREE.CircleGeometry(2.85,40),new THREE.Mesh
 let expected=0,trialDone=false,portalDone=false;const keys={};let notice='Explore the forest. Find the three memory crystals.';let noticeTime=0;
 function say(t){notice=t;hint.textContent=t;noticeTime=4.2}
 function nearest(){let best=null,dist=1e9;for(const n of nodes){if(n.done)continue;const d=player.position.distanceTo(n.gem.position);if(d<dist){best=n;dist=d}}return {node:best,dist}}
-function interact(){const n=nearest();if(n.node&&n.dist<6){if(n.node.index!==expected){say('The runes are out of order. Follow the Moon → River → Star symbols.');return}n.node.done=true;n.node.gem.material.emissiveIntensity=.15;n.node.gem.scale.setScalar(.1);expected++;progress.textContent='Memory: '+expected+' / 3';say(['Moon memory awakened.','River memory awakened.','Star memory awakened.'][n.node.index]);if(expected===3){trialDone=true;portal.visible=true;say('The Guardian bows. The secret exit portal has awakened!')}return}
+function interact(){const n=nearest();if(n.node&&n.dist<6){if(n.node.index!==expected){say('The runes are out of order. Follow the Moon → River → Star symbols.');return}n.node.done=true;n.node.gem.material.emissiveIntensity=.15;n.node.gem.scale.setScalar(.1);expected++;progress.textContent='Memory: '+expected+' / 3';awardCoins(25,'Memory crystal found');say(['Moon memory awakened.','River memory awakened.','Star memory awakened.'][n.node.index]);if(expected===3){trialDone=true;portal.visible=true;say('The Guardian bows. The secret exit portal has awakened!')}return}
 if(player.position.distanceTo(guardian.position)<7){say('The Ancient Guardian is peaceful. The memory trial is your path forward.');return}
-if(portal.visible&&player.position.distanceTo(portal.position)<8){portalDone=true;say('Secret exit reached! Forest Trial complete. You can explore freely.');return}
+if(portal.visible&&player.position.distanceTo(portal.position)<8){portalDone=true;if(storage.get('mw_demo_forest_trial_reward')!=='claimed'){awardCoins(100,'Forest Trial complete');storage.set('mw_demo_forest_trial_reward','claimed')}say('Secret exit reached! Forest Trial complete. You can explore freely.');return}
 say('Nothing to interact with nearby. Find the glowing memory crystals.')}
 function bind(id,k){const el=document.getElementById(id);const on=e=>{e.preventDefault();keys[k]=true;try{el.setPointerCapture(e.pointerId)}catch(_){}};const off=e=>{e.preventDefault();keys[k]=false};el.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,off))}
 ['up','down','left','right'].forEach(k=>bind(k,k));
