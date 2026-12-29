@@ -93,7 +93,7 @@
 <div id="foot">Move: WASD / arrows · Mobile: touch controls · INTERACT near glowing markers</div>
 <script type="module">
 (async()=>{try{
-const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+let THREE;try{THREE=await Promise.race([import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Primary 3D library request timed out')),12000))])}catch(primaryError){try{THREE=await Promise.race([import('https://unpkg.com/three@0.160.0/build/three.module.js'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Backup 3D library request timed out')),12000))])}catch(backupError){throw new Error('Could not load the 3D engine from jsDelivr or unpkg. Check internet access, content blockers, or try Chrome. Details: '+(backupError?.message||primaryError?.message||'unknown network error'))}}
 const host=document.getElementById('scene'),hint=document.getElementById('hint'),progress=document.getElementById('progress'),load=document.getElementById('load'),wallet=document.getElementById('wallet'),rewardToast=document.getElementById('rewardToast');
 const shopPanel=document.getElementById('shopPanel'),shopMessage=document.getElementById('shopMessage');
 const journalPanel=document.getElementById('journalPanel'),missionList=document.getElementById('missionList');
@@ -2178,7 +2178,7 @@ if(noticeTime>0)noticeTime-=dt;else if(portalDone){hint.textContent='Trial compl
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
 if(!renderer.capabilities.isWebGL2&&!renderer.capabilities.isWebGL1){throw new Error('WebGL is unavailable in this browser.')}
 say('Find the Moon, River and Star memory crystals in order.');load.classList.add('hide');animate();
-}catch(err){console.error(err);const label=document.getElementById('loadtext');label.textContent='The 3D game could not start. Check your internet connection and browser WebGL support, then reload.';document.getElementById('load').classList.remove('hide')}
+}catch(err){console.error(err);const label=document.getElementById('loadtext');label.textContent='The 3D game could not start. '+(err&&err.message?err.message:'Unknown startup error')+' Check internet access and WebGL, then reload.';document.getElementById('load').classList.remove('hide')}
 })();
 </script>
 </body>
