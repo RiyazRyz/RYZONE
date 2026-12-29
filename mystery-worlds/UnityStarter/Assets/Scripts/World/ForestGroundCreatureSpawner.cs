@@ -59,6 +59,8 @@ public sealed class ForestGroundCreatureSpawner : MonoBehaviour
 
             ForestGroundCreatureAI ai = animal.AddComponent<ForestGroundCreatureAI>();
             ai.Configure(transform, player, roamRadius, reactionDistance, squirrel ? 1.7f : 1.25f);
+            ForestGroundCreatureAnimation animation = animal.AddComponent<ForestGroundCreatureAnimation>();
+            animation.Configure(squirrel);
             creatures.Add(animal);
         }
     }
@@ -158,5 +160,50 @@ public sealed class ForestGroundCreatureAI : MonoBehaviour
         Vector2 offset = Random.insideUnitCircle * radius;
         target = areaRoot.position + new Vector3(offset.x, 0.35f, offset.y);
         nextWander = Time.time + Random.Range(2f, 5f);
+    }
+}
+
+/// <summary>Procedural placeholder animation: rabbit hops and squirrel tail sways.</summary>
+public sealed class ForestGroundCreatureAnimation : MonoBehaviour
+{
+    private Transform body;
+    private Transform head;
+    private Transform tail;
+    private Transform leftEar;
+    private Transform rightEar;
+    private bool squirrel;
+    private float phase;
+
+    public void Configure(bool isSquirrel)
+    {
+        squirrel = isSquirrel;
+        body = transform.Find("Body");
+        head = transform.Find("Head");
+        tail = transform.Find("Tail");
+        leftEar = transform.Find("Left Ear");
+        rightEar = transform.Find("Right Ear");
+        phase = Random.Range(0f, 6.28f);
+    }
+
+    private void Update()
+    {
+        float wave = Time.time * (squirrel ? 4.2f : 6.5f) + phase;
+        if (squirrel)
+        {
+            if (tail != null)
+                tail.localRotation = Quaternion.Euler(-25f + Mathf.Sin(wave) * 16f,
+                    Mathf.Sin(wave * 0.6f) * 12f, Mathf.Sin(wave) * 9f);
+            if (head != null)
+                head.localRotation = Quaternion.Euler(Mathf.Sin(wave * 0.5f) * 4f, 0f, 0f);
+        }
+        else
+        {
+            float hop = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(wave)), 5f) * 0.16f;
+            if (body != null) body.localPosition = new Vector3(0f, hop, 0f);
+            if (head != null)
+                head.localPosition = new Vector3(0f, 0.18f + hop * 0.7f, 0.34f);
+            if (leftEar != null) leftEar.localRotation = Quaternion.Euler(0f, 0f, -8f + Mathf.Sin(wave) * 9f);
+            if (rightEar != null) rightEar.localRotation = Quaternion.Euler(0f, 0f, 8f - Mathf.Sin(wave) * 9f);
+        }
     }
 }
