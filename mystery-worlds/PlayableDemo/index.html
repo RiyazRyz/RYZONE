@@ -9,6 +9,10 @@
 :root{color-scheme:dark}*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}button{font:inherit}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b18;color:#effff8;font-family:system-ui,Arial;touch-action:none}#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
 #top{position:fixed;top:env(safe-area-inset-top,10px);left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.chip{background:#082820d9;border:1px solid #8bd9bb88;border-radius:13px;padding:8px 11px;font-size:12px;box-shadow:0 4px 16px #0005;backdrop-filter:blur(8px)}
 #hint{position:fixed;top:66px;left:50%;transform:translateX(-50%);max-width:92vw;text-align:center;background:#082820e8;border:1px solid #8bd9bb88;border-radius:12px;padding:9px 13px;font-size:12px;pointer-events:none}
+#shopOpen{position:fixed;top:calc(58px + env(safe-area-inset-top));right:10px;border:1px solid #f0d68b;background:#173d32ed;color:#ffe9aa;border-radius:12px;padding:9px 13px;font-weight:800;z-index:3}
+#shopPanel{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,390px);max-height:80vh;overflow:auto;background:#09251ff5;border:1px solid #b6e6c6;border-radius:18px;padding:16px;box-shadow:0 18px 55px #000b;display:none}
+#shopPanel.open{display:block}.shopRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff25}.shopRow:last-of-type{border:0}.shopDesc{font-size:12px;color:#c2dfd0}.shopAction{border:1px solid #b8e3cb;border-radius:10px;padding:8px 10px;background:#14523f;color:#fff;font-weight:700;min-width:88px}
+#shopClose{float:right;border:0;background:transparent;color:#fff;font-size:22px}
 #pad{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:5px}
 .ctrl{border:1px solid #b4ead2aa;background:#0b3a30cc;color:#fff;border-radius:15px;font-size:21px;font-weight:700;touch-action:none;box-shadow:0 4px 12px #0004}#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
 #interact{position:fixed;right:18px;bottom:calc(25px + env(safe-area-inset-bottom));width:82px;height:82px;border-radius:50%;border:2px solid #d0f4df;background:#12614edb;color:#fff;font-weight:800;font-size:13px;box-shadow:0 5px 20px #0006;touch-action:none}
@@ -23,6 +27,15 @@
 <div id="top"><div class="chip"><b>MYSTERY WORLDS</b><br>3D Forest Trial</div><div class="chip" id="progress">Memory: 0 / 3</div><div class="chip" id="wallet">✦ 0 Coins</div></div>
 <div id="hint">Explore the forest. Find the three memory crystals.</div>
 <div id="rewardToast" class="chip" style="position:fixed;top:112px;left:50%;transform:translateX(-50%);display:none;border-color:#f4d77a;color:#ffe9a5;font-weight:800;pointer-events:none;z-index:2"></div>
+<button id="shopOpen">✦ HERO SHOP</button>
+<section id="shopPanel" aria-label="Hero cosmetics shop">
+<button id="shopClose" aria-label="Close shop">×</button>
+<h3>HERO COSMETICS</h3><p class="shopDesc">Unlock non-cash looks with Mystery Coins earned in the forest.</p>
+<div class="shopRow"><div><b>🌿 Forest Cloak</b><div class="shopDesc">A woodland-green cape · 60 coins</div></div><button class="shopAction" id="cloakAction">60 ✦</button></div>
+<div class="shopRow"><div><b>👑 Royal Armour</b><div class="shopDesc">A golden explorer outfit · 100 coins</div></div><button class="shopAction" id="armourAction">100 ✦</button></div>
+<div class="shopRow"><div><b>💎 Crystal Aura</b><div class="shopDesc">A glowing ring around your hero · 80 coins</div></div><button class="shopAction" id="auraAction">80 ✦</button></div>
+<p class="shopDesc" id="shopMessage">Coins are local to this browser in this prototype.</p>
+</section>
 <div id="pad"><button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button></div>
 <button id="interact">INTERACT</button>
 <div id="foot">Move: WASD / arrows · Mobile: touch controls · INTERACT near crystals and portal</div>
@@ -30,6 +43,10 @@
 (async()=>{try{
 const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
 const host=document.getElementById('scene'),hint=document.getElementById('hint'),progress=document.getElementById('progress'),load=document.getElementById('load'),wallet=document.getElementById('wallet'),rewardToast=document.getElementById('rewardToast');
+const shopPanel=document.getElementById('shopPanel'),shopMessage=document.getElementById('shopMessage');
+const ownedCosmetics=new Set((storageGetSafe('mw_demo_owned')||'').split(',').filter(Boolean));
+function storageGetSafe(k){try{return localStorage.getItem(k)||''}catch(_){return ''}}
+let equippedCosmetic=storageGetSafe('mw_demo_equipped')||'default';
 // Prototype rewards are local-only, non-cash game points stored on this device.
 const storage={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 let mysteryCoins=Math.max(0,Math.min(1000000,Number(storage.get('mw_demo_coins'))||0));
@@ -98,6 +115,22 @@ const head=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),mat(0xf1cda9));hea
 const cape=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.55,.12),mat(0xe9f4ff,.7));cape.position.set(0,1.45,.63);cape.rotation.x=-.12;player.add(cape);
 const chest=new THREE.Mesh(new THREE.BoxGeometry(.55,.4,.08),mat(0xdcecff));chest.position.set(0,1.65,-.59);player.add(chest);
 player.position.set(-88,0,60);
+const defaultCape=cape.material,defaultBody=body.material;
+const auraRing=new THREE.Mesh(new THREE.TorusGeometry(1.25,.055,8,36),new THREE.MeshBasicMaterial({color:0x7be9ff,transparent:true,opacity:.85}));
+auraRing.rotation.x=Math.PI/2;auraRing.position.y=.18;player.add(auraRing);auraRing.visible=false;
+function applyCosmetic(){
+ cape.material=equippedCosmetic==='cloak'?mat(0x286b46,.72):defaultCape;
+ body.material=equippedCosmetic==='armour'?mat(0xd6a83e,.42,.35):defaultBody;
+ auraRing.visible=equippedCosmetic==='aura';
+}
+function saveCosmetics(){storage.set('mw_demo_owned',Array.from(ownedCosmetics).join(','));storage.set('mw_demo_equipped',equippedCosmetic)}
+function refreshShop(){
+ const entries=[['cloak','cloakAction',60,'Forest Cloak'],['armour','armourAction',100,'Royal Armour'],['aura','auraAction',80,'Crystal Aura']];
+ for(const [id,buttonId,cost,label] of entries){const b=document.getElementById(buttonId);const owned=ownedCosmetics.has(id);b.textContent=equippedCosmetic===id?'EQUIPPED':owned?'EQUIP':cost+' ✦';b.disabled=equippedCosmetic===id;b.style.opacity=b.disabled?'.65':'1';b.onclick=()=>{if(!owned){if(mysteryCoins<cost){shopMessage.textContent='Not enough coins yet. Explore and collect more crystals.';return}mysteryCoins-=cost;storage.set('mw_demo_coins',String(mysteryCoins));ownedCosmetics.add(id)}equippedCosmetic=id;saveCosmetics();applyCosmetic();refreshWallet();refreshShop();shopMessage.textContent=label+' unlocked and equipped!'};}
+}
+document.getElementById('shopOpen').addEventListener('click',()=>{refreshShop();shopPanel.classList.add('open')});
+document.getElementById('shopClose').addEventListener('click',()=>shopPanel.classList.remove('open'));
+applyCosmetic();refreshShop();
 // Guardian
 const guardian=new THREE.Group();scene.add(guardian);guardian.position.set(43,0,-6);
 const stone=mat(0x597b70),glow=new THREE.MeshStandardMaterial({color:0x9bf8d9,emissive:0x2abf91,emissiveIntensity:2});
@@ -131,7 +164,8 @@ const clock=new THREE.Clock();const move=new THREE.Vector3();
 const pondPosition=pondGeo.attributes.position;camera.position.set(-96,8,72);
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;move.set(0,0,0);const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const cameraRight=new THREE.Vector3(-forward.z,0,forward.x);if(keys.up)move.add(forward);if(keys.down)move.sub(forward);if(keys.left)move.sub(cameraRight);if(keys.right)move.add(cameraRight);if(move.lengthSq()>0){move.normalize();player.position.addScaledVector(move,dt*10);player.rotation.y=Math.atan2(move.x,move.z);body.position.y=1.45+Math.sin(t*11)*.045}
 player.position.x=THREE.MathUtils.clamp(player.position.x,-116,116);player.position.z=THREE.MathUtils.clamp(player.position.z,-116,116);
-windTrees.forEach((tree)=>{tree.rotation.z=tree.userData.baseRotation+Math.sin(t*.72+tree.userData.windPhase)*.025;tree.rotation.x=Math.cos(t*.58+tree.userData.windPhase)*.012});nodes.forEach((n,i)=>{if(!n.done){n.gem.rotation.y+=dt*.75;n.gem.position.y=2+Math.sin(t*2+i)*.25;n.halo.rotation.z+=dt*.35;n.halo.scale.setScalar(1+Math.sin(t*2.4+i)*.055);n.crystalLight.intensity=1.8+Math.sin(t*3+i)*.45}});guardian.position.y=Math.sin(t*1.3)*.16;gHead.rotation.y=Math.sin(t*.8)*.18;gBody.rotation.y+=dt*.12;gRing.rotation.z+=dt*.3;guardianRunes.forEach((r,i)=>{const angle=t*.65+i*Math.PI/2;r.position.set(Math.cos(angle)*3.5,2.4+Math.sin(t*1.5+i)*.35,Math.sin(angle)*3.5);r.rotation.y+=dt});portal.rotation.y=Math.sin(t*.7)*.12;ring.rotation.z+=dt*.5;spray.forEach(p=>{p.position.y+=p.userData.v;if(p.position.y>10)p.position.y=.2});
+windTrees.forEach((tree)=>{tree.rotation.z=tree.userData.baseRotation+Math.sin(t*.72+tree.userData.windPhase)*.025;tree.rotation.x=Math.cos(t*.58+tree.userData.windPhase)*.012});
+auraRing.rotation.z+=dt*.55;auraRing.position.y=.18+Math.sin(t*2)*.05;nodes.forEach((n,i)=>{if(!n.done){n.gem.rotation.y+=dt*.75;n.gem.position.y=2+Math.sin(t*2+i)*.25;n.halo.rotation.z+=dt*.35;n.halo.scale.setScalar(1+Math.sin(t*2.4+i)*.055);n.crystalLight.intensity=1.8+Math.sin(t*3+i)*.45}});guardian.position.y=Math.sin(t*1.3)*.16;gHead.rotation.y=Math.sin(t*.8)*.18;gBody.rotation.y+=dt*.12;gRing.rotation.z+=dt*.3;guardianRunes.forEach((r,i)=>{const angle=t*.65+i*Math.PI/2;r.position.set(Math.cos(angle)*3.5,2.4+Math.sin(t*1.5+i)*.35,Math.sin(angle)*3.5);r.rotation.y+=dt});portal.rotation.y=Math.sin(t*.7)*.12;ring.rotation.z+=dt*.5;spray.forEach(p=>{p.position.y+=p.userData.v;if(p.position.y>10)p.position.y=.2});
 for(let i=0;i<pondPosition.count;i++){const x=pondBase[i*3],z=pondBase[i*3+2];pondPosition.setY(i,pondBase[i*3+1]+Math.sin(x*.34+t*1.15)*.045+Math.cos(z*.42-t*.9)*.035)}
 pondPosition.needsUpdate=true;pondGeo.computeVertexNormals();
 pondRipples.forEach(r=>{const phase=(t*.18+r.phase/6)%1;r.mesh.scale.setScalar(.55+phase*2.6);r.mesh.material.opacity=(1-phase)*.22});
