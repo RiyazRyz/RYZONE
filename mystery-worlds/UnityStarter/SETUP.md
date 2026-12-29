@@ -39,3 +39,5 @@ Import the original RIYZONE FBX, validate its Humanoid bone mapping and animatio
 
 ## Team size prototype
 The team lobby supports **1–4 players** (solo through four-player co-op). It displays the current occupied slots as TEAM SIZE: n / 4. The roster can be populated locally with SetMember and cleared with ClearMember. This does not yet search for online players or create network rooms; connect it to a trusted matchmaking service before online release.
+
+- `Assets/Scripts/UI/RandomMatchUI.cs`: adds a Play button and a mode panel with Play Solo, Random Match and Friends Room. A future game/matchmaking adapter can subscribe to `SoloRequested`, `RandomMatchRequested` and `FriendsRoomRequested`, then report progress with `SetMatchStatus`. No online service is included yet.
