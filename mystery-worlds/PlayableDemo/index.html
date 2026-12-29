@@ -226,6 +226,19 @@ addEventListener('keyup',e=>{const k=keyMap[e.key];if(k)keys[k]=false;if(e.key==
 addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);setSprint(false)});
 document.getElementById('interact').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
 const clock=new THREE.Clock();const move=new THREE.Vector3();
+// Living-world atmosphere: smooth day/night lighting, drifting cloud wisps and gentle weather.
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(240,24,16),new THREE.MeshBasicMaterial({color:0x8db9a4,side:THREE.BackSide,depthWrite:false}));
+scene.add(skyDome);
+const cloudMat=new THREE.MeshBasicMaterial({color:0xe8f2e8,transparent:true,opacity:.24,depthWrite:false});
+const clouds=[];
+for(let i=0;i<7;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),cloudMat);puff.position.set((j-1.5)*1.5,Math.sin(j*2)*.25,0);puff.scale.set(1.8,.45,.8);cloud.add(puff)}cloud.position.set(-105+i*34,38+(i%3)*8,-90+(i%4)*48);scene.add(cloud);clouds.push(cloud)}
+const weatherDrops=new THREE.Group();scene.add(weatherDrops);
+const dropMat=new THREE.MeshBasicMaterial({color:0xb9e7f4,transparent:true,opacity:.48});
+const drops=[];
+for(let i=0;i<95;i++){const drop=new THREE.Mesh(new THREE.BoxGeometry(.025,.65,.025),dropMat);drop.position.set((Math.random()-.5)*100,Math.random()*28,(Math.random()-.5)*100);weatherDrops.add(drop);drops.push(drop)}
+let weatherMode='clear',weatherTimer=0,weatherChange=42;
+const weatherChip=document.createElement('div');weatherChip.className='chip';weatherChip.style.cssText='position:fixed;left:50%;top:calc(112px + env(safe-area-inset-top));transform:translateX(-50%);pointer-events:none;font-size:11px';weatherChip.textContent='☀ Clear skies';document.body.appendChild(weatherChip);
+const move=new THREE.Vector3();
 const pondPosition=pondGeo.attributes.position;camera.position.set(-96,8,72);
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;move.set(0,0,0);const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const cameraRight=new THREE.Vector3(-forward.z,0,forward.x);if(keys.up)move.add(forward);if(keys.down)move.sub(forward);if(keys.left)move.sub(cameraRight);if(keys.right)move.add(cameraRight);const isMoving=move.lengthSq()>0;
 const canSprint=sprinting&&isMoving&&stamina>0;
@@ -233,6 +246,21 @@ if(canSprint)stamina=Math.max(0,stamina-dt*28);else stamina=Math.min(100,stamina
 staminaFill.style.width=stamina+'%';sprintButton.style.opacity=stamina>0?'1':'.55';
 if(isMoving){move.normalize();player.position.addScaledVector(move,dt*(canSprint?16:10));player.rotation.y=Math.atan2(move.x,move.z)}
 if(!onGround||player.position.y>0){jumpVelocity-=19*dt;player.position.y+=jumpVelocity*dt;if(player.position.y<=0){player.position.y=0;jumpVelocity=0;onGround=true}}
+// A full in-game day lasts about six real minutes; the sun and sky blend smoothly.
+const dayPhase=(t%360)/360,solar=Math.cos(dayPhase*Math.PI*2-Math.PI);
+const daylight=THREE.MathUtils.clamp((solar+.18)/.82,0,1);
+const night=1-daylight;
+sun.intensity=.22+daylight*2.35;
+sun.color.setRGB(1,.72+.23*daylight,.52+.43*daylight);
+scene.fog.color.setRGB(.018+daylight*.58,.045+daylight*.43,.075+daylight*.29);
+scene.fog.density=.0075+night*.003;
+scene.background.setRGB(.012+daylight*.54,.025+daylight*.62,.055+daylight*.58);
+skyDome.material.color.copy(scene.background);
+clouds.forEach((cloud,i)=>{cloud.position.x+=dt*(.75+i*.035);if(cloud.position.x>135)cloud.position.x=-135;cloud.position.z+=Math.sin(t*.12+i)*dt*.08});
+weatherTimer+=dt;
+if(weatherTimer>weatherChange){weatherTimer=0;weatherChange=35+Math.random()*35;weatherMode=Math.random()<.28?'rain':'clear';weatherChip.textContent=weatherMode==='rain'?'🌧 Light forest rain':(daylight<.22?'🌙 Night breeze':'☀ Clear skies')}
+weatherDrops.visible=weatherMode==='rain';
+if(weatherMode==='rain'){drops.forEach((drop,i)=>{drop.position.y-=dt*19;if(drop.position.y<.2){drop.position.y=20+Math.random()*8;drop.position.x=player.position.x+(Math.random()-.5)*90;drop.position.z=player.position.z+(Math.random()-.5)*90}})}
 const gait=isMoving?Math.sin(t*(canSprint?15:11)):0, bob=isMoving?Math.abs(gait)*(canSprint?.075:.055):0;
 body.position.y=1.45+bob;head.position.y=2.55+bob;chest.position.y=1.65+bob;
 leftArm.rotation.x=gait*.72;rightArm.rotation.x=-gait*.72;leftLeg.rotation.x=-gait*.72;rightLeg.rotation.x=gait*.72;
