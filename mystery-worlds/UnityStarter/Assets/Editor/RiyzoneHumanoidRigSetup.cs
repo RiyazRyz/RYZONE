@@ -43,9 +43,13 @@ public static class RiyzoneHumanoidRigSetup
             return;
         }
 
-        Animator animator = model.GetComponent<Animator>();
+        GameObject instance = PrefabUtility.InstantiatePrefab(model) as GameObject;
+        if (instance == null) instance = Object.Instantiate(model);
+        instance.name = "RIYZONE_Humanoid";
+
+        Animator animator = instance.GetComponent<Animator>();
         if (animator == null)
-            animator = model.AddComponent<Animator>();
+            animator = instance.AddComponent<Animator>();
 
         RuntimeAnimatorController controller =
             AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(ControllerPath);
@@ -58,7 +62,7 @@ public static class RiyzoneHumanoidRigSetup
             AssetDatabase.CreateFolder("Assets/MysteryWorlds", "Characters");
 
         string prefabPath = OutputFolder + "/RIYZONE_Humanoid.prefab";
-        PrefabUtility.SaveAsPrefabAsset(model, prefabPath);
+        PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
 
         Avatar avatar = animator.avatar;
         if (avatar == null || !avatar.isValid || !avatar.isHuman)
@@ -74,6 +78,7 @@ public static class RiyzoneHumanoidRigSetup
                 "Humanoid Avatar validated and prefab saved. Check materials, proportions, rig pose and animation retargeting in Unity before use.", "OK");
         }
 
+        Object.DestroyImmediate(instance);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Selection.activeObject = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
