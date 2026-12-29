@@ -220,9 +220,26 @@ public static class SecretCrystalCaveInteriorBuilder
             CreatePointLight(memoryNames[i] + " Glow", memoryPositions[i],
                 new Color(0.12f, 0.58f, 1f), 1.2f, 3.5f);
         }
+        // Dormant secret exit; the memory trial activates this portal.
+        GameObject exitPortalRoot = new GameObject("Crystal Heart Secret Exit");
+        exitPortalRoot.transform.position = new Vector3(0f, 2.2f, 40f);
+        GameObject exitPortalVisual = CreatePrimitive("Dormant Crystal Exit Ring", PrimitiveType.Cylinder,
+            new Vector3(0f, 2.2f, 40f), new Vector3(2.3f, 0.18f, 2.3f), runeMat);
+        exitPortalVisual.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+        exitPortalVisual.transform.SetParent(exitPortalRoot.transform, true);
+        RemoveCollider(exitPortalVisual);
+        GameObject exitPortalCore = CreatePrimitive("Exit Portal Light", PrimitiveType.Sphere,
+            new Vector3(0f, 2.2f, 40f), new Vector3(1.45f, 2.2f, 0.18f), crystalMat);
+        exitPortalCore.transform.SetParent(exitPortalRoot.transform, true);
+        RemoveCollider(exitPortalCore);
+        CreatePointLight("Secret Exit Glow", new Vector3(0f, 2.2f, 39.5f),
+            new Color(0.12f, 0.62f, 1f), 2.8f, 8f);
+        CrystalHeartExitPortal exitPortal = exitPortalRoot.AddComponent<CrystalHeartExitPortal>();
+        exitPortal.Configure(player.transform, exitPortalVisual, "MysteryForest_Test");
+
         CrystalHeartMysteryTrial heartTrial = new GameObject("Crystal Heart Mystery Trial")
             .AddComponent<CrystalHeartMysteryTrial>();
-        heartTrial.Configure(player.transform, guardian, memoryNodes, heart.GetComponent<Renderer>());
+        heartTrial.Configure(player.transform, guardian, memoryNodes, heart.GetComponent<Renderer>(), exitPortal);
 
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
