@@ -56,8 +56,12 @@ public sealed class ForestWildlifeSpawner : MonoBehaviour
                 new Vector3(0.28f, 0.18f, 0.42f), feathers);
             CreatePart(bird.transform, PrimitiveType.Sphere, "Head", new Vector3(0f, 0.13f, 0.28f),
                 new Vector3(0.18f, 0.18f, 0.18f), feathers);
-            ForestWildlifeMover mover = bird.AddComponent<ForestWildlifeMover>();
-            mover.Configure(RandomPoint(3.5f, 5.5f), areaRadius, movementSpeed * 1.25f, 0.12f, false);
+            CreatePart(bird.transform, PrimitiveType.Sphere, "Left Wing", new Vector3(-0.2f, 0.02f, -0.02f),
+                new Vector3(0.28f, 0.055f, 0.22f), feathers);
+            CreatePart(bird.transform, PrimitiveType.Sphere, "Right Wing", new Vector3(0.2f, 0.02f, -0.02f),
+                new Vector3(0.28f, 0.055f, 0.22f), feathers);
+            ForestBirdPerchMotion perchMotion = bird.AddComponent<ForestBirdPerchMotion>();
+            perchMotion.Configure(areaRadius, movementSpeed * 1.4f);
             spawned.Add(bird);
         }
     }
@@ -153,5 +157,71 @@ public sealed class ForestWildlifeMover : MonoBehaviour
             if (left != null) left.localRotation = Quaternion.Euler(0f, 0f, flap);
             if (right != null) right.localRotation = Quaternion.Euler(0f, 0f, -flap);
         }
+    }
+}
+
+/// <summary>Birds fly between branch-height perches, pause, then take off again.</summary>
+public sealed class ForestBirdPerchMotion : MonoBehaviour
+{
+    private static readonly float[] TreeX = { -10f, -6f, 6f, 10f };
+    private static readonly float[] TreeZ = { -8f, -5f, -2f, 1f, 4f, 7f, 10f };
+    private Vector3 target;
+    private float speed;
+    private float radius;
+    private float pauseUntil;
+    private float nextFlight;
+    private float phase;
+    private Transform leftWing;
+    private Transform rightWing;
+    private bool moving;
+
+    public void Configure(float movementRadius, float moveSpeed)
+    {
+        radius = movementRadius;
+        speed = moveSpeed;
+        leftWing = transform.Find("Left Wing");
+        rightWing = transform.Find("Right Wing");
+        phase = Random.Range(0f, 6.28f);
+        ChoosePerch();
+    }
+
+    private void Update()
+    {
+        if (moving)
+        {
+            transform.position = Vector3.MoveTowards(transform.position, target, speed * Time.deltaTime);
+            Vector3 direction = target - transform.position;
+            if (direction.sqrMagnitude > 0.02f)
+                transform.rotation = Quaternion.Slerp(transform.rotation,
+                    Quaternion.LookRotation(direction.normalized, Vector3.up), Time.deltaTime * 4f);
+
+            if (Vector3.Distance(transform.position, target) < 0.18f)
+            {
+                moving = false;
+                pauseUntil = Time.time + Random.Range(2.5f, 5.5f);
+            }
+        }
+        else if (Time.time >= pauseUntil && Time.time >= nextFlight)
+        {
+            ChoosePerch();
+        }
+
+        float flap = moving ? Mathf.Sin(Time.time * 18f + phase) * 42f : Mathf.Sin(Time.time * 2f + phase) * 5f;
+        if (leftWing != null) leftWing.localRotation = Quaternion.Euler(0f, 0f, flap);
+        if (rightWing != null) rightWing.localRotation = Quaternion.Euler(0f, 0f, -flap);
+        if (!moving)
+            transform.position += Vector3.up * Mathf.Sin(Time.time * 2f + phase) * 0.0008f;
+    }
+
+    private void ChoosePerch()
+    {
+        float x = TreeX[Random.Range(0, TreeX.Length)] + Random.Range(-0.45f, 0.45f);
+        float z = TreeZ[Random.Range(0, TreeZ.Length)] + Random.Range(-0.45f, 0.45f);
+        target = new Vector3(x, Random.Range(3.6f, 4.8f), z);
+        if (Vector2.Distance(new Vector2(transform.position.x, transform.position.z),
+            new Vector2(target.x, target.z)) < 1.5f)
+            target += new Vector3(radius * 0.35f, 0.5f, radius * 0.25f);
+        moving = true;
+        nextFlight = Time.time + 1f;
     }
 }
