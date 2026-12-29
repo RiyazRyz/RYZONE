@@ -237,6 +237,19 @@ const dropMat=new THREE.MeshBasicMaterial({color:0xb9e7f4,transparent:true,opaci
 const drops=[];
 for(let i=0;i<95;i++){const drop=new THREE.Mesh(new THREE.BoxGeometry(.025,.65,.025),dropMat);drop.position.set((Math.random()-.5)*100,Math.random()*28,(Math.random()-.5)*100);weatherDrops.add(drop);drops.push(drop)}
 // Gentle wildlife: low-cost butterflies and fireflies add movement without heavy assets.
+// Small distant birds circle above the canopy as ambient, non-hostile wildlife.
+const forestBirds=[];
+const birdBodyMat=new THREE.MeshStandardMaterial({color:0x263744,roughness:.9});
+const birdWingMat=new THREE.MeshStandardMaterial({color:0x405766,roughness:.9,side:THREE.DoubleSide});
+for(let i=0;i<5;i++){
+ const bird=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.SphereGeometry(.13,7,5),birdBodyMat);body.scale.set(1.65,.72,.72);bird.add(body);
+ const wingL=new THREE.Mesh(new THREE.BoxGeometry(.52,.035,.2),birdWingMat),wingR=wingL.clone();
+ wingL.position.set(-.08,.02,-.28);wingR.position.set(-.08,.02,.28);
+ wingL.rotation.x=-.18;wingR.rotation.x=.18;bird.add(wingL,wingR);
+ bird.position.set(-75+i*34,17+(i%2)*3,-70+(i%3)*27);scene.add(bird);
+ forestBirds.push({bird,wingL,wingR,phase:i*1.25,radius:13+i*2,centerX:bird.position.x,centerZ:bird.position.z});
+}
 const butterflies=[];
 const wingMat=new THREE.MeshStandardMaterial({color:0xf2d79b,emissive:0x493017,emissiveIntensity:.25,side:THREE.DoubleSide,roughness:.65});
 const wingBlue=new THREE.MeshStandardMaterial({color:0x91d9e8,emissive:0x164d63,emissiveIntensity:.3,side:THREE.DoubleSide,roughness:.55});
@@ -275,6 +288,7 @@ scene.fog.density=.0075+night*.003;
 scene.background.setRGB(.012+daylight*.54,.025+daylight*.62,.055+daylight*.58);
 skyDome.material.color.copy(scene.background);
 clouds.forEach((cloud,i)=>{cloud.position.x+=dt*(.75+i*.035);if(cloud.position.x>135)cloud.position.x=-135;cloud.position.z+=Math.sin(t*.12+i)*dt*.08});
+forestBirds.forEach((b,i)=>{const phase=t*.22+b.phase;b.bird.position.set(b.centerX+Math.cos(phase)*b.radius,17+Math.sin(t*1.1+b.phase)*1.3+(i%2)*2,b.centerZ+Math.sin(phase)*b.radius);b.bird.rotation.y=-phase+Math.PI/2;b.wingL.rotation.z=Math.sin(t*8+b.phase)*.48;b.wingR.rotation.z=-Math.sin(t*8+b.phase)*.48});
 butterflies.forEach((b,i)=>{const phase=t*1.35+b.phase;b.flyer.position.set(b.origin.x+Math.sin(phase*.7)*3,b.origin.y+Math.sin(phase*2)*.65,b.origin.z+Math.cos(phase*.65)*2.5);b.flyer.rotation.y=Math.sin(phase*.7)*.65;b.leftWing.rotation.y=-.25-Math.abs(Math.sin(phase*9))*.85;b.rightWing.rotation.y=.25+Math.abs(Math.sin(phase*9))*.85});
 const fireAttr=fireflyGeometry.attributes.position;
 for(let i=0;i<54;i++){fireAttr.array[i*3+1]=1.2+((Math.sin(t*1.7+i*2.13)+1)*.5)*6.5;fireAttr.array[i*3]+=Math.sin(t*.3+i)*dt*.12}
