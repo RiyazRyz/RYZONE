@@ -58,3 +58,11 @@ The team lobby supports **1–4 players** (solo through four-player co-op). It d
 - A trusted online-room adapter must call `SetVisitors(string[])` with verified members of the same room. The Inspector visitor names are sample data only.
 - Subscribe to `PurchaseCategorySelected`, `SponsorTVSelected` and `ScamLanguageSelected` when connecting future services. No purchase, ad playback, online presence or server-side room sharing is implemented in this prototype.
 - Not compiled or tested in Unity.
+
+
+## Pre-game practice hall prototype
+- `Assets/Scripts/UI/PreGamePracticeHallUI.cs`: adds a separate practice hall entered after choosing a team size from 1 to 4. All selected team members are intended to gather in the same hall.
+- Players can select demo powers, use a 60-second countdown, and press READY. The countdown starts the Adventure automatically at zero; a trusted room service can call `SetEveryoneReady(true)` to start earlier when the whole team is ready.
+- Sponsor TV messages rotate automatically in the background without requiring clicks or interrupting practice. These are visual placeholders only, not real ad playback or revenue integration.
+- Connect `TeamSizeSelected`, `DemoPowerSelected` and `AdventureStartRequested` to the future game flow. The current UI does not create online rooms, synchronise players, or validate team readiness over a server.
+- This Pre-Game Practice Hall is separate from the Shared Purchase Home Hall. Not compiled or tested in Unity.
