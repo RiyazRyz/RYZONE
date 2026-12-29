@@ -180,5 +180,8 @@ public sealed class MobileRuneInteractButton : MonoBehaviour, IPointerClickHandl
 
         CrystalRewardExitPortal portal = FindObjectOfType<CrystalRewardExitPortal>();
         if (portal != null) portal.TryEnterPortal();
+
+        CrystalHeartMysteryTrial trial = FindObjectOfType<CrystalHeartMysteryTrial>();
+        if (trial != null) trial.TryActivateNearestMemoryNode();
     }
 }
