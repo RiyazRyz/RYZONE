@@ -34,8 +34,13 @@ public static class SecretCrystalCaveInteriorBuilder
             new Vector3(1.2f, 7f, 26f), wallMat);
         CreatePrimitive("Right Cave Wall", PrimitiveType.Cube, new Vector3(9f, 3.1f, 8f),
             new Vector3(1.2f, 7f, 26f), wallMat);
-        CreatePrimitive("Cave Back Wall", PrimitiveType.Cube, new Vector3(0f, 3.1f, 21f),
-            new Vector3(18f, 7f, 1.2f), wallMat);
+        // Split rear wall leaves a real doorway for the sealed gate.
+        CreatePrimitive("Rear Wall Left", PrimitiveType.Cube, new Vector3(-6.5f, 3.1f, 21f),
+            new Vector3(5f, 7f, 1.2f), wallMat);
+        CreatePrimitive("Rear Wall Right", PrimitiveType.Cube, new Vector3(6.5f, 3.1f, 21f),
+            new Vector3(5f, 7f, 1.2f), wallMat);
+        CreatePrimitive("Rear Doorway Lintel", PrimitiveType.Cube, new Vector3(0f, 6.1f, 21f),
+            new Vector3(8f, 1f, 1.2f), wallMat);
         CreatePrimitive("Cave Ceiling", PrimitiveType.Cube, new Vector3(0f, 7f, 8f),
             new Vector3(18f, 1f, 26f), darkMat);
 
@@ -89,8 +94,18 @@ public static class SecretCrystalCaveInteriorBuilder
             RemoveCollider(rune);
         }
 
-        GameObject sealedGate = CreatePrimitive("Ancient Sealed Gate", PrimitiveType.Cube,
-            new Vector3(0f, 2.4f, 20.25f), new Vector3(5.2f, 4.8f, 0.45f), darkMat);
+        // Hinged gate sits inside the opening and swings from its left edge.
+        GameObject gatePivot = new GameObject("Ancient Gate Hinge");
+        gatePivot.transform.position = new Vector3(-2.55f, 2.4f, 20.25f);
+        GameObject gateLeaf = CreatePrimitive("Ancient Sealed Gate", PrimitiveType.Cube,
+            new Vector3(0f, 2.4f, 20.25f), new Vector3(5.1f, 4.8f, 0.45f), darkMat);
+        gateLeaf.transform.SetParent(gatePivot.transform, true);
+        GameObject gateRune = CreatePrimitive("Gate Central Rune", PrimitiveType.Cube,
+            new Vector3(0f, 2.4f, 19.98f), new Vector3(0.32f, 2.2f, 0.08f), runeMat);
+        gateRune.transform.SetParent(gatePivot.transform, true);
+        RemoveCollider(gateRune);
+        CreatePointLight("Gate Rune Glow", new Vector3(0f, 2.5f, 19.65f),
+            new Color(0.12f, 0.55f, 1f), 2f, 5f);
 
         // Player start, camera, and a cool cave ambience for the test scene.
         GameObject player = CreatePrimitive("Cave_Test_Player", PrimitiveType.Capsule,
@@ -120,7 +135,7 @@ public static class SecretCrystalCaveInteriorBuilder
         pillarsProperty.arraySize = runePillars.Length;
         for (int i = 0; i < runePillars.Length; i++)
             pillarsProperty.GetArrayElementAtIndex(i).objectReferenceValue = runePillars[i];
-        puzzleSerialized.FindProperty("sealedGate").objectReferenceValue = sealedGate.transform;
+        puzzleSerialized.FindProperty("sealedGate").objectReferenceValue = gatePivot.transform;
         puzzleSerialized.ApplyModifiedPropertiesWithoutUndo();
 
         GameObject mobileHud = new GameObject("Mobile Controls Runtime");
