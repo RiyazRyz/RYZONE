@@ -46,6 +46,7 @@ public sealed class MobileControlUI : MonoBehaviour
             new Vector2(-300f, 150f), new Vector2(145f, 110f), player, false);
         CreateActionButton(canvas.transform, "JUMP", new Vector2(1f, 0f),
             new Vector2(-145f, 245f), new Vector2(145f, 145f), player, true);
+        CreateInteractButton(canvas.transform);
         CreateLayoutButton(canvas.transform);
     }
 
@@ -65,6 +66,23 @@ public sealed class MobileControlUI : MonoBehaviour
         text.fontSize = 30; text.color = Color.white;
         rect.gameObject.AddComponent<MobileActionButton>().Initialize(controller, jump);
         rect.gameObject.AddComponent<MobileControlLayoutEditor>();
+    }
+
+    private static void CreateInteractButton(Transform parent)
+    {
+        RectTransform rect = MakePanel(parent, "Interact Button",
+            new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(175f, 90f),
+            new Vector2(-165f, 85f), new Color(0.05f, 0.48f, 0.62f, 0.82f));
+        GameObject textObject = new GameObject("Label");
+        textObject.transform.SetParent(rect, false);
+        RectTransform textRect = textObject.AddComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = Vector2.zero; textRect.offsetMax = Vector2.zero;
+        Text label = textObject.AddComponent<Text>();
+        label.text = "INTERACT"; label.alignment = TextAnchor.MiddleCenter;
+        label.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        label.fontSize = 24; label.color = Color.white;
+        rect.gameObject.AddComponent<MobileRuneInteractButton>();
     }
 
     private static void CreateLayoutButton(Transform parent)
@@ -145,4 +163,22 @@ public sealed class MobileActionButton : MonoBehaviour, IPointerDownHandler, IPo
 
     public void OnPointerClick(PointerEventData eventData)
     { if (!MobileControlLayoutEditor.IsEditing && jump && player != null) player.JumpPressed(); }
+}
+
+
+/// <summary>Mobile interaction bridge for nearby world puzzles and collectibles.</summary>
+public sealed class MobileRuneInteractButton : MonoBehaviour, IPointerClickHandler
+{
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (MobileControlLayoutEditor.IsEditing) return;
+        FourRunePillarsPuzzle puzzle = FindObjectOfType<FourRunePillarsPuzzle>();
+        if (puzzle != null) puzzle.TryActivateNearestPillar();
+
+        AncientCrystalRelicCollectible relic = FindObjectOfType<AncientCrystalRelicCollectible>();
+        if (relic != null) relic.TryCollect();
+
+        CrystalRewardExitPortal portal = FindObjectOfType<CrystalRewardExitPortal>();
+        if (portal != null) portal.TryEnterPortal();
+    }
 }
