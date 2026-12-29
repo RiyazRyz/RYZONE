@@ -80,3 +80,17 @@ The team lobby supports **1–4 players** (solo through four-player co-op). It d
 - Players select from clearly priced powers using earned in-game coins. The prototype does not use real-money checkout, paid random loot boxes, or randomised purchase outcomes.
 - Attach the component to an active scene object at each intended checkpoint/station. Each instance can have a different offer list and position.
 - This is local UI/demo wallet logic only. A trusted server must validate earned balance, purchase, inventory ownership, match eligibility and the one-power-per-battle rule before online release. Not compiled or tested in Unity.
+
+## Player movement and mobile controls setup
+
+The starter movement scripts are prototypes and require scene wiring in Unity:
+
+1. Add a `CharacterController` and `RiyzoneController` to the player root. Adjust the controller capsule so it fits the character.
+2. Add `RiyzoneCameraFollow` to the Main Camera and assign the active player Transform to its Target. Keep the camera offset and look height appropriate for the avatar.
+3. Add `MobileControlUI` to a scene object and assign the active player's `RiyzoneController`. The script creates a touch joystick plus RUN and JUMP controls at runtime. Enable `Show In Editor` only when testing the touch HUD inside the Editor.
+4. Ensure the scene has a suitable ground collider and that the player starts above the ground. Check that the camera does not clip through nearby geometry.
+5. In Unity Player Settings, confirm the project's active Input Handling setting is compatible with the legacy Input Manager calls used by this prototype. If the project uses only the new Input System, migrate the input reads or enable Both.
+6. Test walk, run, jump, camera-relative movement, UI safe areas and control layout on the target Android devices.
+
+These scripts are not yet verified in Unity or on a physical device. The mobile joystick and buttons are prototype UI; production UI polish, accessibility, safe-area adaptation, animation wiring and multiplayer authority remain future work.
+
