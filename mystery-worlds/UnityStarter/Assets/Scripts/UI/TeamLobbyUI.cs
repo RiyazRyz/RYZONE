@@ -14,7 +14,13 @@ public sealed class TeamLobbyUI : MonoBehaviour
 
     private GameObject panel;
     private Text rosterText;
+    private Text teamCountText;
     private int localPlayerSlot = 0;
+
+    /// <summary>True when the local player is present; teams may contain 1 to 4 players.</summary>
+    public bool CanStartMatch => CountMembers() >= 1 && CountMembers() <= 4;
+
+    public int CurrentTeamSize => CountMembers();
 
     private void Start()
     {
@@ -59,8 +65,11 @@ public sealed class TeamLobbyUI : MonoBehaviour
         MakeText(panel.transform, teamTitle, 38, new Vector2(0.08f, 0.82f),
             new Vector2(0.92f, 0.95f), TextAnchor.MiddleCenter);
 
+        teamCountText = MakeText(panel.transform, "TEAM SIZE: 1 / 4", 24,
+            new Vector2(0.08f, 0.75f), new Vector2(0.92f, 0.82f), TextAnchor.MiddleCenter);
+
         rosterText = MakeText(panel.transform, "", 29, new Vector2(0.08f, 0.34f),
-            new Vector2(0.92f, 0.82f), TextAnchor.MiddleCenter);
+            new Vector2(0.92f, 0.74f), TextAnchor.MiddleCenter);
 
         MakeText(panel.transform,
             "Invite and online matchmaking will be connected in a later network milestone.\nFriends-only team access; no public stranger invites by default.",
@@ -97,9 +106,20 @@ public sealed class TeamLobbyUI : MonoBehaviour
         return true;
     }
 
+    private int CountMembers()
+    {
+        if (memberNames == null) return 0;
+        int count = 0;
+        for (int i = 0; i < memberNames.Length; i++)
+            if (!string.IsNullOrWhiteSpace(memberNames[i])) count++;
+        return count;
+    }
+
     private void RefreshRoster()
     {
         if (rosterText == null) return;
+        if (teamCountText != null)
+            teamCountText.text = "TEAM SIZE: " + CountMembers() + " / 4";
         string lines = "";
         for (int i = 0; i < 4; i++)
         {
