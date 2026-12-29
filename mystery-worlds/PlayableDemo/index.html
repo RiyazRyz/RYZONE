@@ -39,6 +39,7 @@
 <p class="shopDesc" id="shopMessage">Coins are local to this browser in this prototype.</p>
 </section>
 <div id="pad"><button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button></div>
+<button id="jump">JUMP</button>
 <button id="interact">INTERACT</button>
 <div id="foot">Move: WASD / arrows · Mobile: touch controls · INTERACT near crystals and portal</div>
 <script type="module">
@@ -116,6 +117,11 @@ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.62,1.2,4,8),mat(0x287cc2,.4
 const head=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),mat(0xf1cda9));head.position.y=2.55;player.add(head);
 const cape=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.55,.12),mat(0xe9f4ff,.7));cape.position.set(0,1.45,.63);cape.rotation.x=-.12;player.add(cape);
 const chest=new THREE.Mesh(new THREE.BoxGeometry(.55,.4,.08),mat(0xdcecff));chest.position.set(0,1.65,-.59);player.add(chest);
+const limbMat=mat(0x173f66,.55),bootMat=mat(0x172c42,.65);
+function makeLimb(x,y,length,material){const pivot=new THREE.Group();pivot.position.set(x,y,0);const part=new THREE.Mesh(new THREE.CapsuleGeometry(.16,length,.0,7),material);part.position.y=-length*.42;part.castShadow=true;pivot.add(part);player.add(pivot);return pivot}
+const leftArm=makeLimb(-.72,1.95,.78,mat(0x287cc2,.5)),rightArm=makeLimb(.72,1.95,.78,mat(0x287cc2,.5));
+const leftLeg=makeLimb(-.29,.78,.78,limbMat),rightLeg=makeLimb(.29,.78,.78,limbMat);
+const leftBoot=new THREE.Mesh(new THREE.BoxGeometry(.34,.2,.48),bootMat),rightBoot=leftBoot.clone();leftBoot.position.set(-.29,.16,-.08);rightBoot.position.set(.29,.16,-.08);player.add(leftBoot,rightBoot);
 player.position.set(-88,0,60);
 const defaultCape=cape.material,defaultBody=body.material;
 const hairShort=new THREE.Mesh(new THREE.SphereGeometry(.49,16,10,0,Math.PI*2,0,Math.PI*.48),mat(0x26313a,.92));
@@ -163,14 +169,24 @@ if(portal.visible&&player.position.distanceTo(portal.position)<8){portalDone=tru
 say('Nothing to interact with nearby. Find the glowing memory crystals.')}
 function bind(id,k){const el=document.getElementById(id);const on=e=>{e.preventDefault();keys[k]=true;try{el.setPointerCapture(e.pointerId)}catch(_){}};const off=e=>{e.preventDefault();keys[k]=false};el.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,off))}
 ['up','down','left','right'].forEach(k=>bind(k,k));
+let jumpVelocity=0,onGround=true;
+function jump(){if(onGround){jumpVelocity=7.2;onGround=false}}
+document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 const keyMap={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
-addEventListener('keydown',e=>{const k=keyMap[e.key];if(k){keys[k]=true;e.preventDefault()}if(e.key==='e'||e.key==='E'||e.key===' '){e.preventDefault();interact()}});
+addEventListener('keydown',e=>{const k=keyMap[e.key];if(k){keys[k]=true;e.preventDefault()}if(e.key==='e'||e.key==='E'){e.preventDefault();interact()}if(e.key===' '){e.preventDefault();jump()}});
 addEventListener('keyup',e=>{const k=keyMap[e.key];if(k)keys[k]=false});
 addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false)});
 document.getElementById('interact').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
 const clock=new THREE.Clock();const move=new THREE.Vector3();
 const pondPosition=pondGeo.attributes.position;camera.position.set(-96,8,72);
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;move.set(0,0,0);const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const cameraRight=new THREE.Vector3(-forward.z,0,forward.x);if(keys.up)move.add(forward);if(keys.down)move.sub(forward);if(keys.left)move.sub(cameraRight);if(keys.right)move.add(cameraRight);if(move.lengthSq()>0){move.normalize();player.position.addScaledVector(move,dt*10);player.rotation.y=Math.atan2(move.x,move.z);body.position.y=1.45+Math.sin(t*11)*.045}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;move.set(0,0,0);const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const cameraRight=new THREE.Vector3(-forward.z,0,forward.x);if(keys.up)move.add(forward);if(keys.down)move.sub(forward);if(keys.left)move.sub(cameraRight);if(keys.right)move.add(cameraRight);const isMoving=move.lengthSq()>0;
+if(isMoving){move.normalize();player.position.addScaledVector(move,dt*10);player.rotation.y=Math.atan2(move.x,move.z)}
+if(!onGround||player.position.y>0){jumpVelocity-=19*dt;player.position.y+=jumpVelocity*dt;if(player.position.y<=0){player.position.y=0;jumpVelocity=0;onGround=true}}
+const gait=isMoving?Math.sin(t*11):0, bob=isMoving?Math.abs(gait)*.055:0;
+body.position.y=1.45+bob;head.position.y=2.55+bob;chest.position.y=1.65+bob;
+leftArm.rotation.x=gait*.72;rightArm.rotation.x=-gait*.72;leftLeg.rotation.x=-gait*.72;rightLeg.rotation.x=gait*.72;
+leftBoot.position.y=.16+player.position.y;rightBoot.position.y=.16+player.position.y;
+cape.rotation.x=-.12+(isMoving?Math.abs(gait)*.09:Math.sin(t*2)*.025);
 player.position.x=THREE.MathUtils.clamp(player.position.x,-116,116);player.position.z=THREE.MathUtils.clamp(player.position.z,-116,116);
 windTrees.forEach((tree)=>{tree.rotation.z=tree.userData.baseRotation+Math.sin(t*.72+tree.userData.windPhase)*.025;tree.rotation.x=Math.cos(t*.58+tree.userData.windPhase)*.012});
 auraRing.rotation.z+=dt*.55;auraRing.position.y=.18+Math.sin(t*2)*.05;nodes.forEach((n,i)=>{if(!n.done){n.gem.rotation.y+=dt*.75;n.gem.position.y=2+Math.sin(t*2+i)*.25;n.halo.rotation.z+=dt*.35;n.halo.scale.setScalar(1+Math.sin(t*2.4+i)*.055);n.crystalLight.intensity=1.8+Math.sin(t*3+i)*.45}});guardian.position.y=Math.sin(t*1.3)*.16;gHead.rotation.y=Math.sin(t*.8)*.18;gBody.rotation.y+=dt*.12;gRing.rotation.z+=dt*.3;guardianRunes.forEach((r,i)=>{const angle=t*.65+i*Math.PI/2;r.position.set(Math.cos(angle)*3.5,2.4+Math.sin(t*1.5+i)*.35,Math.sin(angle)*3.5);r.rotation.y+=dt});portal.rotation.y=Math.sin(t*.7)*.12;ring.rotation.z+=dt*.5;spray.forEach(p=>{p.position.y+=p.userData.v;if(p.position.y>10)p.position.y=.2});
