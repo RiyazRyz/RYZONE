@@ -24,6 +24,8 @@ public class RiyzoneFaceAnimator : MonoBehaviour
     private float nextBlinkTime;
     private float blinkWeight;
     private bool blinking;
+    private bool holdingBlink;
+    private float reopenTime;
 
     private void Awake()
     {
@@ -43,22 +45,28 @@ public class RiyzoneFaceAnimator : MonoBehaviour
 
         if (blinking)
         {
-            blinkWeight = Mathf.MoveTowards(blinkWeight, 100f, blinkCloseSpeed * 100f * Time.deltaTime);
-            ApplyBlendshape(blinkLeftIndex, blinkWeight);
-            ApplyBlendshape(blinkRightIndex, blinkWeight);
-
-            if (blinkWeight >= 100f)
+            if (!holdingBlink)
             {
-                // Brief closed-eye hold, then reopen smoothly.
-                if (Time.time >= nextBlinkTime + 0.08f)
+                blinkWeight = Mathf.MoveTowards(blinkWeight, 100f, blinkCloseSpeed * 100f * Time.deltaTime);
+                if (blinkWeight >= 100f)
                 {
-                    blinkWeight = 0f;
-                    ApplyBlendshape(blinkLeftIndex, 0f);
-                    ApplyBlendshape(blinkRightIndex, 0f);
+                    holdingBlink = true;
+                    reopenTime = Time.time + 0.08f;
+                }
+            }
+            else if (Time.time >= reopenTime)
+            {
+                blinkWeight = Mathf.MoveTowards(blinkWeight, 0f, blinkCloseSpeed * 100f * Time.deltaTime);
+                if (blinkWeight <= 0f)
+                {
                     blinking = false;
+                    holdingBlink = false;
                     ScheduleNextBlink();
                 }
             }
+
+            ApplyBlendshape(blinkLeftIndex, blinkWeight);
+            ApplyBlendshape(blinkRightIndex, blinkWeight);
         }
     }
 
