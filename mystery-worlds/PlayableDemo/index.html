@@ -18,6 +18,16 @@
 #shopPanel{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,390px);max-height:80vh;overflow:auto;background:#09251ff5;border:1px solid #b6e6c6;border-radius:18px;padding:16px;box-shadow:0 18px 55px #000b;display:none}
 #shopPanel.open{display:block}.shopRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff25}.shopRow:last-of-type{border:0}.shopDesc{font-size:12px;color:#c2dfd0}.shopAction{border:1px solid #b8e3cb;border-radius:10px;padding:8px 10px;background:#14523f;color:#fff;font-weight:700;min-width:88px}
 #shopClose{float:right;border:0;background:transparent;color:#fff;font-size:22px}
+.purchaseTabs{display:flex;gap:6px;margin:12px 0;position:sticky;top:0;background:#09251f;z-index:2;padding:5px 0}
+.purchaseTab{flex:1;border:1px solid #76b8a0;border-radius:9px;background:#123d35;color:#d8f4e7;padding:9px 3px;font-size:11px;font-weight:800}
+.purchaseTab.active{background:#b7e8d0;color:#12352b}
+.purchasePage{padding:8px 0}.purchasePage[hidden]{display:none}
+.tvScreen{min-height:145px;border:7px solid #283d46;border-radius:15px;background:radial-gradient(ellipse at center,#1c7180,#071c30 75%);padding:18px 12px;text-align:center;box-shadow:inset 0 0 24px #72e5ff55,0 8px 18px #0008;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.tvLive{font-size:10px;letter-spacing:2px;color:#a8f1ff;font-weight:900}
+#tvHeadline{font-size:19px;font-weight:900;color:#fff;text-shadow:0 2px 12px #63cfff}
+#tvSubline{font-size:11px;color:#d7f3ff;margin:0}
+.purchaseOwned{padding:9px 0;border-bottom:1px solid #ffffff25;color:#e5f4ed}
+
 #pad{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:5px}
 .ctrl{border:1px solid #b4ead2aa;background:#0b3a30cc;color:#fff;border-radius:15px;font-size:21px;font-weight:700;touch-action:none;box-shadow:0 4px 12px #0004}#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
 #interact{position:fixed;right:18px;bottom:calc(25px + env(safe-area-inset-bottom));width:82px;height:82px;border-radius:50%;border:2px solid #d0f4df;background:#12614edb;color:#fff;font-weight:800;font-size:13px;box-shadow:0 5px 20px #0006;touch-action:none}
@@ -42,16 +52,20 @@
 <button id="mapOpen" aria-label="Open world map">🧭 MAP</button>
 <section id="mapPanel" aria-label="World map"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>EXPLORER MAP</b><button id="mapClose" style="background:transparent;border:0;color:white;font-size:20px">×</button></div><canvas id="worldMap" width="260" height="260"></canvas><div id="mapLegend">● You　◆ Quest　◇ Discovery<br>North ↑ · Follow the nearest glowing marker</div></section>
 <section id="journalPanel" aria-label="Explorer mission journal"><button id="journalClose" style="float:right;border:0;background:transparent;color:#fff;font-size:22px">×</button><h3>EXPLORER JOURNAL</h3><p class="shopDesc">Your forest objectives and discovery progress.</p><div id="missionList"></div><p class="shopDesc">Rewards are non-cash Mystery Coins saved locally in this browser.</p></section>
-<button id="shopOpen">✦ HERO SHOP</button>
-<section id="shopPanel" aria-label="Hero cosmetics shop">
-<button id="shopClose" aria-label="Close shop">×</button>
-<h3>HERO COSMETICS</h3><p class="shopDesc">Unlock non-cash looks with Mystery Coins earned in the forest.</p>
+<button id="shopOpen">🏠 PURCHASE HOME</button>
+<section id="shopPanel" aria-label="Purchase Home">
+<button id="shopClose" aria-label="Close Purchase Home">×</button>
+<h3>🏠 PURCHASE HOME</h3><p class="shopDesc">One shared shopping home for every player · Game-only Mystery Coins.</p>
+<div class="purchaseTabs"><button class="purchaseTab active" data-tab="catalog">SHOP</button><button class="purchaseTab" data-tab="owned">MY PURCHASES</button><button class="purchaseTab" data-tab="tv">ADS TV</button></div>
+<div id="catalogPanel"><h4>HERO COSMETICS</h4><p class="shopDesc">Unlock looks with Mystery Coins earned by exploring.</p>
 <div class="shopRow"><div><b>🌿 Forest Cloak</b><div class="shopDesc">A woodland-green cape · 60 coins</div></div><button class="shopAction" id="cloakAction">60 ✦</button></div>
 <div class="shopRow"><div><b>👑 Royal Armour</b><div class="shopDesc">A golden explorer outfit · 100 coins</div></div><button class="shopAction" id="armourAction">100 ✦</button></div>
 <div class="shopRow"><div><b>💎 Crystal Aura</b><div class="shopDesc">A glowing ring around your hero · 80 coins</div></div><button class="shopAction" id="auraAction">80 ✦</button></div>
 <div class="shopRow"><div><b>✂️ Explorer Hair</b><div class="shopDesc">A neat dark hairstyle · 40 coins</div></div><button class="shopAction" id="hairAction">40 ✦</button></div>
 <div class="shopRow"><div><b>⚡ Wild Spikes</b><div class="shopDesc">A spiky adventurer hairstyle · 50 coins</div></div><button class="shopAction" id="spikesAction">50 ✦</button></div>
-<p class="shopDesc" id="shopMessage">Coins are local to this browser in this prototype.</p>
+<p class="shopDesc" id="shopMessage">Coins are local to this browser in this prototype.</p></div>
+<div id="ownedPanel" class="purchasePage" hidden><h4>MY PURCHASES</h4><p class="shopDesc">Items you own on this device.</p><div id="ownedList" class="shopDesc">No items purchased yet.</div></div>
+<div id="tvPanel" class="purchasePage" hidden><h4>📺 MYSTERY WORLDS TV</h4><div class="tvScreen"><div class="tvLive">WORLD CHANNEL · HOUSE SHOWCASE</div><div id="tvHeadline">Discover hidden paths beyond the forest...</div><p id="tvSubline">Explore • Solve puzzles • Collect Mystery Coins</p></div><p class="shopDesc">This is an in-game showcase screen. No external ad network or personal ad tracking is connected.</p></div>
 </section>
 <div id="pad"><button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button></div>
 <div id="staminaWrap">STAMINA<div id="staminaTrack"><div id="staminaFill"></div></div></div>
@@ -297,7 +311,22 @@ function refreshShop(){
  const entries=[['cloak','cloakAction',60,'Forest Cloak'],['armour','armourAction',100,'Royal Armour'],['aura','auraAction',80,'Crystal Aura'],['hairShort','hairAction',40,'Explorer Hair'],['hairSpikes','spikesAction',50,'Wild Spikes']];
  for(const [id,buttonId,cost,label] of entries){const b=document.getElementById(buttonId);const owned=ownedCosmetics.has(id);b.textContent=equippedCosmetic===id?'EQUIPPED':owned?'EQUIP':cost+' ✦';b.disabled=equippedCosmetic===id;b.style.opacity=b.disabled?'.65':'1';b.onclick=()=>{if(!owned){if(mysteryCoins<cost){shopMessage.textContent='Not enough coins yet. Explore and collect more crystals.';return}mysteryCoins-=cost;storage.set('mw_demo_coins',String(mysteryCoins));ownedCosmetics.add(id)}equippedCosmetic=id;saveCosmetics();applyCosmetic();refreshWallet();refreshShop();shopMessage.textContent=label+' unlocked and equipped!'};}
 }
-document.getElementById('shopOpen').addEventListener('click',()=>{refreshShop();shopPanel.classList.add('open')});
+function showPurchaseTab(tab){
+ document.querySelectorAll('.purchaseTab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ document.getElementById('catalogPanel').hidden=tab!=='catalog';
+ document.getElementById('ownedPanel').hidden=tab!=='owned';
+ document.getElementById('tvPanel').hidden=tab!=='tv';
+ if(tab==='owned')refreshOwnedList();
+}
+function refreshOwnedList(){
+ const labels={cloak:'🌿 Forest Cloak',armour:'👑 Royal Armour',aura:'💎 Crystal Aura',hairShort:'✂️ Explorer Hair',hairSpikes:'⚡ Wild Spikes'};
+ const list=document.getElementById('ownedList'),items=Array.from(ownedCosmetics).filter(id=>labels[id]);
+ list.innerHTML=items.length?items.map(id=>'<div class="purchaseOwned">'+labels[id]+' '+(equippedCosmetic===id?'· EQUIPPED':'· OWNED')+'</div>').join(''):'No items purchased yet. Explore and earn Mystery Coins to shop.';
+}
+document.querySelectorAll('.purchaseTab').forEach(b=>b.addEventListener('click',()=>showPurchaseTab(b.dataset.tab)));
+const tvSlides=[['Discover the Cloud Skyway','Restore the glowing runes and reveal the path above the clouds.'],['Visit the Missing Village','Meet its keeper and uncover the forgotten memory.'],['Explore Moonroot Cave','Find the hidden chamber beneath the forest.'],['Your next mystery awaits','Complete quests and collect game-only Mystery Coins.']];
+let tvIndex=0;setInterval(()=>{tvIndex=(tvIndex+1)%tvSlides.length;const h=document.getElementById('tvHeadline'),s=document.getElementById('tvSubline');if(h&&s){h.textContent=tvSlides[tvIndex][0];s.textContent=tvSlides[tvIndex][1]}},6500);
+document.getElementById('shopOpen').addEventListener('click',()=>{refreshShop();showPurchaseTab('catalog');shopPanel.classList.add('open')});
 document.getElementById('journalOpen').addEventListener('click',()=>{refreshJournal();journalPanel.classList.add('open')});
 document.getElementById('journalClose').addEventListener('click',()=>journalPanel.classList.remove('open'));
 document.getElementById('shopClose').addEventListener('click',()=>shopPanel.classList.remove('open'));
