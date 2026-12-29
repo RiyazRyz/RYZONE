@@ -9,6 +9,9 @@
 :root{color-scheme:dark}*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}button{font:inherit}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b18;color:#effff8;font-family:system-ui,Arial;touch-action:none}#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
 #top{position:fixed;top:env(safe-area-inset-top,10px);left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.chip{background:#082820d9;border:1px solid #8bd9bb88;border-radius:13px;padding:8px 11px;font-size:12px;box-shadow:0 4px 16px #0005;backdrop-filter:blur(8px)}
 #hint{position:fixed;top:66px;left:50%;transform:translateX(-50%);max-width:92vw;text-align:center;background:#082820e8;border:1px solid #8bd9bb88;border-radius:12px;padding:9px 13px;font-size:12px;pointer-events:none}
+#journalOpen{position:fixed;top:calc(58px + env(safe-area-inset-top));left:10px;border:1px solid #a9d9f2;background:#123c56ed;color:#e4f5ff;border-radius:12px;padding:9px 13px;font-weight:800;z-index:3}
+#journalPanel{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,390px);max-height:80vh;overflow:auto;background:#09251ff5;border:1px solid #a9d9f2;border-radius:18px;padding:18px;box-shadow:0 18px 55px #000b;display:none}
+#journalPanel.open{display:block}.mission{padding:11px 0;border-bottom:1px solid #ffffff24}.mission:last-child{border:0}
 #shopOpen{position:fixed;top:calc(58px + env(safe-area-inset-top));right:10px;border:1px solid #f0d68b;background:#173d32ed;color:#ffe9aa;border-radius:12px;padding:9px 13px;font-weight:800;z-index:3}
 #shopPanel{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,390px);max-height:80vh;overflow:auto;background:#09251ff5;border:1px solid #b6e6c6;border-radius:18px;padding:16px;box-shadow:0 18px 55px #000b;display:none}
 #shopPanel.open{display:block}.shopRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff25}.shopRow:last-of-type{border:0}.shopDesc{font-size:12px;color:#c2dfd0}.shopAction{border:1px solid #b8e3cb;border-radius:10px;padding:8px 10px;background:#14523f;color:#fff;font-weight:700;min-width:88px}
@@ -32,6 +35,8 @@
 <div id="top"><div class="chip"><b>MYSTERY WORLDS</b><br>3D Forest Trial</div><div class="chip" id="progress">Memory: 0 / 3</div><div class="chip" id="discoveries">Secrets: 0 / 3</div><div class="chip" id="wallet">✦ 0 Coins</div></div>
 <div id="hint">Explore the forest. Find the three memory crystals.</div>
 <div id="rewardToast" class="chip" style="position:fixed;top:112px;left:50%;transform:translateX(-50%);display:none;border-color:#f4d77a;color:#ffe9a5;font-weight:800;pointer-events:none;z-index:2"></div>
+<button id="journalOpen">📜 JOURNAL</button>
+<section id="journalPanel" aria-label="Explorer mission journal"><button id="journalClose" style="float:right;border:0;background:transparent;color:#fff;font-size:22px">×</button><h3>EXPLORER JOURNAL</h3><p class="shopDesc">Your forest objectives and discovery progress.</p><div id="missionList"></div><p class="shopDesc">Rewards are non-cash Mystery Coins saved locally in this browser.</p></section>
 <button id="shopOpen">✦ HERO SHOP</button>
 <section id="shopPanel" aria-label="Hero cosmetics shop">
 <button id="shopClose" aria-label="Close shop">×</button>
@@ -54,6 +59,7 @@
 const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
 const host=document.getElementById('scene'),hint=document.getElementById('hint'),progress=document.getElementById('progress'),load=document.getElementById('load'),wallet=document.getElementById('wallet'),rewardToast=document.getElementById('rewardToast');
 const shopPanel=document.getElementById('shopPanel'),shopMessage=document.getElementById('shopMessage');
+const journalPanel=document.getElementById('journalPanel'),missionList=document.getElementById('missionList');
 const ownedCosmetics=new Set((storageGetSafe('mw_demo_owned')||'').split(',').filter(Boolean));
 function storageGetSafe(k){try{return localStorage.getItem(k)||''}catch(_){return ''}}
 let equippedCosmetic=storageGetSafe('mw_demo_equipped')||'default';
@@ -150,6 +156,8 @@ function refreshShop(){
  for(const [id,buttonId,cost,label] of entries){const b=document.getElementById(buttonId);const owned=ownedCosmetics.has(id);b.textContent=equippedCosmetic===id?'EQUIPPED':owned?'EQUIP':cost+' ✦';b.disabled=equippedCosmetic===id;b.style.opacity=b.disabled?'.65':'1';b.onclick=()=>{if(!owned){if(mysteryCoins<cost){shopMessage.textContent='Not enough coins yet. Explore and collect more crystals.';return}mysteryCoins-=cost;storage.set('mw_demo_coins',String(mysteryCoins));ownedCosmetics.add(id)}equippedCosmetic=id;saveCosmetics();applyCosmetic();refreshWallet();refreshShop();shopMessage.textContent=label+' unlocked and equipped!'};}
 }
 document.getElementById('shopOpen').addEventListener('click',()=>{refreshShop();shopPanel.classList.add('open')});
+document.getElementById('journalOpen').addEventListener('click',()=>{refreshJournal();journalPanel.classList.add('open')});
+document.getElementById('journalClose').addEventListener('click',()=>journalPanel.classList.remove('open'));
 document.getElementById('shopClose').addEventListener('click',()=>shopPanel.classList.remove('open'));
 applyCosmetic();refreshShop();
 // Guardian
@@ -187,14 +195,21 @@ for(const spec of discoverySpecs){
 const discoveriesHud=document.getElementById('discoveries');
 function refreshDiscoveries(){discoveriesHud.textContent='Secrets: '+discoveries.filter(d=>d.found).length+' / '+discoveries.length}
 refreshDiscoveries();
-let expected=0,trialDone=false,portalDone=false;const keys={};let notice='Explore the forest. Find the three memory crystals.';let noticeTime=0;
+let expected=0,trialDone=false,portalDone=false;
+function refreshJournal(){
+ if(!missionList)return;
+ const crystals=nodes.filter(n=>n.done).length,secrets=discoveries.filter(d=>d.found).length;
+ const tasks=[["Awaken the memory crystals",crystals+"/3",crystals===3?"Complete":"Find Moon → River → Star"],["Discover hidden places",secrets+"/3",secrets===3?"Complete":"Search for the Watchtower, Whispering Stone and Shrine"],["Reach the awakened portal",portalDone?"Complete":trialDone?"Ready":"Locked",portalDone?"Forest Trial finished":trialDone?"Follow the trail to the portal":"Collect all three memory crystals first"]];
+ missionList.innerHTML=tasks.map(([name,count,detail])=>'<div class="mission"><b>'+(count==="Complete"?"✓":"◇")+' '+name+'</b><small>'+count+' · '+detail+'</small></div>').join("");
+}
+refreshJournal();const keys={};let notice='Explore the forest. Find the three memory crystals.';let noticeTime=0;
 function say(t){notice=t;hint.textContent=t;noticeTime=4.2}
 function nearest(){let best=null,dist=1e9;for(const n of nodes){if(n.done)continue;const d=player.position.distanceTo(n.gem.position);if(d<dist){best=n;dist=d}}return {node:best,dist}}
-function interact(){const n=nearest();if(n.node&&n.dist<6){if(n.node.index!==expected){say('The runes are out of order. Follow the Moon → River → Star symbols.');return}n.node.done=true;n.node.gem.material.emissiveIntensity=.15;n.node.gem.scale.setScalar(.1);expected++;progress.textContent='Memory: '+expected+' / 3';awardCoins(25,'Memory crystal found');say(['Moon memory awakened.','River memory awakened.','Star memory awakened.'][n.node.index]);if(expected===3){trialDone=true;portal.visible=true;say('The Guardian bows. The secret exit portal has awakened!')}return}
+function interact(){const n=nearest();if(n.node&&n.dist<6){if(n.node.index!==expected){say('The runes are out of order. Follow the Moon → River → Star symbols.');return}n.node.done=true;n.node.gem.material.emissiveIntensity=.15;n.node.gem.scale.setScalar(.1);expected++;progress.textContent='Memory: '+expected+' / 3';refreshJournal();awardCoins(25,'Memory crystal found');say(['Moon memory awakened.','River memory awakened.','Star memory awakened.'][n.node.index]);if(expected===3){trialDone=true;portal.visible=true;say('The Guardian bows. The secret exit portal has awakened!')}return}
 const hidden=discoveries.filter(d=>!d.found).map(d=>({d,dist:player.position.distanceTo(d.marker.position)})).sort((a,b)=>a.dist-b.dist)[0];
-if(hidden&&hidden.dist<5.5){hidden.d.found=true;hidden.d.marker.visible=false;storage.set('mw_secret_'+hidden.d.name,'found');awardCoins(hidden.d.reward,'Secret discovered: '+hidden.d.name);refreshDiscoveries();say('Secret found: '+hidden.d.name+'! Exploration reward unlocked.');return}
+if(hidden&&hidden.dist<5.5){hidden.d.found=true;hidden.d.marker.visible=false;storage.set('mw_secret_'+hidden.d.name,'found');awardCoins(hidden.d.reward,'Secret discovered: '+hidden.d.name);refreshDiscoveries();refreshJournal();say('Secret found: '+hidden.d.name+'! Exploration reward unlocked.');return}
 if(player.position.distanceTo(guardian.position)<7){say('The Ancient Guardian is peaceful. The memory trial is your path forward.');return}
-if(portal.visible&&player.position.distanceTo(portal.position)<8){portalDone=true;if(storage.get('mw_demo_forest_trial_reward')!=='claimed'){awardCoins(100,'Forest Trial complete');storage.set('mw_demo_forest_trial_reward','claimed')}say('Secret exit reached! Forest Trial complete. You can explore freely.');return}
+if(portal.visible&&player.position.distanceTo(portal.position)<8){portalDone=true;refreshJournal();if(storage.get('mw_demo_forest_trial_reward')!=='claimed'){awardCoins(100,'Forest Trial complete');storage.set('mw_demo_forest_trial_reward','claimed')}say('Secret exit reached! Forest Trial complete. You can explore freely.');return}
 say('Nothing to interact with nearby. Find the glowing memory crystals.')}
 function bind(id,k){const el=document.getElementById(id);const on=e=>{e.preventDefault();keys[k]=true;try{el.setPointerCapture(e.pointerId)}catch(_){}};const off=e=>{e.preventDefault();keys[k]=false};el.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,off))}
 ['up','down','left','right'].forEach(k=>bind(k,k));
