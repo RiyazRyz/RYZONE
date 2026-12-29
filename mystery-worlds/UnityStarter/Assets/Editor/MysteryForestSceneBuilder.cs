@@ -52,6 +52,7 @@ public static class MysteryForestSceneBuilder
             new Vector3(5f, 4.2f, 1.2f), rock);
         CreatePrimitive("Waterfall Flow", PrimitiveType.Cube, new Vector3(7f, 1.25f, 9.25f),
             new Vector3(1.7f, 2.5f, 0.12f), water);
+        CreateWaterfallShoreDetails(rock);
         for (int i = 0; i < 9; i++)
         {
             Vector3 p = new Vector3(5.4f + (i % 3) * 1.5f, 0.35f, 5.8f + (i / 3) * 1.0f);
@@ -107,6 +108,48 @@ public static class MysteryForestSceneBuilder
                   ". Placeholder geometry only; test and replace art in Unity.");
     }
 
+
+    // Lightweight shoreline art; highlights are not real-time reflections.
+    private static void CreateWaterfallShoreDetails(Material rock)
+    {
+        Material wetStone = MakeMaterial("Wet Shore Stone", new Color(0.16f, 0.22f, 0.24f));
+        Material waterGlint = MakeMaterial("Water Surface Glint", new Color(0.55f, 0.82f, 0.92f, 0.42f));
+        Vector3[] positions = {
+            new Vector3(4.5f, 0.22f, 7f), new Vector3(5f, 0.18f, 8f),
+            new Vector3(8.9f, 0.20f, 7.1f), new Vector3(9.2f, 0.18f, 8f),
+            new Vector3(6f, 0.17f, 5.5f), new Vector3(8f, 0.17f, 5.6f),
+            new Vector3(5.2f, 0.24f, 9.6f), new Vector3(8.8f, 0.24f, 9.5f)
+        };
+        for (int i = 0; i < positions.Length; i++)
+        {
+            float size = 0.42f + (i % 3) * 0.16f;
+            GameObject stone = CreatePrimitive("Shore Stone", PrimitiveType.Sphere, positions[i],
+                new Vector3(size * 1.35f, size * 0.62f, size), i % 2 == 0 ? wetStone : rock);
+            stone.transform.rotation = Quaternion.Euler(i * 13f, i * 37f, i * 9f);
+            RemoveDecorativeCollider(stone);
+        }
+        Vector3[] wetPositions = {
+            new Vector3(4.8f, 0.205f, 6.1f), new Vector3(9f, 0.205f, 6.2f),
+            new Vector3(5.2f, 0.205f, 8.8f), new Vector3(8.7f, 0.205f, 8.9f)
+        };
+        foreach (Vector3 position in wetPositions)
+        {
+            GameObject patch = CreatePrimitive("Wet Ground Patch", PrimitiveType.Sphere, position,
+                new Vector3(0.95f, 0.025f, 0.52f), wetStone);
+            RemoveDecorativeCollider(patch);
+        }
+        Vector3[] glintPositions = {
+            new Vector3(6.2f, 0.205f, 6.6f), new Vector3(7.8f, 0.205f, 7.1f),
+            new Vector3(6.8f, 0.205f, 8f)
+        };
+        for (int i = 0; i < glintPositions.Length; i++)
+        {
+            GameObject glint = CreatePrimitive("Water Highlight", PrimitiveType.Cube, glintPositions[i],
+                new Vector3(0.95f, 0.008f, 0.045f), waterGlint);
+            glint.transform.rotation = Quaternion.Euler(0f, (i * 31f) - 18f, 0f);
+            RemoveDecorativeCollider(glint);
+        }
+    }
 
     // Combined meshes keep ground decoration lightweight and avoid extra colliders.
     private static void CreateGroundDetails()
