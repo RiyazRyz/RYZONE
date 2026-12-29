@@ -202,6 +202,28 @@ public static class SecretCrystalCaveInteriorBuilder
         AncientGuardianSentinel guardian = guardianRoot.AddComponent<AncientGuardianSentinel>();
         guardian.Configure(player.transform, guardianGlowParts);
 
+        // Three floating memory orbs form the guardian-gated Crystal Heart trial.
+        Transform[] memoryNodes = new Transform[3];
+        string[] memoryNames = { "River Memory", "Star Memory", "Moon Memory" };
+        Vector3[] memoryPositions =
+        {
+            new Vector3(-3.1f, 2.1f, 32.2f),
+            new Vector3(3.1f, 2.8f, 32.2f),
+            new Vector3(0f, 3.1f, 37.2f)
+        };
+        for (int i = 0; i < memoryNodes.Length; i++)
+        {
+            GameObject memoryOrb = CreatePrimitive(memoryNames[i], PrimitiveType.Sphere,
+                memoryPositions[i], new Vector3(0.55f, 0.55f, 0.55f), runeMat);
+            RemoveCollider(memoryOrb);
+            memoryNodes[i] = memoryOrb.transform;
+            CreatePointLight(memoryNames[i] + " Glow", memoryPositions[i],
+                new Color(0.12f, 0.58f, 1f), 1.2f, 3.5f);
+        }
+        CrystalHeartMysteryTrial heartTrial = new GameObject("Crystal Heart Mystery Trial")
+            .AddComponent<CrystalHeartMysteryTrial>();
+        heartTrial.Configure(player.transform, guardian, memoryNodes, heart.GetComponent<Renderer>());
+
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
         Camera camera = cameraObject.AddComponent<Camera>();
