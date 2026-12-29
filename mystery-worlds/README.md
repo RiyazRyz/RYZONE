@@ -55,3 +55,5 @@ This game is being developed inside the existing RiyazRyz/RYZONE repository. Kee
 - Team-size decision confirmed: MYSTERY WORLDS supports **1–4 players**. A player can start solo, or play with 1, 2 or 3 teammates. The team lobby prototype now displays the occupied team count out of four. This is local UI logic only; real online Random Match, room discovery and network synchronisation still need a backend and testing.
 
 - Play-mode selection UI added: `UnityStarter/Assets/Scripts/UI/RandomMatchUI.cs` provides Play Solo, Random Match and Friends Room choices, plus request events for a future game/online service. It does not fake a queue or connect to real players; authenticated matchmaking and room networking remain future work. Not compiled or tested in Unity.
+
+- Matchmaking waiting-state UI extended in `RandomMatchUI.cs`: Random Match now shows a searching status, exposes a Cancel Search action/event, and provides `SetMatchFound` for a trusted backend adapter to display a validated 1–4 player room. This remains UI/event plumbing only; it does not perform real matchmaking or claim that a room was found. Not compiled/tested in Unity.
