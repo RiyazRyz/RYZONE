@@ -242,6 +242,12 @@ public sealed class ForestCreatureFeedingInteraction : MonoBehaviour
 
     private void Update()
     {
+        if (Time.frameCount != lastResetFrame)
+        {
+            lastResetFrame = Time.frameCount;
+            nearest = null;
+            nearestDistance = float.MaxValue;
+        }
         if (player == null)
         {
             GameObject found = GameObject.Find("RIYZONE_Player_Placeholder");
@@ -269,17 +275,6 @@ public sealed class ForestCreatureFeedingInteraction : MonoBehaviour
         }
     }
 
-    private void LateUpdate()
-    {
-        // The first creature update in each frame resets the shared candidate.
-        if (Time.frameCount != lastResetFrame)
-        {
-            lastResetFrame = Time.frameCount;
-            nearest = null;
-            nearestDistance = float.MaxValue;
-        }
-    }
-
     private static int lastResetFrame = -1;
 
     private void OnGUI()
@@ -295,7 +290,7 @@ public sealed class ForestCreatureFeedingInteraction : MonoBehaviour
         Rect button = new Rect((Screen.width - width) * 0.5f,
             Screen.height - Mathf.Max(92f, Screen.height * 0.15f), width, 54f);
         string label = Time.time < nextFeedTime ? "Give the creature a moment" :
-            (squirrel ? "Offer a forest snack" : "Offer a forest snack") + "  •  E";
+            "Offer a forest snack";
         if (GUI.Button(button, label, style) && Time.time >= nextFeedTime)
             BeginFeeding();
         if (!string.IsNullOrEmpty(message) && Time.time < feedingUntil)
