@@ -21,8 +21,9 @@ This is the first code milestone for MYSTERY WORLDS, kept inside the existing RY
 6. If you have an original, properly modeled and rigged RIYZONE FBX, select it in the Project window and run **Tools > MYSTERY WORLDS > Prepare Selected RIYZONE FBX as Humanoid**. Check the FBX Rig tab and configure bone mapping if Unity reports an invalid Avatar. The utility saves `Assets/MysteryWorlds/Characters/RIYZONE_Humanoid.prefab`.
 7. Select the saved `RIYZONE_Humanoid.prefab` and run **Tools > MYSTERY WORLDS > Validate Selected RIYZONE Character**. Resolve reported errors; warnings should also be reviewed.
 8. Open `Assets/Scenes/MysteryForest_Test.unity` and press Play. For an early placeholder test, drag `Assets/MysteryWorlds/Characters/RIYZONE_Placeholder.prefab` into the scene and remove the old capsule. For the final model workflow, use the validated `RIYZONE_Humanoid.prefab`. Point the camera follow target to the character root.
-9. Add the `MobileControlUI` component to the RIYZONE placeholder player. It creates the touch HUD at runtime. In the Editor, set **Show In Editor** to test the touch UI with a mouse.
-10. For desktop movement, use WASD/arrow keys, Shift to run, and Space to jump. On a touch device, use the joystick, RUN and JUMP buttons.
+9. For facial animation, add `RiyzoneFaceAnimator` to the character root, assign the face `SkinnedMeshRenderer`, then set the imported mesh's blink, mouth-open and smile blendshape indices in the Inspector. Leave an index at `-1` when that shape is not available. A voice/audio system can call `SetMouthOpen(0..1)`; expression logic can call `SetSmile(0..1)`.
+10. Add the `MobileControlUI` component to the RIYZONE placeholder player. It creates the touch HUD at runtime. In the Editor, set **Show In Editor** to test the touch UI with a mouse.
+11. For desktop movement, use WASD/arrow keys, Shift to run, and Space to jump. On a touch device, use the joystick, RUN and JUMP buttons.
 8. When an original RIYZONE rig and animation clips are ready, add an Animator to the character (or its child), create an Animator Controller with float `Speed`, bool `Grounded`, float `VerticalSpeed`, and trigger `Jump`, then add `RiyzoneAnimationDriver` to the player. Connect your own Idle/Walk/Run/Jump/Fall clips in the Animator Controller.
 
 ## Current limitations
