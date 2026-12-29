@@ -1,0 +1,170 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// Builds a separate greybox interior for the Secret Crystal Cave.
+/// Run from Tools > MYSTERY WORLDS > Build Crystal Cave Interior.
+/// All meshes and materials are placeholders for later finished art.
+/// </summary>
+public static class SecretCrystalCaveInteriorBuilder
+{
+    private const string SceneFolder = "Assets/Scenes";
+    private const string ScenePath = SceneFolder + "/SecretCrystalCave_Test.unity";
+
+    [MenuItem("Tools/MYSTERY WORLDS/Build Crystal Cave Interior")]
+    public static void BuildScene()
+    {
+        if (!AssetDatabase.IsValidFolder(SceneFolder))
+            AssetDatabase.CreateFolder("Assets", "Scenes");
+
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        Material floorMat = MakeMaterial("Cave Floor Slate", new Color(0.12f, 0.16f, 0.19f));
+        Material wallMat = MakeMaterial("Cave Wall Stone", new Color(0.19f, 0.22f, 0.25f));
+        Material darkMat = MakeMaterial("Cave Deep Shadow", new Color(0.025f, 0.04f, 0.055f));
+        Material crystalMat = MakeGlowMaterial("Cave Cyan Crystal", new Color(0.08f, 0.68f, 0.95f));
+        Material runeMat = MakeGlowMaterial("Ancient Rune Blue", new Color(0.22f, 0.48f, 1f));
+        Material altarMat = MakeMaterial("Ancient Altar Stone", new Color(0.28f, 0.31f, 0.34f));
+
+        CreatePrimitive("Cave Floor", PrimitiveType.Cube, new Vector3(0f, -0.35f, 8f),
+            new Vector3(18f, 0.7f, 26f), floorMat);
+        CreatePrimitive("Left Cave Wall", PrimitiveType.Cube, new Vector3(-9f, 3.1f, 8f),
+            new Vector3(1.2f, 7f, 26f), wallMat);
+        CreatePrimitive("Right Cave Wall", PrimitiveType.Cube, new Vector3(9f, 3.1f, 8f),
+            new Vector3(1.2f, 7f, 26f), wallMat);
+        CreatePrimitive("Cave Back Wall", PrimitiveType.Cube, new Vector3(0f, 3.1f, 21f),
+            new Vector3(18f, 7f, 1.2f), wallMat);
+        CreatePrimitive("Cave Ceiling", PrimitiveType.Cube, new Vector3(0f, 7f, 8f),
+            new Vector3(18f, 1f, 26f), darkMat);
+
+        // Uneven rock formations soften the greybox chamber silhouette.
+        for (int i = 0; i < 18; i++)
+        {
+            float side = i % 2 == 0 ? -1f : 1f;
+            float z = 0.5f + (i / 2) * 2.2f;
+            float height = 1.2f + (i % 3) * 0.55f;
+            GameObject boulder = CreatePrimitive("Cave Wall Boulder", PrimitiveType.Sphere,
+                new Vector3(side * (7.8f - (i % 3) * 0.25f), height, z),
+                new Vector3(1.8f, height * 1.25f, 2.1f), wallMat);
+            boulder.transform.rotation = Quaternion.Euler(i * 9f, i * 17f, i * 13f);
+        }
+
+        // Crystal clusters illuminate both sides of the walking route.
+        for (int i = 0; i < 12; i++)
+        {
+            float side = i % 2 == 0 ? -1f : 1f;
+            float z = 1.5f + (i / 2) * 3.1f;
+            float height = 0.75f + (i % 3) * 0.3f;
+            GameObject shard = CreatePrimitive("Large Cave Crystal", PrimitiveType.Sphere,
+                new Vector3(side * (6.6f - (i % 3) * 0.35f), height, z),
+                new Vector3(0.48f, 1.45f + (i % 3) * 0.3f, 0.48f), crystalMat);
+            shard.transform.rotation = Quaternion.Euler(0f, 0f, side * (12f + i * 3f));
+            RemoveCollider(shard);
+            CreatePointLight("Crystal Glow", shard.transform.position, new Color(0.08f, 0.55f, 1f), 2.2f, 5.5f);
+        }
+
+        // The central route leads to a raised ancient puzzle altar.
+        CreatePrimitive("Altar Base", PrimitiveType.Cylinder, new Vector3(0f, 0.18f, 17f),
+            new Vector3(3.4f, 0.35f, 3.4f), altarMat);
+        CreatePrimitive("Puzzle Altar", PrimitiveType.Cube, new Vector3(0f, 0.85f, 17f),
+            new Vector3(2.2f, 1.1f, 2.2f), altarMat);
+        CreatePrimitive("Altar Crystal", PrimitiveType.Sphere, new Vector3(0f, 1.75f, 17f),
+            new Vector3(0.48f, 0.95f, 0.48f), crystalMat);
+        CreatePointLight("Altar Light", new Vector3(0f, 2.2f, 17f),
+            new Color(0.12f, 0.55f, 1f), 3.5f, 8f);
+
+        for (int i = 0; i < 4; i++)
+        {
+            float angle = i * 90f * Mathf.Deg2Rad;
+            Vector3 p = new Vector3(Mathf.Sin(angle) * 3.2f, 1.15f, 17f + Mathf.Cos(angle) * 3.2f);
+            GameObject pillar = CreatePrimitive("Rune Pillar", PrimitiveType.Cube, p,
+                new Vector3(0.65f, 2.3f, 0.65f), altarMat);
+            pillar.transform.rotation = Quaternion.Euler(0f, i * 90f, 0f);
+            GameObject rune = CreatePrimitive("Glowing Rune", PrimitiveType.Cube,
+                p + new Vector3(0f, 0.2f, -0.34f), new Vector3(0.22f, 0.9f, 0.06f), runeMat);
+            RemoveCollider(rune);
+        }
+
+        // Player start, camera, and a cool cave ambience for the test scene.
+        GameObject player = CreatePrimitive("Cave_Test_Player", PrimitiveType.Capsule,
+            new Vector3(0f, 1.1f, -2.5f), new Vector3(0.8f, 1.1f, 0.8f),
+            MakeMaterial("Cave Test Player Blue", new Color(0.12f, 0.42f, 0.82f)));
+        player.AddComponent<CharacterController>();
+
+        GameObject cameraObject = new GameObject("Main Camera");
+        cameraObject.tag = "MainCamera";
+        Camera camera = cameraObject.AddComponent<Camera>();
+        camera.fieldOfView = 60f;
+        cameraObject.transform.position = new Vector3(0f, 4f, -8f);
+        cameraObject.transform.LookAt(new Vector3(0f, 1.4f, 5f));
+        cameraObject.AddComponent<AudioListener>();
+
+        CreatePointLight("Cave Entrance Fill", new Vector3(0f, 4f, -1f),
+            new Color(0.18f, 0.36f, 0.52f), 1.8f, 9f);
+        RenderSettings.ambientLight = new Color(0.12f, 0.16f, 0.22f);
+        RenderSettings.fog = true;
+        RenderSettings.fogColor = new Color(0.035f, 0.065f, 0.095f);
+        RenderSettings.fogMode = FogMode.Exponential;
+        RenderSettings.fogDensity = 0.025f;
+
+        EditorSceneManager.SaveScene(scene, ScenePath);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Selection.activeGameObject = player;
+        Debug.Log("Secret Crystal Cave greybox saved at " + ScenePath +
+                  ". Placeholder geometry only; puzzle logic and final art are not included.");
+    }
+
+    private static GameObject CreatePrimitive(string objectName, PrimitiveType type,
+        Vector3 position, Vector3 scale, Material material)
+    {
+        GameObject item = GameObject.CreatePrimitive(type);
+        item.name = objectName;
+        item.transform.position = position;
+        item.transform.localScale = scale;
+        Renderer renderer = item.GetComponent<Renderer>();
+        if (renderer != null) renderer.sharedMaterial = material;
+        return item;
+    }
+
+    private static Material MakeMaterial(string materialName, Color color)
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        Material material = new Material(shader);
+        material.name = materialName;
+        material.color = color;
+        return material;
+    }
+
+    private static Material MakeGlowMaterial(string materialName, Color color)
+    {
+        Material material = MakeMaterial(materialName, color);
+        if (material.HasProperty("_EmissionColor"))
+        {
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", color * 2.5f);
+        }
+        return material;
+    }
+
+    private static void CreatePointLight(string objectName, Vector3 position,
+        Color color, float intensity, float range)
+    {
+        GameObject lightObject = new GameObject(objectName);
+        lightObject.transform.position = position;
+        Light light = lightObject.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = color;
+        light.intensity = intensity;
+        light.range = range;
+    }
+
+    private static void RemoveCollider(GameObject item)
+    {
+        Collider collider = item.GetComponent<Collider>();
+        if (collider != null) Object.DestroyImmediate(collider);
+    }
+}
