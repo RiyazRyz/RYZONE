@@ -174,7 +174,7 @@ public sealed class TeamLobbyUI : MonoBehaviour
             string state = string.IsNullOrWhiteSpace(memberNames[i]) ? "OPEN" : (memberReady[i] ? "READY" : "NOT READY");
             lines += "[" + avatar + "]  PLAYER " + (i + 1) + "   •   " + name + "   •   " + state;
             if (i == localPlayerSlot) lines += "  (YOU)";
-            if (i < 3) lines += "\\n\\n";
+            if (i < 3) lines += "\n\n";
         }
         rosterText.text = lines;
         if (readySummaryText != null)
