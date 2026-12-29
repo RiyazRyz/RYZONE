@@ -6,7 +6,10 @@ This is the first code milestone for MYSTERY WORLDS, kept inside the existing RY
 - `Assets/Scripts/Player/RiyzoneController.cs`: third-person movement, gravity, jump, run, and mobile input hooks.
 - `Assets/Scripts/Camera/RiyzoneCameraFollow.cs`: smooth follow camera.
 - `Assets/Editor/MysteryForestSceneBuilder.cs`: creates a placeholder forest test scene from the Unity Editor.
-- `Assets/Scripts/UI/FriendsInviteUI.cs`: displays an invite panel and locally queues invitations only for names in its Inspector allowlist. This is not an online invite service; connect it to authenticated friends/matchmaking data before release.\n- `Assets/Scripts/UI/TeamLobbyUI.cs`: displays a four-player team roster; prototype data can be updated through `SetMember` and `ClearMember`. Online invites and matchmaking are not connected.\n- `Assets/Scripts/UI/PlayerProfileUI.cs`: adds a prototype PROFILE button and panel with basic player progress display (local Inspector-configured values only).\n- `Assets/Scripts/UI/MobileControlUI.cs`: creates a touch joystick, Run button and Jump button at runtime.
+- `Assets/Scripts/UI/FriendsInviteUI.cs`: displays an invite panel and locally queues invitations only for names in its Inspector allowlist. This is not an online invite service; connect it to authenticated friends/matchmaking data before release.
+- `Assets/Scripts/UI/TeamLobbyUI.cs`: displays a four-player team roster; prototype data can be updated through `SetMember` and `ClearMember`. Online invites and matchmaking are not connected.
+- `Assets/Scripts/UI/PlayerProfileUI.cs`: adds a prototype PROFILE button and panel with basic player progress display (local Inspector-configured values only).
+- `Assets/Scripts/UI/MobileControlUI.cs`: creates a touch joystick, Run button and Jump button at runtime.
 - `Assets/Scripts/Player/RiyzoneAnimationDriver.cs`: sends movement speed, grounded state, vertical speed and jump events to an Animator.
 - `Assets/Editor/RiyzonePlaceholderBuilder.cs`: generates a temporary blue/white RIYZONE blockout prefab and basic Idle/Walk/Run/Jump/Fall animation clips/controller.
 - `Assets/Editor/RiyzoneHumanoidRigSetup.cs`: prepares a selected original RIYZONE FBX for Unity Humanoid import and saves a prefab after checking Avatar validity.
@@ -24,7 +27,7 @@ This is the first code milestone for MYSTERY WORLDS, kept inside the existing RY
 9. For facial animation, add `RiyzoneFaceAnimator` to the character root, assign the face `SkinnedMeshRenderer`, then set the imported mesh's blink, mouth-open and smile blendshape indices in the Inspector. Leave an index at `-1` when that shape is not available. A voice/audio system can call `SetMouthOpen(0..1)`; expression logic can call `SetSmile(0..1)`.
 10. Add the `MobileControlUI` component to the RIYZONE placeholder player. It creates the touch HUD at runtime. Tap **EDIT** to move the joystick, RUN and JUMP controls by dragging them; tap **SAVE** to finish. Their positions are saved locally on that device. In the Editor, set **Show In Editor** to test the touch UI with a mouse.
 11. For desktop movement, use WASD/arrow keys, Shift to run, and Space to jump. On a touch device, use the joystick, RUN and JUMP buttons.
-8. When an original RIYZONE rig and animation clips are ready, add an Animator to the character (or its child), create an Animator Controller with float `Speed`, bool `Grounded`, float `VerticalSpeed`, and trigger `Jump`, then add `RiyzoneAnimationDriver` to the player. Connect your own Idle/Walk/Run/Jump/Fall clips in the Animator Controller.
+12. When an original RIYZONE rig and animation clips are ready, add an Animator to the character (or its child), create an Animator Controller with float `Speed`, bool `Grounded`, float `VerticalSpeed`, and trigger `Jump`, then add `RiyzoneAnimationDriver` to the player. Connect your own Idle/Walk/Run/Jump/Fall clips in the Animator Controller.
 
 ## Current limitations
 - Forest geometry, water, trees and the player capsule are placeholders, not finished art.
