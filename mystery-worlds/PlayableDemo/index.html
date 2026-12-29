@@ -419,7 +419,7 @@ for(let x=railStart;x<=railEnd;x+=1.45){const y=terrainHeight(x,railZ);const sle
 for(const z of [railZ-1.12,railZ+1.12]){const rail=new THREE.Mesh(new THREE.BoxGeometry(30,.22,.2),railMetal);rail.position.set(104.5,terrainHeight(104.5,railZ)+.32,z);skyRailway.group.add(rail)}
 const stationY=terrainHeight(93,-31);
 const platform=new THREE.Mesh(new THREE.BoxGeometry(9,.45,6),railStone);platform.position.set(94,stationY+.18,-35.8);skyRailway.group.add(platform);
-const stationRoof=new THREE.Mesh(new THREE.BoxGeometry(8,.35,5),mat(0x31566a,.65,.35));stationRoof.position.set(94,stationY+4.3,-35.8);skyRailway.group.add(stationRoof);
+const skyRailwayStationRoof=new THREE.Mesh(new THREE.BoxGeometry(8,.35,5),mat(0x31566a,.65,.35));skyRailwayStationRoof.position.set(94,stationY+4.3,-35.8);skyRailway.group.add(skyRailwayStationRoof);
 for(const x of [90.5,97.5]){const post=new THREE.Mesh(new THREE.BoxGeometry(.35,4.2,.35),railWood);post.position.set(x,stationY+2.1,-35.8);skyRailway.group.add(post)}
 const stationSign=new THREE.Mesh(new THREE.BoxGeometry(4.8,1.15,.18),mat(0x24465a,.7,.3));stationSign.position.set(94,stationY+3.35,-33.25);skyRailway.group.add(stationSign);
 const signText=new THREE.Mesh(new THREE.BoxGeometry(3.9,.12,.08),new THREE.MeshBasicMaterial({color:0xbbeaff}));signText.position.set(94,stationY+3.4,-33.13);skyRailway.group.add(signText);
@@ -714,7 +714,7 @@ const ltStone=mat(0x667887,.72,.3),ltWood=mat(0x72543a,.88,.05),ltMetal=mat(0x29
 const ltBase=new THREE.Mesh(new THREE.BoxGeometry(30,1.2,20),ltStone);ltBase.position.y=-.6;lostTimeTrain.group.add(ltBase);
 const ltPlatform=new THREE.Mesh(new THREE.BoxGeometry(26,.35,8),ltWood);ltPlatform.position.set(0,.12,2);lostTimeTrain.group.add(ltPlatform);
 for(let z of [-3,0]){const rail=new THREE.Mesh(new THREE.BoxGeometry(27,.22,.24),ltMetal);rail.position.set(0,.5,z);lostTimeTrain.group.add(rail);for(let x=-12;x<=12;x+=2.2){const sleeper=new THREE.Mesh(new THREE.BoxGeometry(1.1,.2,2.2),ltWood);sleeper.position.set(x,.28,-1.5);lostTimeTrain.group.add(sleeper)}}
-const stationRoof=new THREE.Mesh(new THREE.BoxGeometry(14,.5,6),ltWood);stationRoof.position.set(-4,6,3);lostTimeTrain.group.add(stationRoof);for(let x of [-10,2]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,5.8,7),ltMetal);post.position.set(x,3.1,3);lostTimeTrain.group.add(post)}
+const lostTimeStationRoof=new THREE.Mesh(new THREE.BoxGeometry(14,.5,6),ltWood);lostTimeStationRoof.position.set(-4,6,3);lostTimeTrain.group.add(lostTimeStationRoof);for(let x of [-10,2]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,5.8,7),ltMetal);post.position.set(x,3.1,3);lostTimeTrain.group.add(post)}
 const sign=new THREE.Mesh(new THREE.BoxGeometry(7,1.5,.25),ltWood);sign.position.set(-4,4.5,6.1);lostTimeTrain.group.add(sign);
 const engine=new THREE.Group();engine.position.set(4,0,-1.5);lostTimeTrain.group.add(engine);lostTimeTrain.engine=engine;
 const boiler=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,5.2,12),ltMetal);boiler.rotation.z=Math.PI/2;boiler.position.set(0,2.3,0);engine.add(boiler);
