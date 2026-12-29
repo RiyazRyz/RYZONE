@@ -356,7 +356,7 @@ function refreshDiscoveries(){discoveriesHud.textContent='Secrets: '+discoveries
 refreshDiscoveries();
 let expected=0,trialDone=false,portalDone=false;
 const lostRoad={opened:storage.get('mw_lost_road_gate')==='yes',step:0,order:[2,0,1],names:['Dawn','Echo','Moon'],stones:[],center:null,tangent:null,door:null,mist:null};
-const villageBridge={done:storage.get('mw_village_bridge')==='yes',step:0,order:[1,0,2],names:['Echo','Dawn','Moon'],levers:[],boards:[],center:null,tangent:null};
+const villageBridge={done:storage.get('mw_village_bridge')==='yes',step:0,order:[0,1,2],names:['Echo','Dawn','Moon'],levers:[],boards:[],center:null,tangent:null};
 function refreshJournal(){
  if(!missionList)return;
  const crystals=nodes.filter(n=>n.done).length,secrets=discoveries.filter(d=>d.found).length;
