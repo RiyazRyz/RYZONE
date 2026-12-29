@@ -1,9 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Small exploration objective for the Mystery Forest greybox.
-/// Assign a player, three crystal transforms, and a gate transform in the Inspector.
-/// The player collects nearby crystals with E; the gate opens after all are found.
+/// Exploration objective for the Mystery Forest greybox.
+/// Assign a player, crystal transforms, and a gate transform in the Inspector.
+/// Collect each nearby crystal with E; after all are found, interact near the gate.
 /// </summary>
 public sealed class ForestCrystalGatePuzzle : MonoBehaviour
 {
@@ -12,13 +12,13 @@ public sealed class ForestCrystalGatePuzzle : MonoBehaviour
     [SerializeField] private Transform[] crystals = new Transform[3];
     [SerializeField] private Transform gate;
     [SerializeField, Min(0.5f)] private float interactDistance = 2.2f;
+    [SerializeField, Min(0.5f)] private float gateInteractDistance = 3f;
 
     [Header("Gate Animation")]
     [SerializeField] private Vector3 openEulerOffset = new Vector3(0f, 105f, 0f);
     [SerializeField, Min(0.1f)] private float openSpeed = 1.5f;
 
-    private readonly bool[] collected = new bool[3];
-    private Quaternion closedRotation;
+    private bool[] collected;
     private Quaternion openRotation;
     private int collectedCount;
     private bool gateUnlocked;
@@ -26,18 +26,21 @@ public sealed class ForestCrystalGatePuzzle : MonoBehaviour
 
     private void Awake()
     {
+        collected = new bool[crystals == null ? 0 : crystals.Length];
+
         if (player == null)
         {
             GameObject found = GameObject.Find("RIYZONE_Player_Placeholder");
-            if (found == null) found = GameObject.FindWithTag("Player");
+            if (found == null)
+            {
+                try { found = GameObject.FindWithTag("Player"); }
+                catch (UnityException) { }
+            }
             if (found != null) player = found.transform;
         }
 
         if (gate != null)
-        {
-            closedRotation = gate.localRotation;
-            openRotation = closedRotation * Quaternion.Euler(openEulerOffset);
-        }
+            openRotation = gate.localRotation * Quaternion.Euler(openEulerOffset);
     }
 
     private void Update()
@@ -60,21 +63,28 @@ public sealed class ForestCrystalGatePuzzle : MonoBehaviour
         }
     }
 
-    /// <summary>Call from a mobile interaction button to use the same puzzle action.</summary>
+    /// <summary>Connect this method to the mobile interaction button.</summary>
     public void TryInteract()
     {
-        if (player == null) return;
+        if (player == null || crystals == null) return;
 
         if (collectedCount >= crystals.Length)
         {
-            gateUnlocked = true;
+            if (gate == null)
+            {
+                gateUnlocked = true;
+                return;
+            }
+
+            if (Vector3.Distance(player.position, gate.position) <= gateInteractDistance)
+                gateUnlocked = true;
             return;
         }
 
         int nearestIndex = -1;
         float nearestDistance = interactDistance;
 
-        for (int i = 0; i < crystals.Length && i < collected.Length; i++)
+        for (int i = 0; i < crystals.Length; i++)
         {
             if (collected[i] || crystals[i] == null) continue;
 
@@ -86,15 +96,14 @@ public sealed class ForestCrystalGatePuzzle : MonoBehaviour
             }
         }
 
-        if (nearestIndex >= 0)
-        {
-            collected[nearestIndex] = true;
-            collectedCount++;
-            crystals[nearestIndex].gameObject.SetActive(false);
+        if (nearestIndex < 0) return;
 
-            if (collectedCount >= crystals.Length)
-                gateUnlocked = true;
-        }
+        collected[nearestIndex] = true;
+        collectedCount++;
+        crystals[nearestIndex].gameObject.SetActive(false);
+
+        if (collectedCount >= crystals.Length && gate == null)
+            gateUnlocked = true;
     }
 
     private void OnGUI()
@@ -103,10 +112,12 @@ public sealed class ForestCrystalGatePuzzle : MonoBehaviour
 
         string status = gateOpened
             ? "Forest Gate Open — Trial Complete!"
-            : gateUnlocked
-                ? "All crystals found — press E near the gate to open it."
-                : "Forest Crystals: " + collectedCount + " / " + crystals.Length + "   |   Find crystals and press E";
+            : collectedCount >= (crystals == null ? 0 : crystals.Length)
+                ? "All crystals found — go near the gate and press E."
+                : "Forest Crystals: " + collectedCount + " / " +
+                  (crystals == null ? 0 : crystals.Length) + "   |   Find crystals and press E";
 
-        GUI.Box(new Rect(12f, Screen.height - 58f, Mathf.Min(520f, Screen.width - 24f), 42f), status);
+        GUI.Box(new Rect(12f, Screen.height - 58f,
+            Mathf.Min(520f, Screen.width - 24f), 42f), status);
     }
 }
