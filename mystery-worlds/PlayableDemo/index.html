@@ -91,8 +91,34 @@
 <button id="jump">JUMP</button>
 <button id="interact">INTERACT</button>
 <div id="foot">Move: WASD / arrows · Mobile: touch controls · INTERACT near glowing markers</div>
+<script>
+/* Visible startup diagnostics for mobile browsers. */
+(function(){
+ const panel=document.getElementById('load');
+ const label=document.getElementById('loadtext');
+ let started=false;
+ window.__mwModuleStarted=function(){started=true;label.textContent='Loading the 3D engine…';};
+ window.addEventListener('error',function(e){
+   if(panel&&!panel.classList.contains('hide')){
+     label.textContent='Startup error: '+(e.message||'A game script failed to load')+'. Reload the page and try Chrome.';
+   }
+ });
+ window.addEventListener('unhandledrejection',function(e){
+   if(panel&&!panel.classList.contains('hide')){
+     const reason=e.reason;
+     label.textContent='Startup error: '+(reason&&reason.message?reason.message:String(reason||'A request failed'))+'. Check your connection and reload.';
+   }
+ });
+ setTimeout(function(){
+   if(!started&&panel&&!panel.classList.contains('hide')){
+     label.textContent='The 3D game script did not start. Open this page in Chrome, then refresh. If it still stays here, send this message.';
+   }
+ },20000);
+})();
+</script>
 <script type="module">
 (async()=>{try{
+window.__mwModuleStarted&&window.__mwModuleStarted();
 let THREE;try{THREE=await Promise.race([import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Primary 3D library request timed out')),12000))])}catch(primaryError){try{THREE=await Promise.race([import('https://unpkg.com/three@0.160.0/build/three.module.js'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Backup 3D library request timed out')),12000))])}catch(backupError){throw new Error('Could not load the 3D engine from jsDelivr or unpkg. Check internet access, content blockers, or try Chrome. Details: '+(backupError?.message||primaryError?.message||'unknown network error'))}}
 const host=document.getElementById('scene'),hint=document.getElementById('hint'),progress=document.getElementById('progress'),load=document.getElementById('load'),wallet=document.getElementById('wallet'),rewardToast=document.getElementById('rewardToast');
 const shopPanel=document.getElementById('shopPanel'),shopMessage=document.getElementById('shopMessage');
