@@ -65,6 +65,18 @@ const trailPts=[new THREE.Vector3(-92,.02,62),new THREE.Vector3(-55,.02,42),new 
 const trailCurve=new THREE.CatmullRomCurve3(trailPts);const trail=mesh(new THREE.TubeGeometry(trailCurve,100,4.5,8,false),pathMat,0,0,0);trail.position.y=-.28;trail.castShadow=false;
 // pond + waterfall landmark
 mesh(new THREE.CylinderGeometry(19,20,.6,48),waterMat,65,-.2,-60,1,1,.72);
+// Gently animated pond surface: low-amplitude vertex waves and soft concentric ripples.
+const pondGeo=new THREE.PlaneGeometry(37,26.5,36,26);
+pondGeo.rotateX(-Math.PI/2);
+const pondBase=pondGeo.attributes.position.array.slice();
+const pondSurface=new THREE.Mesh(pondGeo,waterMat);
+pondSurface.position.set(65,.115,-60);pondSurface.receiveShadow=true;scene.add(pondSurface);
+const pondRipples=[];
+for(let i=0;i<5;i++){
+ const ripple=new THREE.Mesh(new THREE.RingGeometry(.35,.48,40),new THREE.MeshBasicMaterial({color:0xc5f7e9,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}));
+ ripple.rotation.x=-Math.PI/2;ripple.position.set(59+(i%3)*5,.14,-63+Math.floor(i/3)*5);scene.add(ripple);
+ pondRipples.push({mesh:ripple,phase:i*1.25});
+}
 const cliffMat=mat(0x66786b);mesh(new THREE.BoxGeometry(26,17,5),cliffMat,65,8,-87);
 const fall=mesh(new THREE.PlaneGeometry(12,16),new THREE.MeshBasicMaterial({color:0x9de9e5,transparent:true,opacity:.72,side:THREE.DoubleSide}),65,1.5,-83);fall.rotation.y=Math.PI;
 const spray=[];for(let i=0;i<42;i++){const p=mesh(new THREE.SphereGeometry(.12,5,5),new THREE.MeshBasicMaterial({color:0xc9fff2,transparent:true,opacity:.65}),62+Math.random()*6,.2+Math.random()*10,-81+Math.random()*1);p.userData={v:.035+Math.random()*.07};spray.push(p)}
@@ -108,10 +120,14 @@ addEventListener('keydown',e=>{const k=keyMap[e.key];if(k){keys[k]=true;e.preven
 addEventListener('keyup',e=>{const k=keyMap[e.key];if(k)keys[k]=false});
 addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false)});
 document.getElementById('interact').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
-const clock=new THREE.Clock();const move=new THREE.Vector3();camera.position.set(-96,8,72);
+const clock=new THREE.Clock();const move=new THREE.Vector3();
+const pondPosition=pondGeo.attributes.position;camera.position.set(-96,8,72);
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;move.set(0,0,0);const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const cameraRight=new THREE.Vector3(-forward.z,0,forward.x);if(keys.up)move.add(forward);if(keys.down)move.sub(forward);if(keys.left)move.sub(cameraRight);if(keys.right)move.add(cameraRight);if(move.lengthSq()>0){move.normalize();player.position.addScaledVector(move,dt*10);player.rotation.y=Math.atan2(move.x,move.z);body.position.y=1.45+Math.sin(t*11)*.045}
 player.position.x=THREE.MathUtils.clamp(player.position.x,-116,116);player.position.z=THREE.MathUtils.clamp(player.position.z,-116,116);
 nodes.forEach((n,i)=>{if(!n.done){n.gem.rotation.y+=dt*.75;n.gem.position.y=2+Math.sin(t*2+i)*.25;n.halo.rotation.z+=dt*.35;n.halo.scale.setScalar(1+Math.sin(t*2.4+i)*.055);n.crystalLight.intensity=1.8+Math.sin(t*3+i)*.45}});guardian.position.y=Math.sin(t*1.3)*.16;gHead.rotation.y=Math.sin(t*.8)*.18;gBody.rotation.y+=dt*.12;gRing.rotation.z+=dt*.3;guardianRunes.forEach((r,i)=>{const angle=t*.65+i*Math.PI/2;r.position.set(Math.cos(angle)*3.5,2.4+Math.sin(t*1.5+i)*.35,Math.sin(angle)*3.5);r.rotation.y+=dt});portal.rotation.y=Math.sin(t*.7)*.12;ring.rotation.z+=dt*.5;spray.forEach(p=>{p.position.y+=p.userData.v;if(p.position.y>10)p.position.y=.2});
+for(let i=0;i<pondPosition.count;i++){const x=pondBase[i*3],z=pondBase[i*3+2];pondPosition.setY(i,pondBase[i*3+1]+Math.sin(x*.34+t*1.15)*.045+Math.cos(z*.42-t*.9)*.035)}
+pondPosition.needsUpdate=true;pondGeo.computeVertexNormals();
+pondRipples.forEach(r=>{const phase=(t*.18+r.phase/6)%1;r.mesh.scale.setScalar(.55+phase*2.6);r.mesh.material.opacity=(1-phase)*.22});
 const target=new THREE.Vector3(player.position.x,player.position.y+2,player.position.z);const desired=new THREE.Vector3(player.position.x,player.position.y+7,player.position.z+12);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
 if(noticeTime>0)noticeTime-=dt;else if(portalDone){hint.textContent='Trial complete — explore the forest freely.'}else{const near=nearest();const guardianDist=player.position.distanceTo(guardian.position);const portalDist=player.position.distanceTo(portal.position);if(near.node&&near.dist<9){const rune=['Moon','River','Star'][near.node.index];hint.textContent=near.dist<6?'Press INTERACT to collect the '+rune+' memory crystal.':rune+' memory crystal nearby — move closer.'}else if(portal.visible&&portalDist<11){hint.textContent=portalDist<8?'Press INTERACT to enter the secret portal.':'Secret portal nearby — move closer.'}else if(guardianDist<10){hint.textContent='The Ancient Guardian watches over the forest.'}else if(trialDone){hint.textContent='All memories found. Follow the path to the awakened portal.'}else{hint.textContent='Explore the forest and find the Moon, River and Star crystals.'}}renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
