@@ -80,6 +80,7 @@ public sealed class DressSharingUI : MonoBehaviour
         if (expiresAtUtc <= DateTime.UtcNow)
             return false;
 
+        if (borrowedDressNames == null) borrowedDressNames = new string[0];
         Array.Resize(ref borrowedDressNames, borrowedDressNames.Length + 1);
         borrowedDressNames[borrowedDressNames.Length - 1] = dressName.Trim();
         borrowedLoans.Add(new DressLoan
