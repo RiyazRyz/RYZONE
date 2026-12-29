@@ -269,7 +269,7 @@ function refreshJournal(){
  ["Restore the Echo Canal",echoCanal.complete?"Complete":echoCanal.unlocked?echoCanal.step+"/3":echoGarden.complete?"Ready":"Locked",echoCanal.complete?"Waterway flowing again":echoCanal.unlocked?"Sequence: Leaf → Moon → River":"Restore the Echo Garden first"],["Awaken the Star Sanctuary",starSanctuary.done?"Complete":watchgate.opened?starSanctuary.step+"/3":"Locked",starSanctuary.done?"Sanctuary awakened":"Sequence: Star → River → Moon"],["Open the Guardian Vault",guardianVault.opened?"Complete":starSanctuary.done?guardianVault.step+"/3":"Locked",guardianVault.opened?"Vault door opened":"Sequence: Moon → Star → River"],["Find the Guardian Relic",guardianVault.relicFound?"Complete":guardianVault.opened?"Ready":"Locked","Enter the hidden chamber and discover its relic"],["Reach the awakened portal",portalDone?"Complete":trialDone?"Ready":"Locked",portalDone?"Forest Trial finished":trialDone?"Follow the trail to the portal":"Collect all three memory crystals first"]];
  missionList.innerHTML=tasks.map(([name,count,detail])=>'<div class="mission"><b>'+(count==="Complete"?"✓":"◇")+' '+name+'</b><small>'+count+' · '+detail+'</small></div>').join("");
 }
-refreshJournal();const keys={};let notice='Explore the forest. Find the three memory crystals.';let noticeTime=0;
+const keys={};let notice='Explore the forest. Find the three memory crystals.';let noticeTime=0;
 function say(t){notice=t;hint.textContent=t;noticeTime=4.2}
 let gameAudio=null,audioMuted=false,lastFootstep=0;
 function startGameAudio(){if(gameAudio||audioMuted)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;gameAudio=new AC();const master=gameAudio.createGain();master.gain.value=.22;master.connect(gameAudio.destination);const wind=gameAudio.createOscillator(),windGain=gameAudio.createGain();wind.type='sine';wind.frequency.value=92;windGain.gain.value=.012;wind.connect(windGain);windGain.connect(master);wind.start();gameAudio.master=master;gameAudio.wind=wind;gameAudio.windGain=windGain;}catch(e){gameAudio=null}}
@@ -309,6 +309,8 @@ const vaultRelicLight=new THREE.PointLight(0x72cfff,2.1,14);vaultRelicLight.posi
 vaultRelic.visible=guardianVault.opened&&!guardianVault.relicFound;vaultRelicLight.visible=vaultRelic.visible;
 if(guardianVault.opened){vaultDoor.rotation.y=-Math.PI*.48;guardianVault.seals.forEach(s=>s.seal.material.emissiveIntensity=2.2)}
 if(guardianVault.relicFound){vaultRelic.visible=false;vaultRelicLight.visible=false}
+scene.add(vaultRelicLight);
+refreshJournal();
 
 const starSanctuary={done:storage.get('mw_star_sanctuary_done')==='yes',step:0,order:[2,1,0],names:['Moon','River','Star'],beacons:[]};
 const sanctuaryStone=mat(0x536d70,.92),sanctuaryGlow=mat(0x8bdcff,.25,.25);
