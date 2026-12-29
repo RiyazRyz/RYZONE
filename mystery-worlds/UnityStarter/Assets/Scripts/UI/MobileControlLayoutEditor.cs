@@ -29,9 +29,10 @@ public sealed class MobileControlLayoutEditor : MonoBehaviour, IBeginDragHandler
     public void OnBeginDrag(PointerEventData eventData)
     {
         if (!editing || rect == null || rootCanvas == null) return;
-        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            rect.parent as RectTransform, eventData.position, eventData.pressEventCamera, out Vector2 local))
-            dragOffset = rect.anchoredPosition - local;
+        RectTransform parent = rect.parent as RectTransform;
+        if (parent != null && RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            parent, eventData.position, eventData.pressEventCamera, out Vector2 local))
+            dragOffset = parent.InverseTransformPoint(rect.position) - local;
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -43,7 +44,9 @@ public sealed class MobileControlLayoutEditor : MonoBehaviour, IBeginDragHandler
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
             parent, eventData.position, eventData.pressEventCamera, out Vector2 local))
         {
-            rect.anchoredPosition = ClampToCanvas(local + dragOffset, parent);
+            Vector2 desiredLocalCenter = ClampToCanvas(local + dragOffset, parent);
+            Vector2 anchorReference = Vector2.Scale(parent.rect.size, rect.anchorMin) + parent.rect.min;
+            rect.anchoredPosition = desiredLocalCenter - anchorReference;
             layoutDirty = true;
         }
     }
