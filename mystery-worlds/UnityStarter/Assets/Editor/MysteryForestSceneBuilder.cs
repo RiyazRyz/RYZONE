@@ -72,6 +72,9 @@ public static class MysteryForestSceneBuilder
         GameObject mobileHud = new GameObject("Mobile Controls");
         mobileHud.AddComponent<MobileControlUI>();
 
+        GameObject atmosphere = new GameObject("Forest Atmosphere");
+        atmosphere.AddComponent<ForestAtmosphereEffect>();
+
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
         Camera camera = cameraObject.AddComponent<Camera>();
