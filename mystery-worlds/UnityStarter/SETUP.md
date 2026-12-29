@@ -73,3 +73,10 @@ The team lobby supports **1–4 players** (solo through four-player co-op). It d
 - The room/profile adapter can update slots with `SetPlayerAppearance` or `SetTeamAppearances`, and clear a departing teammate with `ClearPlayer`.
 - Attach this component to an active scene object alongside `PreGamePracticeHallUI`. The values currently shown are local preview defaults; connect them to verified profile and inventory data.
 - This is a UI showcase only. Actual 3D avatar, outfit and pet models, animation, and online synchronisation are separate integration work. Not compiled or tested in Unity.
+
+
+## Power purchase boxes prototype
+- `Assets/Scripts/UI/PowerPurchaseBoxUI.cs`: adds a reusable POWER BOX interaction that can be placed at multiple Mystery checkpoints and Battle Arena stations. Configure each box's fixed-price power offers in the Inspector.
+- Players select from clearly priced powers using earned in-game coins. The prototype does not use real-money checkout, paid random loot boxes, or randomised purchase outcomes.
+- Attach the component to an active scene object at each intended checkpoint/station. Each instance can have a different offer list and position.
+- This is local UI/demo wallet logic only. A trusted server must validate earned balance, purchase, inventory ownership, match eligibility and the one-power-per-battle rule before online release. Not compiled or tested in Unity.
