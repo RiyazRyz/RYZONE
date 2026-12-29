@@ -46,6 +46,8 @@ public static class CrystalRewardRoomBuilder
         GameObject relic = CreatePrimitive("Ancient Crystal Relic", PrimitiveType.Sphere,
             new Vector3(0f, 1.75f, 9f), new Vector3(0.9f, 1.6f, 0.9f), crystal);
         relic.name = "Ancient Crystal Relic - Placeholder Collectible";
+        AncientCrystalRelicCollectible collectible = relic.AddComponent<AncientCrystalRelicCollectible>();
+        SetObjectReference(collectible, "relicVisual", relic);
         CreatePointLight("Relic Glow", relic.transform.position, new Color(0.12f, 0.62f, 1f), 3.5f, 9f);
 
         // Decorative crystal clusters around the room perimeter.
@@ -74,6 +76,35 @@ public static class CrystalRewardRoomBuilder
             new Vector3(0f, 1.1f, -2f), new Vector3(0.8f, 1.1f, 0.8f),
             MakeMaterial("Reward Room Test Player Blue", new Color(0.12f, 0.42f, 0.82f)));
         player.AddComponent<CharacterController>();
+        SetObjectReference(collectible, "player", player.transform);
+
+        GameObject portalRoot = new GameObject("Crystal Room Exit Portal");
+        portalRoot.transform.position = new Vector3(0f, 1.7f, -3.2f);
+        BoxCollider portalTrigger = portalRoot.AddComponent<BoxCollider>();
+        portalTrigger.isTrigger = true;
+        portalTrigger.size = new Vector3(3.2f, 3.4f, 1.2f);
+
+        GameObject portalVisual = new GameObject("Portal Visual - Locked Until Relic");
+        portalVisual.transform.SetParent(portalRoot.transform, false);
+        for (int i = 0; i < 10; i++)
+        {
+            float angle = i * Mathf.PI * 2f / 10f;
+            Vector3 offset = new Vector3(Mathf.Cos(angle) * 1.15f, Mathf.Sin(angle) * 1.15f, 0f);
+            GameObject ringCrystal = CreatePrimitive("Portal Ring Crystal", PrimitiveType.Sphere,
+                portalRoot.transform.position + offset, new Vector3(0.34f, 0.52f, 0.28f),
+                i % 2 == 0 ? crystal : gold);
+            ringCrystal.transform.SetParent(portalVisual.transform, true);
+            RemoveCollider(ringCrystal);
+        }
+        GameObject portalCore = CreatePrimitive("Portal Core", PrimitiveType.Sphere,
+            portalRoot.transform.position, new Vector3(1.75f, 2.25f, 0.18f), crystal);
+        portalCore.transform.SetParent(portalVisual.transform, true);
+        RemoveCollider(portalCore);
+        portalVisual.SetActive(false);
+
+        CrystalRewardExitPortal exitPortal = portalRoot.AddComponent<CrystalRewardExitPortal>();
+        SetObjectReference(exitPortal, "player", player.transform);
+        SetObjectReference(exitPortal, "portalVisual", portalVisual);
 
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
@@ -96,7 +127,7 @@ public static class CrystalRewardRoomBuilder
         AssetDatabase.Refresh();
         Selection.activeGameObject = relic;
         Debug.Log("Crystal Reward Room greybox saved at " + ScenePath +
-                  ". Relic is a visual placeholder; collection and progression are not wired.");
+                  ". Relic collection and relic-gated exit portal are connected; destination scene must be added to Build Settings.");
     }
 
     private static GameObject CreatePrimitive(string objectName, PrimitiveType type,
@@ -142,6 +173,17 @@ public static class CrystalRewardRoomBuilder
         light.color = color;
         light.intensity = intensity;
         light.range = range;
+    }
+
+    private static void SetObjectReference(Object target, string propertyName, Object value)
+    {
+        SerializedObject serialized = new SerializedObject(target);
+        SerializedProperty property = serialized.FindProperty(propertyName);
+        if (property != null)
+        {
+            property.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
     }
 
     private static void RemoveCollider(GameObject item)
