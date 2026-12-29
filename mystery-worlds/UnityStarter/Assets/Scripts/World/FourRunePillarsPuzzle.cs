@@ -50,7 +50,7 @@ public class FourRunePillarsPuzzle : MonoBehaviour
 
         int nearby = FindNearestPillar();
         if (nearby >= 0 && Input.GetKeyDown(KeyCode.E))
-            TryActivatePillar(nearby);
+            TryActivateNearestPillar();
     }
 
     private int FindNearestPillar()
@@ -70,6 +70,13 @@ public class FourRunePillarsPuzzle : MonoBehaviour
             }
         }
         return nearestIndex;
+    }
+
+    /// <summary>Activates the closest rune pillar; used by the mobile INTERACT button.</summary>
+    public void TryActivateNearestPillar()
+    {
+        int nearby = FindNearestPillar();
+        if (nearby >= 0) TryActivatePillar(nearby);
     }
 
     /// <summary>Call this from a mobile interaction button with a zero-based pillar index.</summary>
