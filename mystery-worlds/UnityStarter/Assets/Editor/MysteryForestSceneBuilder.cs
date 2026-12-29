@@ -61,10 +61,15 @@ public static class MysteryForestSceneBuilder
                 new Vector3(1.1f, 0.7f, 0.9f), rock);
         }
 
-        // Placeholder player: replace the capsule with the approved RIYZONE model later.
-        GameObject player = CreatePrimitive("RIYZONE_Player_Placeholder", PrimitiveType.Capsule,
+        // Placeholder player: replace the capsule with the approved RYZONE model later.
+        GameObject player = CreatePrimitive("RYZONE_Player_Placeholder", PrimitiveType.Capsule,
             new Vector3(0f, 1.1f, -5f), new Vector3(0.8f, 1.1f, 0.8f),
             MakeMaterial("Player Placeholder", new Color(0.12f, 0.42f, 0.82f)));
+        // Primitive capsules include a CapsuleCollider. Remove it so the player uses
+        // one movement collider only: the CharacterController.
+        CapsuleCollider primitiveCollider = player.GetComponent<CapsuleCollider>();
+        if (primitiveCollider != null) Object.DestroyImmediate(primitiveCollider);
+
         CharacterController characterController = player.AddComponent<CharacterController>();
         characterController.height = 2f;
         characterController.radius = 0.38f;
