@@ -43,6 +43,8 @@ public static class MysteryForestSceneBuilder
             }
         }
 
+        CreateGroundDetails();
+
         // Rocks and a small waterfall landmark.
         CreatePrimitive("Water Pool", PrimitiveType.Cylinder, new Vector3(7f, 0.08f, 7f),
             new Vector3(4.2f, 0.12f, 3.2f), water);
