@@ -164,6 +164,44 @@ public static class SecretCrystalCaveInteriorBuilder
         player.AddComponent<CharacterController>();
         RiyzoneController movement = player.AddComponent<RiyzoneController>();
 
+        // Peaceful Ancient Guardian sentinel stands between the gate and the Crystal Heart.
+        Material guardianMat = MakeMaterial("Guardian Ancient Stone", new Color(0.12f, 0.2f, 0.28f));
+        Material guardianGlowMat = MakeGlowMaterial("Guardian Blue Glow", new Color(0.12f, 0.72f, 1f));
+        GameObject guardianRoot = new GameObject("Ancient Guardian Sentinel");
+        guardianRoot.transform.position = new Vector3(0f, 2.15f, 28.5f);
+        GameObject guardianBody = CreatePrimitive("Guardian Core", PrimitiveType.Sphere,
+            new Vector3(0f, 2.15f, 28.5f), new Vector3(1.5f, 2.1f, 1.15f), guardianMat);
+        guardianBody.transform.SetParent(guardianRoot.transform, true);
+        GameObject guardianHead = CreatePrimitive("Guardian Head", PrimitiveType.Sphere,
+            new Vector3(0f, 3.45f, 28.5f), new Vector3(1.05f, 0.95f, 0.95f), guardianMat);
+        guardianHead.transform.SetParent(guardianRoot.transform, true);
+        GameObject guardianCrest = CreatePrimitive("Guardian Crystal Crest", PrimitiveType.Sphere,
+            new Vector3(0f, 4.12f, 28.5f), new Vector3(0.28f, 0.8f, 0.28f), guardianGlowMat);
+        guardianCrest.transform.SetParent(guardianRoot.transform, true);
+        GameObject guardianLeftEye = CreatePrimitive("Guardian Left Eye Glow", PrimitiveType.Sphere,
+            new Vector3(-0.25f, 3.5f, 27.98f), new Vector3(0.13f, 0.13f, 0.08f), guardianGlowMat);
+        guardianLeftEye.transform.SetParent(guardianRoot.transform, true);
+        GameObject guardianRightEye = CreatePrimitive("Guardian Right Eye Glow", PrimitiveType.Sphere,
+            new Vector3(0.25f, 3.5f, 27.98f), new Vector3(0.13f, 0.13f, 0.08f), guardianGlowMat);
+        guardianRightEye.transform.SetParent(guardianRoot.transform, true);
+        GameObject guardianLeftShoulder = CreatePrimitive("Guardian Left Shoulder", PrimitiveType.Sphere,
+            new Vector3(-0.9f, 2.75f, 28.5f), new Vector3(0.55f, 0.85f, 0.6f), guardianMat);
+        guardianLeftShoulder.transform.SetParent(guardianRoot.transform, true);
+        GameObject guardianRightShoulder = CreatePrimitive("Guardian Right Shoulder", PrimitiveType.Sphere,
+            new Vector3(0.9f, 2.75f, 28.5f), new Vector3(0.55f, 0.85f, 0.6f), guardianMat);
+        guardianRightShoulder.transform.SetParent(guardianRoot.transform, true);
+        Renderer[] guardianGlowParts =
+        {
+            guardianCrest.GetComponent<Renderer>(),
+            guardianLeftEye.GetComponent<Renderer>(),
+            guardianRightEye.GetComponent<Renderer>()
+        };
+        foreach (GameObject part in new[] { guardianBody, guardianHead, guardianCrest,
+                     guardianLeftEye, guardianRightEye, guardianLeftShoulder, guardianRightShoulder })
+            RemoveCollider(part);
+        AncientGuardianSentinel guardian = guardianRoot.AddComponent<AncientGuardianSentinel>();
+        guardian.Configure(player.transform, guardianGlowParts);
+
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
         Camera camera = cameraObject.AddComponent<Camera>();
