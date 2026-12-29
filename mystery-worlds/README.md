@@ -39,5 +39,6 @@ This game is being developed inside the existing RiyazRyz/RYZONE repository. Kee
 
 ## Development status
 - This file records the agreed design direction; it does not mean a playable game has been built.
-- First implementation milestone: inspect and establish a game-engine foundation, then create a small playable prototype with RIYZONE movement, camera follow, a simple forest test scene and mobile controls.
+- First code milestone added under `mystery-worlds/UnityStarter/`: RIYZONE third-person movement controller (walk/run/jump/gravity with mobile UI hooks), smooth follow camera, and local Unity setup instructions. Files were verified on GitHub. They have not yet been imported into Unity or compiled/tested.
+- Next implementation milestone: create the forest greybox test scene, connect a placeholder RIYZONE model, and add on-screen mobile controls.
 - Keep changes incremental, test each milestone, and preserve all existing app functionality in this repository.
