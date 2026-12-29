@@ -20,6 +20,8 @@ public sealed class AncientGuardianSentinel : MonoBehaviour
     private float noticedAt = -1f;
     private bool hasCalmed;
 
+    public bool IsCalmed => hasCalmed;
+
     private void Awake()
     {
         homePosition = transform.position;
