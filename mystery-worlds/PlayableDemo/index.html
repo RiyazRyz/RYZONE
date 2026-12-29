@@ -139,6 +139,24 @@ flowerStems.count=flowerCount;scene.add(flowerStems);flowerHeads.forEach((m,i)=>
 const trailStoneGeo=new THREE.DodecahedronGeometry(.42,0),trailStoneMat=mat(0x777f79,.98),trailStones=new THREE.InstancedMesh(trailStoneGeo,trailStoneMat,54);let stoneCount=0;
 for(let i=0;i<54;i++){const u=.04+(i/53)*.92,p=trailCurve.getPointAt(u),tan=trailCurve.getTangentAt(u),side=i%2?1:-1,offset=5.1+((i*7)%18)/10;const x=p.x-tan.z*offset*side,z=p.z+tan.x*offset*side;meadowDummy.position.set(x,terrainHeight(x,z)+.12,z);meadowDummy.rotation.set(i*.17,(i*1.91)%6.28,i*.11);const s=.55+((i*19)%75)/100;meadowDummy.scale.set(s,.55*s,.8*s);meadowDummy.updateMatrix();trailStones.setMatrixAt(stoneCount++,meadowDummy.matrix)}
 trailStones.count=stoneCount;scene.add(trailStones);
+// A shallow forest creek crosses the winding trail beneath a little timber footbridge.
+const creekPath=trailCurve.getPointAt(.43),creekTangent=trailCurve.getTangentAt(.43);
+const creekYaw=Math.atan2(creekTangent.x,creekTangent.z);
+const creekGroup=new THREE.Group();creekGroup.position.set(creekPath.x,terrainHeight(creekPath.x,creekPath.z),creekPath.z);creekGroup.rotation.y=creekYaw;scene.add(creekGroup);
+const creekBedMat=mat(0x536b61,.98),creekWaterMat=new THREE.MeshStandardMaterial({color:0x62c7ce,roughness:.2,metalness:.08,transparent:true,opacity:.78});
+const creekBed=new THREE.Mesh(new THREE.BoxGeometry(15,.42,4.6),creekBedMat);creekBed.position.y=-.36;creekGroup.add(creekBed);
+const creekSurface=new THREE.Mesh(new THREE.PlaneGeometry(14.4,4.1,20,8),creekWaterMat);creekSurface.rotation.x=-Math.PI/2;creekSurface.position.y=-.08;creekGroup.add(creekSurface);
+const bridgeWood=mat(0x8b6746,.9),bridgeDark=mat(0x594632,.95);
+const bridgeDeck=new THREE.Group();bridgeDeck.position.set(0,.34,0);creekGroup.add(bridgeDeck);
+const deckBase=new THREE.Mesh(new THREE.BoxGeometry(5.2,.28,8.2),bridgeDark);deckBase.position.y=-.05;deckBase.castShadow=true;deckBase.receiveShadow=true;bridgeDeck.add(deckBase);
+for(let k=0;k<13;k++){const plank=new THREE.Mesh(new THREE.BoxGeometry(5.05,.12,.55),bridgeWood);plank.position.set(0,.12,-3.65+k*.61);plank.castShadow=true;plank.receiveShadow=true;bridgeDeck.add(plank)}
+for(const side of [-1,1]){
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.18,8.1),bridgeDark);rail.position.set(side*2.48,.52,0);bridgeDeck.add(rail);
+ for(let k=0;k<5;k++){const post=new THREE.Mesh(new THREE.BoxGeometry(.18,1.05,.18),bridgeWood);post.position.set(side*2.48,.88,-3.35+k*1.67);post.castShadow=true;bridgeDeck.add(post)}
+ const handrail=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,8.25),bridgeWood);handrail.position.set(side*2.48,1.38,0);handrail.castShadow=true;bridgeDeck.add(handrail);
+}
+const creekRocks=[];for(let k=0;k<18;k++){const side=k%2?1:-1,u=(k/18-.5)*13.5;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+(k%3)*.16,0),rockMat);rock.position.set(u,-.08+(k%2)*.06,side*(2.8+(k%3)*.35));rock.scale.set(1,.65,1.15);rock.rotation.y=k*1.73;rock.castShadow=true;creekGroup.add(rock);creekRocks.push(rock)}
+const creekRipples=[];for(let k=0;k<6;k++){const ripple=new THREE.Mesh(new THREE.RingGeometry(.18,.28,20),new THREE.MeshBasicMaterial({color:0xd4ffff,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false}));ripple.rotation.x=-Math.PI/2;ripple.position.set(-5.5+k*2.2,-.035,(k%2?1:-1)*1.15);creekGroup.add(ripple);creekRipples.push({mesh:ripple,phase:k*.9})}
 // pond + waterfall landmark
 mesh(new THREE.CylinderGeometry(19,20,.6,48),waterMat,65,-.2,-60,1,1,.72);
 // Gently animated pond surface: low-amplitude vertex waves and soft concentric ripples.
