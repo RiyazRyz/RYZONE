@@ -814,7 +814,7 @@ if(!mermaidGardens.unlocked)mermaidGardens.group.visible=false;if(mermaidGardens
 // THE KINGDOM OF THE TIDAL GIANTS — colossal peaceful stone guardians watch over a drowned citadel.
 const tidalGiants={unlocked:storage.get('mw_tidal_giants_unlocked')==='yes',complete:storage.get('mw_tidal_giants_done')==='yes',step:0,order:[2,0,1],names:['Anchor','Current','Crown'],center:new THREE.Vector3(-86,0,22),group:new THREE.Group(),runes:[],giants:[],bubbles:[]};
 tidalGiants.center.y=terrainHeight(-86,22);tidalGiants.group.position.copy(tidalGiants.center);scene.add(tidalGiants.group);
-const tgStone=mat(0x526c7c,.86,.2),tgGold=mat(0xb9a477,.42,.48),tgGlow=new THREE.MeshStandardMaterial({color:0x9deeff,emissive:0x247da8,emissiveIntensity:1.6,metalness:.28,roughness:.18);
+const tgStone=mat(0x526c7c,.86,.2),tgGold=mat(0xb9a477,.42,.48),tgGlow=new THREE.MeshStandardMaterial({color:0x9deeff,emissive:0x247da8,emissiveIntensity:1.6,metalness:.28,roughness:.18});
 const tgBase=new THREE.Mesh(new THREE.CylinderGeometry(24,27,1.6,32),tgStone);tgBase.position.y=-.8;tidalGiants.group.add(tgBase);
 const tgHall=new THREE.Group();tgHall.position.set(0,0,-5);tidalGiants.group.add(tgHall);
 const tgFloor=new THREE.Mesh(new THREE.BoxGeometry(25,.8,19),tgGold);tgFloor.position.y=.3;tgHall.add(tgFloor);
