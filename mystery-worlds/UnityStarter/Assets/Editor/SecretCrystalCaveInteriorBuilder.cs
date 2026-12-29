@@ -75,23 +75,29 @@ public static class SecretCrystalCaveInteriorBuilder
         CreatePointLight("Altar Light", new Vector3(0f, 2.2f, 17f),
             new Color(0.12f, 0.55f, 1f), 3.5f, 8f);
 
+        Transform[] runePillars = new Transform[4];
         for (int i = 0; i < 4; i++)
         {
             float angle = i * 90f * Mathf.Deg2Rad;
             Vector3 p = new Vector3(Mathf.Sin(angle) * 3.2f, 1.15f, 17f + Mathf.Cos(angle) * 3.2f);
-            GameObject pillar = CreatePrimitive("Rune Pillar", PrimitiveType.Cube, p,
+            GameObject pillar = CreatePrimitive("Rune Pillar " + (i + 1), PrimitiveType.Cube, p,
                 new Vector3(0.65f, 2.3f, 0.65f), altarMat);
             pillar.transform.rotation = Quaternion.Euler(0f, i * 90f, 0f);
+            runePillars[i] = pillar.transform;
             GameObject rune = CreatePrimitive("Glowing Rune", PrimitiveType.Cube,
                 p + new Vector3(0f, 0.2f, -0.34f), new Vector3(0.22f, 0.9f, 0.06f), runeMat);
             RemoveCollider(rune);
         }
+
+        GameObject sealedGate = CreatePrimitive("Ancient Sealed Gate", PrimitiveType.Cube,
+            new Vector3(0f, 2.4f, 20.25f), new Vector3(5.2f, 4.8f, 0.45f), darkMat);
 
         // Player start, camera, and a cool cave ambience for the test scene.
         GameObject player = CreatePrimitive("Cave_Test_Player", PrimitiveType.Capsule,
             new Vector3(0f, 1.1f, -2.5f), new Vector3(0.8f, 1.1f, 0.8f),
             MakeMaterial("Cave Test Player Blue", new Color(0.12f, 0.42f, 0.82f)));
         player.AddComponent<CharacterController>();
+        RiyzoneController movement = player.AddComponent<RiyzoneController>();
 
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
@@ -100,6 +106,23 @@ public static class SecretCrystalCaveInteriorBuilder
         cameraObject.transform.position = new Vector3(0f, 4f, -8f);
         cameraObject.transform.LookAt(new Vector3(0f, 1.4f, 5f));
         cameraObject.AddComponent<AudioListener>();
+        RiyzoneCameraFollow follow = cameraObject.AddComponent<RiyzoneCameraFollow>();
+        follow.SetTarget(player.transform);
+        movement.SetCameraTransform(cameraObject.transform);
+
+        GameObject puzzleObject = new GameObject("Four Rune Pillars Puzzle");
+        FourRunePillarsPuzzle puzzle = puzzleObject.AddComponent<FourRunePillarsPuzzle>();
+        SerializedObject puzzleSerialized = new SerializedObject(puzzle);
+        puzzleSerialized.FindProperty("player").objectReferenceValue = player.transform;
+        SerializedProperty pillarsProperty = puzzleSerialized.FindProperty("runePillars");
+        pillarsProperty.arraySize = runePillars.Length;
+        for (int i = 0; i < runePillars.Length; i++)
+            pillarsProperty.GetArrayElementAtIndex(i).objectReferenceValue = runePillars[i];
+        puzzleSerialized.FindProperty("sealedGate").objectReferenceValue = sealedGate.transform;
+        puzzleSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        GameObject mobileHud = new GameObject("Mobile Controls Runtime");
+        mobileHud.AddComponent<MobileControlUI>();
 
         CreatePointLight("Cave Entrance Fill", new Vector3(0f, 4f, -1f),
             new Color(0.18f, 0.36f, 0.52f), 1.8f, 9f);
