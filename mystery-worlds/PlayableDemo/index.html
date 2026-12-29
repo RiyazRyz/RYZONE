@@ -1,57 +1,96 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MYSTERY WORLDS — Forest Play Demo</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08251f">
+<title>MYSTERY WORLDS — 3D Forest Trial</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b19;color:#effff7;font-family:system-ui,Arial}
-#game{display:block;width:100vw;height:100vh;touch-action:none}
-#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.pill{background:#071b19d9;border:1px solid #75cbb1;border-radius:14px;padding:8px 12px;font-size:13px;box-shadow:0 3px 14px #0007}
-#message{position:fixed;top:62px;left:50%;transform:translateX(-50%);background:#071b19e8;border:1px solid #8de0c6;border-radius:12px;padding:9px 14px;text-align:center;font-size:13px;max-width:90vw;pointer-events:none}
-#controls{position:fixed;bottom:18px;left:18px;display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px;gap:5px}
-.ctrl{border:1px solid #a4ead6;background:#092d28c9;color:white;border-radius:13px;font-size:20px;touch-action:none}
-#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
-#action{position:fixed;right:20px;bottom:28px;width:76px;height:76px;border-radius:50%;border:2px solid #c2f5e4;background:#0b5145e8;color:white;font-weight:700;touch-action:none}
-#help{position:fixed;bottom:8px;left:180px;right:110px;text-align:center;font-size:11px;color:#d4f4e9;text-shadow:0 2px 4px #000}
-@media(hover:hover) and (pointer:fine){#controls,#action{opacity:.55}}
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b18;color:#effff8;font-family:system-ui,Arial;touch-action:none}#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#top{position:fixed;top:env(safe-area-inset-top,10px);left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.chip{background:#082820d9;border:1px solid #8bd9bb88;border-radius:13px;padding:8px 11px;font-size:12px;box-shadow:0 4px 16px #0005;backdrop-filter:blur(8px)}
+#hint{position:fixed;top:66px;left:50%;transform:translateX(-50%);max-width:92vw;text-align:center;background:#082820e8;border:1px solid #8bd9bb88;border-radius:12px;padding:9px 13px;font-size:12px;pointer-events:none}
+#pad{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:5px}
+.ctrl{border:1px solid #b4ead2aa;background:#0b3a30cc;color:#fff;border-radius:15px;font-size:21px;font-weight:700;touch-action:none;box-shadow:0 4px 12px #0004}#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+#interact{position:fixed;right:18px;bottom:calc(25px + env(safe-area-inset-bottom));width:82px;height:82px;border-radius:50%;border:2px solid #d0f4df;background:#12614edb;color:#fff;font-weight:800;font-size:13px;box-shadow:0 5px 20px #0006;touch-action:none}
+#foot{position:fixed;bottom:8px;left:180px;right:112px;text-align:center;font-size:10px;color:#e0f5e9;text-shadow:0 2px 4px #000;pointer-events:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#092a24,#061712);z-index:5;text-align:center;padding:24px}#load small{display:block;color:#a8d9c2;margin-top:8px}#load.hide{display:none}
+@media(hover:hover) and (pointer:fine){#pad,#interact{opacity:.7}}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-<div id="hud"><div class="pill"><b>MYSTERY WORLDS</b> · Forest Trial</div><div class="pill" id="count">Crystals: 0 / 3</div></div>
-<div id="message">Explore the forest. Find 3 glowing crystals to open the ancient gate.</div>
-<div id="controls"><button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button></div>
-<button id="action">SCAN</button><div id="help">Move: WASD / Arrow keys · Mobile: touch arrows · SCAN near the gate</div>
-<script>
-(()=> {
-const c=document.getElementById('game'),ctx=c.getContext('2d');let W=0,H=0,dpr=1;
-function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
-const world={w:1900,h:1300};const player={x:220,y:240,r:15,speed:3.2};let keys={},crystals=[{x:620,y:300,got:false},{x:1260,y:710,got:false},{x:430,y:1010,got:false}],gate={x:1660,y:650,open:false},messageTimer=0;
-const trees=[];for(let i=0;i<115;i++){let x=35+(i*173%1810),y=35+(i*271%1230);if(Math.hypot(x-player.x,y-player.y)>90)trees.push({x,y,r:18+(i*7%18),tone:i%3})}
-function say(t){document.getElementById('message').textContent=t;messageTimer=220}
-function drawTree(t){ctx.fillStyle='#402d20';ctx.fillRect(t.x-5,t.y+8,10,20);let g=ctx.createRadialGradient(t.x-7,t.y-8,3,t.x,t.y, t.r+8);g.addColorStop(0,['#4c9b65','#3b8759','#5ba46b'][t.tone]);g.addColorStop(1,'#123e35');ctx.fillStyle=g;ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#8acb8c55';ctx.lineWidth=2;ctx.stroke()}
-function draw(){ctx.clearRect(0,0,W,H);let camX=Math.max(0,Math.min(world.w-W,player.x-W/2)),camY=Math.max(0,Math.min(world.h-H,player.y-H/2));ctx.save();ctx.translate(-camX,-camY);
-let bg=ctx.createLinearGradient(0,0,0,world.h);bg.addColorStop(0,'#1c6349');bg.addColorStop(1,'#0d3b31');ctx.fillStyle=bg;ctx.fillRect(0,0,world.w,world.h);
-// winding trail
-ctx.strokeStyle='#927d55';ctx.lineWidth=112;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(100,210);ctx.bezierCurveTo(500,430,650,170,900,510);ctx.bezierCurveTo(1160,850,1360,420,1780,680);ctx.stroke();
-ctx.strokeStyle='#b49a6a';ctx.lineWidth=4;ctx.stroke();
- // pool and waterfall
-ctx.fillStyle='#286f83';ctx.beginPath();ctx.ellipse(1460,190,170,78,-.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#8de4e8';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(1490,55);ctx.lineTo(1490,145);ctx.stroke();ctx.globalAlpha=.25;for(let i=0;i<14;i++){ctx.fillStyle='#b9f7ef';ctx.fillRect(1410+i*12,130+(i%4)*8,3,38)}ctx.globalAlpha=1;
-trees.forEach(drawTree);
-crystals.forEach(a=>{if(a.got)return;ctx.save();ctx.translate(a.x,a.y);ctx.shadowColor='#75faff';ctx.shadowBlur=24;ctx.fillStyle='#9cfaff';ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(12,0);ctx.lineTo(0,18);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();ctx.restore()});
-ctx.fillStyle=gate.open?'#7ce8bd':'#776b4d';ctx.fillRect(gate.x-35,gate.y-55,70,110);ctx.strokeStyle='#d7c58b';ctx.lineWidth=5;ctx.strokeRect(gate.x-35,gate.y-55,70,110);ctx.fillStyle='#fff0a6';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(gate.open?'OPEN':'SEALED',gate.x,gate.y+5);
- // player shadow and avatar
-ctx.fillStyle='#071b18aa';ctx.beginPath();ctx.ellipse(player.x,player.y+13,18,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#dcecff';ctx.beginPath();ctx.arc(player.x,player.y,14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#2877c8';ctx.beginPath();ctx.arc(player.x,player.y+3,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4d5b2';ctx.beginPath();ctx.arc(player.x,player.y-5,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(player.x-5,player.y-7,3,3);ctx.fillRect(player.x+3,player.y-7,3,3);
-ctx.restore();
-document.getElementById('count').textContent='Crystals: '+crystals.filter(a=>a.got).length+' / 3';
-}
-function step(){let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);if(dx&&dy){dx*=.707;dy*=.707}player.x=Math.max(20,Math.min(world.w-20,player.x+dx*player.speed));player.y=Math.max(20,Math.min(world.h-20,player.y+dy*player.speed));
-for(const a of crystals){if(!a.got&&Math.hypot(player.x-a.x,player.y-a.y)<28){a.got=true;say('Crystal collected! Keep exploring.')}}if(crystals.every(a=>a.got)&&!gate.open)say('All crystals found. Go to the ancient gate and press SCAN.');if(messageTimer>0)messageTimer--;draw();requestAnimationFrame(step)}
-function bind(id,k){const el=document.getElementById(id);const on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,off))}
-['up','down','left','right'].forEach(k=>bind(k,k));addEventListener('keydown',e=>{let k={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(k){keys[k]=true;e.preventDefault()}});addEventListener('keyup',e=>{let k={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(k)keys[k]=false});
-document.getElementById('action').addEventListener('click',()=>{if(crystals.every(a=>a.got)&&Math.hypot(player.x-gate.x,player.y-gate.y)<95){gate.open=true;say('Gate unlocked! Forest Trial complete. Demo finished.')}else if(!crystals.every(a=>a.got))say('SCAN: Find all 3 glowing crystals first.');else say('Move closer to the ancient gate, then SCAN.')});
-step();
-})();
+<div id="scene"></div>
+<div id="load"><div><strong>🌿 MYSTERY WORLDS</strong><small id="loadtext">Building the 3D forest…</small></div></div>
+<div id="top"><div class="chip"><b>MYSTERY WORLDS</b><br>3D Forest Trial</div><div class="chip" id="progress">Memory: 0 / 3</div></div>
+<div id="hint">Explore the forest. Find the three memory crystals.</div>
+<div id="pad"><button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button></div>
+<button id="interact">INTERACT</button>
+<div id="foot">Move: WASD / arrows · Mobile: touch controls · INTERACT near crystals and portal</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.getElementById('scene'),hint=document.getElementById('hint'),progress=document.getElementById('progress'),load=document.getElementById('load');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8db9a4);scene.fog=new THREE.FogExp2(0x9abda7,.0085);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9f5e0,0x263b2c,2.0));
+const sun=new THREE.DirectionalLight(0xffe5b5,2.4);sun.position.set(-55,90,45);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
+const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const groundMat=mat(0x477d50),pathMat=mat(0x9a8b62),barkMat=mat(0x59402d),leafMats=[mat(0x276344),mat(0x34774c),mat(0x3e8552)],rockMat=mat(0x65766b),waterMat=new THREE.MeshPhysicalMaterial({color:0x45a9b6,roughness:.19,metalness:.12,transparent:true,opacity:.88});
+function mesh(geo,material,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+mesh(new THREE.PlaneGeometry(260,260),groundMat,0,-.7,0,1,1,1).rotation.x=-Math.PI/2;
+// gentle forest floor undulations
+for(let i=0;i<24;i++){const h=2+((i*7)%5);mesh(new THREE.SphereGeometry(1,10,8),groundMat,((i*37)%190)-95,-.1,((i*53)%190)-95,8,h,7)}
+// winding stone-and-earth trail
+const trailPts=[new THREE.Vector3(-92,.02,62),new THREE.Vector3(-55,.02,42),new THREE.Vector3(-20,.02,54),new THREE.Vector3(12,.02,25),new THREE.Vector3(45,.02,5),new THREE.Vector3(80,.02,-22)];
+const trailCurve=new THREE.CatmullRomCurve3(trailPts);const trail=mesh(new THREE.TubeGeometry(trailCurve,100,4.5,8,false),pathMat,0,0,0);trail.position.y=-.28;trail.castShadow=false;
+// pond + waterfall landmark
+mesh(new THREE.CylinderGeometry(19,20,.6,48),waterMat,65,-.2,-60,1,1,.72);
+const cliffMat=mat(0x66786b);mesh(new THREE.BoxGeometry(26,17,5),cliffMat,65,8,-87);
+const fall=mesh(new THREE.PlaneGeometry(12,16),new THREE.MeshBasicMaterial({color:0x9de9e5,transparent:true,opacity:.72,side:THREE.DoubleSide}),65,1.5,-83);fall.rotation.y=Math.PI;
+const spray=[];for(let i=0;i<90;i++){const p=mesh(new THREE.SphereGeometry(.12,5,5),new THREE.MeshBasicMaterial({color:0xc9fff2,transparent:true,opacity:.65}),62+Math.random()*6,.2+Math.random()*10,-81+Math.random()*1);p.userData={v:.035+Math.random()*.07};spray.push(p)}
+// stylized 3D trees
+const trunkGeo=new THREE.CylinderGeometry(.45,.8,6,7),crownGeo=new THREE.ConeGeometry(3.4,8,7);
+for(let i=0;i<165;i++){const x=((i*47)%220)-110,z=((i*71)%220)-110;if(Math.hypot(x+5,z-8)<13||Math.hypot(x-65,z+60)<23)continue;const scale=.7+((i*13)%70)/100;mesh(trunkGeo,barkMat,x,2.2*scale,z,scale,scale,scale);for(let j=0;j<3;j++)mesh(crownGeo,leafMats[(i+j)%3],x,(5+j*2.3)*scale,z,scale*(1-j*.12),scale,scale*(1-j*.12))}
+for(let i=0;i<45;i++){const x=((i*31)%200)-100,z=((i*43)%200)-100;mesh(new THREE.DodecahedronGeometry(1.3,0),rockMat,x,.2,z,1.2,.7,1.1)}
+// player: blue/white explorer with cape
+const player=new THREE.Group();scene.add(player);
+mesh(new THREE.CapsuleGeometry(.65,1.2,4,8),mat(0x287cc2,.48),0,0,0); // discarded origin detail
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.62,1.2,4,8),mat(0x287cc2,.48));body.position.y=1.45;body.castShadow=true;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),mat(0xf1cda9));head.position.y=2.55;player.add(head);
+const cape=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.55,.12),mat(0xe9f4ff,.7));cape.position.set(0,1.45,.63);cape.rotation.x=-.12;player.add(cape);
+const chest=new THREE.Mesh(new THREE.BoxGeometry(.55,.4,.08),mat(0xdcecff));chest.position.set(0,1.65,-.59);player.add(chest);
+player.position.set(-88,0,60);
+// Guardian
+const guardian=new THREE.Group();scene.add(guardian);guardian.position.set(43,0,-6);
+const stone=mat(0x597b70),glow=new THREE.MeshStandardMaterial({color:0x9bf8d9,emissive:0x2abf91,emissiveIntensity:2});
+const gBody=new THREE.Mesh(new THREE.DodecahedronGeometry(2.1,1),stone);gBody.position.y=2.2;guardian.add(gBody);
+const gHead=new THREE.Mesh(new THREE.OctahedronGeometry(1.25),stone);gHead.position.y=4.4;guardian.add(gHead);
+for(const x of [-.48,.48]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),glow);eye.position.set(x,4.5,-1.03);guardian.add(eye)}
+const gRing=new THREE.Mesh(new THREE.TorusGeometry(2.8,.12,8,40),glow);gRing.position.y=2.2;gRing.rotation.x=Math.PI/2;guardian.add(gRing);
+// memory crystals and rune pedestals
+const nodes=[];const nodePositions=[[-43,0,7],[7,0,-43],[37,0,39]];
+const crystalGeo=new THREE.OctahedronGeometry(1.25,0);
+nodePositions.forEach((p,i)=>{const pedestal=mesh(new THREE.CylinderGeometry(1.6,1.9,1.1,8),mat(0x667a70),p[0],.25,p[2]);const gem=mesh(crystalGeo,new THREE.MeshStandardMaterial({color:[0x70dfff,0x9bf0cf,0xc9a0ff][i],emissive:[0x1684a8,0x168f6a,0x7544a9][i],emissiveIntensity:1.4,roughness:.2,metalness:.2}),p[0],2,p[2]);nodes.push({gem,done:false,index:i})});
+// exit portal dormant until trial complete
+const portal=new THREE.Group();scene.add(portal);portal.position.set(91,0,62);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(3.2,.32,12,48),mat(0x5b9eaa,.25,.5));ring.position.y=4;portal.add(ring);
+const portalCore=new THREE.Mesh(new THREE.CircleGeometry(2.85,40),new THREE.MeshBasicMaterial({color:0x164c61,transparent:true,opacity:.82,side:THREE.DoubleSide}));portalCore.position.y=4;portal.add(portalCore);portal.visible=false;
+let expected=0,trialDone=false,portalDone=false;const keys={};let notice='Explore the forest. Find the three memory crystals.';let noticeTime=0;
+function say(t){notice=t;hint.textContent=t;noticeTime=4.2}
+function nearest(){let best=null,dist=1e9;for(const n of nodes){if(n.done)continue;const d=player.position.distanceTo(n.gem.position);if(d<dist){best=n;dist=d}}return {node:best,dist}}
+function interact(){const n=nearest();if(n.node&&n.dist<6){if(n.node.index!==expected){say('The runes are out of order. Follow the Moon → River → Star symbols.');return}n.node.done=true;n.node.gem.material.emissiveIntensity=.15;n.node.gem.scale.setScalar(.1);expected++;progress.textContent='Memory: '+expected+' / 3';say(['Moon memory awakened.','River memory awakened.','Star memory awakened.'][n.node.index]);if(expected===3){trialDone=true;portal.visible=true;say('The Guardian bows. The secret exit portal has awakened!')}return}
+if(player.position.distanceTo(guardian.position)<7){say('The Ancient Guardian is peaceful. The memory trial is your path forward.');return}
+if(portal.visible&&player.position.distanceTo(portal.position)<8){portalDone=true;say('Secret exit reached! Forest Trial complete. You can explore freely.');return}
+say('Nothing to interact with nearby. Find the glowing memory crystals.')}
+function bind(id,k){const el=document.getElementById(id);const on=e=>{e.preventDefault();keys[k]=true};const off=e=>{e.preventDefault();keys[k]=false};el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,off))}
+['up','down','left','right'].forEach(k=>bind(k,k));addEventListener('keydown',e=>{const m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key]){keys[m[e.key]]=true;e.preventDefault()}if(e.key==='e'||e.key===' ')interact()});addEventListener('keyup',e=>{const m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])keys[m[e.key]]=false});document.getElementById('interact').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
+const clock=new THREE.Clock();const forward=new THREE.Vector3(),right=new THREE.Vector3(),move=new THREE.Vector3();camera.position.set(-96,8,72);
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;move.set(0,0,0);if(keys.up)move.z-=1;if(keys.down)move.z+=1;if(keys.left)move.x-=1;if(keys.right)move.x+=1;if(move.lengthSq()>0){move.normalize();player.position.addScaledVector(move,dt*10);player.rotation.y=Math.atan2(move.x,move.z);body.position.y=1.45+Math.sin(t*11)*.045}
+player.position.x=THREE.MathUtils.clamp(player.position.x,-116,116);player.position.z=THREE.MathUtils.clamp(player.position.z,-116,116);
+nodes.forEach((n,i)=>{if(!n.done){n.gem.rotation.y+=dt*.75;n.gem.position.y=2+Math.sin(t*2+i)*.25}});guardian.position.y=Math.sin(t*1.3)*.16;gRing.rotation.z+=dt*.3;portal.rotation.y=Math.sin(t*.7)*.12;ring.rotation.z+=dt*.5;spray.forEach(p=>{p.position.y+=p.userData.v;if(p.position.y>10)p.position.y=.2});
+const target=new THREE.Vector3(player.position.x,player.position.y+2,player.position.z);const desired=new THREE.Vector3(player.position.x,player.position.y+7,player.position.z+12);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
+if(noticeTime>0)noticeTime-=dt;else if(!trialDone)hint.textContent='Explore the forest. Find the three memory crystals.';renderer.render(scene,camera)}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
+try{say('Find the Moon, River and Star memory crystals in order.');load.classList.add('hide');animate()}catch(err){document.getElementById('loadtext').textContent='Could not start WebGL. Try a modern browser with internet access.';console.error(err)}
 </script>
-</body></html>
+</body>
+</html>
