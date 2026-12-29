@@ -50,3 +50,11 @@ The team lobby supports **1–4 players** (solo through four-player co-op). It d
 ## Dress sharing prototype
 - `Assets/Scripts/UI/DressSharingUI.cs`: creates a DRESS SHARE panel, shows owned and borrowed dress entries, and locally marks an owned dress as lent to the next name in the Inspector's approved-friends list for seven days. Borrowed dresses cannot be shared onward. The script exposes `TryShareDress`, `TryAcceptBorrowedDress` and `TryReturnBorrowedDress` for a future trusted inventory/friends service.
 - The current prototype is local-session data only. It does not deliver a dress to another device, persist loans across sessions, verify real account ownership/friendship, or enforce expiry using server time. Those need backend integration before online use. Not compiled or tested in Unity.
+
+
+## Shared Purchase Home Hall prototype
+- Add `SharedPurchaseHomeHallUI.cs` to an active scene object. It creates a PURCHASE HOME HALL button and a hall panel with a visitor list, store entry points, TV 1–3 sponsor-ad placeholders and TV 4 Scam Alert.
+- TV 4 currently offers Tamil, English and Hindi text alerts. Additional languages and reviewed translations can be added later.
+- A trusted online-room adapter must call `SetVisitors(string[])` with verified members of the same room. The Inspector visitor names are sample data only.
+- Subscribe to `PurchaseCategorySelected`, `SponsorTVSelected` and `ScamLanguageSelected` when connecting future services. No purchase, ad playback, online presence or server-side room sharing is implemented in this prototype.
+- Not compiled or tested in Unity.
