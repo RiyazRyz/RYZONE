@@ -185,7 +185,7 @@ if(!onGround||player.position.y>0){jumpVelocity-=19*dt;player.position.y+=jumpVe
 const gait=isMoving?Math.sin(t*11):0, bob=isMoving?Math.abs(gait)*.055:0;
 body.position.y=1.45+bob;head.position.y=2.55+bob;chest.position.y=1.65+bob;
 leftArm.rotation.x=gait*.72;rightArm.rotation.x=-gait*.72;leftLeg.rotation.x=-gait*.72;rightLeg.rotation.x=gait*.72;
-leftBoot.position.y=.16+player.position.y;rightBoot.position.y=.16+player.position.y;
+leftBoot.position.y=.16;rightBoot.position.y=.16;
 cape.rotation.x=-.12+(isMoving?Math.abs(gait)*.09:Math.sin(t*2)*.025);
 player.position.x=THREE.MathUtils.clamp(player.position.x,-116,116);player.position.z=THREE.MathUtils.clamp(player.position.z,-116,116);
 windTrees.forEach((tree)=>{tree.rotation.z=tree.userData.baseRotation+Math.sin(t*.72+tree.userData.windPhase)*.025;tree.rotation.x=Math.cos(t*.58+tree.userData.windPhase)*.012});
