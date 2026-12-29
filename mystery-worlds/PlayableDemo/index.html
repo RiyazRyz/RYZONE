@@ -96,7 +96,13 @@ groundMat.map=noiseTexture('#527d48','#c0bd83',22000);groundMat.color.set(0xffff
 barkMat.map=noiseTexture('#59402d','#c6a17a',9000);barkMat.color.set(0xffffff);
 const terrainGeo=new THREE.PlaneGeometry(260,260,100,100);
 const pos=terrainGeo.attributes.position;
-function terrainHeight(x,z){return -.72+Math.sin(x*.055)*.34+Math.cos(z*.047)*.28+Math.sin((x+z)*.032)*.18}
+function terrainHeight(x,z){
+ const rolling=-.72+Math.sin(x*.055)*.34+Math.cos(z*.047)*.28+Math.sin((x+z)*.032)*.18;
+ const bump=(cx,cz,rx,rz,h)=>h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2));
+ const hillA=bump(-70,50,13,10,2.0),hillB=bump(-37,46,12,11,2.7),hillC=bump(-3,34,15,12,2.2);
+ const dipA=bump(-54,43,8,7,-1.35),dipB=bump(-20,53,9,8,-1.5),dipC=bump(24,18,10,9,-1.15);
+ return rolling+hillA+hillB+hillC+dipA+dipB+dipC;
+}
 for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getY(i);pos.setZ(i,terrainHeight(x,z)+.72)}
 terrainGeo.computeVertexNormals();
 const terrain=new THREE.Mesh(terrainGeo,groundMat);terrain.rotation.x=-Math.PI/2;terrain.position.y=-.72;terrain.receiveShadow=true;scene.add(terrain);
@@ -109,8 +115,9 @@ for(let i=0;i<420;i++){const x=((i*73)%238)-119,z=((i*97)%238)-119;
  grassDummy.position.set(x,terrainHeight(x,z),z);grassDummy.rotation.y=(i*1.7)%6.28;const s=.65+((i*11)%60)/100;grassDummy.scale.set(s,s,s);grassDummy.updateMatrix();grass.setMatrixAt(grassCount++,grassDummy.matrix)}
 grass.count=grassCount;scene.add(grass);
 // winding stone-and-earth trail
-const trailPts=[new THREE.Vector3(-92,.02,62),new THREE.Vector3(-55,.02,42),new THREE.Vector3(-20,.02,54),new THREE.Vector3(12,.02,25),new THREE.Vector3(45,.02,5),new THREE.Vector3(80,.02,-22)];
-const trailCurve=new THREE.CatmullRomCurve3(trailPts);const trail=mesh(new THREE.TubeGeometry(trailCurve,100,4.5,8,false),pathMat,0,0,0);trail.position.y=-.28;trail.castShadow=false;
+const trailCoords=[[-92,62],[-55,42],[-20,54],[12,25],[45,5],[80,-22]];
+const trailPts=trailCoords.map(([x,z])=>new THREE.Vector3(x,terrainHeight(x,z)+.035,z));
+const trailCurve=new THREE.CatmullRomCurve3(trailPts);const trail=mesh(new THREE.TubeGeometry(trailCurve,140,4.5,8,false),pathMat,0,0,0);trail.castShadow=false;
 // pond + waterfall landmark
 mesh(new THREE.CylinderGeometry(19,20,.6,48),waterMat,65,-.2,-60,1,1,.72);
 // Gently animated pond surface: low-amplitude vertex waves and soft concentric ripples.
@@ -143,9 +150,9 @@ function makeLimb(x,y,length,material){const pivot=new THREE.Group();pivot.posit
 const leftArm=makeLimb(-.72,1.95,.78,mat(0x287cc2,.5)),rightArm=makeLimb(.72,1.95,.78,mat(0x287cc2,.5));
 const leftLeg=makeLimb(-.29,.78,.78,limbMat),rightLeg=makeLimb(.29,.78,.78,limbMat);
 const leftBoot=new THREE.Mesh(new THREE.BoxGeometry(.34,.2,.48),bootMat),rightBoot=leftBoot.clone();leftBoot.position.set(-.29,.16,-.08);rightBoot.position.set(.29,.16,-.08);player.add(leftBoot,rightBoot);
-player.position.set(-88,0,60);
+player.position.set(-88,terrainHeight(-88,60),60);
 // A rideable forest bicycle, parked beside the starting trail.
-const bicycle=new THREE.Group();scene.add(bicycle);bicycle.position.set(-84,0,57);
+const bicycle=new THREE.Group();scene.add(bicycle);bicycle.position.set(-84,terrainHeight(-84,57),57);
 const bikeMetal=mat(0x247eb2,.38,.62),bikeRubber=mat(0x18252a,.92),bikeSeat=mat(0x292f35,.72),bikeSilver=mat(0xb9cbd0,.3,.8);
 const bikeWheels=[];
 function bikeRod(a,b,r,material,parent){const d=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),material);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;parent.add(o);return o}
@@ -157,7 +164,7 @@ const handlebar=new THREE.Mesh(new THREE.BoxGeometry(.78,.07,.09),bikeMetal);han
 const pedal=new THREE.Group();pedal.position.copy(crank);bicycle.add(pedal);bikeRod(new THREE.Vector3(-.3,0,0),new THREE.Vector3(.3,0,0),.035,bikeSilver,pedal);
 bicycle.visible=false;let isCycling=false;
 const cycleButton=document.createElement('button');cycleButton.textContent='🚲 RIDE';cycleButton.style.cssText='position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;padding:12px 19px;border:2px solid #b9e5ff;border-radius:24px;background:#104b75ed;color:#fff;font-weight:900;font-size:12px;letter-spacing:.5px;box-shadow:0 5px 18px #0007;touch-action:manipulation';document.body.appendChild(cycleButton);
-function toggleCycle(){if(!isCycling){const d=player.position.distanceTo(bicycle.position);if(d>5.5){say('Walk closer to the blue bicycle beside the forest trail.');return}isCycling=true;bicycle.visible=true;bicycle.position.set(player.position.x,0,player.position.z);bicycle.rotation.y=player.rotation.y;cycleButton.textContent='GET OFF';say('Cycle ride started! Follow the narrow forest trail and explore.');}else{isCycling=false;bicycle.visible=false;cycleButton.textContent='🚲 RIDE';say('You got off the bicycle. Keep exploring!')}}
+function toggleCycle(){if(!isCycling){const d=player.position.distanceTo(bicycle.position);if(d>5.5){say('Walk closer to the blue bicycle beside the forest trail.');return}isCycling=true;bicycle.visible=true;bicycle.position.set(player.position.x,player.position.y,player.position.z);bicycle.rotation.y=player.rotation.y;cycleButton.textContent='GET OFF';say('Cycle ride started! Follow the narrow forest trail and explore.');}else{isCycling=false;bicycle.visible=false;cycleButton.textContent='🚲 RIDE';say('You got off the bicycle. Keep exploring!')}}
 cycleButton.addEventListener('click',toggleCycle);
 
 const defaultCape=cape.material,defaultBody=body.material;
@@ -500,7 +507,7 @@ staminaFill.style.width=stamina+'%';sprintButton.style.opacity=stamina>0?'1':'.5
 if(isMoving){move.normalize();player.position.addScaledVector(move,dt*(isCycling?(canSprint?23:18):(canSprint?16:10)));player.rotation.y=Math.atan2(move.x,move.z);player.position.x=THREE.MathUtils.clamp(player.position.x,-124,124);player.position.z=THREE.MathUtils.clamp(player.position.z,-124,124)}
 if(isCycling){bicycle.position.set(player.position.x,0,player.position.z);bicycle.rotation.y=player.rotation.y;bikeWheels.forEach(w=>{w.rotation.x-=isMoving?dt*(canSprint?24:19):0});pedal.rotation.x+=isMoving?dt*(canSprint?14:10):0;leftLeg.rotation.x=Math.sin(t*12)*.55;rightLeg.rotation.x=-Math.sin(t*12)*.55;leftArm.rotation.x=-.18;rightArm.rotation.x=-.18;cape.rotation.x=-.28}else{bicycle.position.set(isCycling?player.position.x:bicycle.position.x,0,isCycling?player.position.z:bicycle.position.z)}
 const walkPhase=t*(canSprint?13:9);const grounded=onGround&&player.position.y<.04;const stride=isMoving&&grounded?Math.sin(walkPhase):0;leftArm.rotation.x=stride*.62;rightArm.rotation.x=-stride*.62;leftLeg.rotation.x=-stride*.72;rightLeg.rotation.x=stride*.72;cape.rotation.x=-.12+(isMoving?Math.sin(walkPhase*.5)*.09:Math.sin(t*1.6)*.025);cape.rotation.z=isMoving?Math.sin(walkPhase*.5)*.045:Math.sin(t*1.2)*.018;body.rotation.z=isMoving?Math.sin(walkPhase)*.025:0;head.rotation.y=isMoving?Math.sin(t*2)*.035:0;if(isMoving&&grounded&&t-lastFootstep>(canSprint?.27:.42)){playFootstep();lastFootstep=t}
-if(!onGround||player.position.y>0){jumpVelocity-=19*dt;player.position.y+=jumpVelocity*dt;if(player.position.y<=0){player.position.y=0;jumpVelocity=0;onGround=true}}
+const groundY=terrainHeight(player.position.x,player.position.z);if(!onGround||player.position.y>groundY+.015){jumpVelocity-=19*dt;player.position.y+=jumpVelocity*dt;if(player.position.y<=groundY){player.position.y=groundY;jumpVelocity=0;onGround=true}}else{player.position.y=groundY}
 // A full in-game day lasts about six real minutes; the sun and sky blend smoothly.
 const dayPhase=(t%360)/360,solar=Math.cos(dayPhase*Math.PI*2-Math.PI);
 const daylight=THREE.MathUtils.clamp((solar+.18)/.82,0,1);
