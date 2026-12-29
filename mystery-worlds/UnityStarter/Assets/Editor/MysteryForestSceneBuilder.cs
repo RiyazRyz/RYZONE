@@ -44,6 +44,7 @@ public static class MysteryForestSceneBuilder
         }
 
         CreateGroundDetails();
+        CreateSecretCrystalCaveEntrance(rock);
 
         // Rocks and a small waterfall landmark.
         CreatePrimitive("Water Pool", PrimitiveType.Cylinder, new Vector3(7f, 0.08f, 7f),
@@ -118,6 +119,71 @@ public static class MysteryForestSceneBuilder
                   ". Placeholder geometry only; test and replace art in Unity.");
     }
 
+
+
+    // Temporary greybox landmark for the Secret Crystal Cave region.
+    private static void CreateSecretCrystalCaveEntrance(Material baseRock)
+    {
+        Vector3 center = new Vector3(-17f, 0f, 12f);
+        Material darkStone = MakeMaterial("Cave Entrance Dark Stone", new Color(0.075f, 0.10f, 0.12f));
+        Material crystal = MakeMaterial("Cave Crystal Glow", new Color(0.12f, 0.72f, 0.92f));
+        if (crystal.HasProperty("_EmissionColor"))
+        {
+            crystal.EnableKeyword("_EMISSION");
+            crystal.SetColor("_EmissionColor", new Color(0.08f, 0.65f, 1f) * 2.2f);
+        }
+
+        GameObject entrance = new GameObject("Secret Crystal Cave Entrance");
+        entrance.transform.position = center;
+
+        GameObject shadow = CreatePrimitive("Cave Mouth Shadow", PrimitiveType.Cylinder,
+            center + new Vector3(0f, 1.8f, 0.15f), new Vector3(2.7f, 0.12f, 0.35f), darkStone);
+        shadow.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+        shadow.transform.SetParent(entrance.transform, true);
+        RemoveDecorativeCollider(shadow);
+
+        Vector3[] archPositions =
+        {
+            new Vector3(-2.3f, 1.2f, 0f), new Vector3(-1.9f, 2.5f, 0f),
+            new Vector3(-0.9f, 3.3f, 0f), new Vector3(0.7f, 3.35f, 0f),
+            new Vector3(1.9f, 2.5f, 0f), new Vector3(2.35f, 1.15f, 0f)
+        };
+        for (int i = 0; i < archPositions.Length; i++)
+        {
+            float size = i == 2 || i == 3 ? 1.15f : 1.35f;
+            GameObject boulder = CreatePrimitive("Cave Arch Boulder", PrimitiveType.Sphere,
+                center + archPositions[i], new Vector3(size, size * 1.15f, 1.25f), baseRock);
+            boulder.transform.SetParent(entrance.transform, true);
+            boulder.transform.rotation = Quaternion.Euler(i * 7f, i * 13f, i * 11f);
+        }
+
+        GameObject caveDarkness = CreatePrimitive("Cave Interior", PrimitiveType.Sphere,
+            center + new Vector3(0f, 1.35f, 0.28f), new Vector3(3.4f, 2.9f, 0.28f), darkStone);
+        caveDarkness.transform.SetParent(entrance.transform, true);
+        RemoveDecorativeCollider(caveDarkness);
+
+        Vector3[] crystalPositions =
+        {
+            new Vector3(-2.75f, 0.65f, -0.1f), new Vector3(2.65f, 0.8f, -0.05f),
+            new Vector3(-1.25f, 2.7f, -0.12f), new Vector3(1.35f, 2.65f, -0.12f)
+        };
+        for (int i = 0; i < crystalPositions.Length; i++)
+        {
+            GameObject shard = CreatePrimitive("Glowing Cave Crystal", PrimitiveType.Sphere,
+                center + crystalPositions[i],
+                new Vector3(0.28f, 0.68f, 0.25f), crystal);
+            shard.transform.rotation = Quaternion.Euler(0f, 0f, (i % 2 == 0 ? -18f : 18f));
+            shard.transform.SetParent(entrance.transform, true);
+            RemoveDecorativeCollider(shard);
+        }
+
+        GameObject sign = CreatePrimitive("Secret Cave Marker", PrimitiveType.Cube,
+            center + new Vector3(0f, 0.55f, -1.1f), new Vector3(1.8f, 0.85f, 0.12f), darkStone);
+        sign.transform.SetParent(entrance.transform, true);
+        RemoveDecorativeCollider(sign);
+        Debug.Log("Secret Crystal Cave entrance greybox added at " + center +
+                  ". Placeholder rocks and glow only; no cave interior or traversal yet.");
+    }
 
     // Lightweight shoreline art; highlights are not real-time reflections.
     private static void CreateWaterfallShoreDetails(Material rock)
