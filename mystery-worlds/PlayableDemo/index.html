@@ -673,7 +673,7 @@ const dragonLight=new THREE.PointLight(0x8bdcff,2,54);dragonLight.position.set(0
 if(!dragonSanctuary.unlocked)dragonSanctuary.group.visible=false;if(dragonSanctuary.complete)dragonSanctuary.runes.forEach(r=>r.rune.material.emissiveIntensity=2.8);
 // THE FORGOTTEN TIME GARDEN — a peaceful orchard where ancient seasons turn in a loop.
 const timeGarden={unlocked:storage.get('mw_time_garden_unlocked')==='yes',complete:storage.get('mw_time_garden_done')==='yes',step:0,order:[1,2,0],names:['Seed','Bloom','Harvest'],center:new THREE.Vector3(-8,0,-112),group:new THREE.Group(),runes:[],trees:[],petals:[]};
-const gardenY=terrainHeight(-8,-112);timeGarden.center.y=gardenY;timeGarden.group.position.set(-8,gardenY,-112);scene.add(timeGarden.group);
+const timeGardenY=terrainHeight(-8,-112);timeGarden.center.y=timeGardenY;timeGarden.group.position.set(-8,timeGardenY,-112);scene.add(timeGarden.group);
 const gardenEarth=mat(0x526d63,.85,.08),gardenStone=mat(0x71877e,.7,.25),gardenGold=new THREE.MeshStandardMaterial({color:0xc6b68b,metalness:.45,roughness:.38}),gardenGlow=new THREE.MeshStandardMaterial({color:0xa7f1d2,emissive:0x318d72,emissiveIntensity:1.25,roughness:.2});
 const gardenFloor=new THREE.Mesh(new THREE.CylinderGeometry(18,20,1.5,24),gardenEarth);gardenFloor.position.y=-.5;timeGarden.group.add(gardenFloor);
 const gardenPool=new THREE.Mesh(new THREE.CircleGeometry(5.2,40),new THREE.MeshPhysicalMaterial({color:0x55b9bd,transparent:true,opacity:.62,roughness:.15,metalness:.12,clearcoat:1,side:THREE.DoubleSide}));gardenPool.rotation.x=-Math.PI/2;gardenPool.position.set(0,.32,-5);timeGarden.group.add(gardenPool);
