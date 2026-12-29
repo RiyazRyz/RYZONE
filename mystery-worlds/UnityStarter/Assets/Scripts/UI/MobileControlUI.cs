@@ -83,8 +83,6 @@ public sealed class MobileControlUI : MonoBehaviour
         label.fontSize = 26; label.color = Color.white;
         Button button = rect.gameObject.AddComponent<Button>();
         button.onClick.AddListener(() => MobileControlLayoutEditor.ToggleEditing(label));
-        Button reset = rect.gameObject.AddComponent<Button>();
-        reset.onClick.AddListener(MobileControlLayoutEditor.ResetLayout);
     }
 
     private static RectTransform MakePanel(Transform parent, string objectName,
