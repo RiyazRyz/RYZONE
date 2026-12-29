@@ -34,6 +34,8 @@
 <div class="shopRow"><div><b>🌿 Forest Cloak</b><div class="shopDesc">A woodland-green cape · 60 coins</div></div><button class="shopAction" id="cloakAction">60 ✦</button></div>
 <div class="shopRow"><div><b>👑 Royal Armour</b><div class="shopDesc">A golden explorer outfit · 100 coins</div></div><button class="shopAction" id="armourAction">100 ✦</button></div>
 <div class="shopRow"><div><b>💎 Crystal Aura</b><div class="shopDesc">A glowing ring around your hero · 80 coins</div></div><button class="shopAction" id="auraAction">80 ✦</button></div>
+<div class="shopRow"><div><b>✂️ Explorer Hair</b><div class="shopDesc">A neat dark hairstyle · 40 coins</div></div><button class="shopAction" id="hairAction">40 ✦</button></div>
+<div class="shopRow"><div><b>⚡ Wild Spikes</b><div class="shopDesc">A spiky adventurer hairstyle · 50 coins</div></div><button class="shopAction" id="spikesAction">50 ✦</button></div>
 <p class="shopDesc" id="shopMessage">Coins are local to this browser in this prototype.</p>
 </section>
 <div id="pad"><button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button></div>
@@ -116,16 +118,22 @@ const cape=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.55,.12),mat(0xe9f4ff,.7))
 const chest=new THREE.Mesh(new THREE.BoxGeometry(.55,.4,.08),mat(0xdcecff));chest.position.set(0,1.65,-.59);player.add(chest);
 player.position.set(-88,0,60);
 const defaultCape=cape.material,defaultBody=body.material;
+const hairShort=new THREE.Mesh(new THREE.SphereGeometry(.49,16,10,0,Math.PI*2,0,Math.PI*.48),mat(0x26313a,.92));
+hairShort.position.set(0,2.78,0);player.add(hairShort);
+const hairSpikes=new THREE.Group();
+for(let i=0;i<5;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.14,.48,7),mat(0x26313a,.9));spike.position.set((i-2)*.16,2.92-Math.abs(i-2)*.035,-.02);spike.rotation.z=(2-i)*.16;hairSpikes.add(spike)}
+player.add(hairSpikes);
 const auraRing=new THREE.Mesh(new THREE.TorusGeometry(1.25,.055,8,36),new THREE.MeshBasicMaterial({color:0x7be9ff,transparent:true,opacity:.85}));
 auraRing.rotation.x=Math.PI/2;auraRing.position.y=.18;player.add(auraRing);auraRing.visible=false;
 function applyCosmetic(){
  cape.material=equippedCosmetic==='cloak'?mat(0x286b46,.72):defaultCape;
  body.material=equippedCosmetic==='armour'?mat(0xd6a83e,.42,.35):defaultBody;
  auraRing.visible=equippedCosmetic==='aura';
+ hairShort.visible=equippedCosmetic==='hairShort';hairSpikes.visible=equippedCosmetic==='hairSpikes';
 }
 function saveCosmetics(){storage.set('mw_demo_owned',Array.from(ownedCosmetics).join(','));storage.set('mw_demo_equipped',equippedCosmetic)}
 function refreshShop(){
- const entries=[['cloak','cloakAction',60,'Forest Cloak'],['armour','armourAction',100,'Royal Armour'],['aura','auraAction',80,'Crystal Aura']];
+ const entries=[['cloak','cloakAction',60,'Forest Cloak'],['armour','armourAction',100,'Royal Armour'],['aura','auraAction',80,'Crystal Aura'],['hairShort','hairAction',40,'Explorer Hair'],['hairSpikes','spikesAction',50,'Wild Spikes']];
  for(const [id,buttonId,cost,label] of entries){const b=document.getElementById(buttonId);const owned=ownedCosmetics.has(id);b.textContent=equippedCosmetic===id?'EQUIPPED':owned?'EQUIP':cost+' ✦';b.disabled=equippedCosmetic===id;b.style.opacity=b.disabled?'.65':'1';b.onclick=()=>{if(!owned){if(mysteryCoins<cost){shopMessage.textContent='Not enough coins yet. Explore and collect more crystals.';return}mysteryCoins-=cost;storage.set('mw_demo_coins',String(mysteryCoins));ownedCosmetics.add(id)}equippedCosmetic=id;saveCosmetics();applyCosmetic();refreshWallet();refreshShop();shopMessage.textContent=label+' unlocked and equipped!'};}
 }
 document.getElementById('shopOpen').addEventListener('click',()=>{refreshShop();shopPanel.classList.add('open')});
