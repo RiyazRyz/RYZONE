@@ -45,3 +45,8 @@ The team lobby supports **1–4 players** (solo through four-player co-op). It d
 - Random Match waiting state: clicking Random Match displays a searching message and reveals CANCEL SEARCH. A future trusted matchmaking adapter should subscribe to `RandomMatchRequested` and `CancelMatchmakingRequested`, then call `SetMatchStatus` or `SetMatchFound` only after receiving verified server results. This prototype does not connect to a server.
 
 - Team room roster: `TeamLobbyUI` displays four slots, temporary avatar initials, player names and READY/NOT READY status. The local player can toggle READY; a future trusted server adapter can call `SetMember`, `SetMemberAvatarLabel` and `SetMemberReady`. `CanStartMatch` is true only when at least one player is present and every occupied slot is ready. This is local prototype logic; online synchronisation and server-authoritative room start are not implemented.
+
+
+## Dress sharing prototype
+- `Assets/Scripts/UI/DressSharingUI.cs`: creates a DRESS SHARE panel, shows owned and borrowed dress entries, and locally marks an owned dress as lent to the next name in the Inspector's approved-friends list for seven days. Borrowed dresses cannot be shared onward. The script exposes `TryShareDress`, `TryAcceptBorrowedDress` and `TryReturnBorrowedDress` for a future trusted inventory/friends service.
+- The current prototype is local-session data only. It does not deliver a dress to another device, persist loans across sessions, verify real account ownership/friendship, or enforce expiry using server time. Those need backend integration before online use. Not compiled or tested in Unity.
