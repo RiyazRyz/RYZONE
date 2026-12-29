@@ -107,6 +107,56 @@ public static class SecretCrystalCaveInteriorBuilder
         CreatePointLight("Gate Rune Glow", new Vector3(0f, 2.5f, 19.65f),
             new Color(0.12f, 0.55f, 1f), 2f, 5f);
 
+        // Secret chamber beyond the rune gate: a larger reveal space around the Crystal Heart.
+        CreatePrimitive("Secret Chamber Floor", PrimitiveType.Cube, new Vector3(0f, -0.35f, 32f),
+            new Vector3(18f, 0.7f, 21f), floorMat);
+        CreatePrimitive("Secret Chamber Left Wall", PrimitiveType.Cube, new Vector3(-9f, 3.1f, 32f),
+            new Vector3(1.2f, 7f, 21f), wallMat);
+        CreatePrimitive("Secret Chamber Right Wall", PrimitiveType.Cube, new Vector3(9f, 3.1f, 32f),
+            new Vector3(1.2f, 7f, 21f), wallMat);
+        CreatePrimitive("Secret Chamber Rear Wall", PrimitiveType.Cube, new Vector3(0f, 3.1f, 42.5f),
+            new Vector3(18f, 7f, 1.2f), wallMat);
+
+        // Four tall crystal monoliths frame the heart without blocking the path.
+        for (int i = 0; i < 4; i++)
+        {
+            float side = i % 2 == 0 ? -1f : 1f;
+            float z = i < 2 ? 27f : 37f;
+            GameObject monolith = CreatePrimitive("Chamber Crystal Monolith",
+                PrimitiveType.Sphere, new Vector3(side * 6.4f, 2.1f, z),
+                new Vector3(1.1f, 4.2f, 1.1f), crystalMat);
+            monolith.transform.rotation = Quaternion.Euler(0f, i * 37f, side * 9f);
+            RemoveCollider(monolith);
+            CreatePointLight("Monolith Glow", monolith.transform.position,
+                new Color(0.08f, 0.55f, 1f), 2.5f, 7f);
+        }
+
+        CreatePrimitive("Crystal Heart Pedestal Base", PrimitiveType.Cylinder,
+            new Vector3(0f, 0.2f, 34f), new Vector3(4.2f, 0.4f, 4.2f), altarMat);
+        CreatePrimitive("Crystal Heart Pedestal", PrimitiveType.Cylinder,
+            new Vector3(0f, 1.1f, 34f), new Vector3(2.2f, 1.4f, 2.2f), wallMat);
+        GameObject heart = CreatePrimitive("Ancient Crystal Heart", PrimitiveType.Sphere,
+            new Vector3(0f, 3.35f, 34f), new Vector3(1.35f, 1.8f, 1.35f), crystalMat);
+        RemoveCollider(heart);
+        Light heartLight = CreatePointLight("Crystal Heart Radiance",
+            new Vector3(0f, 3.35f, 34f), new Color(0.08f, 0.65f, 1f), 3.2f, 13f);
+        CrystalHeartCoreEffect heartEffect = heart.AddComponent<CrystalHeartCoreEffect>();
+        SerializedObject heartSerialized = new SerializedObject(heartEffect);
+        heartSerialized.FindProperty("glowLight").objectReferenceValue = heartLight;
+        heartSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        // Small floating shards make the chamber focal point feel ancient and alive.
+        for (int i = 0; i < 3; i++)
+        {
+            float angle = i * 120f * Mathf.Deg2Rad;
+            Vector3 shardPosition = new Vector3(Mathf.Cos(angle) * 2.1f,
+                3.1f + (i % 2) * 0.55f, 34f + Mathf.Sin(angle) * 2.1f);
+            GameObject shard = CreatePrimitive("Floating Heart Shard", PrimitiveType.Sphere,
+                shardPosition, new Vector3(0.28f, 0.9f, 0.28f), runeMat);
+            shard.transform.rotation = Quaternion.Euler(0f, i * 120f, 18f);
+            RemoveCollider(shard);
+        }
+
         // Player start, camera, and a cool cave ambience for the test scene.
         GameObject player = CreatePrimitive("Cave_Test_Player", PrimitiveType.Capsule,
             new Vector3(0f, 1.1f, -2.5f), new Vector3(0.8f, 1.1f, 0.8f),
