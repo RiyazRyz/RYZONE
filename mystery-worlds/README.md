@@ -40,5 +40,6 @@ This game is being developed inside the existing RiyazRyz/RYZONE repository. Kee
 ## Development status
 - This file records the agreed design direction; it does not mean a playable game has been built.
 - First code milestone added under `mystery-worlds/UnityStarter/`: RIYZONE third-person movement controller (walk/run/jump/gravity with mobile UI hooks), smooth follow camera, and local Unity setup instructions. Files were verified on GitHub. They have not yet been imported into Unity or compiled/tested.
-- Next implementation milestone: create the forest greybox test scene, connect a placeholder RIYZONE model, and add on-screen mobile controls.
+- Forest scene builder added: `UnityStarter/Assets/Editor/MysteryForestSceneBuilder.cs`. In Unity, use **Tools > MYSTERY WORLDS > Build Forest Test Scene** to generate a placeholder forest floor, tree layout, path, rocks, pool, waterfall landmark, RIYZONE capsule, lighting, fog and follow camera. This is an editor generator, not a prebuilt scene asset. It has not yet been run or compiled in Unity.
+- Next implementation milestone: add on-screen mobile joystick, jump and run controls, then test the generated scene in Unity.
 - Keep changes incremental, test each milestone, and preserve all existing app functionality in this repository.
