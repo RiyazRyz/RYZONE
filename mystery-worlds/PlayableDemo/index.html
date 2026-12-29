@@ -438,7 +438,7 @@ if(skyRailway.complete)skyRailway.signals.forEach(s=>s.lamp.material.emissiveInt
 
 // CLOUD GARDEN — floating stone isles and a suspended waterfall beyond the railway.
 const cloudGarden={unlocked:storage.get('mw_cloud_garden_unlocked')==='yes',complete:storage.get('mw_cloud_garden_done')==='yes',step:0,order:[1,2,0],names:['Mist','Bloom','Rain'],center:new THREE.Vector3(78,0,8),group:new THREE.Group(),chimes:[],water:null,orbs:[]};
-const gardenY=terrainHeight(78,8);cloudGarden.center.y=gardenY;cloudGarden.group.position.set(78,gardenY,8);scene.add(cloudGarden.group);
+const cloudGardenY=terrainHeight(78,8);cloudGarden.center.y=cloudGardenY;cloudGarden.group.position.set(78,cloudGardenY,8);scene.add(cloudGarden.group);
 const gardenRock=mat(0x637d82,.92,.22),gardenGrass=mat(0x4f866f,.9,.12),gardenTrim=mat(0xa8d8d0,.38,.68);
 const gardenBase=new THREE.Mesh(new THREE.CylinderGeometry(9,10,1.2,12),gardenRock);gardenBase.position.y=.35;cloudGarden.group.add(gardenBase);
 const gardenTop=new THREE.Mesh(new THREE.CylinderGeometry(8.6,8.6,.28,12),gardenGrass);gardenTop.position.y=1.05;cloudGarden.group.add(gardenTop);
