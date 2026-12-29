@@ -183,5 +183,8 @@ public sealed class MobileRuneInteractButton : MonoBehaviour, IPointerClickHandl
 
         CrystalHeartMysteryTrial trial = FindObjectOfType<CrystalHeartMysteryTrial>();
         if (trial != null) trial.TryActivateNearestMemoryNode();
+
+        CrystalHeartExitPortal heartExit = FindObjectOfType<CrystalHeartExitPortal>();
+        if (heartExit != null) heartExit.TryEnter();
     }
 }
