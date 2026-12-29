@@ -61,8 +61,16 @@ public static class MysteryForestSceneBuilder
         GameObject player = CreatePrimitive("RIYZONE_Player_Placeholder", PrimitiveType.Capsule,
             new Vector3(0f, 1.1f, -5f), new Vector3(0.8f, 1.1f, 0.8f),
             MakeMaterial("Player Placeholder", new Color(0.12f, 0.42f, 0.82f)));
-        player.AddComponent<CharacterController>();
+        CharacterController characterController = player.AddComponent<CharacterController>();
+        characterController.height = 2f;
+        characterController.radius = 0.38f;
+        characterController.center = new Vector3(0f, 1f, 0f);
         player.AddComponent<RiyzoneController>();
+
+        // Runtime touch HUD for Android builds. The HUD creates its own Canvas
+        // and EventSystem when the scene starts on a device.
+        GameObject mobileHud = new GameObject("Mobile Controls");
+        mobileHud.AddComponent<MobileControlUI>();
 
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
