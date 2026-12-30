@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 /// <summary>
@@ -77,8 +78,29 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
             doorMaterial.color = new Color(.2f, .9f, .55f);
             doorMaterial.SetColor("_EmissionColor", new Color(.1f, .8f, .35f));
         }
+        if (exitDoor != null) StartCoroutine(OpenExitDoor());
         CompletedLocally?.Invoke(virtualCoinReward);
         Debug.Log("Escape Room completed locally. Reward preview: " + virtualCoinReward + " virtual coins. No wallet was changed.");
+    }
+
+    private IEnumerator OpenExitDoor()
+    {
+        if (exitDoor == null) yield break;
+        Vector3 start = exitDoor.position;
+        Vector3 end = start + Vector3.up * 3.8f;
+        float duration = 1.25f;
+        float elapsedOpen = 0f;
+        Collider doorCollider = exitDoor.GetComponent<Collider>();
+        while (elapsedOpen < duration)
+        {
+            elapsedOpen += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsedOpen / duration);
+            float smooth = t * t * (3f - 2f * t);
+            exitDoor.position = Vector3.Lerp(start, end, smooth);
+            yield return null;
+        }
+        exitDoor.position = end;
+        if (doorCollider != null) doorCollider.enabled = false;
     }
 
     private string FormatSequence()
