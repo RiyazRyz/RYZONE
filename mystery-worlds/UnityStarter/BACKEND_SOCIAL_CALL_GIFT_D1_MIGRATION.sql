@@ -1,4 +1,4 @@
--- RYZONE / MYSTERY WORLDS
+-- RIYZONE / MYSTERY WORLDS
 -- Additive D1 migration for in-level friend call signalling and membership gifts.
 -- Safe to run more than once. This migration does NOT enable media transport,
 -- charge coins, process payments, or activate gifts before recipient acceptance.
