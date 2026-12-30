@@ -117,6 +117,7 @@
 })();
 </script>
 <script type="module">
+let notice="Explore the forest. Find the three memory crystals.";let noticeTime=0;
 (async()=>{try{
 window.__mwModuleStarted&&window.__mwModuleStarted();
 let THREE;try{THREE=await Promise.race([import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Primary 3D library request timed out')),12000))])}catch(primaryError){try{THREE=await Promise.race([import('https://unpkg.com/three@0.160.0/build/three.module.js'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Backup 3D library request timed out')),12000))])}catch(backupError){throw new Error('Could not load the 3D engine from jsDelivr or unpkg. Check internet access, content blockers, or try Chrome. Details: '+(backupError?.message||primaryError?.message||'unknown network error'))}}
@@ -1309,7 +1310,7 @@ const handlebar=new THREE.Mesh(new THREE.BoxGeometry(.78,.07,.09),bikeMetal);han
 const pedal=new THREE.Group();pedal.position.copy(crank);bicycle.add(pedal);bikeRod(new THREE.Vector3(-.3,0,0),new THREE.Vector3(.3,0,0),.035,bikeSilver,pedal);
 bicycle.visible=false;let isCycling=false;
 const cycleButton=document.createElement('button');cycleButton.textContent='🚲 RIDE';cycleButton.style.cssText='position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;padding:12px 19px;border:2px solid #b9e5ff;border-radius:24px;background:#104b75ed;color:#fff;font-weight:900;font-size:12px;letter-spacing:.5px;box-shadow:0 5px 18px #0007;touch-action:manipulation';document.body.appendChild(cycleButton);
-const keys={};let notice='Explore the forest. Find the three memory crystals.';let noticeTime=0;
+const keys={};
 function toggleCycle(){if(isCarDriving){isCarDriving=false;carSpeed=0;carParked=false;powerCar.visible=false;cycleButton.textContent='🚲 RIDE';updateCarControls();say('You got out of the Power Car.');return}if(!isCycling){const d=player.position.distanceTo(bicycle.position);if(d>5.5){say('Walk closer to the blue bicycle beside the forest trail.');return}isCycling=true;bicycle.visible=true;bicycle.position.set(player.position.x,player.position.y,player.position.z);bicycle.rotation.y=player.rotation.y;cycleButton.textContent='GET OFF BIKE';say('Cycle ride started! Follow the narrow forest trail and explore.');}else{isCycling=false;bicycle.visible=false;cycleButton.textContent='🚲 RIDE';say('You got off the bicycle. Keep exploring!')}}
 cycleButton.addEventListener('click',toggleCycle);
 
