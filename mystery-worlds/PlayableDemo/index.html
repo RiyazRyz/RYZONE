@@ -1997,7 +1997,7 @@ window.__mwStage='animate-defined';console.log('MW_STAGE:animate-defined');
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
 if(!renderer.capabilities.isWebGL2&&!renderer.capabilities.isWebGL1){throw new Error('WebGL is unavailable in this browser.')}
 window.__mwStage='game-ready';console.log('MW_STAGE:game-ready');say('Find the Moon, River and Star memory crystals in order.');load.classList.add('hide');animate();setTimeout(()=>loadMwInteractionPart(0),250);
-}}catch(err){console.error(err);const label=document.getElementById('loadtext');label.textContent='The 3D game could not start. '+(err&&err.message?err.message:'Unknown startup error')+' Check internet access and WebGL, then reload.';document.getElementById('load').classList.remove('hide')}
+}catch(err){console.error(err);const label=document.getElementById('loadtext');label.textContent='The 3D game could not start. '+(err&&err.message?err.message:'Unknown startup error')+' Check internet access and WebGL, then reload.';document.getElementById('load').classList.remove('hide')}
 })();
 </script>
 </body>
