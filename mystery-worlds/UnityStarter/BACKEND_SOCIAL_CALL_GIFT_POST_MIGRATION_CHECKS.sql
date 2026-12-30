@@ -36,7 +36,7 @@ WHERE status = 'active'
 
 -- Detect accepted gifts that do not have a matching entitlement.
 -- Expected result: zero rows once all accepted gifts have been processed.
-SELECT g.gift_id, g.invitee_uid, g.status, g.entitlement_id
+SELECT g.gift_id, g.recipient_uid, g.status, g.entitlement_id
 FROM game_friend_gifts AS g
 LEFT JOIN game_membership_entitlements AS e
   ON e.source_gift_id = g.gift_id
@@ -52,7 +52,7 @@ WHERE g.gift_id IS NULL OR g.status <> 'accepted';
 
 -- Detect malformed pending call invitations.
 -- Expected result: zero rows.
-SELECT call_id, caller_uid, recipient_uid, created_at, expires_at
+SELECT call_id, caller_uid, invitee_uid, created_at, expires_at
 FROM game_call_invites
 WHERE caller_uid = invitee_uid OR expires_at <= created_at;
 
