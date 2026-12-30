@@ -133,7 +133,7 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
             clue.transform.position = new Vector3(x, 2.5f, 6.72f);
             clue.transform.localScale = new Vector3(2.2f, 1.5f, .12f);
             SetMat(clue, new Color(.12f, .55f, .75f));
-            CreateTextMarker(i == 0 ? "TRIANGLE: AFTER BLUE" : (i == 1 ? "BLUE: FIRST" : "STAR: LAST"), new Vector3(x, 2.5f, 6.58f), new Color(.8f, .95f, 1f));
+            CreateTextMarker(i == 0 ? "BLUE COMES BEFORE TRIANGLE" : (i == 1 ? "TRIANGLE IS NOT LAST" : "STAR COMES AFTER TRIANGLE"), new Vector3(x, 2.5f, 6.58f), new Color(.8f, .95f, 1f));
         }
 
         GameObject door = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -156,7 +156,7 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
             string consoleClue = i == 0 ? "TRIANGLE" : (i == 1 ? "BLUE" : "STAR");
             CreateTextMarker("CONSOLE " + (i + 1) + " - " + consoleClue, new Vector3(x, 1.35f, 0), new Color(.95f, .95f, .85f));
         }
-        feedback = "Blue first, Triangle second, Star third. Match each clue to its labelled console.";
+        feedback = "Use all three wall clues to work out the console order.";
     }
 
     private void CreateCube(string objectName, Vector3 pos, Vector3 scale, Color color)
