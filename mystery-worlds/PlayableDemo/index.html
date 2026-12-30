@@ -1435,7 +1435,7 @@ const caveRock=mat(0x52635e,.98),caveDark=mat(0x101d26,.95);
 mesh(new THREE.BoxGeometry(2.2,7,2.5),caveRock,75,3.5,-42);
 mesh(new THREE.BoxGeometry(2.2,7,2.5),caveRock,89,3.5,-42);
 mesh(new THREE.BoxGeometry(16,2.3,2.8),caveRock,82,7.2,-42);
-const caveMouth=new THREE.Mesh(new THREE.CircleGeometry(5.1,24),new THREE.MeshBasicMaterial({color:0x07131b,side:THREE.DoubleSide}));caveMouth.position.set(82,3.1,-40.55);scene.add(caveMouth);
+const portalCaveMouth=new THREE.Mesh(new THREE.CircleGeometry(5.1,24),new THREE.MeshBasicMaterial({color:0x07131b,side:THREE.DoubleSide}));portalCaveMouth.position.set(82,3.1,-40.55);scene.add(portalCaveMouth);
 const caveGlow=new THREE.PointLight(0x58c9ef,cavePuzzle.opened?2.4:.25,24);caveGlow.position.set(82,3,-35);scene.add(caveGlow);
 const caveRunes=[0x77c9ff,0x9de7b1,0xd5b0ff];
 [0,1,2].forEach(i=>{const x=73+i*9,z=-32;const pillar=new THREE.Group();pillar.position.set(x,0,z);scene.add(pillar);
