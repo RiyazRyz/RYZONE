@@ -28,6 +28,7 @@ public sealed class RestAndPlayMiniGameLauncher : MonoBehaviour
     private void Launch(RestAndPlayRoomMenuUI.MiniGame game, int selectedPlayerCount)
     {
         if (activeGameRoot != null) Destroy(activeGameRoot);
+        if (menu != null) menu.HideMenu();
         activeGameRoot = new GameObject("Rest And Play - " + game);
         EnsureCamera(game);
         EnsureLight();
@@ -51,6 +52,17 @@ public sealed class RestAndPlayMiniGameLauncher : MonoBehaviour
         Debug.Log("Rest & Play local prototype launched: " + game +
             ". Selected room size: " + Mathf.Clamp(selectedPlayerCount, 1, 4) +
             ". This is not network multiplayer.");
+    }
+
+    private void OnGUI()
+    {
+        if (activeGameRoot == null) return;
+        if (GUI.Button(new Rect(Screen.width - 170f, 18f, 150f, 52f), "BACK TO ROOM"))
+        {
+            Destroy(activeGameRoot);
+            activeGameRoot = null;
+            if (menu != null) menu.ShowMenu();
+        }
     }
 
     private void EnsureCamera(RestAndPlayRoomMenuUI.MiniGame game)
