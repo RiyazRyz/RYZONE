@@ -131,6 +131,7 @@ These scripts are not yet verified in Unity or on a physical device. The mobile 
 - The `CompletedLocally` event reports a virtual-coin reward preview. It does not credit a wallet, charge an entry fee or connect to a server.
 - This remains a single-device prototype. The local Rest & Play menu and launcher can start it, but it does not yet support shared 1–4 player clue distribution, online room synchronisation, persistent progress or Ads TV. Mystery Box also has a local prototype.
 - Source has been committed, but Unity compilation, scene wiring, Android touch testing and gameplay validation have not been performed.
+- The touch console buttons now share the available screen width instead of using fixed button widths, so they are less likely to overflow on narrow phones. This is a source-level layout adjustment and still needs device testing.
 
 
 ## Rest & Play — four-clue Mystery Box prototype
@@ -140,6 +141,7 @@ These scripts are not yet verified in Unity or on a physical device. The mobile 
 - The keypad supports touch buttons and keyboard number keys. DEL removes the last digit, CLEAR resets the code, and OPEN checks the answer.
 - `CompletedLocally` reports a virtual-coin reward preview only. There is no entry fee, wager, real-money prize, or wallet credit.
 - Important limitation: the four clue tabs are a same-device demonstration, not private network delivery. Real co-op requires authenticated player-specific clue delivery, shared room state, server-side answer validation, anti-cheat checks and server-authoritative reward credit. This code does not implement those services.
+- The clue panel and keypad UI now scale down on smaller displays. This does not replace testing on different phone aspect ratios and safe areas.
 - The three Rest & Play mini-game source prototypes now exist: Light Maze, Escape Room and Mystery Box. The local Rest & Play menu and launcher are wired to start these prototypes, with local back-to-room and restart controls. Online 1–4 player rooms, network synchronisation, private clue delivery, server-authoritative coin rewards, Ads TV playback, Unity compilation, Android device testing, 3D art polish and multiplayer validation remain pending.
 
 ## Rest & Play Room menu prototype
