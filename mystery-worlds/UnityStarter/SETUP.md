@@ -165,5 +165,5 @@ These scripts are not yet verified in Unity or on a physical device. The mobile 
 
 - `Assets/Scripts/Gameplay/MiniGameAudioFeedback.cs` creates short original tap, error and completion tones at runtime; it does not use third-party audio recordings.
 - Light Maze plays a completion cue. Escape Room plays tap, incorrect-sequence and completion cues. Mystery Box plays keypad, incorrect-code and completion cues.
-- Each mini-game adds this sound component to its own runtime object when it starts. The active scene needs an enabled AudioListener, normally on the active camera.
+- Each mini-game adds this sound component to its own runtime object when it starts. The Rest & Play launcher reuses an existing AudioListener or adds one to its active camera when none exists.
 - These are lightweight prototype cues, not final sound design. Unity compilation and Android audio playback testing remain pending.
