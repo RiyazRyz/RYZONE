@@ -36,6 +36,11 @@ public sealed class SilentLandingMissionController : MonoBehaviour
         reflectorPanels = reflectors ?? new Transform[0];
         shelterEvidence = evidence ?? new Transform[0];
         finalRouteMarker = routeMarker;
+        SetAllActive(beaconComponents, false);
+        SetActive(beaconCore, false);
+        SetAllActive(reflectorPanels, false);
+        SetAllActive(shelterEvidence, false);
+        SetActive(finalRouteMarker, false);
     }
 
     private void Update()
@@ -106,19 +111,28 @@ public sealed class SilentLandingMissionController : MonoBehaviour
             case 1:
                 status = "Survey complete. Find the three beacon components.";
                 SetActive(beaconCore, true);
+                SetAllActive(beaconComponents, true);
                 break;
             case 2:
                 status = "Beacon repaired. Align the three signal reflectors.";
                 SetActive(beaconCore, true);
+                SetAllActive(reflectorPanels, true);
                 break;
             case 3:
                 status = "Signal aligned. Investigate the abandoned shelter.";
+                SetAllActive(shelterEvidence, true);
                 break;
             case 4:
                 status = "Evidence recorded. Inspect the sealed route marker.";
                 SetActive(finalRouteMarker, true);
                 break;
         }
+    }
+
+    private static void SetAllActive(Transform[] items, bool active)
+    {
+        if (items == null) return;
+        foreach (Transform item in items) SetActive(item, active);
     }
 
     private static void SetActive(Transform item, bool active)
