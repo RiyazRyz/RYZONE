@@ -156,3 +156,5 @@ These scripts are not yet verified in Unity or on a physical device. The mobile 
 - The room-size selector is currently a selection/display value only. One device runs one local game instance; it does not spawn 2–4 networked players, share private clues across devices, synchronise actions, or credit coins. The mini-games remain local prototypes and need Unity Editor/device validation.
 
 - The launcher now hides the room menu while a mini-game is active and provides a **BACK TO ROOM** button. Mini-game-generated geometry is parented under its runtime root so switching games can clean up the previous local prototype.
+
+- Escape Room now animates its exit door upward after a correct sequence and disables the door collider when open. The launcher also provides **RESTART GAME** alongside **BACK TO ROOM** for local retry/navigation.
