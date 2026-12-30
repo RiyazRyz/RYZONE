@@ -23,9 +23,12 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
     private float elapsed;
     private Transform exitDoor;
     private Material doorMaterial;
+    private MiniGameAudioFeedback audioFeedback;
 
     private void Start()
     {
+        audioFeedback = GetComponent<MiniGameAudioFeedback>();
+        if (audioFeedback == null) audioFeedback = gameObject.AddComponent<MiniGameAudioFeedback>();
         if (correctSequence == null || correctSequence.Length != 3)
             correctSequence = new[] { 2, 1, 3 };
         for (int i = 0; i < 3; i++) correctSequence[i] = Mathf.Clamp(correctSequence[i], 1, 3);
@@ -47,6 +50,7 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
         if (IsComplete || consoleNumber < 1 || consoleNumber > 3) return;
         if (enteredCount >= 3) ResetSequence();
         entered[enteredCount++] = consoleNumber;
+        if (audioFeedback != null) audioFeedback.PlayTap();
         feedback = "Entered: " + FormatSequence();
         if (enteredCount == 3) CheckSequence();
     }
@@ -66,6 +70,7 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
             if (entered[i] != correctSequence[i])
             {
                 feedback = "Not quite. Recheck all three clues and try again.";
+                if (audioFeedback != null) audioFeedback.PlayError();
                 enteredCount = 0;
                 Array.Clear(entered, 0, entered.Length);
                 return;
@@ -73,6 +78,7 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
         }
         IsComplete = true;
         feedback = "Door unlocked! Escape Room complete.";
+        if (audioFeedback != null) audioFeedback.PlayComplete();
         if (doorMaterial != null)
         {
             doorMaterial.color = new Color(.2f, .9f, .55f);
