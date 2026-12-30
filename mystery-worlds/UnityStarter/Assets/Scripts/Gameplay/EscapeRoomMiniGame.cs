@@ -190,7 +190,8 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
 
     private void OnGUI()
     {
-        GUI.Box(new Rect(12, 12, 330, 112), "ESCAPE ROOM\n" + feedback + "\nTime: " + elapsed.ToString("0.0") + "s");
+        float statusWidth = Mathf.Max(180f, Screen.width - 24f);
+        GUI.Box(new Rect(12, 12, statusWidth, 112), "ESCAPE ROOM\n" + feedback + "\nTime: " + elapsed.ToString("0.0") + "s");
         if (IsComplete) return;
         float buttonH = Mathf.Clamp(Screen.height * .085f, 44f, 58f);
         float gap = 6f;
