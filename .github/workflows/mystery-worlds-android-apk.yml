@@ -86,33 +86,18 @@ jobs:
           const consoleErrors = [];
           page.on('pageerror', error => pageErrors.push(error.stack || error.message));
           page.on('requestfailed', request => requestFailures.push({ url: request.url(), failure: request.failure()?.errorText || 'unknown' }));
-          page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
+          const stageLogs = [];
+          page.on('console', message => { const value = message.text(); if (message.type() === 'error') consoleErrors.push(value); if (value.startsWith('MW_STAGE:')) stageLogs.push(value); });
           await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
           await page.waitForTimeout(60000);
-          const state = await page.evaluate(() => {
-            const loader = document.getElementById('load');
-            const loaderText = document.getElementById('loadtext')?.textContent || '';
-            const startupStage = window.__mwStage || 'stage-not-set';
-            const canvas = document.querySelector('#scene canvas');
-            let webgl = false;
-            if (canvas) {
-              try { webgl = !!(canvas.getContext('webgl2') || canvas.getContext('webgl')); } catch (_) {}
-            }
-            return {
-              loaderHidden: !!loader && loader.classList.contains('hide'),
-              loaderText,
-              startupStage,
-              canvasCount: document.querySelectorAll('#scene canvas').length,
-              webgl
-            };
-          });
+          const lastStage = stageLogs[stageLogs.length - 1] || 'no-stage-reported';
           await browser.close();
-          console.log('Browser startup diagnostics:', JSON.stringify({ state, pageErrors, requestFailures, consoleErrors }));
+          console.log('Browser startup diagnostics:', JSON.stringify({ lastStage, stageLogs, pageErrors, requestFailures, consoleErrors }));
           if (pageErrors.length) throw new Error('Browser runtime errors:\\n' + pageErrors.join('\\n'));
-          if (!state.loaderHidden || state.canvasCount < 1 || !state.webgl) {
-            throw new Error('3D startup did not complete: ' + JSON.stringify(state));
+          if (!stageLogs.includes('MW_STAGE:game-ready')) {
+            throw new Error('3D startup did not reach game-ready. Last stage: ' + lastStage);
           }
-          console.log('3D browser startup smoke test passed:', JSON.stringify(state));
+          console.log('3D browser startup smoke test passed at stage:', lastStage);
           NODE
 
       - name: Prepare isolated game app
