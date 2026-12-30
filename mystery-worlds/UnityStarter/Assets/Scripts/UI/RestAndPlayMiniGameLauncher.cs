@@ -1,0 +1,95 @@
+using UnityEngine;
+
+/// <summary>
+/// Connects the Rest & Play menu to the three existing local mini-game prototypes.
+/// One device runs one local prototype instance; playerCount is informational only.
+/// This does not create a networked multiplayer room or grant coins.
+/// </summary>
+[DefaultExecutionOrder(-100)]
+public sealed class RestAndPlayMiniGameLauncher : MonoBehaviour
+{
+    [SerializeField] private RestAndPlayRoomMenuUI menu;
+    private GameObject activeGameRoot;
+    private Camera gameCamera;
+    private Light gameLight;
+
+    private void Awake()
+    {
+        if (menu == null) menu = FindObjectOfType<RestAndPlayRoomMenuUI>();
+        if (menu != null) menu.GameLaunchRequested += Launch;
+        else Debug.LogWarning("RestAndPlayMiniGameLauncher: add RestAndPlayRoomMenuUI to the scene.");
+    }
+
+    private void OnDestroy()
+    {
+        if (menu != null) menu.GameLaunchRequested -= Launch;
+    }
+
+    private void Launch(RestAndPlayRoomMenuUI.MiniGame game, int selectedPlayerCount)
+    {
+        if (activeGameRoot != null) Destroy(activeGameRoot);
+        activeGameRoot = new GameObject("Rest And Play - " + game);
+        EnsureCamera(game);
+        EnsureLight();
+
+        switch (game)
+        {
+            case RestAndPlayRoomMenuUI.MiniGame.LightMaze:
+                activeGameRoot.AddComponent<LightMazeMiniGame>();
+                PositionCamera(new Vector3(18f, 34f, 18f), new Vector3(18f, 0f, 18f), 48f);
+                break;
+            case RestAndPlayRoomMenuUI.MiniGame.EscapeRoom:
+                activeGameRoot.AddComponent<EscapeRoomMiniGame>();
+                PositionCamera(new Vector3(0f, 10f, -15f), new Vector3(0f, 1.5f, 0f), 55f);
+                break;
+            case RestAndPlayRoomMenuUI.MiniGame.MysteryBoxChallenge:
+                activeGameRoot.AddComponent<MysteryBoxCoopMiniGame>();
+                PositionCamera(new Vector3(0f, 9f, -15f), new Vector3(0f, 1f, 0f), 55f);
+                break;
+        }
+
+        Debug.Log("Rest & Play local prototype launched: " + game +
+            ". Selected room size: " + Mathf.Clamp(selectedPlayerCount, 1, 4) +
+            ". This is not network multiplayer.");
+    }
+
+    private void EnsureCamera(RestAndPlayRoomMenuUI.MiniGame game)
+    {
+        if (gameCamera == null)
+        {
+            gameCamera = Camera.main;
+            if (gameCamera == null)
+            {
+                GameObject cameraObject = new GameObject("Rest And Play Camera");
+                gameCamera = cameraObject.AddComponent<Camera>();
+                cameraObject.tag = "MainCamera";
+            }
+        }
+        gameCamera.enabled = true;
+    }
+
+    private void EnsureLight()
+    {
+        if (gameLight == null)
+        {
+            gameLight = FindObjectOfType<Light>();
+            if (gameLight == null)
+            {
+                GameObject lightObject = new GameObject("Rest And Play Key Light");
+                gameLight = lightObject.AddComponent<Light>();
+                gameLight.type = LightType.Directional;
+                gameLight.intensity = 1.15f;
+            }
+        }
+        gameLight.enabled = true;
+    }
+
+    private void PositionCamera(Vector3 position, Vector3 target, float fieldOfView)
+    {
+        if (gameCamera == null) return;
+        gameCamera.transform.position = position;
+        gameCamera.transform.rotation = Quaternion.LookRotation(target - position, Vector3.up);
+        gameCamera.fieldOfView = fieldOfView;
+        gameCamera.clearFlags = CameraClearFlags.Skybox;
+    }
+}
