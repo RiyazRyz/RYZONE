@@ -5,7 +5,8 @@ using UnityEngine;
 /// <summary>
 /// Local companion-creature spawner for MatchPartyCreatureRoster.
 /// Assign an original creature prefab and up to four spawn points in the Inspector.
-/// A trusted multiplayer adapter must update the roster after server validation.
+/// Register each authenticated player's local/network avatar Transform through
+/// RegisterPlayerTransform. A trusted multiplayer adapter must update the roster.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class MatchPartyCreatureSpawner : MonoBehaviour
@@ -17,6 +18,7 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
 
     private readonly Dictionary<string, GameObject> spawned = new Dictionary<string, GameObject>(StringComparer.Ordinal);
     private readonly Dictionary<string, int> assignedPoints = new Dictionary<string, int>(StringComparer.Ordinal);
+    private readonly Dictionary<string, Transform> playerTargets = new Dictionary<string, Transform>(StringComparer.Ordinal);
     private readonly HashSet<int> usedPoints = new HashSet<int>();
 
     private void OnEnable()
@@ -49,6 +51,46 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
         DespawnAll();
     }
 
+    /// <summary>
+    /// Register the player avatar after the trusted match adapter has verified
+    /// that player identity and avatar belong to this active match.
+    /// May be called before or after the creature is spawned.
+    /// </summary>
+    public bool RegisterPlayerTransform(string playerId, Transform playerTransform)
+    {
+        if (string.IsNullOrWhiteSpace(playerId) || playerTransform == null || roster == null)
+            return false;
+
+        IReadOnlyList<MatchPartyCreatureRoster.PlayerSlot> players = roster.GetRoster();
+        bool isActive = false;
+        for (int i = 0; i < players.Count; i++)
+        {
+            MatchPartyCreatureRoster.PlayerSlot player = players[i];
+            if (player != null && player.IsOnline &&
+                string.Equals(player.PlayerId, playerId, StringComparison.Ordinal))
+            {
+                isActive = true;
+                break;
+            }
+        }
+        if (!isActive) return false;
+
+        playerTargets[playerId] = playerTransform;
+        AttachFollow(playerId);
+        return true;
+    }
+
+    public void UnregisterPlayerTransform(string playerId)
+    {
+        if (string.IsNullOrWhiteSpace(playerId)) return;
+        playerTargets.Remove(playerId);
+        if (spawned.TryGetValue(playerId, out GameObject instance) && instance != null)
+        {
+            MatchCreatureFollowTarget follow = instance.GetComponent<MatchCreatureFollowTarget>();
+            if (follow != null) follow.ClearTarget();
+        }
+    }
+
     private void ReconcileRoster()
     {
         if (roster == null) return;
@@ -60,10 +102,7 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
         }
     }
 
-    private void HandlePlayerJoined(MatchPartyCreatureRoster.PlayerSlot player)
-    {
-        SpawnFor(player);
-    }
+    private void HandlePlayerJoined(MatchPartyCreatureRoster.PlayerSlot player) => SpawnFor(player);
 
     private void HandlePlayerOffline(MatchPartyCreatureRoster.PlayerSlot player)
     {
@@ -71,10 +110,7 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
         DespawnFor(player.PlayerId);
     }
 
-    private void HandleMatchExit()
-    {
-        DespawnAll();
-    }
+    private void HandleMatchExit() => DespawnAll();
 
     private void SpawnFor(MatchPartyCreatureRoster.PlayerSlot player)
     {
@@ -103,10 +139,24 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
         spawned.Add(player.PlayerId, instance);
         assignedPoints.Add(player.PlayerId, pointIndex);
         usedPoints.Add(pointIndex);
+        AttachFollow(player.PlayerId);
+    }
+
+    private void AttachFollow(string playerId)
+    {
+        if (!spawned.TryGetValue(playerId, out GameObject instance) || instance == null)
+            return;
+        if (!playerTargets.TryGetValue(playerId, out Transform target) || target == null)
+            return;
+
+        MatchCreatureFollowTarget follow = instance.GetComponent<MatchCreatureFollowTarget>();
+        if (follow == null) follow = instance.AddComponent<MatchCreatureFollowTarget>();
+        follow.SetTarget(target);
     }
 
     private void DespawnFor(string playerId)
     {
+        playerTargets.Remove(playerId);
         if (spawned.TryGetValue(playerId, out GameObject instance))
         {
             if (instance != null) Destroy(instance);
@@ -126,6 +176,7 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
             if (instance != null) Destroy(instance);
         spawned.Clear();
         assignedPoints.Clear();
+        playerTargets.Clear();
         usedPoints.Clear();
     }
 
