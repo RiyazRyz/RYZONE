@@ -100,7 +100,8 @@ public sealed class VeyrwingFlightController : MonoBehaviour
     {
         if (creatureRoot == null || riderSeat == null) { DismountSafely(); return; }
 
-        float targetSpeed = landingRequested ? landingSpeed : forwardSpeed;
+        float guidedSpeed = forwardSpeed * Mathf.Clamp(1f + steeringInput.y * 0.35f, 0.55f, 1.35f);
+        float targetSpeed = landingRequested ? landingSpeed : guidedSpeed;
         currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * Time.deltaTime);
 
         creatureRoot.Rotate(Vector3.up, steeringInput.x * turnSpeed * Time.deltaTime, Space.World);
