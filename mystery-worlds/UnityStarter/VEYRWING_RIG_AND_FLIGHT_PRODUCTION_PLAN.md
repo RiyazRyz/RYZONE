@@ -74,4 +74,4 @@ Use original assets only. Link animation and speed to separate breath, membrane 
 - [ ] LOD, memory, CPU and frame rate profiled on representative Android devices.
 
 ## Current implementation status
-This is a production plan only. No Veyrwing model, rig, animations, Unity prefab, mount system, flight controller, mobile flight HUD, audio assets or Android test has been created. Do not describe the creature as rideable until these gates are completed and verified.
+This remains a production plan, not a finished rideable creature. An isolated `VeyrwingFlightController.cs` prototype has now been added. It provides mount checks, player attachment, basic steering/climb input methods and a requested safe-landing flow when a creature root and rider seat are assigned. It is not yet wired into a scene, creature acceptance AI, animation rig, mobile flight HUD or audio. No Veyrwing model, rig, prefab or Android test has been created. Do not describe the creature as rideable until these gates are completed and verified.
