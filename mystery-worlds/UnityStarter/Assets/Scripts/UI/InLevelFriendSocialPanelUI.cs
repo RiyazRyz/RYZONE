@@ -68,6 +68,7 @@ public sealed class InLevelFriendSocialPanelUI : MonoBehaviour
 
     public void Refresh()
     {
+        if (videoCallButton != null) videoCallButton.interactable = !string.IsNullOrWhiteSpace(selectedVerifiedFriendId) && socialActions != null;
         if (acceptCallButton != null) acceptCallButton.interactable = socialActions != null && socialActions.HasIncomingCall;
         if (declineCallButton != null) declineCallButton.interactable = socialActions != null && socialActions.HasIncomingCall;
         if (acceptGiftButton != null) acceptGiftButton.interactable = socialActions != null && socialActions.HasPendingGift;
