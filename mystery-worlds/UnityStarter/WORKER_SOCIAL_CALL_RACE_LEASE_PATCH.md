@@ -43,8 +43,7 @@ await db.prepare(`
   UPDATE game_call_invites
   SET status = 'ended', ended_at = unixepoch()
   WHERE status = 'accepted'
-    AND lease_expires_at IS NOT NULL
-    AND lease_expires_at <= unixepoch()
+    AND (lease_expires_at IS NULL OR lease_expires_at <= unixepoch())
     AND (caller_uid = ? OR recipient_uid = ?)
 `).bind(user.uid, user.uid).run();
 ```
@@ -141,7 +140,7 @@ if (path === "/game/social/calls/heartbeat" && request.method === "POST") {
       SET status = 'ended', ended_at = unixepoch()
       WHERE call_id = ?
         AND status = 'accepted'
-        AND lease_expires_at <= unixepoch()
+        AND (lease_expires_at IS NULL OR lease_expires_at <= unixepoch())
         AND (caller_uid = ? OR recipient_uid = ?)
     `).bind(callId, user.uid, user.uid).run();
 
@@ -198,8 +197,7 @@ await db.prepare(`
 
 await db.prepare(`
   UPDATE game_call_invites SET status = 'ended', ended_at = unixepoch()
-  WHERE status = 'accepted' AND lease_expires_at IS NOT NULL
-    AND lease_expires_at <= unixepoch()
+  WHERE status = 'accepted' AND (lease_expires_at IS NULL OR lease_expires_at <= unixepoch())
     AND (caller_uid = ? OR recipient_uid = ?)
 `).bind(user.uid, user.uid).run();
 ```
