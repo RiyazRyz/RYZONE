@@ -36,9 +36,12 @@ public sealed class MysteryBoxCoopMiniGame : MonoBehaviour
     private string status = "Each player checks their own clue and shares it with the team.";
     private float elapsed;
     private Material boxMaterial;
+    private MiniGameAudioFeedback audioFeedback;
 
     private void Start()
     {
+        audioFeedback = GetComponent<MiniGameAudioFeedback>();
+        if (audioFeedback == null) audioFeedback = gameObject.AddComponent<MiniGameAudioFeedback>();
         if (clues == null || clues.Length != 4)
             clues = new[]
             {
@@ -81,6 +84,7 @@ public sealed class MysteryBoxCoopMiniGame : MonoBehaviour
         if (IsUnlocked || string.IsNullOrEmpty(digit) || digit.Length != 1 || digit[0] < '0' || digit[0] > '9') return;
         if (enteredCode.Length >= 4) return;
         enteredCode += digit;
+        if (audioFeedback != null) audioFeedback.PlayTap();
         status = "Code entered: " + enteredCode.Length + " / 4 digits.";
     }
 
@@ -109,11 +113,13 @@ public sealed class MysteryBoxCoopMiniGame : MonoBehaviour
         if (!string.Equals(enteredCode, correctCode, StringComparison.Ordinal))
         {
             status = "That code did not open the box. Compare all four clues.";
+            if (audioFeedback != null) audioFeedback.PlayError();
             enteredCode = "";
             return;
         }
         IsUnlocked = true;
         status = "Mystery Box opened! Team puzzle complete.";
+        if (audioFeedback != null) audioFeedback.PlayComplete();
         if (boxMaterial != null)
         {
             boxMaterial.color = new Color(.2f, .85f, .5f);
