@@ -192,15 +192,19 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
     {
         GUI.Box(new Rect(12, 12, 330, 112), "ESCAPE ROOM\n" + feedback + "\nTime: " + elapsed.ToString("0.0") + "s");
         if (IsComplete) return;
-        float buttonW = 88, buttonH = 58;
-        float startX = 12, y = Screen.height - 92;
+        float buttonH = Mathf.Clamp(Screen.height * .085f, 44f, 58f);
+        float gap = 6f;
+        float startX = 12f;
+        float availableWidth = Mathf.Max(180f, Screen.width - startX * 2f - gap * 3f);
+        float buttonW = availableWidth / 4f;
+        float y = Screen.height - buttonH - 14f;
         for (int i = 1; i <= 3; i++)
         {
             int selected = i;
-            if (GUI.Button(new Rect(startX + (i - 1) * (buttonW + 8), y, buttonW, buttonH), "CONSOLE " + i))
+            if (GUI.Button(new Rect(startX + (i - 1) * (buttonW + gap), y, buttonW, buttonH), "CONSOLE " + i))
                 PressConsole(selected);
         }
-        if (GUI.Button(new Rect(startX + 3 * (buttonW + 8), y, 88, buttonH), "RESET"))
+        if (GUI.Button(new Rect(startX + 3 * (buttonW + gap), y, buttonW, buttonH), "RESET"))
             ResetSequence();
     }
 }
