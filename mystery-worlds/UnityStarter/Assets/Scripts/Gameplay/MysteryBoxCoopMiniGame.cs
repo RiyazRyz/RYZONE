@@ -166,6 +166,10 @@ public sealed class MysteryBoxCoopMiniGame : MonoBehaviour
 
     private void OnGUI()
     {
+        float uiScale = Mathf.Min(1f, Mathf.Min(Screen.width / 380f, Screen.height / 620f));
+        Matrix4x4 previousMatrix = GUI.matrix;
+        GUI.matrix = Matrix4x4.Scale(new Vector3(uiScale, uiScale, 1f));
+
         GUI.Box(new Rect(12, 12, 350, 118),
             "MYSTERY BOX — TEAM CLUE CHALLENGE\n" + status +
             "\nSelected: " + clues[selectedPlayer].playerLabel +
@@ -178,6 +182,7 @@ public sealed class MysteryBoxCoopMiniGame : MonoBehaviour
         if (IsUnlocked)
         {
             GUI.Box(new Rect(12, top + 120, 350, 55), "BOX OPENED — TEAM COMPLETE");
+            GUI.matrix = previousMatrix;
             return;
         }
 
@@ -203,5 +208,7 @@ public sealed class MysteryBoxCoopMiniGame : MonoBehaviour
         if (GUI.Button(new Rect(12 + keyW + 6, top + 380, keyW, keyH), "DEL")) RemoveDigit();
         if (GUI.Button(new Rect(12 + (keyW + 6) * 2, top + 380, keyW, keyH), "CLEAR")) ClearCode();
         if (GUI.Button(new Rect(12 + (keyW + 6) * 3, top + 380, keyW, keyH), "OPEN")) TryUnlock();
+
+        GUI.matrix = previousMatrix;
     }
 }
