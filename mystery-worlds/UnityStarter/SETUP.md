@@ -141,3 +141,10 @@ These scripts are not yet verified in Unity or on a physical device. The mobile 
 - `CompletedLocally` reports a virtual-coin reward preview only. There is no entry fee, wager, real-money prize, or wallet credit.
 - Important limitation: the four clue tabs are a same-device demonstration, not private network delivery. Real co-op requires authenticated player-specific clue delivery, shared room state, server-side answer validation, anti-cheat checks and server-authoritative reward credit. This code does not implement those services.
 - The three Rest & Play mini-game source prototypes now exist: Light Maze, Escape Room and Mystery Box. They are not yet wired into a shared room/menu. Unity compilation, Android device testing, 3D art polish and multiplayer validation remain pending.
+
+## Rest & Play Room menu prototype
+
+- `Assets/Scripts/UI/RestAndPlayRoomMenuUI.cs`: adds a REST & PLAY button, menu entries for Light Maze, Escape Room and Mystery Box Challenge, and a room-size selector from 1 to 4 players. It raises `GameLaunchRequested(game, playerCount)` when a mini-game is selected.
+- The menu can be added to a scene as a component on an active GameObject. It creates its own Canvas if the scene has none. Subscribe to `GameLaunchRequested` from a separate scene/room adapter to load the matching game.
+- The sponsor TV area is only a labelled placeholder. It does not play ads. The mini-game selection is a local UI event; it does not create online rooms, synchronise players, deliver private clues, award coins, or load a game scene automatically.
+- This component has not yet been imported into Unity, compiled, or tested on Android. Check panel scaling and button layout on the target device before treating it as complete.
