@@ -6,6 +6,7 @@ This is the first code milestone for MYSTERY WORLDS, kept inside the existing RY
 - `Assets/Scripts/Player/RiyzoneController.cs`: third-person movement, gravity, jump, run, and mobile input hooks.
 - `Assets/Scripts/Camera/RiyzoneCameraFollow.cs`: smooth follow camera.
 - `Assets/Editor/MysteryForestSceneBuilder.cs`: creates a placeholder forest test scene from the Unity Editor.
+- `Assets/Scripts/Gameplay/OrderedCrystalTrial.cs`: requires Moon, River, then Star crystal activation before showing the exit portal. Keyboard E/Space and the mobile INTERACT button call the same interaction method.
 - `Assets/Scripts/UI/FriendsInviteUI.cs`: displays an invite panel and locally queues invitations only for names in its Inspector allowlist. This is not an online invite service; connect it to authenticated friends/matchmaking data before release.
 - `Assets/Scripts/UI/TeamLobbyUI.cs`: displays a four-player team roster; prototype data can be updated through `SetMember` and `ClearMember`. Online invites and matchmaking are not connected.
 - `Assets/Scripts/UI/PlayerProfileUI.cs`: adds a prototype PROFILE button and panel with basic player progress display (local Inspector-configured values only).
@@ -28,6 +29,12 @@ This is the first code milestone for MYSTERY WORLDS, kept inside the existing RY
 10. Add the `MobileControlUI` component to the RIYZONE placeholder player. It creates the touch HUD at runtime. Tap **EDIT** to move the joystick, RUN and JUMP controls by dragging them; tap **SAVE** to finish. Their positions are saved locally on that device. In the Editor, set **Show In Editor** to test the touch UI with a mouse.
 11. For desktop movement, use WASD/arrow keys, Shift to run, and Space to jump. On a touch device, use the joystick, RUN and JUMP buttons.
 12. When an original RIYZONE rig and animation clips are ready, add an Animator to the character (or its child), create an Animator Controller with float `Speed`, bool `Grounded`, float `VerticalSpeed`, and trigger `Jump`, then add `RiyzoneAnimationDriver` to the player. Connect your own Idle/Walk/Run/Jump/Fall clips in the Animator Controller.
+
+## First forest crystal trial
+
+When you run **Tools > MYSTERY WORLDS > Build Forest Test Scene**, the builder now places three memory crystals along the forest path and a hidden exit portal. Approach the crystals in this order: **Moon → River → Star**. Press **E** or **Space** on desktop, or tap **INTERACT** on the mobile HUD. Each correct crystal changes its appearance; the portal becomes visible after all three are activated. The portal interaction currently logs a trial-complete message.
+
+The crystal order and portal visibility are local scene logic only. There is no save system, network validation, Guardian encounter, reward grant, or level progression connected yet. The builder creates placeholder geometry, not finished game art.
 
 ## Current limitations
 - Forest geometry, water, trees and the player capsule are placeholders, not finished art.
