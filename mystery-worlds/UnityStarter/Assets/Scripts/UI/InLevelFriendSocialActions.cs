@@ -91,6 +91,19 @@ public sealed class InLevelFriendSocialActions : MonoBehaviour
             : "Your friend did not accept the call.");
     }
 
+    /// <summary>Backend adapter calls this only after the recipient accepted and the secure room was authorised.</summary>
+    public bool JoinOutgoingCallAfterServerAcceptance(string authorisedCallId)
+    {
+        if (string.IsNullOrWhiteSpace(authorisedCallId) || callPolicy == null)
+            return false;
+        outgoingCallPending = false;
+        bool joined = callPolicy.TryJoinCall();
+        SocialStatusChanged?.Invoke(joined
+            ? "Friend accepted. Joined call; camera and microphone are OFF."
+            : "Could not join the call.");
+        return joined;
+    }
+
     /// <summary>Backend adapter calls this only after verifying a gift addressed to this account.</summary>
     public void ReceiveVerifiedGift(string giftId)
     {
