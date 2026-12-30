@@ -1070,7 +1070,7 @@ if(!ancientDinosaurValley.unlocked)ancientDinosaurValley.group.visible=false;if(
 const lostTimeKingdom={unlocked:storage.get('mw_lost_time_kingdom_unlocked')==='yes',complete:storage.get('mw_lost_time_kingdom_done')==='yes',step:0,order:[1,2,0],names:['Dawn Dial','Memory Gear','Eternal Hour'],center:new THREE.Vector3(-20,terrainHeight(-20,-91),-91),group:new THREE.Group(),runes:[],gears:[],hands:[],pendulum:null};
 lostTimeKingdom.group.position.copy(lostTimeKingdom.center);scene.add(lostTimeKingdom.group);
 const lostTimeKingdomStone=mat(0x65717c,.72,.32),lostTimeKingdomBronze=mat(0x9b7950,.48,.62),timeDark=mat(0x293d50,.5,.58),lostTimeKingdomGlow=new THREE.MeshStandardMaterial({color:0xffe5a4,emissive:0xb77c2b,emissiveIntensity:1.8,metalness:.45,roughness:.2});
-const timeBase=new THREE.Mesh(new THREE.CylinderGeometry(24,27,1.6,32),lostTimeKingdomStone);timeBase.position.y=-.8;lostTimeKingdom.group.add(timeBase);
+const lostTimeKingdomBase=new THREE.Mesh(new THREE.CylinderGeometry(24,27,1.6,32),lostTimeKingdomStone);lostTimeKingdomBase.position.y=-.8;lostTimeKingdom.group.add(lostTimeKingdomBase);
 const tower=new THREE.Group();tower.position.set(0,0,-1);lostTimeKingdom.group.add(tower);
 const towerBody=new THREE.Mesh(new THREE.CylinderGeometry(5.5,7,20,10),lostTimeKingdomStone);towerBody.position.y=10;tower.add(towerBody);
 const roofClock=new THREE.Mesh(new THREE.ConeGeometry(7.5,5,10),timeDark);roofClock.position.y=22.5;tower.add(roofClock);
