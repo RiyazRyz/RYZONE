@@ -104,10 +104,11 @@ public static class MysteryForestSceneBuilder
         Material portalMaterial = MakeMaterial("Exit Portal Material", new Color(0.25f, 0.8f, 1f));
         GameObject portal = CreatePrimitive("Forest Exit Portal", PrimitiveType.Cylinder,
             new Vector3(0f, 1.1f, 12f), new Vector3(1.6f, 0.12f, 1.6f), portalMaterial);
-        CapsuleCollider portalTrigger = portal.AddComponent<CapsuleCollider>();
+        Collider portalCollider = portal.GetComponent<Collider>();
+        if (portalCollider != null) Object.DestroyImmediate(portalCollider);
+        BoxCollider portalTrigger = portal.AddComponent<BoxCollider>();
         portalTrigger.isTrigger = true;
-        portalTrigger.height = 2.5f;
-        portalTrigger.radius = 1.5f;
+        portalTrigger.size = new Vector3(2.5f, 2.5f, 0.8f);
         OrderedCrystalTrial crystalTrial = player.AddComponent<OrderedCrystalTrial>();
         // Serialized fields are assigned through the public setup method below.
         crystalTrial.Configure(memoryCrystals, portal.transform);
