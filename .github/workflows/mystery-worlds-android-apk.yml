@@ -123,7 +123,7 @@ jobs:
           if not manifest.exists():
               raise SystemExit("AndroidManifest.xml was not generated")
           source = manifest.read_text(encoding="utf-8")
-          pattern = re.compile(r'<activity\\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*>', re.S)
+          pattern = re.compile(r'<activity\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*>', re.S)
           match = pattern.search(source)
           if not match:
               raise SystemExit("MainActivity declaration was not found in AndroidManifest.xml")
