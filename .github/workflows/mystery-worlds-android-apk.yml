@@ -43,21 +43,24 @@ jobs:
           yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Check game JavaScript syntax
+      - name: Check all inline game JavaScript syntax
         run: |
           python3 - <<'PY'
           import re
           from pathlib import Path
           html = Path("mystery-worlds/PlayableDemo/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", html, re.IGNORECASE)
-          modules = [body for attrs, body in scripts if re.search(r'type\s*=\s*["]module["]', attrs, re.IGNORECASE)]
-          if not modules:
-              raise SystemExit("No inline JavaScript module found to syntax-check")
-          for index, body in enumerate(modules, 1):
-              Path(f"/tmp/mystery-worlds-module-{index}.mjs").write_text(body, encoding="utf-8")
-          print(f"Extracted {len(modules)} inline module(s) for Node.js syntax validation")
+          scripts = re.findall(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", html, re.IGNORECASE)
+          inline_scripts = [(attrs, body) for attrs, body in scripts if body.strip()]
+          if not inline_scripts:
+              raise SystemExit("No inline JavaScript found to syntax-check")
+          for index, (attrs, body) in enumerate(inline_scripts, 1):
+              is_module = bool(re.search(r'type\\s*=\\s*["\\']module["\\']', attrs, re.IGNORECASE))
+              suffix = "mjs" if is_module else "js"
+              Path(f"/tmp/mystery-worlds-script-{index}.{suffix}").write_text(body, encoding="utf-8")
+              print(f"Prepared inline script {index} ({'module' if is_module else 'classic'}, {len(body)} characters)")
+          print(f"Prepared {len(inline_scripts)} inline script(s) for Node.js syntax validation")
           PY
-          for source in /tmp/mystery-worlds-module-*.mjs; do
+          for source in /tmp/mystery-worlds-script-*; do
             node --check "$source"
           done
 
