@@ -25,6 +25,11 @@ public sealed class VeyrwingFlightController : MonoBehaviour
     [SerializeField, Min(0f)] private float landingSpeed = 2.5f;
     [SerializeField, Min(0f)] private float groundCheckDistance = 1.5f;
     [SerializeField] private LayerMask groundLayers = ~0;
+    [Header("Wind Response")]
+    [SerializeField, Min(0f)] private float windInfluence = 0.8f;
+    [SerializeField, Min(0f)] private float updraftInfluence = 1f;
+    [SerializeField, Min(0f)] private float maxWindSpeed = 5f;
+    [SerializeField, Min(0f)] private float maxUpdraftSpeed = 3f;
 
     private CharacterController playerController;
     private RiyzoneController groundController;
@@ -114,7 +119,11 @@ public sealed class VeyrwingFlightController : MonoBehaviour
         creatureRoot.Rotate(Vector3.up, steeringInput.x * turnSpeed * Time.deltaTime, Space.World);
         Vector3 forward = creatureRoot.forward * currentSpeed;
         float lift = landingRequested ? -climbSpeed * 0.45f : verticalInput * climbSpeed;
-        Vector3 motion = forward + Vector3.up * lift;
+        Vector3 windVelocity = VeyrwingWindZone.SampleWindAt(creatureRoot.position);
+        Vector3 horizontalWind = Vector3.ProjectOnPlane(windVelocity, Vector3.up) * windInfluence;
+        horizontalWind = Vector3.ClampMagnitude(horizontalWind, maxWindSpeed);
+        float updraft = Mathf.Clamp(windVelocity.y * updraftInfluence, -maxUpdraftSpeed, maxUpdraftSpeed);
+        Vector3 motion = forward + horizontalWind + Vector3.up * (lift + updraft);
 
         if (landingRequested && IsGroundNear() && Mathf.Abs(lift) < climbSpeed * 0.5f)
         {
