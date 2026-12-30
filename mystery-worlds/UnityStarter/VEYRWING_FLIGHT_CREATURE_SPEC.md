@@ -27,6 +27,14 @@ Create a unique, realistic creature that the player can safely ride for flight a
 - Flight routes follow these currents. The player cannot fly indefinitely anywhere; high-altitude thin-air zones and severe dust conditions are clearly signposted as no-flight areas.
 - The design must explain lift and steering consistently in the lore and gameplay. Avoid arbitrary hovering.
 
+## Natural world-time behaviour
+- Veyrwing exists within the shared continuous world-time cycle used by every level: morning, day, afternoon, sunset, night and pre-dawn.
+- It rests in sheltered ledges during quiet periods, becomes alert as the environment brightens, and changes activity gradually rather than switching animation states abruptly.
+- Its membrane, skin and body colours respond to the scene's natural lighting. No permanent neon glow or self-illuminated fantasy outline.
+- Wind and updraft conditions vary gently with the time of day and local terrain. Flight availability follows visible, understandable airflow conditions.
+- If conditions become unsuitable, Veyrwing chooses a safe perch; it never launches the player into dangerous weather.
+- The player can still explore and complete essential objectives at any time. Do not force waiting for morning or night.
+
 ## Bonding and first encounter
 1. Player discovers a Veyrwing resting on a sheltered high ledge.
 2. Player observes its reactions and identifies a calm approach path.
