@@ -49,8 +49,8 @@ jobs:
           import re
           from pathlib import Path
           html = Path("mystery-worlds/PlayableDemo/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", html, re.IGNORECASE)
-          modules = [body for attrs, body in scripts if re.search(r"\\btype\\s*=\\s*['\\\"]module['\\\"]", attrs, re.IGNORECASE)]
+          scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", html, re.IGNORECASE)
+          modules = [body for attrs, body in scripts if re.search(r'type\s*=\s*["]module["]', attrs, re.IGNORECASE)]
           if not modules:
               raise SystemExit("No inline JavaScript module found to syntax-check")
           for index, body in enumerate(modules, 1):
