@@ -1496,6 +1496,7 @@ for(const x of [56,108]){const bank=new THREE.Mesh(new THREE.BoxGeometry(1,1.2,6
 [[60,-116],[82,-116],[104,-116]].forEach((p,i)=>{const group=new THREE.Group();group.position.set(p[0],0,p[1]);scene.add(group);const base=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.35,.5,8),caveRock);base.position.y=.25;group.add(base);const cavePuzzleWheel=new THREE.Mesh(new THREE.TorusGeometry(.62,.13,9,24),new THREE.MeshStandardMaterial({color:[0x8ddcff,0xb9a0ff,0x9ce8c4][i],emissive:[0x235e80,0x554080,0x28664b][i],emissiveIntensity:echoCanal.complete?2:.5,metalness:.45,roughness:.3}));cavePuzzleWheel.position.y=1.1;cavePuzzleWheel.rotation.x=Math.PI/2;group.add(cavePuzzleWheel);const rune=new THREE.Mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshStandardMaterial({color:0xe5f4ff,emissive:0x5aaac8,emissiveIntensity:.8}));rune.position.y=1.85;group.add(rune);echoCanal.valves.push({group,cavePuzzleWheel,rune,index:i})});
 const caveDiscoverySaved=cavePuzzle.opened;
 
+const discoveries=[];
 const discoverySpecs=[
  {name:'Mossy Watchtower',x:-62,z:-68,reward:30,color:0x9be7c2},
  {name:'Whispering Stone',x:48,z:-74,reward:30,color:0x9bdfff},
