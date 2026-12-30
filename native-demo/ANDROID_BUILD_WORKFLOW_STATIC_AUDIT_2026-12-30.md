@@ -2,46 +2,44 @@
 
 ## Scope
 
-Read-only inspection of:
-- `.github/workflows/ryzone-native-demo-apk.yml`
-- `native-demo/package.json`
-- `native-demo/capacitor.config.json`
+Read-only inspection of the Android build workflow, Capacitor configuration, and the scripts/assets it uses. This document corrects the earlier path-check conclusion after inspecting the actual `native-demo/scripts` directory.
 
 No workflow was run, edited, or deployed as part of this review.
 
-## Confirmed observations
+## Confirmed repository structure
 
-1. The workflow is named **RIYZONE Android APK** and builds a debug APK using Capacitor and Gradle.
-2. The workflow invokes two repository-relative scripts from the `native-demo` working directory:
-   - `scripts/enable-video-autoplay.py`
-   - `scripts/install-ryzone-launcher-icon.py`
-3. Read-only GitHub file lookups for both expected paths, `native-demo/scripts/enable-video-autoplay.py` and `native-demo/scripts/install-ryzone-launcher-icon.py`, returned 404 (not found). The workflow's working directory is `native-demo`, so these are the paths implied by the workflow.
-4. A repository code search found the autoplay script name only in the workflow reference, not a tracked implementation.
-5. `native-demo/package.json` defines Capacitor 7 dependencies and the app wrapper package name `riyzone-native-demo`.
-6. `native-demo/capacitor.config.json` sets app ID `com.ryzone.app`, app name `RIYZONE`, and loads the published GitHub Pages site as the remote server URL.
-7. The workflow uses `npx cap add android` on each clean runner. Whether this is compatible with the checked-in project layout must be confirmed by an actual CI run; this static review does not assume success or failure.
+The workflow sets `working-directory: native-demo` for job run steps. The two referenced scripts **do exist** at the correct paths relative to that working directory:
 
-## Primary build blocker
+- `native-demo/scripts/enable-video-autoplay.py`
+- `native-demo/scripts/install-ryzone-launcher-icon.py`
 
-The two Python scripts referenced by the workflow could not be found at the paths implied by its working directory. Unless those files are generated earlier by an uninspected step (none appears in the fetched workflow), the build is expected to stop at the first missing script command. This is a static inference from the workflow and repository file lookup, not a recorded failed run.
+The scripts were fetched and their contents inspected. The previous audit's statement that these scripts were missing was incorrect because the initial lookup checked repository-root `scripts/` rather than `native-demo/scripts/`. That earlier conclusion is superseded by this correction.
 
-## Safe repair plan
+## Workflow and script review
 
-1. Inspect the full `native-demo` directory tree and existing Android project assets before adding anything.
-2. Decide whether the autoplay script is still required. If it is, implement it only against the actual generated Android project and test its behavior; do not silently remove the step.
-3. Inspect existing icon source assets and Android resource structure before implementing the launcher-icon script. Preserve the current user-approved RIYZONE logo and color direction; do not generate or substitute a new logo without approval.
-4. Add the missing scripts at the exact paths expected by the workflow, or deliberately update the workflow paths after verifying the intended locations.
-5. Run the workflow on a branch or controlled test commit and inspect the job logs and APK artifact. Do not infer a successful APK from a workflow file alone.
-6. Keep the artifact labelled as a debug/test APK until signing, privacy, permission, login, navigation, and device testing are complete.
+1. The workflow generates an Android project with `npx cap add android`, then runs the autoplay script, then installs the launcher icon, syncs Capacitor, and builds a debug APK.
+2. The autoplay script searches the generated Android Java/Kotlin source tree for `MainActivity`, adds lifecycle calls to disable the WebView media gesture requirement, and attempts to play the element with ID `splashVideo` muted while hiding its controls.
+3. The autoplay script is guarded by a marker to avoid inserting the method more than once. It selects the first matching MainActivity found by recursive search.
+4. The launcher-icon script reads the existing repository asset `assets/home page apk logo.jpg`, places it over a white circular background, and generates density-specific mipmap PNGs plus adaptive icon XML and a white background color resource.
+5. The launcher script preserves the source artwork within a fitted square; it does not crop the image.
+6. Capacitor config uses app ID `com.ryzone.app`, app name `RIYZONE`, and points to the live GitHub Pages app. The wrapper therefore depends on network access for the hosted app.
+7. The workflow creates a debug APK artifact, not a signed Play Store release.
+
+## Remaining technical checks
+
+- Confirm that the actual web page contains the expected `splashVideo` element ID. If not, the injected JavaScript safely does nothing.
+- Confirm the generated MainActivity source template and Capacitor API compatibility for the Java/Kotlin method calls by running CI; static inspection alone cannot prove compilation.
+- Confirm that the launcher icon's adaptive foreground/background appearance is correct on Android launchers. The script writes the same composed artwork into legacy and adaptive foreground PNG resources, so device-level visual testing is still required.
+- Confirm the required Android SDK packages and Gradle build work on the current GitHub runner image.
+- Review whether automatic muted playback is desired across all app resumes; the script invokes the play attempt on create, start, and resume. Browser policy and device behavior may still prevent playback.
 
 ## Not verified
 
-- Whether either script exists under a different path.
-- Whether the Android project is checked into the repository or fully generated by Capacitor.
-- Whether the workflow currently passes or has produced a recent APK artifact.
-- Whether the APK launches, logs in, plays the splash media, or behaves correctly on physical devices.
-- Whether production/release signing is configured.
+- No GitHub Actions run was started or inspected for this audit.
+- No APK artifact was downloaded or installed.
+- No physical-device checks were performed for login, navigation, video playback, icon masking, or app lifecycle.
+- No release signing configuration was verified.
 
 ## Release gate
 
-Do not describe the APK as ready for Play Store release until a successful reproducible build, signed release configuration, app policy review, and physical-device testing are evidenced.
+Keep the output classified as a debug/test APK until a reproducible successful build, signed release configuration, privacy/permission review, and physical-device testing are evidenced.
