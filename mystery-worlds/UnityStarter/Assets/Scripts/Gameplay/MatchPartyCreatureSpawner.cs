@@ -95,7 +95,9 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
         }
 
         Transform point = GetPoint(pointIndex);
-        GameObject instance = Instantiate(creaturePrefab, point.position, point.rotation,
+        Vector3 position = point != null ? point.position : transform.position + FallbackOffset(pointIndex);
+        Quaternion rotation = point != null ? point.rotation : transform.rotation;
+        GameObject instance = Instantiate(creaturePrefab, position, rotation,
             parentCreaturesToThisObject ? transform : null);
         instance.name = "Companion_" + SafeName(player.DisplayName) + "_" + pointIndex;
         spawned.Add(player.PlayerId, instance);
@@ -139,7 +141,18 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
     {
         if (spawnPoints != null && index < spawnPoints.Length && spawnPoints[index] != null)
             return spawnPoints[index];
-        return transform;
+        return null;
+    }
+
+    private static Vector3 FallbackOffset(int index)
+    {
+        switch (index)
+        {
+            case 0: return new Vector3(-2f, 0f, -2f);
+            case 1: return new Vector3(2f, 0f, -2f);
+            case 2: return new Vector3(-2f, 0f, 2f);
+            default: return new Vector3(2f, 0f, 2f);
+        }
     }
 
     private static string SafeName(string value)
