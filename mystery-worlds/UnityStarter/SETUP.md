@@ -148,3 +148,9 @@ These scripts are not yet verified in Unity or on a physical device. The mobile 
 - The menu can be added to a scene as a component on an active GameObject. It creates its own Canvas if the scene has none. Subscribe to `GameLaunchRequested` from a separate scene/room adapter to load the matching game.
 - The sponsor TV area is only a labelled placeholder. It does not play ads. The mini-game selection is a local UI event; it does not create online rooms, synchronise players, deliver private clues, award coins, or load a game scene automatically.
 - This component has not yet been imported into Unity, compiled, or tested on Android. Check panel scaling and button layout on the target device before treating it as complete.
+
+## Rest & Play local mini-game launcher
+
+- `Assets/Scripts/UI/RestAndPlayMiniGameLauncher.cs`: subscribes to `RestAndPlayRoomMenuUI.GameLaunchRequested` and launches the selected local prototype by adding its existing component to a fresh runtime root. It also positions a camera and ensures a light exists.
+- Add both `RestAndPlayRoomMenuUI` and `RestAndPlayMiniGameLauncher` to active GameObjects in the same scene. The launcher auto-finds the menu if its field is empty. Selecting Light Maze, Escape Room or Mystery Box Challenge starts that local prototype.
+- The room-size selector is currently a selection/display value only. One device runs one local game instance; it does not spawn 2–4 networked players, share private clues across devices, synchronise actions, or credit coins. The mini-games remain local prototypes and need Unity Editor/device validation.
