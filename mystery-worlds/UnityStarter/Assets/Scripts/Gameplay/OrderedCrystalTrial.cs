@@ -38,7 +38,13 @@ public sealed class OrderedCrystalTrial : MonoBehaviour
     /// <summary>Call this from a mobile INTERACT button.</summary>
     public void TryInteract()
     {
-        if (portalUnlocked) return;
+        if (portalUnlocked)
+        {
+            if (exitPortal != null &&
+                Vector3.Distance(transform.position, exitPortal.position) <= interactionRange)
+                Debug.Log("Forest trial complete!");
+            return;
+        }
 
         if (nextCrystalIndex < crystals.Length)
         {
@@ -53,9 +59,6 @@ public sealed class OrderedCrystalTrial : MonoBehaviour
             }
         }
 
-        if (portalUnlocked && exitPortal != null &&
-            Vector3.Distance(transform.position, exitPortal.position) <= interactionRange)
-            Debug.Log("Forest trial complete!");
     }
 
     private void UnlockPortal()
