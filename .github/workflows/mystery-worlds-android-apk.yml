@@ -94,10 +94,10 @@ jobs:
           await browser.close();
           console.log('Browser startup diagnostics:', JSON.stringify({ lastStage, stageLogs, pageErrors, requestFailures, consoleErrors }));
           if (pageErrors.length) throw new Error('Browser runtime errors:\\n' + pageErrors.join('\\n'));
-          if (!stageLogs.includes('MW_STAGE:game-ready')) {
-            throw new Error('3D startup did not reach game-ready. Last stage: ' + lastStage);
+          if (!stageLogs.includes('MW_STAGE:game-ready') || !stageLogs.includes('MW_STAGE:interact-ready')) {
+            throw new Error('3D startup or interaction loading did not complete. Last stage: ' + lastStage);
           }
-          console.log('3D browser startup smoke test passed at stage:', lastStage);
+          console.log('3D browser startup and interaction smoke test passed at stage:', lastStage);
           NODE
 
       - name: Prepare isolated game app
