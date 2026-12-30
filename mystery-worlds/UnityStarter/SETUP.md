@@ -104,3 +104,12 @@ The starter movement scripts are prototypes and require scene wiring in Unity:
 
 These scripts are not yet verified in Unity or on a physical device. The mobile joystick and buttons are prototype UI; production UI polish, accessibility, safe-area adaptation, animation wiring and multiplayer authority remain future work.
 
+
+
+## Invite voice-message recorder prototype
+
+- `Assets/Scripts/UI/InviteVoiceMessageRecorder.cs`: attach to the invite-panel GameObject. It requests Android microphone permission only after `RequestRecord()` is called, records up to 20 seconds, and exposes `StopAndPreparePreview()`, `PlayPreview()`, `StopPreview()` and `DiscardPreview()`.
+- Subscribe to `RecordingStarted`, `PreviewReady` and `StatusChanged` to update the invite screen. Wire visible Record, Stop, Listen and Discard buttons to the public methods; this component does not create the screen UI itself.
+- Audio stays in memory on the device. No upload, friend delivery, persistent storage, live voice chat, or server endpoint is included. Do not send the clip until a private authenticated storage and invite-validation service is implemented.
+- Permission denial must leave the normal team invite usable. The player must explicitly tap Record before the microphone is requested.
+- This is source-level prototype code only; Unity compilation, Android permission behaviour, microphone device compatibility and iOS testing are not yet verified.
