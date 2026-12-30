@@ -53,12 +53,15 @@ public sealed class VeyrwingFlightController : MonoBehaviour
                             (Input.GetKey(KeyCode.LeftControl) ? 1f : 0f);
             if (Input.GetKeyDown(KeyCode.G)) RequestSafeLanding();
         }
-        else if (Input.GetKeyDown(KeyCode.G))
-        {
-            TryMount();
-        }
 #endif
         if (mounted) UpdateFlight();
+    }
+
+    /// <summary>Assign the creature and seat from its bonding component.</summary>
+    public void ConfigureMount(Transform root, Transform seat)
+    {
+        creatureRoot = root;
+        riderSeat = seat;
     }
 
     /// <summary>Allow mounting only after the creature's acceptance behaviour confirms consent.</summary>
