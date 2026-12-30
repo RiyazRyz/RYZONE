@@ -32,7 +32,7 @@ SELECT 'game_membership_entitlements', COUNT(*) FROM game_membership_entitlement
 SELECT entitlement_id, user_uid, starts_at, expires_at, status
 FROM game_membership_entitlements
 WHERE status = 'active'
-  AND (expires_at <= started_at OR expires_at <= unixepoch());
+  AND (expires_at <= starts_at OR expires_at <= unixepoch());
 
 -- Detect accepted gifts that do not have a matching entitlement.
 -- Expected result: zero rows once all accepted gifts have been processed.
