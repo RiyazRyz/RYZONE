@@ -172,6 +172,9 @@ public sealed class MobileRuneInteractButton : MonoBehaviour, IPointerClickHandl
     public void OnPointerClick(PointerEventData eventData)
     {
         if (MobileControlLayoutEditor.IsEditing) return;
+        OrderedCrystalTrial orderedTrial = FindObjectOfType<OrderedCrystalTrial>();
+        if (orderedTrial != null) orderedTrial.TryInteract();
+
         FourRunePillarsPuzzle puzzle = FindObjectOfType<FourRunePillarsPuzzle>();
         if (puzzle != null) puzzle.TryActivateNearestPillar();
 
