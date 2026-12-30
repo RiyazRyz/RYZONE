@@ -42,7 +42,7 @@ END;
 if (path === "/game/social/calls/group/create" && request.method === "POST") {
   const body = await readJson(request);
   const raw = Array.isArray(body.friendUids) ? body.friendUids : [];
-  const friendUids = [...new Set(raw.map(cleanId).filter(Boolean))];
+  const friendUids = [...new Set(raw.map(value => cleanId(value)).filter(Boolean))];
   const matchId = body.matchId == null ? null : cleanId(body.matchId);
 
   if (friendUids.length < 1 || friendUids.length > 3 ||
@@ -151,6 +151,11 @@ if (path === "/game/social/calls/group/leave" && request.method === "POST") {
   const roomId = cleanId(body.roomId);
   if (!roomId) return json({ ok: false, error: "Room ID is required" }, 400, corsHeaders);
 
+  const room = await db.prepare(`
+    SELECT host_uid FROM game_group_call_rooms
+    WHERE room_id=? AND status IN ('open','active') LIMIT 1
+  `).bind(roomId).first();
+
   const changed = await db.prepare(`
     UPDATE game_group_call_participants
     SET status='left', left_at=unixepoch()
@@ -159,6 +164,20 @@ if (path === "/game/social/calls/group/leave" && request.method === "POST") {
 
   if (!changed.success || Number(changed.meta?.changes || 0) !== 1) {
     return json({ ok: false, error: "Active room membership not found" }, 404, corsHeaders);
+  }
+
+  // Host departure ends the room; no silent host transfer.
+  if (room && room.host_uid === user.uid) {
+    await db.prepare(`
+      UPDATE game_group_call_rooms SET status='ended', ended_at=unixepoch()
+      WHERE room_id=? AND status IN ('open','active')
+    `).bind(roomId).run();
+    await db.prepare(`
+      UPDATE game_group_call_participants
+      SET status='left', left_at=COALESCE(left_at, unixepoch())
+      WHERE room_id=? AND status IN ('invited','accepted')
+    `).bind(roomId).run();
+    return json({ ok: true, status: "room_ended" }, 200, corsHeaders);
   }
 
   const remaining = await db.prepare(`
