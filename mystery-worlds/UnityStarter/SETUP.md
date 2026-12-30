@@ -122,3 +122,12 @@ These scripts are not yet verified in Unity or on a physical device. The mobile 
 - `CompletedLocally` reports the configured virtual-coin reward preview to a future adapter. It does not credit a wallet, charge an entry fee, or connect to a server.
 - This is a standalone single-device prototype. It does not yet create 1–4 player rooms, synchronise co-op players, persist scores, or connect Ads TV. Escape Room and Mystery Box remain the next mini-game implementations.
 - Source has been committed to GitHub, but Unity compilation, scene wiring, Android touch testing and gameplay validation have not been performed. Treat it as unverified prototype code until those checks pass.
+
+
+## Rest & Play — Escape Room first code prototype
+
+- `Assets/Scripts/Gameplay/EscapeRoomMiniGame.cs`: add this component to an empty active GameObject in a test scene. It builds a small enclosed room, three clue panels, three consoles and a locked exit.
+- Read the wall hints and press the matching consoles in the inferred order. The default sequence is console 2, then 1, then 3. Use the on-screen console buttons on touch devices, or keyboard 1/2/3; Backspace or RESET clears an attempt.
+- The `CompletedLocally` event reports a virtual-coin reward preview. It does not credit a wallet, charge an entry fee or connect to a server.
+- This remains a single-device prototype. It does not yet support shared 1–4 player clue distribution, online room synchronisation, persistent progress or Ads TV. Mystery Box is the next mini-game implementation.
+- Source has been committed, but Unity compilation, scene wiring, Android touch testing and gameplay validation have not been performed.
