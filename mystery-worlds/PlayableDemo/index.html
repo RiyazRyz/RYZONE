@@ -1426,7 +1426,7 @@ const crystalGeo=new THREE.OctahedronGeometry(1.25,0);
 nodePositions.forEach((p,i)=>{const pedestal=mesh(new THREE.CylinderGeometry(1.6,1.9,1.1,8),mat(0x667a70),p[0],.25,p[2]);const halo=new THREE.Mesh(new THREE.TorusGeometry(1.9,.075,7,32),new THREE.MeshBasicMaterial({color:[0x70dfff,0x9bf0cf,0xc9a0ff][i],transparent:true,opacity:.72}));halo.position.set(p[0],.95,p[2]);halo.rotation.x=Math.PI/2;scene.add(halo);const crystalLight=new THREE.PointLight([0x70dfff,0x9bf0cf,0xc9a0ff][i],2.2,13);crystalLight.position.set(p[0],2.3,p[2]);scene.add(crystalLight);const gem=mesh(crystalGeo,new THREE.MeshStandardMaterial({color:[0x70dfff,0x9bf0cf,0xc9a0ff][i],emissive:[0x1684a8,0x168f6a,0x7544a9][i],emissiveIntensity:1.8,roughness:.2,metalness:.2}),p[0],2,p[2]);nodes.push({gem,halo,crystalLight,done:false,index:i})});
 // exit portal dormant until trial complete
 const portal=new THREE.Group();scene.add(portal);portal.position.set(91,0,62);
-const ring=new THREE.Mesh(new THREE.TorusGeometry(3.2,.32,12,48),mat(0x5b9eaa,.25,.5));ring.position.y=4;portal.add(ring);
+const portalRing=new THREE.Mesh(new THREE.TorusGeometry(3.2,.32,12,48),mat(0x5b9eaa,.25,.5));portalRing.position.y=4;portal.add(portalRing);
 const portalCore=new THREE.Mesh(new THREE.CircleGeometry(2.85,40),new THREE.MeshBasicMaterial({color:0x164c61,transparent:true,opacity:.82,side:THREE.DoubleSide}));portalCore.position.y=4;portal.add(portalCore);portal.visible=false;
 // Three optional hidden places: discover by walking close and pressing INTERACT.
 // Hidden Moonroot Cave: a stone arch and three rune pillars guard its entrance.
