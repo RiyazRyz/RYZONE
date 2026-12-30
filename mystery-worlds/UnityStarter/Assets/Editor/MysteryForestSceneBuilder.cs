@@ -76,6 +76,42 @@ public static class MysteryForestSceneBuilder
         characterController.center = new Vector3(0f, 1f, 0f);
         player.AddComponent<RiyzoneController>();
 
+        // Ordered Moon -> River -> Star memory crystal trial.
+        Transform[] memoryCrystals = new Transform[3];
+        string[] crystalNames = { "Moon Memory Crystal", "River Memory Crystal", "Star Memory Crystal" };
+        Vector3[] crystalPositions =
+        {
+            new Vector3(-0.9f, 0.85f, -0.5f),
+            new Vector3(0.9f, 0.85f, 3.8f),
+            new Vector3(-0.8f, 0.85f, 8.2f)
+        };
+        Color[] crystalColors =
+        {
+            new Color(0.35f, 0.55f, 1f),
+            new Color(0.15f, 0.85f, 0.9f),
+            new Color(0.85f, 0.55f, 1f)
+        };
+        for (int i = 0; i < memoryCrystals.Length; i++)
+        {
+            Material crystalMaterial = MakeMaterial(crystalNames[i] + " Material", crystalColors[i]);
+            GameObject crystal = CreatePrimitive(crystalNames[i], PrimitiveType.Sphere,
+                crystalPositions[i], new Vector3(0.75f, 1.05f, 0.75f), crystalMaterial);
+            SphereCollider crystalTrigger = crystal.GetComponent<SphereCollider>();
+            crystalTrigger.isTrigger = true;
+            memoryCrystals[i] = crystal.transform;
+        }
+
+        Material portalMaterial = MakeMaterial("Exit Portal Material", new Color(0.25f, 0.8f, 1f));
+        GameObject portal = CreatePrimitive("Forest Exit Portal", PrimitiveType.Cylinder,
+            new Vector3(0f, 1.1f, 12f), new Vector3(1.6f, 0.12f, 1.6f), portalMaterial);
+        CapsuleCollider portalTrigger = portal.AddComponent<CapsuleCollider>();
+        portalTrigger.isTrigger = true;
+        portalTrigger.height = 2.5f;
+        portalTrigger.radius = 1.5f;
+        OrderedCrystalTrial crystalTrial = player.AddComponent<OrderedCrystalTrial>();
+        // Serialized fields are assigned through the public setup method below.
+        crystalTrial.Configure(memoryCrystals, portal.transform);
+
         // Runtime touch HUD for Android builds. The HUD creates its own Canvas
         // and EventSystem when the scene starts on a device.
         GameObject mobileHud = new GameObject("Mobile Controls");
