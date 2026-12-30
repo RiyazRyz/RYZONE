@@ -18,6 +18,12 @@ public sealed class OrderedCrystalTrial : MonoBehaviour
     public int AwakenedCrystals => nextCrystalIndex;
     public bool PortalUnlocked => portalUnlocked;
 
+    public void Configure(Transform[] orderedCrystals, Transform portal)
+    {
+        crystals = orderedCrystals ?? new Transform[0];
+        exitPortal = portal;
+    }
+
     private void Start()
     {
         if (exitPortal != null)
