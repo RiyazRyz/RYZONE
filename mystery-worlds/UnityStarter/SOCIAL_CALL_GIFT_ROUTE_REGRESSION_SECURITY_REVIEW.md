@@ -103,3 +103,83 @@ Conclusion:
 - Do not add a guessed `createFriendNotification` implementation or overwrite `worker.js`; that could break existing notification and push behavior.
 
 Required evidence before implementation: exact deployed Worker source, `PRAGMA table_info(friend_notifications)`, relevant notification indexes/triggers, and the current helper's call contract. Then design notification retry/outbox and per-user rate limits against the actual implementation.
+
+
+## 8. Staging-only notification schema inspection checklist
+
+This is read-only inspection guidance, not a migration. Run only against the intended staging D1 database after confirming its identity. Do not run INSERT, UPDATE, DELETE, CREATE, DROP, or ALTER statements as part of this inspection.
+
+### Stop conditions
+
+- If the staging database identity is unclear, stop.
+- If friend_notifications or an expected push table is absent, record that fact; do not create a guessed replacement table.
+- If observed columns or types differ from route assumptions, stop and reconcile the route design with the actual schema.
+- Redact real user IDs, message content, tokens, and personal data from evidence shared in public issues or commits.
+
+### Read-only SQL
+
+```sql
+SELECT name, type
+FROM sqlite_master
+WHERE type = 'table'
+  AND name IN (
+    'friend_notifications',
+    'user_notification_settings',
+    'push_subscriptions',
+    'push_event_log',
+    'push_delivery_queue'
+  )
+ORDER BY name;
+
+PRAGMA table_info(friend_notifications);
+PRAGMA index_list(friend_notifications);
+
+SELECT type, name, sql
+FROM sqlite_master
+WHERE type IN ('index', 'trigger')
+  AND tbl_name = 'friend_notifications'
+ORDER BY type, name;
+
+PRAGMA table_info(user_notification_settings);
+PRAGMA table_info(push_subscriptions);
+PRAGMA table_info(push_event_log);
+PRAGMA table_info(push_delivery_queue);
+
+SELECT type, name, tbl_name, sql
+FROM sqlite_master
+WHERE type IN ('index', 'trigger')
+  AND tbl_name IN (
+    'user_notification_settings',
+    'push_subscriptions',
+    'push_event_log',
+    'push_delivery_queue'
+  )
+ORDER BY tbl_name, type, name;
+```
+
+If a table is absent, skip its PRAGMA command and record it as absent. An empty PRAGMA result for a missing table is not a valid schema confirmation.
+
+### Evidence record template
+
+| Item | Staging observation | Evidence captured? |
+|---|---|---|
+| Database identity | Non-secret staging identifier | Yes / No |
+| friend_notifications exists | Yes / No | Yes / No |
+| Notification columns and types | Redacted PRAGMA output | Yes / No |
+| Notification unique indexes | Redacted index list | Yes / No |
+| Notification triggers | SQL definitions, if any | Yes / No |
+| Push tables present | Exact present/absent names | Yes / No |
+| Push queue/event schema | Redacted PRAGMA output | Yes / No |
+| Existing notification helper | Exact source location and function contract | Yes / No |
+
+### Integration design gates after schema evidence exists
+
+1. Stable deduplication key for each call/gift event, including retry behavior.
+2. Exact recipient and actor fields, event type, payload contract, and timestamp/read-state fields supported by the real table.
+3. Whether notification insert and call/gift state mutation can safely share one D1 transaction/batch.
+4. If not, a durable outbox/queue with retry, idempotency, observable failure state, and bounded attempts.
+5. Push delivery behavior separately from in-app notification persistence; push failure must not silently erase the in-app event.
+6. Per-user and per-recipient rate limits, block checks, age eligibility, and audit logging against the actual authenticated UID.
+7. Regression tests proving existing notification listing/read routes and push delivery remain compatible.
+
+No notification helper, column name, unique key, queue state, or rate-limit storage contract is assumed. This checklist intentionally makes no schema mutations.
