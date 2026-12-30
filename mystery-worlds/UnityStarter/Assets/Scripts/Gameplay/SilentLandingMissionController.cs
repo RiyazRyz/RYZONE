@@ -45,7 +45,7 @@ public sealed class SilentLandingMissionController : MonoBehaviour
 
     private void Update()
     {
-        if (!complete && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space)))
+        if (!complete && (Input.GetKeyDown(KeyCode.E)))
             TryInteract();
     }
 
