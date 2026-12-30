@@ -35,6 +35,7 @@ public sealed class VeyrwingFlightController : MonoBehaviour
     private bool landingRequested;
     private VeyrwingProceduralFlightMotion creatureMotion;
     private VeyrwingFlightAudio creatureAudio;
+    private VeyrwingAmbientBehaviour ambientBehaviour;
 
     public bool IsMounted => mounted;
     public bool IsLanding => landingRequested;
@@ -66,6 +67,7 @@ public sealed class VeyrwingFlightController : MonoBehaviour
         riderSeat = seat;
         creatureMotion = root != null ? root.GetComponent<VeyrwingProceduralFlightMotion>() : null;
         creatureAudio = root != null ? root.GetComponent<VeyrwingFlightAudio>() : null;
+        ambientBehaviour = root != null ? root.GetComponent<VeyrwingAmbientBehaviour>() : null;
     }
 
     /// <summary>Allow mounting only after the creature's acceptance behaviour confirms consent.</summary>
@@ -79,6 +81,7 @@ public sealed class VeyrwingFlightController : MonoBehaviour
             return false;
 
         mounted = true;
+        if (ambientBehaviour != null) ambientBehaviour.SetMountedOrFlying(true);
         landingRequested = false;
         currentSpeed = 0f;
         if (groundController != null) groundController.enabled = false;
@@ -144,6 +147,7 @@ public sealed class VeyrwingFlightController : MonoBehaviour
     private void DismountSafely()
     {
         mounted = false;
+        if (ambientBehaviour != null) ambientBehaviour.SetMountedOrFlying(false);
         if (creatureMotion != null) creatureMotion.SetFlightMotion(false, 0f, 0f, 0f, false);
         if (creatureAudio != null) creatureAudio.SetFlightAudio(false, 0f, false);
         landingRequested = false;
