@@ -21,13 +21,10 @@ CREATE INDEX IF NOT EXISTS idx_game_call_invites_lease
   ON game_call_invites (status, lease_expires_at);
 
 -- Replace the earlier guards with lease-aware guards.
-DROP TRIGGER IF EXISTS trg_game_call_invites_one_active_insert;
-DROP TRIGGER IF EXISTS trg_game_call_invites_one_active_update;
-
 -- A pending invitation is active only until its response expiry.
 -- An accepted call is active only while its server-owned lease remains valid.
 -- Both caller and recipient positions are checked for both NEW participants.
-CREATE TRIGGER trg_game_call_invites_one_active_insert
+CREATE TRIGGER IF NOT EXISTS trg_game_call_invites_one_active_insert_lease
 BEFORE INSERT ON game_call_invites
 WHEN NEW.status IN ('pending', 'accepted')
  AND EXISTS (
@@ -49,7 +46,7 @@ BEGIN
   SELECT RAISE(ABORT, 'call_participant_already_active');
 END;
 
-CREATE TRIGGER trg_game_call_invites_one_active_update
+CREATE TRIGGER IF NOT EXISTS trg_game_call_invites_one_active_update_lease
 BEFORE UPDATE OF status, caller_uid, recipient_uid, expires_at, lease_expires_at
 ON game_call_invites
 WHEN NEW.status IN ('pending', 'accepted')
@@ -72,6 +69,10 @@ WHEN NEW.status IN ('pending', 'accepted')
 BEGIN
   SELECT RAISE(ABORT, 'call_participant_already_active');
 END;
+
+-- Remove the earlier non-lease-aware guards only after the new guards exist.
+DROP TRIGGER IF EXISTS trg_game_call_invites_one_active_insert;
+DROP TRIGGER IF EXISTS trg_game_call_invites_one_active_update;
 
 -- Helpful staging inspection:
 -- SELECT call_id, caller_uid, recipient_uid, status, expires_at,
