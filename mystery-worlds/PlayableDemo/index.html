@@ -1857,9 +1857,9 @@ const clock=new THREE.Clock();const move=new THREE.Vector3();
 // Living-world atmosphere: smooth day/night lighting, drifting cloud wisps and gentle weather.
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(240,24,16),new THREE.MeshBasicMaterial({color:0x8db9a4,side:THREE.BackSide,depthWrite:false}));
 scene.add(skyDome);
-const atmosphereCloudMat=new THREE.MeshBasicMaterial({color:0xe8f2e8,transparent:true,opacity:.24,depthWrite:false});
+const skyWeatherCloudMat=new THREE.MeshBasicMaterial({color:0xe8f2e8,transparent:true,opacity:.24,depthWrite:false});
 const clouds=[];
-for(let i=0;i<7;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),atmosphereCloudMat);puff.position.set((j-1.5)*1.5,Math.sin(j*2)*.25,0);puff.scale.set(1.8,.45,.8);cloud.add(puff)}cloud.position.set(-105+i*34,38+(i%3)*8,-90+(i%4)*48);scene.add(cloud);clouds.push(cloud)}
+for(let i=0;i<7;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),skyWeatherCloudMat);puff.position.set((j-1.5)*1.5,Math.sin(j*2)*.25,0);puff.scale.set(1.8,.45,.8);cloud.add(puff)}cloud.position.set(-105+i*34,38+(i%3)*8,-90+(i%4)*48);scene.add(cloud);clouds.push(cloud)}
 const weatherDrops=new THREE.Group();scene.add(weatherDrops);
 const dropMat=new THREE.MeshBasicMaterial({color:0xb9e7f4,transparent:true,opacity:.48});
 const drops=[];
