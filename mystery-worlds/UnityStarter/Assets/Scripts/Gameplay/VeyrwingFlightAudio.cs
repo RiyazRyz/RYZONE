@@ -66,8 +66,7 @@ public sealed class VeyrwingFlightAudio : MonoBehaviour
     {
         float intensity = flying ? Mathf.Clamp01(speed / windFullSpeed) : 0f;
         targetWingVolume = flying ? wingVolume * Mathf.Lerp(0.45f, 1f, intensity) : 0f;
-        targetWindVolume = flying && !landing ? windVolume * intensity : 0f;
-        if (landing) targetWindVolume *= 0.35f;
+        targetWindVolume = flying ? windVolume * intensity * (landing ? 0.35f : 1f) : 0f;
     }
 
     private void Update()
