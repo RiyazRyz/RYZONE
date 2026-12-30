@@ -160,3 +160,10 @@ These scripts are not yet verified in Unity or on a physical device. The mobile 
 - The launcher now hides the room menu while a mini-game is active and provides a **BACK TO ROOM** button. Mini-game-generated geometry is parented under its runtime root so switching games can clean up the previous local prototype.
 
 - Escape Room now animates its exit door upward after a correct sequence and disables the door collider when open. The launcher also provides **RESTART GAME** alongside **BACK TO ROOM** for local retry/navigation.
+
+## Rest & Play — procedural sound feedback
+
+- `Assets/Scripts/Gameplay/MiniGameAudioFeedback.cs` creates short original tap, error and completion tones at runtime; it does not use third-party audio recordings.
+- Light Maze plays a completion cue. Escape Room plays tap, incorrect-sequence and completion cues. Mystery Box plays keypad, incorrect-code and completion cues.
+- Each mini-game adds this sound component to its own runtime object when it starts. The active scene needs an enabled AudioListener, normally on the active camera.
+- These are lightweight prototype cues, not final sound design. Unity compilation and Android audio playback testing remain pending.
