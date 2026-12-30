@@ -33,6 +33,7 @@ public sealed class VeyrwingFlightController : MonoBehaviour
     private float currentSpeed;
     private bool mounted;
     private bool landingRequested;
+    private VeyrwingProceduralFlightMotion creatureMotion;
 
     public bool IsMounted => mounted;
     public bool IsLanding => landingRequested;
@@ -62,6 +63,7 @@ public sealed class VeyrwingFlightController : MonoBehaviour
     {
         creatureRoot = root;
         riderSeat = seat;
+        creatureMotion = root != null ? root.GetComponent<VeyrwingProceduralFlightMotion>() : null;
     }
 
     /// <summary>Allow mounting only after the creature's acceptance behaviour confirms consent.</summary>
@@ -116,6 +118,8 @@ public sealed class VeyrwingFlightController : MonoBehaviour
         }
 
         creatureRoot.position += motion * Time.deltaTime;
+        if (creatureMotion != null)
+            creatureMotion.SetFlightMotion(true, currentSpeed, steeringInput.x, verticalInput, landingRequested);
         SnapRiderToSeat();
     }
 
@@ -136,6 +140,7 @@ public sealed class VeyrwingFlightController : MonoBehaviour
     private void DismountSafely()
     {
         mounted = false;
+        if (creatureMotion != null) creatureMotion.SetFlightMotion(false, 0f, 0f, 0f, false);
         landingRequested = false;
         steeringInput = Vector2.zero;
         verticalInput = 0f;
