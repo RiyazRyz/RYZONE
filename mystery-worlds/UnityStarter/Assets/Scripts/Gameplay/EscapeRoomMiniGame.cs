@@ -147,8 +147,10 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
             console.transform.position = new Vector3(x, .45f, 0);
             console.transform.localScale = new Vector3(1.1f, .35f, 1.1f);
             SetMat(console, i == 0 ? new Color(.8f, .55f, .2f) : (i == 1 ? new Color(.15f, .65f, 1f) : new Color(.65f, .3f, .95f)));
+            string consoleClue = i == 0 ? "TRIANGLE" : (i == 1 ? "BLUE" : "STAR");
+            CreateTextMarker("CONSOLE " + (i + 1) + " - " + consoleClue, new Vector3(x, 1.35f, 0), new Color(.95f, .95f, .85f));
         }
-        feedback = "Read the wall clues, then choose the three consoles in order.";
+        feedback = "Blue first, Triangle second, Star third. Match each clue to its labelled console.";
     }
 
     private void CreateCube(string objectName, Vector3 pos, Vector3 scale, Color color)
