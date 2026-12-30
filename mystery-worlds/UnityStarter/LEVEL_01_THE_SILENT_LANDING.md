@@ -78,5 +78,27 @@ Do not force a monster into the opening level just to create danger. If a lifefo
 - [ ] No copied silhouettes, props, scenes, audio, or signature visual elements.
 - [ ] Unity scene, models, animations, and cinematics actually imported and tested before marking the level complete.
 
+
+## Campaign purpose — the journey to protect Earth
+Level 1 must give the player a clear reason to continue beyond collecting ordinary rewards. The long-term campaign objective is to discover why a spreading cosmic disturbance is threatening Earth's protective systems, then find the knowledge and means to stop it.
+
+- The player is part of an expedition sent to investigate an unexplained signal from this Mars-like world.
+- The signal contains a fragmented warning: a disturbance is moving across connected galaxies and Earth is on its path. The warning is incomplete; Level 1 must not reveal the full cause or solution.
+- The abandoned shelter contains the first verifiable evidence that the signal is linked to an ancient intergalactic network.
+- The player discovers an original, incomplete **Golden Egg mark** etched into a sealed alien marker. This is a clue and symbol only; the actual Golden Egg is not found in Level 1.
+- The mark's activation reveals a route coordinate and a short encrypted fragment. It establishes that a Golden Egg at the end of the current galaxy journey is the key to opening the passage to the next galaxy.
+- Each later galaxy will reveal another part of the larger mystery. Its final challenge contains that galaxy's Golden Egg; completing it opens the next galaxy. The final campaign goal is to use the knowledge gathered across the galaxies to protect Earth.
+- Do not imply that collecting an Egg alone automatically saves Earth. The Eggs are galaxy-gate keys and pieces of the larger solution; the final Earth-protection mission happens after the required journey.
+
+## Level 1 ending — first promise
+After the player completes the beacon, signal, and shelter tasks:
+1. The shelter projector briefly displays an image of Earth with an unfamiliar warning pattern approaching it.
+2. The image breaks into fragments, so the source and exact meaning remain unknown.
+3. A nearby sealed marker illuminates the first Golden Egg symbol and reveals the next route coordinate.
+4. The player receives the mission update: **“The warning reaches Earth. Find the Golden Eggs. Follow the signal beyond this world.”**
+5. Level 2 becomes available. The player leaves Level 1 knowing the purpose of the journey, while the first galaxy's actual Golden Egg remains reserved for that galaxy's final level.
+
+The warning is fictional story content. Keep the presentation mysterious and cinematic rather than frightening or graphic.
+
 ## Current implementation status
 This file records the design only. No Mars environment, cinematic video, original final assets, mission scripts, or playable Level 1 have been created by this document.
