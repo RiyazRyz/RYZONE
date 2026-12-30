@@ -49,7 +49,7 @@ if (path === "/game/social/calls/invite" && request.method === "POST") {
     WHERE (caller_uid = ? OR recipient_uid = ?)
       AND (
         (status = 'pending' AND expires_at > unixepoch())
-        OR status = 'accepted'
+        OR (status = 'accepted' AND lease_expires_at > unixepoch())
       )
     LIMIT 1
   `).bind(user.uid, user.uid).first();
