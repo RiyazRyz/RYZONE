@@ -1,5 +1,5 @@
 name: MYSTERY WORLDS Android APK
-run-name: MYSTERY WORLDS APK build - ${{ github.sha }}
+run-name: MYSTERY WORLDS APK rebuild - ${{ github.sha }}
 
 on:
   workflow_dispatch:
