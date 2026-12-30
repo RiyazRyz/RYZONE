@@ -105,3 +105,40 @@ If any test fails, stop staging rollout and preserve logs. Do not deploy to prod
 - Cloudflare D1 staging migration: not run.
 - Worker integration and concurrency tests: not run.
 - Production deployment: not performed.
+
+
+## 6. Gift and notification staging checks (S13–S18)
+
+Run these only after the gift schema and route patch are integrated into a disposable staging environment. Keep promotional gift creation disabled unless a real, approved funding source and eligibility policy exist.
+
+| Test | Action | Expected result |
+|---|---|---|
+| S13 | Two recipient sessions accept the same pending gift concurrently | Exactly one acceptance wins; exactly one entitlement is created |
+| S14 | Send accept and decline for the same gift concurrently | Exactly one terminal response wins; no entitlement exists if decline wins |
+| S15 | Retry an accepted gift with the same request after a timeout | Returns the existing terminal state; does not create a second entitlement |
+| S16 | Force entitlement insertion to fail during gift acceptance | The batch leaves no partially accepted gift or orphan entitlement; verify actual D1 batch atomicity |
+| S17 | Force notification insertion to fail after invite/gift state mutation, then retry with the same client request ID | State and notification outcome are observable; retry must not silently leave a permanently missing notification |
+| S18 | Send invite/gift requests above the configured per-user limit and with missing/invalid auth | Requests are rejected before unbounded writes; no unauthenticated state mutation |
+
+### Notification integration gate
+
+The current route patch writes the call/gift record and then invokes `createFriendNotification`. The helper's actual implementation is not present in the repository patch, so its guarantees are unknown. Before staging sign-off:
+
+1. Inspect the exact helper implementation in the deployed/staging Worker source.
+2. Establish whether notification writes are atomic with the state mutation, durable and retryable, or explicitly best-effort.
+3. If state and notification cannot be atomic, add a durable outbox/retry record or a clearly observable repair path.
+4. Do not catch and discard notification errors.
+5. Verify duplicate client-request retries can repair or safely report a notification that was not delivered.
+
+### Abuse and age-safety gate
+
+- Verify Firebase identity is checked before every route and the UID is derived only from the verified token.
+- Confirm request-body size limits and strict field validation.
+- Confirm per-user and per-recipient rate limits for calls and gifts, plus abuse logging.
+- Confirm block status is checked at invite, response, and any later media-authorisation boundary.
+- Confirm age eligibility and age-appropriate product rules before enabling any communication or membership feature. Do not infer eligibility from a client-supplied age field.
+- Keep promotional gift creation disabled until funding, recipient eligibility, and operational ownership are approved.
+
+## 7. Expanded pass criteria
+
+S13–S18 must pass in staging before release review. Capture request/response pairs, D1 before/after snapshots, and Worker logs for each concurrency/failure test. A static code review or local SQLite test is not a substitute for Cloudflare D1 and Worker integration evidence.
