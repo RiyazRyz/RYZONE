@@ -82,3 +82,24 @@ The exact deployed Worker source must be inspected before integration. The repos
 - Worker integration/runtime tests: not run.
 - Parallel HTTP concurrency tests: not run.
 - Production deployment: not performed.
+
+
+## 7. Follow-up repository search: notification helper and abuse controls
+
+A repository-wide code search was performed for `createFriendNotification`, `friend_notifications`, `INSERT INTO notifications`, `createNotification`, `rateLimit`, and Firebase token-verification terms.
+
+Evidence found:
+
+- `createFriendNotification` appears in the prepared route patch as an assumed existing helper, but no helper definition was found in the searchable repository files.
+- The schema audit lists `friend_notifications` and push-delivery tables, but the actual insert helper/column contract was not found in the route patch.
+- The historical Worker audit says the pasted Worker required Firebase Bearer-token authentication, but also explicitly records that server-side rate limiting was not visible in that source.
+- The repository `worker.js` remains a one-line placeholder and is not the deployed Worker source.
+
+Conclusion:
+
+- Notification insertion semantics, deduplication, retry behavior, and push queue coupling remain **unknown**.
+- Rate limiting in the current deployed Worker remains **unverified**; the historical audit records no visible server-side rate limiter in the pasted source.
+- The route patch cannot safely be integrated by assuming these helpers exist. The exact current Worker source and notification table schema/helper must be inspected first.
+- Do not add a guessed `createFriendNotification` implementation or overwrite `worker.js`; that could break existing notification and push behavior.
+
+Required evidence before implementation: exact deployed Worker source, `PRAGMA table_info(friend_notifications)`, relevant notification indexes/triggers, and the current helper's call contract. Then design notification retry/outbox and per-user rate limits against the actual implementation.
