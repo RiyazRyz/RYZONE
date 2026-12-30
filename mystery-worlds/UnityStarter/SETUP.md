@@ -131,3 +131,13 @@ These scripts are not yet verified in Unity or on a physical device. The mobile 
 - The `CompletedLocally` event reports a virtual-coin reward preview. It does not credit a wallet, charge an entry fee or connect to a server.
 - This remains a single-device prototype. It does not yet support shared 1–4 player clue distribution, online room synchronisation, persistent progress or Ads TV. Mystery Box is the next mini-game implementation.
 - Source has been committed, but Unity compilation, scene wiring, Android touch testing and gameplay validation have not been performed.
+
+
+## Rest & Play — four-clue Mystery Box prototype
+
+- `Assets/Scripts/Gameplay/MysteryBoxCoopMiniGame.cs`: add this component to an empty active GameObject in a test scene. It builds a small chamber, a central mystery box and four clue stations.
+- Four player slots each have a separate clue card. Select PLAYER 1–4 to inspect each slot's clue, share the information with the team, then enter the four-digit answer. The default test answer is 7294; the clue cards explain each digit's position.
+- The keypad supports touch buttons and keyboard number keys. DEL removes the last digit, CLEAR resets the code, and OPEN checks the answer.
+- `CompletedLocally` reports a virtual-coin reward preview only. There is no entry fee, wager, real-money prize, or wallet credit.
+- Important limitation: the four clue tabs are a same-device demonstration, not private network delivery. Real co-op requires authenticated player-specific clue delivery, shared room state, server-side answer validation, anti-cheat checks and server-authoritative reward credit. This code does not implement those services.
+- The three Rest & Play mini-game source prototypes now exist: Light Maze, Escape Room and Mystery Box. They are not yet wired into a shared room/menu. Unity compilation, Android device testing, 3D art polish and multiplayer validation remain pending.
