@@ -57,7 +57,7 @@ public sealed class MysteryBoxCoopMiniGame : MonoBehaviour
         if (IsUnlocked) return;
         elapsed += Time.deltaTime;
         for (int i = 0; i < 10; i++)
-            if (Input.GetKeyDown(KeyCode.Alpha0 + i) || Input.GetKeyDown(KeyCode.Keypad0 + i))
+            if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha0 + i)) || Input.GetKeyDown((KeyCode)((int)KeyCode.Keypad0 + i)))
                 AddDigit(i.ToString());
         if (Input.GetKeyDown(KeyCode.Backspace)) RemoveDigit();
         if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) TryUnlock();
