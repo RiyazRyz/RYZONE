@@ -29,7 +29,7 @@ SELECT 'game_membership_entitlements', COUNT(*) FROM game_membership_entitlement
 
 -- Detect invalid or expired active entitlements.
 -- Expected result: zero rows.
-SELECT entitlement_id, user_uid, started_at, expires_at, status
+SELECT entitlement_id, user_uid, starts_at, expires_at, status
 FROM game_membership_entitlements
 WHERE status = 'active'
   AND (expires_at <= started_at OR expires_at <= unixepoch());
@@ -52,9 +52,9 @@ WHERE g.gift_id IS NULL OR g.status <> 'accepted';
 
 -- Detect malformed pending call invitations.
 -- Expected result: zero rows.
-SELECT call_id, caller_uid, invitee_uid, created_at, expires_at
+SELECT call_id, caller_uid, recipient_uid, created_at, expires_at
 FROM game_call_invites
-WHERE caller_uid = invitee_uid OR expires_at <= created_at;
+WHERE caller_uid = recipient_uid OR expires_at <= created_at;
 
 -- Detect malformed pending gifts.
 -- Expected result: zero rows.
