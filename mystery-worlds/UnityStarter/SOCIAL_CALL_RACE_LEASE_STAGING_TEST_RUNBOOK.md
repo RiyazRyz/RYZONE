@@ -69,7 +69,7 @@ Use two or more test accounts that are already mutual friends and are not blocke
 | S7 | Call heartbeat as a non-participant | No lease renewal |
 | S8 | Let the lease expire, then send heartbeat | HTTP 410; expired lease cannot be revived |
 | S9 | End an accepted call, then repeat end | First ends it; repeat returns the terminal state idempotently |
-| S10 | Run regression checks for existing friend, random-chat, team, age-profile, Premium and coin routes | No unrelated regression |
+| S10 | Run regression checks for existing friend, random-chat, team, age-profile, Premium and coin routes | No unrelated regression |\n| S11 | Seed an accepted legacy row with `lease_expires_at IS NULL`, then run invite/status cleanup | It is finalized as ended and does not remain displayed as an active call |\n| S12 | Send heartbeat for an accepted row with a NULL lease | HTTP 410; row is finalized as ended; no lease is revived |
 
 For concurrency tests, send requests from separate clients at nearly the same time; sequential requests do not prove race safety.
 
@@ -87,11 +87,11 @@ FROM game_call_invites
 GROUP BY status;
 ```
 
-Review that no participant has more than one unexpired pending or unexpired accepted call. Terminal rows (declined, expired, ended) should not block a new invitation.
+Review that no participant has more than one unexpired pending or unexpired accepted call. Terminal rows (declined, expired, ended) should not block a new invitation. Also inspect for legacy accepted rows with a missing lease; after cleanup, none should remain accepted for the tested participants:\n\n```sql\nSELECT call_id, caller_uid, recipient_uid, status, lease_expires_at\nFROM game_call_invites\nWHERE status = 'accepted' AND lease_expires_at IS NULL;\n```
 
 ## 5. Pass criteria and rollback
 
-- All S1–S10 pass.
+- All S1–S12 pass.
 - Trigger conflict maps to HTTP 409; unrelated database errors are not swallowed.
 - A heartbeat cannot renew a lease after expiry or for a non-participant.
 - Existing routes pass regression tests.
