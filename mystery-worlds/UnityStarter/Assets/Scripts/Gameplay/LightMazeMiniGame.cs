@@ -11,8 +11,8 @@ using UnityEngine;
 public sealed class LightMazeMiniGame : MonoBehaviour
 {
     [Header("Maze")]
-    [Min(5)] public int width =  nine;
-    [Min(5)] public int height =  nine;
+    [Min(5)] public int width = 9;
+    [Min(5)] public int height = 9;
     [Min(1f)] public float cellSize = 4f;
     [Min(0.1f)] public float wallHeight = 2.8f;
     [Header("Player")]
