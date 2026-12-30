@@ -1236,12 +1236,12 @@ const shopHalo=shopPart(new THREE.TorusGeometry(2.2,.08,8,36),shopGlass,0,.18,6.
 const pineBridge={group:new THREE.Group(),center:new THREE.Vector3(-48,0,47),crossed:storage.get('mw_pine_bridge_crossed')==='yes',lanterns:[],ropes:[]};
 pineBridge.center.y=terrainHeight(pineBridge.center.x,pineBridge.center.z);
 pineBridge.group.position.copy(pineBridge.center);pineBridge.group.rotation.y=-.36;scene.add(pineBridge.group);
-const bridgeWood=mat(0x79563a,.9),bridgeEdge=mat(0x4b392c,.92),bridgeRope=mat(0xb89b6c,.94),bridgeLamp= new THREE.MeshStandardMaterial({color:0xffd78a,emissive:0xe99b36,emissiveIntensity:.85});
+const pineBridgeWood=mat(0x79563a,.9),bridgeEdge=mat(0x4b392c,.92),bridgeRope=mat(0xb89b6c,.94),bridgeLamp= new THREE.MeshStandardMaterial({color:0xffd78a,emissive:0xe99b36,emissiveIntensity:.85});
 function bridgePart(geo,material,x,y,z,parent=pineBridge.group){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 bridgePart(new THREE.BoxGeometry(15,.38,5.2),bridgeEdge,0,.45,0);
-for(let i=0;i<19;i++){const x=-7.1+i*.79;const plank=bridgePart(new THREE.BoxGeometry(.72,.16,5.05),bridgeWood,x,.69,0);plank.rotation.y=(i%2?-.012:.012)}
+for(let i=0;i<19;i++){const x=-7.1+i*.79;const plank=bridgePart(new THREE.BoxGeometry(.72,.16,5.05),pineBridgeWood,x,.69,0);plank.rotation.y=(i%2?-.012:.012)}
 for(const side of [-1,1]){
- bridgePart(new THREE.BoxGeometry(15,.22,.22),bridgeWood,0,1.45,side*2.35);
+ bridgePart(new THREE.BoxGeometry(15,.22,.22),pineBridgeWood,0,1.45,side*2.35);
  for(let i=0;i<8;i++){const x=-7+i*2;bridgePart(new THREE.BoxGeometry(.2,1.65,.2),bridgeEdge,x,1.15,side*2.35)}
  const cable=bridgePart(new THREE.CylinderGeometry(.055,.055,15,7),bridgeRope,0,2.02,side*2.35);cable.rotation.z=Math.PI/2;
  const rope=bridgePart(new THREE.TorusGeometry(1,.045,5,18,Math.PI),bridgeRope,0,1.55,side*2.35);rope.rotation.z=Math.PI;
