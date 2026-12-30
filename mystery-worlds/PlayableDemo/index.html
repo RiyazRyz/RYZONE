@@ -221,6 +221,11 @@ const trailCoords=[[-92,62],[-55,42],[-20,54],[12,25],[45,5],[80,-22]];
 const trailPts=trailCoords.map(([x,z])=>new THREE.Vector3(x,terrainHeight(x,z)+.035,z));
 
 const trailCurve=new THREE.CatmullRomCurve3(trailPts);const trail=mesh(new THREE.TubeGeometry(trailCurve,140,4.5,8,false),pathMat,0,0,0);trail.castShadow=false;
+const lostRoad={opened:storage.get('mw_lost_road_gate')==='yes',step:0,order:[2,0,1],names:['Dawn','Echo','Moon'],stones:[],center:null,tangent:null,door:null,mist:null};
+const villageBridge={done:storage.get('mw_village_bridge')==='yes',step:0,order:[0,1,2],names:['Echo','Dawn','Moon'],levers:[],boards:[],center:null,tangent:null};
+const missingVillage={built:false,clueFound:storage.get('mw_village_clue')==='yes',keeperTalked:storage.get('mw_village_keeper_talked')==='yes',clue:null,keeper:null,lamps:[]};
+const skyArchive={unlocked:storage.get('mw_sky_archive_unlocked')==='yes',complete:storage.get('mw_sky_archive_complete')==='yes',step:0,order:[1,2,0],names:['Wind','Cloud','Star'],chimes:[],tower:null,center:null};
+const cloudSkyway={unlocked:storage.get('mw_cloud_skyway')==='yes',complete:storage.get('mw_cloud_skyway_done')==='yes',step:0,order:[2,1,0],names:['Wind','Cloud','Star'],markers:[],center:null,bridge:null};
 // THE LOST WORLD: the forest road ends at a sealed mist gate.
 // The road beyond is visible, but crossing is blocked until its three runes are solved.
 {
@@ -1507,11 +1512,6 @@ const discoveriesHud=document.getElementById('discoveries');
 function refreshDiscoveries(){discoveriesHud.textContent='Secrets: '+discoveries.filter(d=>d.found).length+' / '+discoveries.length}
 refreshDiscoveries();
 let expected=0,trialDone=false,portalDone=false;
-const lostRoad={opened:storage.get('mw_lost_road_gate')==='yes',step:0,order:[2,0,1],names:['Dawn','Echo','Moon'],stones:[],center:null,tangent:null,door:null,mist:null};
-const villageBridge={done:storage.get('mw_village_bridge')==='yes',step:0,order:[0,1,2],names:['Echo','Dawn','Moon'],levers:[],boards:[],center:null,tangent:null};
-const missingVillage={built:false,clueFound:storage.get('mw_village_clue')==='yes',keeperTalked:storage.get('mw_village_keeper_talked')==='yes',clue:null,keeper:null,lamps:[]};
-const skyArchive={unlocked:storage.get('mw_sky_archive_unlocked')==='yes',complete:storage.get('mw_sky_archive_complete')==='yes',step:0,order:[1,2,0],names:['Wind','Cloud','Star'],chimes:[],tower:null,center:null};
-const cloudSkyway={unlocked:storage.get('mw_cloud_skyway')==='yes',complete:storage.get('mw_cloud_skyway_done')==='yes',step:0,order:[2,1,0],names:['Wind','Cloud','Star'],markers:[],center:null,bridge:null};
 function refreshJournal(){
  if(!missionList)return;
  const crystals=nodes.filter(n=>n.done).length,secrets=discoveries.filter(d=>d.found).length;
