@@ -6,7 +6,7 @@ This is the first code milestone for MYSTERY WORLDS, kept inside the existing RY
 - `Assets/Scripts/Player/RiyzoneController.cs`: third-person movement, gravity, jump, run, and mobile input hooks.
 - `Assets/Scripts/Camera/RiyzoneCameraFollow.cs`: smooth follow camera.
 - `Assets/Editor/MysteryForestSceneBuilder.cs`: creates a placeholder forest test scene from the Unity Editor.
-- `Assets/Scripts/Gameplay/OrderedCrystalTrial.cs`: requires Moon, River, then Star crystal activation before showing the exit portal. Keyboard E/Space and the mobile INTERACT button call the same interaction method.
+- `Assets/Scripts/Gameplay/OrderedCrystalTrial.cs`: requires Moon, River, then Star crystal activation before showing the exit portal. Keyboard E and the mobile INTERACT button call the same interaction method.
 - `Assets/Scripts/UI/FriendsInviteUI.cs`: displays an invite panel and locally queues invitations only for names in its Inspector allowlist. This is not an online invite service; connect it to authenticated friends/matchmaking data before release.
 - `Assets/Scripts/UI/TeamLobbyUI.cs`: displays a four-player team roster; prototype data can be updated through `SetMember` and `ClearMember`. Online invites and matchmaking are not connected.
 - `Assets/Scripts/UI/PlayerProfileUI.cs`: adds a prototype PROFILE button and panel with basic player progress display (local Inspector-configured values only).
@@ -32,7 +32,7 @@ This is the first code milestone for MYSTERY WORLDS, kept inside the existing RY
 
 ## Level 1 — The Silent Landing greybox
 
-Use **Tools > MYSTERY WORLDS > Build Level 1 - The Silent Landing** to create a separate Mars-inspired greybox scene at `Assets/Scenes/Level01_SilentLanding_Test.unity`. This does not replace the forest test scene. The local mission flow is First Survey (3 markers) → Broken Beacon (3 components) → Signal Geometry (3 reflectors) → The Shelter (3 evidence objects) → Final Discovery (sealed route marker). Desktop uses E/Space; mobile uses INTERACT. This is a greybox/proximity-interaction milestone only, not the final designed puzzles or production art. See `LEVEL_01_SILENT_LANDING_IMPLEMENTATION_STATUS.md` for limitations and completion gates.
+Use **Tools > MYSTERY WORLDS > Build Level 1 - The Silent Landing** to create a separate Mars-inspired greybox scene at `Assets/Scenes/Level01_SilentLanding_Test.unity`. This does not replace the forest test scene. The local mission flow is First Survey (3 markers) → Broken Beacon (3 components) → Signal Geometry (3 reflectors) → The Shelter (3 evidence objects) → Final Discovery (sealed route marker). Desktop uses E; mobile uses INTERACT. This is a greybox/proximity-interaction milestone only, not the final designed puzzles or production art. See `LEVEL_01_SILENT_LANDING_IMPLEMENTATION_STATUS.md` for limitations and completion gates.
 
 ## First forest crystal trial
 
