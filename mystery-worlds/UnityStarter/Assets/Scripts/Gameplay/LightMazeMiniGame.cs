@@ -18,6 +18,7 @@ public sealed class LightMazeMiniGame : MonoBehaviour
     [Header("Player")]
     public float moveSpeed = 5f;
     public float turnSpeed = 540f;
+    [Min(0f)] public float gravity = 20f;
     [Header("Reward preview only")]
     public int virtualCoinReward = 10;
 
@@ -30,6 +31,7 @@ public sealed class LightMazeMiniGame : MonoBehaviour
     private Transform playerVisual;
     private Vector2 touchMove;
     private float elapsed;
+    private float verticalVelocity;
     private string status = "Find the glowing exit.";
     private Transform goal;
     private MiniGameAudioFeedback audioFeedback;
@@ -53,9 +55,13 @@ public sealed class LightMazeMiniGame : MonoBehaviour
         input += new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
         input = Vector2.ClampMagnitude(input, 1f);
         Vector3 move = new Vector3(input.x, 0f, input.y);
+        if (player.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+        verticalVelocity -= gravity * Time.deltaTime;
+        Vector3 velocity = move * moveSpeed + Vector3.up * verticalVelocity;
+        player.Move(velocity * Time.deltaTime);
+
         if (move.sqrMagnitude > 0.001f)
         {
-            player.Move(move * moveSpeed * Time.deltaTime);
             Quaternion target = Quaternion.LookRotation(move, Vector3.up);
             playerVisual.rotation = Quaternion.RotateTowards(playerVisual.rotation, target, turnSpeed * Time.deltaTime);
         }
