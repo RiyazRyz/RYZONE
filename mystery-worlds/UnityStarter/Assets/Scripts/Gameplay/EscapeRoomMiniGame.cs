@@ -101,6 +101,7 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
             float x = (i - 1) * 3.2f;
             GameObject clue = GameObject.CreatePrimitive(PrimitiveType.Cube);
             clue.name = "Clue Panel " + (i + 1);
+            clue.transform.SetParent(transform, true);
             clue.transform.position = new Vector3(x, 2.5f, 6.72f);
             clue.transform.localScale = new Vector3(2.2f, 1.5f, .12f);
             SetMat(clue, new Color(.12f, .55f, .75f));
@@ -109,6 +110,7 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
 
         GameObject door = GameObject.CreatePrimitive(PrimitiveType.Cube);
         door.name = "Locked Exit Door";
+        door.transform.SetParent(transform, true);
         door.transform.position = new Vector3(0, 1.7f, -6.72f);
         door.transform.localScale = new Vector3(2.5f, 3.4f, .18f);
         doorMaterial = SetMat(door, new Color(.65f, .28f, .12f));
@@ -119,6 +121,7 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
             float x = (i - 1) * 2.3f;
             GameObject console = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             console.name = "Console " + (i + 1);
+            console.transform.SetParent(transform, true);
             console.transform.position = new Vector3(x, .45f, 0);
             console.transform.localScale = new Vector3(1.1f, .35f, 1.1f);
             SetMat(console, i == 0 ? new Color(.8f, .55f, .2f) : (i == 1 ? new Color(.15f, .65f, 1f) : new Color(.65f, .3f, .95f)));
@@ -130,6 +133,7 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
     {
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = objectName;
+        go.transform.SetParent(transform, true);
         go.transform.position = pos;
         go.transform.localScale = scale;
         SetMat(go, color);
@@ -138,6 +142,7 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
     private void CreateTextMarker(string value, Vector3 pos, Color color)
     {
         GameObject marker = new GameObject(value);
+        marker.transform.SetParent(transform, true);
         marker.transform.position = pos;
         TextMesh text = marker.AddComponent<TextMesh>();
         text.text = value;
