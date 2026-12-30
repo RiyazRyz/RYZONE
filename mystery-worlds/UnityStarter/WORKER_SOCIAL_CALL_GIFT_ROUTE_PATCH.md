@@ -293,29 +293,20 @@ if (path === "/game/social/gifts" && request.method === "GET") {
 }
 ```
 
-## 2. Replace the existing /premium/status query
+## 2. Premium-status integration is intentionally blocked pending contract verification
 
-After the migration is run, replace the current single-table query with this query. It keeps existing verified premium purchases and adds accepted six-month gifts:
+The earlier draft query in this patch selected whichever paid or gift entitlement had the latest expiry. That is not a safe precedence rule: a gift could displace the user's existing paid-plan display. Do **not** paste that draft query into the deployed Worker.
 
-```js
-const entitlement = await db.prepare(`
-  SELECT plan_name, plan_duration_days, started_at, expires_at
-  FROM premium_entitlements
-  WHERE user_uid = ? AND status = 'active'
-    AND verified_at IS NOT NULL AND expires_at > unixepoch()
-  UNION ALL
-  SELECT 'membership_gift_6_months' AS plan_name,
-         183 AS plan_duration_days,
-         starts_at AS started_at,
-         expires_at
-  FROM game_membership_entitlements
-  WHERE user_uid = ? AND status = 'active' AND expires_at > unixepoch()
-  ORDER BY expires_at DESC
-  LIMIT 1
-`).bind(user.uid, user.uid).first();
-```
+Before changing `/premium/status`:
 
-Keep the existing response formatting below this query. Note that `183` is a display estimate only; the actual expiry is the server-computed six-calendar-month timestamp.
+1. Inspect the exact deployed Worker query and response JSON.
+2. Inspect all frontend consumers, including `premium.html`.
+3. Preserve the current paid entitlement path and response shape.
+4. Add gift eligibility only when `status = 'active'`, `starts_at <= unixepoch()`, and `expires_at > unixepoch()`.
+5. Preserve paid-plan display precedence unless a product decision explicitly approves a different rule. Keep paid and gift sources separately identifiable.
+6. Add regression tests for paid-only, gift-only, and paid-plus-gift accounts.
+
+Use `PREMIUM_GIFT_ENTITLEMENT_INTEGRATION_CONTRACT.md` as the schema and behavior reference. The current repository placeholder does not contain the deployed route, so a production-safe query cannot be supplied from repository evidence alone.
 
 ## 3. Deployment gates and known limits
 
