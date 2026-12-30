@@ -36,7 +36,7 @@ Do not expose database error text to clients.
 
 Keep the existing validation, mutual-friend/block checks, idempotency lookup, expired-pending cleanup, and friendly active-call pre-check.
 
-Immediately before creating the invite, make sure expired accepted leases are also finalized for either participant:
+Before the friendly active-call pre-check, finalize expired accepted leases for either participant. This ordering matters: otherwise the pre-check would still see a stale row as accepted and incorrectly return HTTP 409:
 
 ```js
 await db.prepare(`
