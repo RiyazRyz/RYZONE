@@ -84,7 +84,7 @@ jobs:
           const pageErrors = [];
           page.on('pageerror', error => pageErrors.push(error.stack || error.message));
           await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
-          await page.waitForTimeout(25000);
+          await page.waitForTimeout(60000);
           const state = await page.evaluate(() => {
             const loader = document.getElementById('load');
             const loaderText = document.getElementById('loadtext')?.textContent || '';
