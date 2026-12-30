@@ -94,22 +94,24 @@ public sealed class MobileControlUI : MonoBehaviour
         RectTransform rootRect = root.AddComponent<RectTransform>();
         rootRect.anchorMin = Vector2.zero; rootRect.anchorMax = Vector2.one;
         rootRect.offsetMin = Vector2.zero; rootRect.offsetMax = Vector2.zero;
+        GameObject controls = new GameObject("Flight Controls");
+        controls.transform.SetParent(root.transform, false);
 
-        RectTransform pad = MakePanel(root.transform, "Flight Steering Pad",
+        RectTransform pad = MakePanel(controls.transform, "Flight Steering Pad",
             new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(220f, 220f),
             new Vector2(175f, 175f), new Color(0.05f, 0.28f, 0.35f, 0.58f));
         RectTransform knob = MakePanel(pad, "Flight Steering Handle",
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(92f, 92f),
             Vector2.zero, new Color(0.25f, 0.85f, 0.8f, 0.88f));
         MobileVeyrwingFlightHUD hud = root.AddComponent<MobileVeyrwingFlightHUD>();
-        hud.Initialize(pad, knob, 85f);
+        hud.Initialize(pad, knob, 85f, controls);
         pad.gameObject.AddComponent<MobileVeyrwingSteeringPad>().Initialize(hud, pad, knob, 85f);
 
-        CreateFlightHoldButton(root.transform, "CLIMB", new Vector2(1f, 0f),
+        CreateFlightHoldButton(controls.transform, "CLIMB", new Vector2(1f, 0f),
             new Vector2(-265f, 260f), 1f, hud);
         CreateFlightHoldButton(root.transform, "DESCEND", new Vector2(1f, 0f),
             new Vector2(-265f, 145f), -1f, hud);
-        RectTransform land = MakePanel(root.transform, "SAFE LAND Button",
+        RectTransform land = MakePanel(controls.transform, "SAFE LAND Button",
             new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(190f, 90f),
             new Vector2(-125f, 65f), new Color(0.12f, 0.42f, 0.28f, 0.88f));
         AddFlightLabel(land, "SAFE LAND");
@@ -254,16 +256,17 @@ public sealed class MobileVeyrwingFlightHUD : MonoBehaviour
     private RectTransform pad;
     private RectTransform knob;
     private float radius;
+    private GameObject controls;
     private VeyrwingFlightController flight;
 
-    public void Initialize(RectTransform steeringPad, RectTransform handle, float movementRadius)
-    { pad = steeringPad; knob = handle; radius = movementRadius; }
+    public void Initialize(RectTransform steeringPad, RectTransform handle, float movementRadius, GameObject controlsRoot)
+    { pad = steeringPad; knob = handle; radius = movementRadius; controls = controlsRoot; }
 
     private void Update()
     {
         if (flight == null) flight = FindObjectOfType<VeyrwingFlightController>();
         bool active = flight != null && flight.IsMounted;
-        if (gameObject.activeSelf != active) gameObject.SetActive(active);
+        if (controls != null && controls.activeSelf != active) controls.SetActive(active);
         if (!active) return;
     }
 
