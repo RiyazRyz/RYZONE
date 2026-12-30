@@ -41,6 +41,7 @@ public sealed class VeyrwingFlightController : MonoBehaviour
     private VeyrwingProceduralFlightMotion creatureMotion;
     private VeyrwingFlightAudio creatureAudio;
     private VeyrwingAmbientBehaviour ambientBehaviour;
+    private VeyrwingObstacleAwareness obstacleAwareness;
 
     public bool IsMounted => mounted;
     public bool IsLanding => landingRequested;
@@ -73,6 +74,7 @@ public sealed class VeyrwingFlightController : MonoBehaviour
         creatureMotion = root != null ? root.GetComponent<VeyrwingProceduralFlightMotion>() : null;
         creatureAudio = root != null ? root.GetComponent<VeyrwingFlightAudio>() : null;
         ambientBehaviour = root != null ? root.GetComponent<VeyrwingAmbientBehaviour>() : null;
+        obstacleAwareness = root != null ? root.GetComponent<VeyrwingObstacleAwareness>() : null;
     }
 
     /// <summary>Allow mounting only after the creature's acceptance behaviour confirms consent.</summary>
@@ -113,7 +115,9 @@ public sealed class VeyrwingFlightController : MonoBehaviour
         if (creatureRoot == null || riderSeat == null) { DismountSafely(); return; }
 
         float guidedSpeed = forwardSpeed * Mathf.Clamp(1f + steeringInput.y * 0.35f, 0.55f, 1.35f);
-        float targetSpeed = landingRequested ? landingSpeed : guidedSpeed;
+        float obstacleSpeedFactor = obstacleAwareness != null
+            ? obstacleAwareness.GetSpeedFactor(creatureRoot.forward) : 1f;
+        float targetSpeed = landingRequested ? landingSpeed : guidedSpeed * obstacleSpeedFactor;
         currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * Time.deltaTime);
 
         creatureRoot.Rotate(Vector3.up, steeringInput.x * turnSpeed * Time.deltaTime, Space.World);
