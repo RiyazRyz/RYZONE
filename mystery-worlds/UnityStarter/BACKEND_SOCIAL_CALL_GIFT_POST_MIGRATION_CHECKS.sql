@@ -61,3 +61,17 @@ WHERE caller_uid = recipient_uid OR expires_at <= created_at;
 SELECT gift_id, sender_uid, recipient_uid, created_at, expires_at
 FROM game_friend_gifts
 WHERE sender_uid = recipient_uid OR expires_at <= created_at;
+
+-- Four-player group-call tables (run after GROUP_CALL_FOUR_PLAYER_D1_MIGRATION.sql).
+PRAGMA table_info(game_group_call_rooms);
+PRAGMA table_info(game_group_call_participants);
+PRAGMA index_list(game_group_call_rooms);
+PRAGMA index_list(game_group_call_participants);
+
+-- Detect rooms exceeding their four-person capacity.
+-- Expected result: zero rows. Count host + invited + accepted participants.
+SELECT room_id, COUNT(*) AS reserved_slots
+FROM game_group_call_participants
+WHERE status IN ('invited', 'accepted')
+GROUP BY room_id
+HAVING COUNT(*) > 4;
