@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Local match-roster rules for MYSTERY WORLDS.
+/// A trusted online match service must call these methods after authenticating
+/// friend membership and connection state. This component does not network players.
+/// </summary>
+public sealed class MatchPartyCreatureRoster : MonoBehaviour
+{
+    public const int MaximumPlayers = 4;
+
+    [Serializable]
+    public sealed class PlayerSlot
+    {
+        public string PlayerId;
+        public string DisplayName;
+        public bool IsOnline;
+        public bool IsLocalPlayer;
+        public int CreatureSlot;
+    }
+
+    [SerializeField] private bool matchRunning;
+    [SerializeField] private bool matchFinished;
+    [SerializeField] private List<PlayerSlot> players = new List<PlayerSlot>();
+
+    public event Action<PlayerSlot> PlayerJoined;
+    public event Action<PlayerSlot> PlayerWentOffline;
+    public event Action<PlayerSlot> PlayerCreatureRequested;
+    public event Action MatchExitRequested;
+    public event Action RosterChanged;
+
+    public int ActivePlayerCount
+    {
+        get
+        {
+            int count = 0;
+            foreach (PlayerSlot player in players)
+                if (player != null && player.IsOnline) count++;
+            return count;
+        }
+    }
+
+    public int ActiveCreatureCount => matchFinished ? 0 : ActivePlayerCount;
+    public bool CanJoinMidMatch => matchRunning && !matchFinished && ActivePlayerCount < MaximumPlayers;
+
+    /// <summary>Start a solo or friends match with the host as the first player.</summary>
+    public bool StartMatch(string playerId, string displayName)
+    {
+        if (matchRunning || matchFinished || string.IsNullOrWhiteSpace(playerId))
+            return false;
+
+        players.Clear();
+        matchRunning = true;
+        AddPlayerInternal(playerId, displayName, true);
+        RosterChanged?.Invoke();
+        return true;
+    }
+
+    /// <summary>
+    /// Called only after the trusted friends service verifies that the arriving
+    /// friend is invited/eligible and the match has an open slot.
+    /// </summary>
+    public bool TryJoinMidMatch(string playerId, string displayName)
+    {
+        if (!CanJoinMidMatch || string.IsNullOrWhiteSpace(playerId))
+            return false;
+
+        if (FindPlayer(playerId) != null)
+            return false;
+
+        AddPlayerInternal(playerId, displayName, false);
+        RosterChanged?.Invoke();
+        return true;
+    }
+
+    /// <summary>Mark a disconnected/left friend offline; keep their slot history.</summary>
+    public bool MarkPlayerOffline(string playerId)
+    {
+        PlayerSlot player = FindPlayer(playerId);
+        if (player == null || !player.IsOnline || matchFinished)
+            return false;
+
+        player.IsOnline = false;
+        PlayerWentOffline?.Invoke(player);
+        RosterChanged?.Invoke();
+        return true;
+    }
+
+    /// <summary>End the match and request all remaining players/creatures to exit.</summary>
+    public void FinishMatch()
+    {
+        if (!matchRunning || matchFinished)
+            return;
+
+        matchFinished = true;
+        matchRunning = false;
+        foreach (PlayerSlot player in players)
+            if (player != null) player.IsOnline = false;
+
+        MatchExitRequested?.Invoke();
+        RosterChanged?.Invoke();
+    }
+
+    public IReadOnlyList<PlayerSlot> GetRoster()
+    {
+        return players.AsReadOnly();
+    }
+
+    private void AddPlayerInternal(string playerId, string displayName, bool isLocal)
+    {
+        PlayerSlot slot = new PlayerSlot
+        {
+            PlayerId = playerId,
+            DisplayName = string.IsNullOrWhiteSpace(displayName) ? "Player" : displayName,
+            IsOnline = true,
+            IsLocalPlayer = isLocal,
+            CreatureSlot = players.Count
+        };
+        players.Add(slot);
+        PlayerJoined?.Invoke(slot);
+        PlayerCreatureRequested?.Invoke(slot);
+    }
+
+    private PlayerSlot FindPlayer(string playerId)
+    {
+        return players.Find(p => p != null &&
+            string.Equals(p.PlayerId, playerId, StringComparison.Ordinal));
+    }
+}
