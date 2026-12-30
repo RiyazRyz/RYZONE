@@ -29,14 +29,14 @@ SELECT 'game_membership_entitlements', COUNT(*) FROM game_membership_entitlement
 
 -- Detect invalid or expired active entitlements.
 -- Expected result: zero rows.
-SELECT entitlement_id, user_uid, starts_at, expires_at, status
+SELECT entitlement_id, user_uid, started_at, expires_at, status
 FROM game_membership_entitlements
 WHERE status = 'active'
-  AND (expires_at <= starts_at OR expires_at <= unixepoch());
+  AND (expires_at <= started_at OR expires_at <= unixepoch());
 
 -- Detect accepted gifts that do not have a matching entitlement.
 -- Expected result: zero rows once all accepted gifts have been processed.
-SELECT g.gift_id, g.recipient_uid, g.status, g.entitlement_id
+SELECT g.gift_id, g.invitee_uid, g.status, g.entitlement_id
 FROM game_friend_gifts AS g
 LEFT JOIN game_membership_entitlements AS e
   ON e.source_gift_id = g.gift_id
@@ -54,7 +54,7 @@ WHERE g.gift_id IS NULL OR g.status <> 'accepted';
 -- Expected result: zero rows.
 SELECT call_id, caller_uid, recipient_uid, created_at, expires_at
 FROM game_call_invites
-WHERE caller_uid = recipient_uid OR expires_at <= created_at;
+WHERE caller_uid = invitee_uid OR expires_at <= created_at;
 
 -- Detect malformed pending gifts.
 -- Expected result: zero rows.
