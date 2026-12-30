@@ -56,7 +56,13 @@ public sealed class VeyrwingBondingBehaviour : MonoBehaviour
         accepted = true;
         riderController.ConfigureMount(transform, riderSeat);
         riderController.SetCreatureAcceptsRider(true);
-        return riderController.TryMount();
+        bool mounted = riderController.TryMount();
+        if (mounted)
+        {
+            VeyrwingFlightAudio audio = GetComponent<VeyrwingFlightAudio>();
+            if (audio != null) audio.PlayCreatureCall();
+        }
+        return mounted;
     }
 
     public void ResetAcceptance()
