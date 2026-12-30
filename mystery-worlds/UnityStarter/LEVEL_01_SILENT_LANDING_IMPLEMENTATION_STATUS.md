@@ -11,7 +11,7 @@ A separate Unity Editor greybox builder and a local mission progression controll
 3. Wait for Unity to import scripts.
 4. Select **Tools > MYSTERY WORLDS > Build Level 1 - The Silent Landing**.
 5. Open `Assets/Scenes/Level01_SilentLanding_Test.unity`.
-6. Press Play. Use WASD/arrow keys, Shift to run, and E/Space to interact. On a touch device, use the joystick, RUN, and INTERACT controls.
+6. Press Play. Use WASD/arrow keys, Shift to run, and E to interact. On a touch device, use the joystick, RUN, and INTERACT controls.
 
 The command creates a separate Mars-inspired greybox scene. It does not overwrite `MysteryForest_Test.unity`.
 
