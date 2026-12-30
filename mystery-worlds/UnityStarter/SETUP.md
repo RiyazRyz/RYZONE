@@ -30,6 +30,10 @@ This is the first code milestone for MYSTERY WORLDS, kept inside the existing RY
 11. For desktop movement, use WASD/arrow keys, Shift to run, and Space to jump. On a touch device, use the joystick, RUN and JUMP buttons.
 12. When an original RIYZONE rig and animation clips are ready, add an Animator to the character (or its child), create an Animator Controller with float `Speed`, bool `Grounded`, float `VerticalSpeed`, and trigger `Jump`, then add `RiyzoneAnimationDriver` to the player. Connect your own Idle/Walk/Run/Jump/Fall clips in the Animator Controller.
 
+## Level 1 — The Silent Landing greybox
+
+Use **Tools > MYSTERY WORLDS > Build Level 1 - The Silent Landing** to create a separate Mars-inspired greybox scene at `Assets/Scenes/Level01_SilentLanding_Test.unity`. This does not replace the forest test scene. The local mission flow is First Survey (3 markers) → Broken Beacon (3 components) → Signal Geometry (3 reflectors) → The Shelter (3 evidence objects) → Final Discovery (sealed route marker). Desktop uses E/Space; mobile uses INTERACT. This is a greybox/proximity-interaction milestone only, not the final designed puzzles or production art. See `LEVEL_01_SILENT_LANDING_IMPLEMENTATION_STATUS.md` for limitations and completion gates.
+
 ## First forest crystal trial
 
 When you run **Tools > MYSTERY WORLDS > Build Forest Test Scene**, the builder now places three memory crystals along the forest path and a hidden exit portal. Approach the crystals in this order: **Moon → River → Star**. Press **E** or **Space** on desktop, or tap **INTERACT** on the mobile HUD. Each correct crystal changes its appearance; the portal becomes visible after all three are activated. The portal interaction currently logs a trial-complete message.
