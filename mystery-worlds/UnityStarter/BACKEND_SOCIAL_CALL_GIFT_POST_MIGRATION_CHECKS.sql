@@ -75,3 +75,13 @@ FROM game_group_call_participants
 WHERE status IN ('invited', 'accepted')
 GROUP BY room_id
 HAVING COUNT(*) > 4;
+
+-- Group-call capacity triggers (run after GROUP_CALL_FOUR_PLAYER_CAPACITY_TRIGGERS.sql).
+SELECT name, tbl_name
+FROM sqlite_master
+WHERE type = 'trigger'
+  AND name IN (
+    'trg_group_call_capacity_before_insert',
+    'trg_group_call_capacity_before_update'
+  )
+ORDER BY name;
