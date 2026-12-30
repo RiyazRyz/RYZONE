@@ -154,3 +154,5 @@ These scripts are not yet verified in Unity or on a physical device. The mobile 
 - `Assets/Scripts/UI/RestAndPlayMiniGameLauncher.cs`: subscribes to `RestAndPlayRoomMenuUI.GameLaunchRequested` and launches the selected local prototype by adding its existing component to a fresh runtime root. It also positions a camera and ensures a light exists.
 - Add both `RestAndPlayRoomMenuUI` and `RestAndPlayMiniGameLauncher` to active GameObjects in the same scene. The launcher auto-finds the menu if its field is empty. Selecting Light Maze, Escape Room or Mystery Box Challenge starts that local prototype.
 - The room-size selector is currently a selection/display value only. One device runs one local game instance; it does not spawn 2–4 networked players, share private clues across devices, synchronise actions, or credit coins. The mini-games remain local prototypes and need Unity Editor/device validation.
+
+- The launcher now hides the room menu while a mini-game is active and provides a **BACK TO ROOM** button. Mini-game-generated geometry is parented under its runtime root so switching games can clean up the previous local prototype.
