@@ -1756,10 +1756,10 @@ for(let i=0;i<3;i++){const x=-45+i*6,z=-99+(i===1?-2:2),group=new THREE.Group();
 const bridgeArc=new THREE.Mesh(new THREE.TorusGeometry(5.2,.08,8,48),new THREE.MeshBasicMaterial({color:0x9bdfff,transparent:true,opacity:.55}));bridgeArc.rotation.x=Math.PI/2;bridgeArc.position.set(-39,.22,-99);scene.add(bridgeArc);
 if(skybridge.complete)skybridge.stones.forEach(s=>s.crystal.material.emissiveIntensity=2.4);
 const cloudroot={unlocked:storage.get('mw_cloudroot_unlocked')==='yes',complete:storage.get('mw_cloudroot_done')==='yes',step:0,order:[1,2,0],names:['Breeze','Dawn','Rain'],chimes:[]};
-const cloudMat=mat(0x667b91,.82),cloudGlow=mat(0x9bdfff,.22,.2);
-mesh(new THREE.CylinderGeometry(9,11,1,12),cloudMat,-39,.05,-79,1,.5,1);
+const atmosphereCloudMat=mat(0x667b91,.82),cloudGlow=mat(0x9bdfff,.22,.2);
+mesh(new THREE.CylinderGeometry(9,11,1,12),atmosphereCloudMat,-39,.05,-79,1,.5,1);
 const cloudPool=new THREE.Mesh(new THREE.CircleGeometry(6.8,40),new THREE.MeshBasicMaterial({color:0x6ba9c4,transparent:true,opacity:.12,side:THREE.DoubleSide}));cloudPool.rotation.x=-Math.PI/2;cloudPool.position.set(-39,.58,-79);scene.add(cloudPool);
-for(let i=0;i<3;i++){const x=-45+i*6,z=-79+(i===1?-2:2),group=new THREE.Group();group.position.set(x,0,z);scene.add(group);const post=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,3.1,7),cloudMat);post.position.y=1.55;group.add(post);const arm=new THREE.Mesh(new THREE.BoxGeometry(1.7,.16,.18),cloudMat);arm.position.set(.55,2.95,0);group.add(arm);const bell=new THREE.Mesh(new THREE.CylinderGeometry(.18,.34,.42,10),new THREE.MeshStandardMaterial({color:[0x9edfff,0xffd9a0,0xb9e9d2][i],emissive:[0x397ca8,0x94652b,0x34875f][i],emissiveIntensity:cloudroot.complete?2.2:.4,metalness:.45,roughness:.28}));bell.position.set(.55,2.55,0);group.add(bell);const cord=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.35,5),cloudMat);cord.position.set(.55,2.78,0);group.add(cord);cloudroot.chimes.push({group,bell,index:i})}
+for(let i=0;i<3;i++){const x=-45+i*6,z=-79+(i===1?-2:2),group=new THREE.Group();group.position.set(x,0,z);scene.add(group);const post=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,3.1,7),atmosphereCloudMat);post.position.y=1.55;group.add(post);const arm=new THREE.Mesh(new THREE.BoxGeometry(1.7,.16,.18),atmosphereCloudMat);arm.position.set(.55,2.95,0);group.add(arm);const bell=new THREE.Mesh(new THREE.CylinderGeometry(.18,.34,.42,10),new THREE.MeshStandardMaterial({color:[0x9edfff,0xffd9a0,0xb9e9d2][i],emissive:[0x397ca8,0x94652b,0x34875f][i],emissiveIntensity:cloudroot.complete?2.2:.4,metalness:.45,roughness:.28}));bell.position.set(.55,2.55,0);group.add(bell);const cord=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.35,5),atmosphereCloudMat);cord.position.set(.55,2.78,0);group.add(cord);cloudroot.chimes.push({group,bell,index:i})}
 const cloudRing=new THREE.Mesh(new THREE.TorusGeometry(5.6,.075,8,48),new THREE.MeshBasicMaterial({color:0x9bdfff,transparent:true,opacity:.5}));cloudRing.rotation.x=Math.PI/2;cloudRing.position.set(-39,.2,-79);scene.add(cloudRing);
 if(cloudroot.complete)cloudroot.chimes.forEach(ch=>ch.bell.material.emissiveIntensity=2.2);
 const auroraSpring={unlocked:storage.get('mw_aurora_unlocked')==='yes',complete:storage.get('mw_aurora_done')==='yes',step:0,order:[2,0,1],names:['Frost','Glow','Dew'],stones:[]};
@@ -1857,9 +1857,9 @@ const clock=new THREE.Clock();const move=new THREE.Vector3();
 // Living-world atmosphere: smooth day/night lighting, drifting cloud wisps and gentle weather.
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(240,24,16),new THREE.MeshBasicMaterial({color:0x8db9a4,side:THREE.BackSide,depthWrite:false}));
 scene.add(skyDome);
-const cloudMat=new THREE.MeshBasicMaterial({color:0xe8f2e8,transparent:true,opacity:.24,depthWrite:false});
+const atmosphereCloudMat=new THREE.MeshBasicMaterial({color:0xe8f2e8,transparent:true,opacity:.24,depthWrite:false});
 const clouds=[];
-for(let i=0;i<7;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),cloudMat);puff.position.set((j-1.5)*1.5,Math.sin(j*2)*.25,0);puff.scale.set(1.8,.45,.8);cloud.add(puff)}cloud.position.set(-105+i*34,38+(i%3)*8,-90+(i%4)*48);scene.add(cloud);clouds.push(cloud)}
+for(let i=0;i<7;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),atmosphereCloudMat);puff.position.set((j-1.5)*1.5,Math.sin(j*2)*.25,0);puff.scale.set(1.8,.45,.8);cloud.add(puff)}cloud.position.set(-105+i*34,38+(i%3)*8,-90+(i%4)*48);scene.add(cloud);clouds.push(cloud)}
 const weatherDrops=new THREE.Group();scene.add(weatherDrops);
 const dropMat=new THREE.MeshBasicMaterial({color:0xb9e7f4,transparent:true,opacity:.48});
 const drops=[];
