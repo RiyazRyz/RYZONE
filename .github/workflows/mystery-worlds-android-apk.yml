@@ -43,6 +43,24 @@ jobs:
           yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Check game JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("mystery-worlds/PlayableDemo/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>", html, re.IGNORECASE)
+          modules = [body for attrs, body in scripts if re.search(r"\\btype\\s*=\\s*['\\\"]module['\\\"]", attrs, re.IGNORECASE)]
+          if not modules:
+              raise SystemExit("No inline JavaScript module found to syntax-check")
+          for index, body in enumerate(modules, 1):
+              Path(f"/tmp/mystery-worlds-module-{index}.mjs").write_text(body, encoding="utf-8")
+          print(f"Extracted {len(modules)} inline module(s) for Node.js syntax validation")
+          PY
+          for source in /tmp/mystery-worlds-module-*.mjs; do
+            node --check "$source"
+          done
+
       - name: Prepare isolated game app
         run: |
           mkdir -p mystery-native/www
