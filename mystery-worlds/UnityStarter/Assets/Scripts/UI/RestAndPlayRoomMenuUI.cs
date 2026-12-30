@@ -95,7 +95,7 @@ public sealed class RestAndPlayRoomMenuUI : MonoBehaviour
         button.onClick.AddListener(() =>
         {
             if (statusLabel != null)
-                statusLabel.text = label + " selected. A scene/room loader must handle this request.";
+                statusLabel.text = "Launching " + label + " local prototype...";
             GameLaunchRequested?.Invoke(game, playerCount);
         });
     }
