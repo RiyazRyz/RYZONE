@@ -16,6 +16,10 @@ public sealed class MatchCreatureFollowTarget : MonoBehaviour
     private Transform target;
     private Vector3 velocity;
 
+    public Transform Target => target;
+    public float DistanceToTarget => target == null ? float.PositiveInfinity : Vector3.Distance(transform.position, target.position);
+    public bool IsWithinComfortRange => target != null && DistanceToTarget <= Mathf.Max(stopDistance, 2.5f);
+
     public void SetTarget(Transform newTarget)
     {
         target = newTarget;
