@@ -1,6 +1,6 @@
 # In-Level Friend Social Backend Contract
 
-Status: API and database contract for implementation. No Worker routes or database tables are created by this document.
+Status: API and database contract for implementation. The matching additive D1 migration is stored beside this document; it has not been run on the live database and no Worker routes are deployed.
 
 ## Security boundary
 
@@ -38,7 +38,7 @@ Returns only invitations and call-room state visible to the authenticated user. 
 ### POST /game/social/gifts/create
 Request fields: `friendUid`, `giftSku`, `clientRequestId`.
 
-Server validates friendship, blocks, eligibility, duplicate active gifts, SKU availability, and a permitted funding source. The client cannot set membership duration, start time, expiry, or entitlement tier. Return a gift ID and pending status. A gift must not be created from a client-only assertion of payment.
+Server validates friendship, blocks, eligibility, duplicate active gifts, SKU availability, and an approved promotional funding source. For this feature, gifts are promotional only: no coin deduction, user payment, or client-supplied payment proof. The client cannot set membership duration, start time, expiry, or entitlement tier. Return a gift ID and pending status.
 
 ### POST /game/social/gifts/respond
 Request fields: `giftId`, `accept`.
@@ -54,7 +54,8 @@ Return gifts visible to the signed-in user, with sender display identity, status
 - `gift_id TEXT PRIMARY KEY`
 - `sender_uid TEXT NOT NULL`
 - `recipient_uid TEXT NOT NULL`
-- `gift_sku TEXT NOT NULL`
+- `gift_sku TEXT NOT NULL` (fixed to `membership_6_months` for this flow)
+- `gift_source TEXT NOT NULL` (fixed to `approved_promo`)
 - `status TEXT NOT NULL CHECK(status IN ('pending','accepted','declined','expired','cancelled'))`
 - `created_at INTEGER NOT NULL`
 - `expires_at INTEGER NOT NULL`
@@ -68,7 +69,7 @@ Return gifts visible to the signed-in user, with sender display identity, status
 - `entitlement_id TEXT PRIMARY KEY`
 - `user_uid TEXT NOT NULL`
 - `source_gift_id TEXT UNIQUE`
-- `membership_sku TEXT NOT NULL`
+- `membership_sku TEXT NOT NULL` (fixed to `membership_6_months`)
 - `starts_at INTEGER NOT NULL`
 - `expires_at INTEGER NOT NULL`
 - `status TEXT NOT NULL CHECK(status IN ('active','expired','revoked'))`
@@ -77,6 +78,7 @@ Return gifts visible to the signed-in user, with sender display identity, status
 
 ### game_call_invites
 - `call_id TEXT PRIMARY KEY`
+- `room_id TEXT NOT NULL UNIQUE`
 - `caller_uid TEXT NOT NULL`
 - `recipient_uid TEXT NOT NULL`
 - `match_id TEXT`
@@ -96,7 +98,7 @@ Return gifts visible to the signed-in user, with sender display identity, status
 - Add per-user invitation rate limits, expiry cleanup, duplicate request idempotency, and audit logs that do not contain media content.
 - Never deduct coins for declined, expired, or failed calls. If a call fee is introduced later, use a server-side reservation and refund on setup failure; do not trust client wallet values.
 - Do not store video/audio content. Device permissions and camera/microphone opt-in remain local and explicit.
-- Any real-money membership gift flow needs compliant store billing and appropriate guardian safeguards for minors. Do not accept direct-payment proof from the client.
+- This implementation is promotional only. Do not add user-paid gifting, coin-funded gifting, or direct-payment proof to this flow.
 
 ## Implementation order
 
