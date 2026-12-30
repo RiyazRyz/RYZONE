@@ -119,6 +119,7 @@ These scripts are not yet verified in Unity or on a physical device. The mobile 
 
 - `Assets/Scripts/Gameplay/LightMazeMiniGame.cs`: add this component to an empty active GameObject in a test scene. Press Play to generate a random 9×9 maze, a capsule player, walls and a glowing exit.
 - Desktop movement uses the legacy Horizontal/Vertical input axes (WASD or arrow keys). On-screen directional controls are drawn for touch testing. Reach the green exit to complete the local trial.
+- The player now uses CharacterController gravity and grounded settling while moving, rather than relying on horizontal movement alone. This is a source-level correction and still needs Unity collision testing.
 - `CompletedLocally` reports the configured virtual-coin reward preview to a future adapter. It does not credit a wallet, charge an entry fee, or connect to a server.
 - This is a standalone single-device prototype. The local Rest & Play menu and launcher can start it, but it does not yet create 1–4 player rooms, synchronise co-op players, persist scores, or connect Ads TV. Escape Room and Mystery Box also have local prototypes.
 - Source has been committed to GitHub, but Unity compilation, scene wiring, Android touch testing and gameplay validation have not been performed. Treat it as unverified prototype code until those checks pass.
