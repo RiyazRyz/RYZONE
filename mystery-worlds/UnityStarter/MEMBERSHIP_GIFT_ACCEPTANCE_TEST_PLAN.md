@@ -97,7 +97,7 @@ WHERE user_uid = 'STAGING_RECIPIENT_UID'
 - Confirm D1 `batch()` rollback behavior in staging and verify all three statements succeed atomically.
 - Verify that the app's Premium screen displays gift membership expiry and source clearly, and does not show it as a paid purchase.
 - Add server-side rate limits and age/safety policy checks before public release.
-- The current patch's premium-status `UNION ALL` chooses the row with the latest expiry. Product owners must confirm this is the intended precedence when a user has both paid premium and a gift. Do not silently replace an existing paid plan's display semantics.
+- The earlier draft Premium-status `UNION ALL` query has been removed from the route patch because selecting the latest expiry is not an approved precedence rule. Preserve existing paid-plan display semantics unless an explicit product decision approves a change.
 - Do not enable the promotion flag without a funded/approved promotion and abuse controls.
 
 ## Not implemented by this test plan
