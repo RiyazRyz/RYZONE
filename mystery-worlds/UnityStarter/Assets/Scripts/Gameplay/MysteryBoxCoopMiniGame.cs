@@ -127,12 +127,14 @@ public sealed class MysteryBoxCoopMiniGame : MonoBehaviour
     {
         GameObject basePlatform = GameObject.CreatePrimitive(PrimitiveType.Cube);
         basePlatform.name = "Mystery Box Chamber Floor";
+        basePlatform.transform.SetParent(transform, true);
         basePlatform.transform.position = new Vector3(0, -.25f, 0);
         basePlatform.transform.localScale = new Vector3(12, .5f, 10);
         SetMaterial(basePlatform, new Color(.1f, .13f, .17f));
 
         GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
         box.name = "Four Clue Mystery Box";
+        box.transform.SetParent(transform, true);
         box.transform.position = new Vector3(0, 1.2f, 1.4f);
         box.transform.localScale = new Vector3(2.5f, 2.2f, 2.5f);
         boxMaterial = SetMaterial(box, new Color(.45f, .29f, .12f));
@@ -144,6 +146,7 @@ public sealed class MysteryBoxCoopMiniGame : MonoBehaviour
                                       Mathf.Cos(angle * Mathf.Deg2Rad) * 3.5f);
             GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             marker.name = "Clue Station " + (i + 1);
+            marker.transform.SetParent(transform, true);
             marker.transform.position = pos;
             marker.transform.localScale = new Vector3(1f, .25f, 1f);
             SetMaterial(marker, new Color(.15f + i * .12f, .5f, .8f - i * .1f));
