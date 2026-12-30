@@ -29,7 +29,6 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
             Debug.LogWarning("MatchPartyCreatureSpawner: assign a MatchPartyCreatureRoster.", this);
             return;
         }
-
         roster.PlayerJoined += HandlePlayerJoined;
         roster.PlayerWentOffline += HandlePlayerOffline;
         roster.MatchExitRequested += HandleMatchExit;
@@ -46,21 +45,13 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
         }
     }
 
-    private void OnDestroy()
-    {
-        DespawnAll();
-    }
+    private void OnDestroy() => DespawnAll();
 
-    /// <summary>
-    /// Register the player avatar after the trusted match adapter has verified
-    /// that player identity and avatar belong to this active match.
-    /// May be called before or after the creature is spawned.
-    /// </summary>
+    /// <summary>Register an authenticated active player's avatar Transform.</summary>
     public bool RegisterPlayerTransform(string playerId, Transform playerTransform)
     {
         if (string.IsNullOrWhiteSpace(playerId) || playerTransform == null || roster == null)
             return false;
-
         IReadOnlyList<MatchPartyCreatureRoster.PlayerSlot> players = roster.GetRoster();
         bool isActive = false;
         for (int i = 0; i < players.Count; i++)
@@ -74,9 +65,8 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
             }
         }
         if (!isActive) return false;
-
         playerTargets[playerId] = playerTransform;
-        AttachFollow(playerId);
+        AttachComponents(playerId);
         return true;
     }
 
@@ -96,40 +86,34 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
         if (roster == null) return;
         IReadOnlyList<MatchPartyCreatureRoster.PlayerSlot> players = roster.GetRoster();
         for (int i = 0; i < players.Count; i++)
-        {
-            MatchPartyCreatureRoster.PlayerSlot player = players[i];
-            if (player != null && player.IsOnline) SpawnFor(player);
-        }
+            if (players[i] != null && players[i].IsOnline) SpawnFor(players[i]);
     }
 
     private void HandlePlayerJoined(MatchPartyCreatureRoster.PlayerSlot player) => SpawnFor(player);
 
     private void HandlePlayerOffline(MatchPartyCreatureRoster.PlayerSlot player)
     {
-        if (player == null || string.IsNullOrWhiteSpace(player.PlayerId)) return;
-        DespawnFor(player.PlayerId);
+        if (player != null && !string.IsNullOrWhiteSpace(player.PlayerId))
+            DespawnFor(player.PlayerId);
     }
 
     private void HandleMatchExit() => DespawnAll();
 
     private void SpawnFor(MatchPartyCreatureRoster.PlayerSlot player)
     {
-        if (player == null || string.IsNullOrWhiteSpace(player.PlayerId) || !player.IsOnline)
-            return;
-        if (spawned.ContainsKey(player.PlayerId)) return;
+        if (player == null || string.IsNullOrWhiteSpace(player.PlayerId) || !player.IsOnline ||
+            spawned.ContainsKey(player.PlayerId)) return;
         if (creaturePrefab == null)
         {
             Debug.LogWarning("MatchPartyCreatureSpawner: assign the creature prefab in the Inspector.", this);
             return;
         }
-
         int pointIndex = FindFreePoint();
         if (pointIndex < 0)
         {
             Debug.LogWarning("MatchPartyCreatureSpawner: no free creature spawn point (maximum four).", this);
             return;
         }
-
         Transform point = GetPoint(pointIndex);
         Vector3 position = point != null ? point.position : transform.position + FallbackOffset(pointIndex);
         Quaternion rotation = point != null ? point.rotation : transform.rotation;
@@ -139,19 +123,22 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
         spawned.Add(player.PlayerId, instance);
         assignedPoints.Add(player.PlayerId, pointIndex);
         usedPoints.Add(pointIndex);
-        AttachFollow(player.PlayerId);
+        AttachComponents(player.PlayerId);
     }
 
-    private void AttachFollow(string playerId)
+    private void AttachComponents(string playerId)
     {
-        if (!spawned.TryGetValue(playerId, out GameObject instance) || instance == null)
-            return;
-        if (!playerTargets.TryGetValue(playerId, out Transform target) || target == null)
-            return;
+        if (!spawned.TryGetValue(playerId, out GameObject instance) || instance == null) return;
 
-        MatchCreatureFollowTarget follow = instance.GetComponent<MatchCreatureFollowTarget>();
-        if (follow == null) follow = instance.AddComponent<MatchCreatureFollowTarget>();
-        follow.SetTarget(target);
+        MatchCreatureAnimationDriver animation = instance.GetComponent<MatchCreatureAnimationDriver>();
+        if (animation == null) instance.AddComponent<MatchCreatureAnimationDriver>();
+
+        if (playerTargets.TryGetValue(playerId, out Transform target) && target != null)
+        {
+            MatchCreatureFollowTarget follow = instance.GetComponent<MatchCreatureFollowTarget>();
+            if (follow == null) follow = instance.AddComponent<MatchCreatureFollowTarget>();
+            follow.SetTarget(target);
+        }
     }
 
     private void DespawnFor(string playerId)
@@ -162,7 +149,6 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
             if (instance != null) Destroy(instance);
             spawned.Remove(playerId);
         }
-
         if (assignedPoints.TryGetValue(playerId, out int pointIndex))
         {
             assignedPoints.Remove(playerId);
@@ -183,17 +169,12 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
     private int FindFreePoint()
     {
         int count = spawnPoints == null ? 0 : Mathf.Min(spawnPoints.Length, MatchPartyCreatureRoster.MaximumPlayers);
-        for (int i = 0; i < count; i++)
-            if (!usedPoints.Contains(i)) return i;
+        for (int i = 0; i < count; i++) if (!usedPoints.Contains(i)) return i;
         return -1;
     }
 
-    private Transform GetPoint(int index)
-    {
-        if (spawnPoints != null && index < spawnPoints.Length && spawnPoints[index] != null)
-            return spawnPoints[index];
-        return null;
-    }
+    private Transform GetPoint(int index) =>
+        spawnPoints != null && index < spawnPoints.Length ? spawnPoints[index] : null;
 
     private static Vector3 FallbackOffset(int index)
     {
@@ -209,8 +190,7 @@ public sealed class MatchPartyCreatureSpawner : MonoBehaviour
     private static string SafeName(string value)
     {
         if (string.IsNullOrWhiteSpace(value)) return "Player";
-        foreach (char c in System.IO.Path.GetInvalidFileNameChars())
-            value = value.Replace(c, '_');
+        foreach (char c in System.IO.Path.GetInvalidFileNameChars()) value = value.Replace(c, '_');
         return value.Replace(' ', '_');
     }
 }
