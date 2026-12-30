@@ -32,12 +32,15 @@ public sealed class LightMazeMiniGame : MonoBehaviour
     private float elapsed;
     private string status = "Find the glowing exit.";
     private Transform goal;
+    private MiniGameAudioFeedback audioFeedback;
     private readonly List<GameObject> generated = new List<GameObject>();
 
     private void Awake()
     {
         width = Mathf.Max(5, width);
         height = Mathf.Max(5, height);
+        audioFeedback = GetComponent<MiniGameAudioFeedback>();
+        if (audioFeedback == null) audioFeedback = gameObject.AddComponent<MiniGameAudioFeedback>();
         BuildMaze();
     }
 
@@ -164,6 +167,7 @@ public sealed class LightMazeMiniGame : MonoBehaviour
         if (IsComplete) return;
         IsComplete = true;
         status = "Maze complete! Time: " + elapsed.ToString("0.0") + "s";
+        if (audioFeedback != null) audioFeedback.PlayComplete();
         CompletedLocally?.Invoke(virtualCoinReward);
         Debug.Log("Light Maze completed locally. Reward preview: " + virtualCoinReward + " virtual coins. No wallet was changed.");
     }
