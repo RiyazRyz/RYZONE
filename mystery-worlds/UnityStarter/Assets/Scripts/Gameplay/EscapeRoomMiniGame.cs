@@ -104,7 +104,7 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
             clue.transform.position = new Vector3(x, 2.5f, 6.72f);
             clue.transform.localScale = new Vector3(2.2f, 1.5f, .12f);
             SetMat(clue, new Color(.12f, .55f, .75f));
-            CreateTextMarker("CLUE " + (i + 1), new Vector3(x, 2.5f, 6.58f), new Color(.8f, .95f, 1f));
+            CreateTextMarker(i == 0 ? "TRIANGLE: AFTER BLUE" : (i == 1 ? "BLUE: FIRST" : "STAR: LAST"), new Vector3(x, 2.5f, 6.58f), new Color(.8f, .95f, 1f));
         }
 
         GameObject door = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -121,9 +121,9 @@ public sealed class EscapeRoomMiniGame : MonoBehaviour
             console.name = "Console " + (i + 1);
             console.transform.position = new Vector3(x, .45f, 0);
             console.transform.localScale = new Vector3(1.1f, .35f, 1.1f);
-            SetMat(console, new Color(.15f, .7f, .85f));
+            SetMat(console, i == 0 ? new Color(.8f, .55f, .2f) : (i == 1 ? new Color(.15f, .65f, 1f) : new Color(.65f, .3f, .95f)));
         }
-        feedback = "Clue order: 2 → 1 → 3. Enter consoles 2, 1, then 3.";
+        feedback = "Read the wall clues, then choose the three consoles in order.";
     }
 
     private void CreateCube(string objectName, Vector3 pos, Vector3 scale, Color color)
