@@ -87,10 +87,10 @@ try {
         responded_at = unixepoch(),
         last_activity_at = CASE WHEN ? = 'accepted' THEN unixepoch() ELSE NULL END,
         lease_expires_at = CASE WHEN ? = 'accepted'
-          THEN unixepoch() + 90 ELSE NULL END
+          THEN unixepoch() + ? ELSE NULL END
     WHERE call_id = ? AND recipient_uid = ? AND status = 'pending'
       AND expires_at > unixepoch()
-  `).bind(status, status, status, callId, user.uid).run();
+  `).bind(status, status, status, CALL_LEASE_SECONDS, callId, user.uid).run();
 } catch (error) {
   if (isActiveCallGuardError(error)) {
     return json({ ok: false, error: "You or your friend already has another pending or active call" }, 409, corsHeaders);
@@ -116,15 +116,24 @@ if (path === "/game/social/calls/heartbeat" && request.method === "POST") {
     return json({ ok: false, error: "Call ID is required" }, 400, corsHeaders);
   }
 
-  const renewed = await db.prepare(`
-    UPDATE game_call_invites
-    SET last_activity_at = unixepoch(),
-        lease_expires_at = unixepoch() + ?
-    WHERE call_id = ?
-      AND status = 'accepted'
-      AND (caller_uid = ? OR recipient_uid = ?)
-      AND lease_expires_at > unixepoch()
-  `).bind(CALL_LEASE_SECONDS, callId, user.uid, user.uid).run();
+  let renewed;
+  try {
+    renewed = await db.prepare(`
+      UPDATE game_call_invites
+      SET last_activity_at = unixepoch(),
+          lease_expires_at = unixepoch() + ?
+      WHERE call_id = ?
+        AND status = 'accepted'
+        AND (caller_uid = ? OR recipient_uid = ?)
+        AND lease_expires_at > unixepoch()
+    `).bind(CALL_LEASE_SECONDS, callId, user.uid, user.uid).run();
+  } catch (error) {
+    if (isActiveCallGuardError(error)) {
+      return json({ ok: false, error: "Call state conflicts with another active call",
+        mediaReady: false }, 409, corsHeaders);
+    }
+    throw error;
+  }
 
   if (!renewed.success || Number(renewed.meta?.changes || 0) !== 1) {
     await db.prepare(`
