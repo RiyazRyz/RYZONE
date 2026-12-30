@@ -92,6 +92,9 @@ public sealed class RestAndPlayMiniGameLauncher : MonoBehaviour
             }
         }
         gameCamera.enabled = true;
+        if (gameCamera.GetComponent<AudioListener>() == null &&
+            FindObjectOfType<AudioListener>() == null)
+            gameCamera.gameObject.AddComponent<AudioListener>();
     }
 
     private void EnsureLight()
