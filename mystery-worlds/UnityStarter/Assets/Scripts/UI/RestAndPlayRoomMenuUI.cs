@@ -100,6 +100,16 @@ public sealed class RestAndPlayRoomMenuUI : MonoBehaviour
         });
     }
 
+    public void HideMenu()
+    {
+        if (panel != null) panel.SetActive(false);
+    }
+
+    public void ShowMenu()
+    {
+        if (panel != null) panel.SetActive(true);
+    }
+
     public void SetPlayerCount(int count)
     {
         playerCount = Mathf.Clamp(count, 1, 4);
