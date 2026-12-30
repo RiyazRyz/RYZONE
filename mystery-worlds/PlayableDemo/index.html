@@ -117,7 +117,7 @@
 })();
 </script>
 <script type="module">
-let notice="Explore the forest. Find the three memory crystals.";let noticeTime=0;
+let notice="Explore the forest. Find the three memory crystals.";let noticeTime=0;let deerFieldNote=false;
 (async()=>{try{
 window.__mwModuleStarted&&window.__mwModuleStarted();
 let THREE;try{THREE=await Promise.race([import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Primary 3D library request timed out')),12000))])}catch(primaryError){try{THREE=await Promise.race([import('https://unpkg.com/three@0.160.0/build/three.module.js'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Backup 3D library request timed out')),12000))])}catch(backupError){throw new Error('Could not load the 3D engine from jsDelivr or unpkg. Check internet access, content blockers, or try Chrome. Details: '+(backupError?.message||primaryError?.message||'unknown network error'))}}
@@ -2245,7 +2245,7 @@ for(const side of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.12,.4
 const deerLegs=[];
 for(const x of [-.52,.52])for(const z of [-.24,.24]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.075,.095,.78,7),deerDark);leg.position.set(x,.55,z);forestDeer.add(leg);deerLegs.push(leg)}
 forestDeer.position.set(-24,0,24);
-let deerFieldNote=storage.get('mw_deer_field_note')==='found';
+deerFieldNote=storage.get('mw_deer_field_note')==='found';
 const butterflies=[];
 const wingMat=new THREE.MeshStandardMaterial({color:0xf2d79b,emissive:0x493017,emissiveIntensity:.25,side:THREE.DoubleSide,roughness:.65});
 const wingBlue=new THREE.MeshStandardMaterial({color:0x91d9e8,emissive:0x164d63,emissiveIntensity:.3,side:THREE.DoubleSide,roughness:.55});
