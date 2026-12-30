@@ -142,3 +142,26 @@ The current route patch writes the call/gift record and then invokes `createFrie
 ## 7. Expanded pass criteria
 
 S13–S18 must pass in staging before release review. Capture request/response pairs, D1 before/after snapshots, and Worker logs for each concurrency/failure test. A static code review or local SQLite test is not a substitute for Cloudflare D1 and Worker integration evidence.
+
+
+## 8. Notification schema and delivery verification (S19–S22)
+
+Before running these tests, complete the read-only schema inspection in `SOCIAL_CALL_GIFT_ROUTE_REGRESSION_SECURITY_REVIEW.md`, Section 8. Confirm the exact staging database identity and actual notification helper source. If the table/helper contract is unavailable, stop; do not invent columns or insert test rows using guessed names.
+
+| Test | Action | Expected result |
+|---|---|---|
+| S19 | Inspect notification and push table columns, indexes, and triggers using read-only metadata queries | Actual schema is recorded; missing tables are reported as missing, not silently assumed |
+| S20 | Trigger the same logical call/gift event twice using the supported retry path | At most one in-app notification per defined deduplication key |
+| S21 | Cause push delivery to fail after in-app notification persistence | In-app notification remains available; push failure is visible and retryable according to the real queue contract |
+| S22 | Cause notification persistence to fail after call/gift state mutation, then retry the same request | Failure is observable and recoverable; no permanently lost notification and no duplicate call/gift state |
+
+Do not force failures against production or real users. Use disposable staging records and test-only accounts. Capture redacted request/response evidence, notification row counts, queue state, and Worker logs. Do not include message bodies, tokens, or personal identifiers in committed evidence.
+
+### S19–S22 pass criteria
+
+- The observed schema matches the implementation's actual SQL and helper contract.
+- Deduplication is enforced by a real idempotency mechanism, not only a frontend convention.
+- In-app persistence and push delivery are treated as separate outcomes.
+- Failures are observable and have a documented retry or repair path.
+- Existing notification list/read routes and push queue processing continue to work.
+- If any required helper, column, queue state, or index is unknown, mark the test BLOCKED rather than PASS.
