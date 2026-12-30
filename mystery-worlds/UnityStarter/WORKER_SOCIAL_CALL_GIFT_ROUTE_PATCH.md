@@ -46,9 +46,11 @@ if (path === "/game/social/calls/invite" && request.method === "POST") {
 
   const pending = await db.prepare(`
     SELECT call_id FROM game_call_invites
-    WHERE status IN ('pending','accepted')
-      AND (caller_uid = ? OR recipient_uid = ?)
-      AND expires_at > unixepoch()
+    WHERE (caller_uid = ? OR recipient_uid = ?)
+      AND (
+        (status = 'pending' AND expires_at > unixepoch())
+        OR status = 'accepted'
+      )
     LIMIT 1
   `).bind(user.uid, user.uid).first();
   if (pending) {
