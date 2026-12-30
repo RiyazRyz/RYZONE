@@ -61,10 +61,17 @@ public sealed class RestAndPlayMiniGameLauncher : MonoBehaviour
     private void OnGUI()
     {
         if (activeGameRoot == null) return;
-        if (GUI.Button(new Rect(Screen.width - 330f, 18f, 150f, 52f), "RESTART GAME"))
+        float margin = 12f;
+        float buttonWidth = Mathf.Max(90f, (Screen.width - margin * 3f) * 0.5f);
+        float buttonHeight = Mathf.Clamp(Screen.height * 0.065f, 44f, 56f);
+        float buttonY = 12f;
+        float restartX = margin;
+        float backX = Screen.width - margin - buttonWidth;
+
+        if (GUI.Button(new Rect(restartX, buttonY, buttonWidth, buttonHeight), "RESTART"))
             Launch(lastGame, lastPlayerCount);
 
-        if (GUI.Button(new Rect(Screen.width - 170f, 18f, 150f, 52f), "BACK TO ROOM"))
+        if (GUI.Button(new Rect(backX, buttonY, buttonWidth, buttonHeight), "BACK TO ROOM"))
         {
             Destroy(activeGameRoot);
             activeGameRoot = null;
