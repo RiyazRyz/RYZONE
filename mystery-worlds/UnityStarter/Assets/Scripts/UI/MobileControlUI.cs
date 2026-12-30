@@ -229,6 +229,8 @@ public sealed class MobileRuneInteractButton : MonoBehaviour, IPointerClickHandl
         if (MobileControlLayoutEditor.IsEditing) return;
         VeyrwingBondingBehaviour veyrwing = FindObjectOfType<VeyrwingBondingBehaviour>();
         if (veyrwing != null && veyrwing.TryBond()) return;
+        SilentLandingMissionController silentLanding = FindObjectOfType<SilentLandingMissionController>();
+        if (silentLanding != null && silentLanding.TryInteract()) return;
         OrderedCrystalTrial orderedTrial = FindObjectOfType<OrderedCrystalTrial>();
         if (orderedTrial != null) orderedTrial.TryInteract();
 
