@@ -350,6 +350,7 @@ for(let i=0;i<5;i++){
 const cliffMat=mat(0x66786b);mesh(new THREE.BoxGeometry(26,17,5),cliffMat,65,8,-87);
 const fall=mesh(new THREE.PlaneGeometry(12,16),new THREE.MeshBasicMaterial({color:0x9de9e5,transparent:true,opacity:.72,side:THREE.DoubleSide}),65,1.5,-83);fall.rotation.y=Math.PI;
 const spray=[];for(let i=0;i<42;i++){const p=mesh(new THREE.SphereGeometry(.12,5,5),new THREE.MeshBasicMaterial({color:0xc9fff2,transparent:true,opacity:.65}),62+Math.random()*6,.2+Math.random()*10,-81+Math.random()*1);p.userData={v:.035+Math.random()*.07};spray.push(p)}
+const hutTrim=mat(0xb79a6b,.75);
 // SILENT WATERFALL — a hidden passage behind the falling water.
 const silentFalls={stones:[],step:0,opened:storage.get('mw_silent_falls')==='yes',center:new THREE.Vector3(65,0,-76)};
 const fallsGroup=new THREE.Group();fallsGroup.position.set(65,terrainHeight(65,-76),-76);scene.add(fallsGroup);
@@ -1260,7 +1261,7 @@ const bridgeSignFace=new THREE.Mesh(new THREE.PlaneGeometry(3.0,.9),new THREE.Me
 // OLD WATCH HUT — a new hilltop mystery beyond Pine Hollow.
 const oldWatch={group:new THREE.Group(),center:new THREE.Vector3(-25,0,24),markers:[],step:0,opened:storage.get('mw_old_watch_opened')==='yes',door:null,insideGlow:null};
 oldWatch.center.y=terrainHeight(oldWatch.center.x,oldWatch.center.z);oldWatch.group.position.copy(oldWatch.center);scene.add(oldWatch.group);
-const hutStone=mat(0x596b68,.95),hutTimber=mat(0x654832,.9),hutRoof=mat(0x354b54,.84),hutTrim=mat(0xb79a6b,.75),hutGlass=new THREE.MeshStandardMaterial({color:0x9beaff,emissive:0x247fa2,emissiveIntensity:.8});
+const hutStone=mat(0x596b68,.95),hutTimber=mat(0x654832,.9),hutRoof=mat(0x354b54,.84),hutGlass=new THREE.MeshStandardMaterial({color:0x9beaff,emissive:0x247fa2,emissiveIntensity:.8});
 function hutPart(geo,material,x,y,z){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;oldWatch.group.add(o);return o}
 hutPart(new THREE.BoxGeometry(10,.55,8),hutStone,0,.28,0);
 hutPart(new THREE.BoxGeometry(8.8,3.6,6.8),hutTimber,0,2.25,0);
