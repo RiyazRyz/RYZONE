@@ -117,6 +117,7 @@ public sealed class LightMazeMiniGame : MonoBehaviour
 
         GameObject avatar = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         avatar.name = "Light Maze Player";
+        avatar.transform.SetParent(transform, true);
         avatar.transform.position = new Vector3(cellSize * .5f, 1f, cellSize * .5f);
         generated.Add(avatar);
         Destroy(avatar.GetComponent<Collider>());
@@ -128,6 +129,7 @@ public sealed class LightMazeMiniGame : MonoBehaviour
 
         GameObject exit = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         exit.name = "Glowing Maze Exit";
+        exit.transform.SetParent(transform, true);
         exit.transform.position = new Vector3((width - .5f) * cellSize, .25f, (height - .5f) * cellSize);
         exit.transform.localScale = new Vector3(1.5f, .12f, 1.5f);
         SetMaterial(exit, new Color(.25f, 1f, .55f));
@@ -140,6 +142,7 @@ public sealed class LightMazeMiniGame : MonoBehaviour
     {
         GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
         cube.name = objectName;
+        cube.transform.SetParent(transform, true);
         cube.transform.position = position;
         cube.transform.localScale = scale;
         SetMaterial(cube, color);
