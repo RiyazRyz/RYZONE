@@ -1,4 +1,4 @@
-# RYZONE Worker Audit
+# RIYZONE Worker Audit
 
 **Audit basis:** Static review of the Worker source pasted by the project owner on 2026-11-17. This document does not prove that the same source is currently deployed to Cloudflare. No production Worker, D1 data, or secrets were changed.
 
@@ -24,7 +24,7 @@ All routes except `/health` and `/auth` require a Firebase ID token in the Autho
 2. **Random Chat matching needs concurrency hardening and stress testing.** Candidate selection and room creation are separate operations. The conditional D1 batch reduces races, but concurrent Find Friend requests and queue preference changes still need targeted tests. Do not assume the current matching code is race-free.
 3. **No server-side rate limiting is visible.** Add abuse controls for chat messages, friend requests, reports, and other repeatable write endpoints before broad public use.
 4. **Wallet is read-only.** The pasted Worker only reads/initializes wallet balances and reads history. It has no purchase verification, coin transfer, reward redemption, or balance mutation routes. This is not a payment integration.
-5. **Premium is status-only.** The pasted Worker reads verified active entitlements; it does not create entitlements or verify payments. Do not let a client-side PIN activate Premium.
+5. **Premium is status-only.** The pasted Worker reads verified active entitlements; it does not create entitlements or verify payments. The new six-month promotional gift entitlement table is not yet integrated into `/premium/status`. Do not let a client-side PIN activate Premium.
 6. **Friend page UI is limited.** The current `friends.html` calls the list and incoming/outgoing request read routes. Its current rendering is a basic UID list; accept/reject and richer profile actions are not surfaced there yet.
 7. **Profile media is URL-based.** `/profile/update` accepts arbitrary HTTPS photo URLs. This does not implement secure image upload/storage or ownership validation.
 8. **No evidence of deployment parity.** The repository `worker.js` is a placeholder, not a copy of this Worker. Keep the pasted source as the audit reference only; never deploy the placeholder.
@@ -48,3 +48,4 @@ A static read did not establish the cause of the previously reported “Invalid 
 
 - Static source review only.
 - No Worker deployment, D1 migration, live payment, or production data mutation.
+- In-level friend call and six-month promotional gift contracts/migration were added separately; their routes, live D1 tables, and Premium status integration remain pending.
