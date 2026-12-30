@@ -82,12 +82,17 @@ jobs:
           });
           const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
           const pageErrors = [];
+          const requestFailures = [];
+          const consoleErrors = [];
           page.on('pageerror', error => pageErrors.push(error.stack || error.message));
+          page.on('requestfailed', request => requestFailures.push({ url: request.url(), failure: request.failure()?.errorText || 'unknown' }));
+          page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
           await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
           await page.waitForTimeout(60000);
           const state = await page.evaluate(() => {
             const loader = document.getElementById('load');
             const loaderText = document.getElementById('loadtext')?.textContent || '';
+            const startupStage = window.__mwStage || 'stage-not-set';
             const canvas = document.querySelector('#scene canvas');
             let webgl = false;
             if (canvas) {
@@ -96,11 +101,13 @@ jobs:
             return {
               loaderHidden: !!loader && loader.classList.contains('hide'),
               loaderText,
+              startupStage,
               canvasCount: document.querySelectorAll('#scene canvas').length,
               webgl
             };
           });
           await browser.close();
+          console.log('Browser startup diagnostics:', JSON.stringify({ state, pageErrors, requestFailures, consoleErrors }));
           if (pageErrors.length) throw new Error('Browser runtime errors:\\n' + pageErrors.join('\\n'));
           if (!state.loaderHidden || state.canvasCount < 1 || !state.webgl) {
             throw new Error('3D startup did not complete: ' + JSON.stringify(state));
