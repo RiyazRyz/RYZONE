@@ -1,4 +1,4 @@
-# RYZONE D1 Schema Audit — 2026-11-17
+# RIYZONE D1 Schema Audit — 2026-11-17
 
 Status: read-only audit based on the schema output supplied from Cloudflare D1 database `ryzon-random-chat`. No database migrations or Worker deployments were performed.
 
@@ -10,6 +10,7 @@ Status: read-only audit based on the schema output supplied from Cloudflare D1 d
 - Notifications and presence: `friend_notifications`, `user_notification_settings`, `push_subscriptions`, `push_event_log`, `push_delivery_queue`, `user_presence`, `user_presence_settings`.
 - Coins and rewards: `coin_wallets`, `coin_transactions`, `coin_transfers`, `coin_purchase_orders`, `coin_rewards`, `coin_redemptions`.
 - Premium: `premium_entitlements`.
+- Planned in-level social additions: `game_call_invites`, `game_friend_gifts`, and `game_membership_entitlements` are defined in a separate additive migration; they are not confirmed in the live D1 database.
 
 ## Important implementation constraints
 
