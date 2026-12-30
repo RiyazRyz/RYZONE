@@ -12,6 +12,8 @@ public sealed class RestAndPlayMiniGameLauncher : MonoBehaviour
     private GameObject activeGameRoot;
     private Camera gameCamera;
     private Light gameLight;
+    private RestAndPlayRoomMenuUI.MiniGame lastGame;
+    private int lastPlayerCount = 1;
 
     private void Awake()
     {
@@ -27,6 +29,8 @@ public sealed class RestAndPlayMiniGameLauncher : MonoBehaviour
 
     private void Launch(RestAndPlayRoomMenuUI.MiniGame game, int selectedPlayerCount)
     {
+        lastGame = game;
+        lastPlayerCount = Mathf.Clamp(selectedPlayerCount, 1, 4);
         if (activeGameRoot != null) Destroy(activeGameRoot);
         if (menu != null) menu.HideMenu();
         activeGameRoot = new GameObject("Rest And Play - " + game);
@@ -57,6 +61,9 @@ public sealed class RestAndPlayMiniGameLauncher : MonoBehaviour
     private void OnGUI()
     {
         if (activeGameRoot == null) return;
+        if (GUI.Button(new Rect(Screen.width - 330f, 18f, 150f, 52f), "RESTART GAME"))
+            Launch(lastGame, lastPlayerCount);
+
         if (GUI.Button(new Rect(Screen.width - 170f, 18f, 150f, 52f), "BACK TO ROOM"))
         {
             Destroy(activeGameRoot);
