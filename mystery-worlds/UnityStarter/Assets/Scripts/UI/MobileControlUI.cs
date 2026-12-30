@@ -172,6 +172,8 @@ public sealed class MobileRuneInteractButton : MonoBehaviour, IPointerClickHandl
     public void OnPointerClick(PointerEventData eventData)
     {
         if (MobileControlLayoutEditor.IsEditing) return;
+        VeyrwingBondingBehaviour veyrwing = FindObjectOfType<VeyrwingBondingBehaviour>();
+        if (veyrwing != null && veyrwing.TryBond()) return;
         OrderedCrystalTrial orderedTrial = FindObjectOfType<OrderedCrystalTrial>();
         if (orderedTrial != null) orderedTrial.TryInteract();
 
