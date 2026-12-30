@@ -8,32 +8,7 @@ Run GROUP_CALL_FOUR_PLAYER_D1_MIGRATION.sql on a staging D1 database first. This
 
 ## 1. Add database-enforced four-person capacity
 
-Run this SQL after GROUP_CALL_FOUR_PLAYER_D1_MIGRATION.sql. Invited members reserve a slot; this prevents several simultaneous invitations from overbooking the room. The Worker must still handle unique constraints and return a clear capacity error.
-
-```sql
-CREATE TRIGGER IF NOT EXISTS trg_group_call_capacity_before_insert
-BEFORE INSERT ON game_group_call_participants
-WHEN NEW.status IN ('invited', 'accepted')
-BEGIN
-  SELECT CASE WHEN (
-    SELECT COUNT(*) FROM game_group_call_participants
-    WHERE room_id = NEW.room_id AND status IN ('invited', 'accepted')
-  ) >= 4
-  THEN RAISE(ABORT, 'group_call_room_full') END;
-END;
-
-CREATE TRIGGER IF NOT EXISTS trg_group_call_capacity_before_update
-BEFORE UPDATE OF status ON game_group_call_participants
-WHEN NEW.status IN ('invited', 'accepted')
- AND OLD.status NOT IN ('invited', 'accepted')
-BEGIN
-  SELECT CASE WHEN (
-    SELECT COUNT(*) FROM game_group_call_participants
-    WHERE room_id = NEW.room_id AND status IN ('invited', 'accepted')
-  ) >= 4
-  THEN RAISE(ABORT, 'group_call_room_full') END;
-END;
-```
+Run `GROUP_CALL_FOUR_PLAYER_CAPACITY_TRIGGERS.sql` after `GROUP_CALL_FOUR_PLAYER_D1_MIGRATION.sql`. The triggers reserve slots for invited and accepted participants, including the host, and reject a fifth reservation even when requests arrive close together. The Worker must catch the constraint error and return a capacity response.
 
 ## 2. Add routes before the existing UNKNOWN ENDPOINT block
 
