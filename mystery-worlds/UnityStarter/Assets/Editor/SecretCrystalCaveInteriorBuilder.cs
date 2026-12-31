@@ -70,27 +70,25 @@ public static class SecretCrystalCaveInteriorBuilder
             CreatePointLight("Crystal Glow", shard.transform.position, new Color(0.08f, 0.55f, 1f), 2.2f, 5.5f);
         }
 
-        // The central route leads to a raised crystal puzzle console.
-        CreatePrimitive("Console Foundation", PrimitiveType.Cylinder, new Vector3(0f, 0.18f, 17f),
-            new Vector3(3.4f, 0.35f, 3.4f), mechanismMat);
-        CreatePrimitive("Crystal Puzzle Console", PrimitiveType.Cube, new Vector3(0f, 0.85f, 17f),
-            new Vector3(2.2f, 1.1f, 2.2f), mechanismMat);
-        CreatePrimitive("Console Power Crystal", PrimitiveType.Sphere, new Vector3(0f, 1.75f, 17f),
-            new Vector3(0.48f, 0.95f, 0.48f), crystalMat);
-        CreatePointLight("Console Light", new Vector3(0f, 2.2f, 17f),
+        // A low, practical floor console; no raised dais or ceremonial focal structure.
+        CreatePrimitive("Crystal Puzzle Console", PrimitiveType.Cube, new Vector3(0f, 0.28f, 17f),
+            new Vector3(1.6f, 0.56f, 1.6f), mechanismMat);
+        CreatePrimitive("Console Power Crystal", PrimitiveType.Sphere, new Vector3(0f, 0.72f, 17f),
+            new Vector3(0.38f, 0.5f, 0.38f), crystalMat);
+        CreatePointLight("Console Light", new Vector3(0f, 1.1f, 17f),
             new Color(0.12f, 0.55f, 1f), 3.5f, 8f);
 
+        // Four low floor markers identify puzzle interaction points without vertical pillars.
         Transform[] runePillars = new Transform[4];
         for (int i = 0; i < 4; i++)
         {
             float angle = i * 90f * Mathf.Deg2Rad;
-            Vector3 p = new Vector3(Mathf.Sin(angle) * 3.2f, 1.15f, 17f + Mathf.Cos(angle) * 3.2f);
-            GameObject pillar = CreatePrimitive("Rune Pillar " + (i + 1), PrimitiveType.Cube, p,
-                new Vector3(0.65f, 2.3f, 0.65f), mechanismMat);
-            pillar.transform.rotation = Quaternion.Euler(0f, i * 90f, 0f);
-            runePillars[i] = pillar.transform;
-            GameObject rune = CreatePrimitive("Glowing Rune", PrimitiveType.Cube,
-                p + new Vector3(0f, 0.2f, -0.34f), new Vector3(0.22f, 0.9f, 0.06f), runeMat);
+            Vector3 p = new Vector3(Mathf.Sin(angle) * 3.2f, 0.12f, 17f + Mathf.Cos(angle) * 3.2f);
+            GameObject marker = CreatePrimitive("Rune Floor Marker " + (i + 1), PrimitiveType.Cube, p,
+                new Vector3(0.85f, 0.18f, 0.85f), mechanismMat);
+            runePillars[i] = marker.transform;
+            GameObject rune = CreatePrimitive("Glowing Floor Rune", PrimitiveType.Cube,
+                p + new Vector3(0f, 0.105f, 0f), new Vector3(0.5f, 0.035f, 0.5f), runeMat);
             RemoveCollider(rune);
         }
 
