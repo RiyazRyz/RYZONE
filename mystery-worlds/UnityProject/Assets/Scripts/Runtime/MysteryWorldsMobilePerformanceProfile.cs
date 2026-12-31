@@ -21,5 +21,8 @@ internal static class MysteryWorldsMobilePerformanceProfile
         QualitySettings.lodBias = 1.25f;
         QualitySettings.maximumLODLevel = 0;
         QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
+
+        // Select a scalable profile using reported system/GPU memory.
+        MysteryWorldsAndroidGraphicsProfile.ApplyAuto();
     }
 }
