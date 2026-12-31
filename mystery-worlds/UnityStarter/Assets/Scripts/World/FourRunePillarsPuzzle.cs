@@ -2,13 +2,14 @@ using UnityEngine;
 
 /// <summary>
 /// Four-rune sequence puzzle for the Secret Crystal Cave.
-/// Assign the player, four pillar transforms, and the sealed gate in the Inspector.
-/// Press E near a pillar in the order shown by the rune hint.
+/// Assign the player, four low floor-marker transforms, and the sealed gate in the Inspector.
+/// Press E near a floor marker in the order shown by the rune hint.
 /// </summary>
 public class FourRunePillarsPuzzle : MonoBehaviour
 {
     [Header("Scene references")]
     [SerializeField] private Transform player;
+    [Tooltip("Assign the four low floor markers; keep these at ground level.")]
     [SerializeField] private Transform[] runePillars = new Transform[4];
     [SerializeField] private Transform sealedGate;
 
@@ -17,7 +18,7 @@ public class FourRunePillarsPuzzle : MonoBehaviour
     [SerializeField] private float gateOpenAngle = 105f;
     [SerializeField] private float gateOpenSpeed = 65f;
 
-    [Header("Rune sequence (pillar numbers)")]
+    [Header("Rune sequence (floor marker numbers)")]
     [SerializeField] private int[] correctSequence = { 2, 4, 1, 3 };
 
     private readonly int[] enteredSequence = new int[4];
@@ -25,7 +26,7 @@ public class FourRunePillarsPuzzle : MonoBehaviour
     private Quaternion gateClosedRotation;
     private Quaternion gateOpenRotation;
     private bool solved;
-    private string status = "Find the four runes. Activate: 2 - 4 - 1 - 3";
+    private string status = "Find the four floor runes. Activate: 2 - 4 - 1 - 3";
 
     private void Start()
     {
@@ -72,34 +73,34 @@ public class FourRunePillarsPuzzle : MonoBehaviour
         return nearestIndex;
     }
 
-    /// <summary>Activates the closest rune pillar; used by the mobile INTERACT button.</summary>
+    /// <summary>Activates the closest floor rune marker; used by the mobile INTERACT button.</summary>
     public void TryActivateNearestPillar()
     {
         int nearby = FindNearestPillar();
         if (nearby >= 0) TryActivatePillar(nearby);
     }
 
-    /// <summary>Call this from a mobile interaction button with a zero-based pillar index.</summary>
+    /// <summary>Call this from a mobile interaction button with a zero-based floor-marker index.</summary>
     public void TryActivatePillar(int pillarIndex)
     {
         if (solved || pillarIndex < 0 || pillarIndex >= 4) return;
         if (runePillars == null || pillarIndex >= runePillars.Length ||
             runePillars[pillarIndex] == null) return;
 
-        int expectedPillarNumber = correctSequence[enteredCount];
-        int chosenPillarNumber = pillarIndex + 1;
+        int expectedMarkerNumber = correctSequence[enteredCount];
+        int chosenMarkerNumber = pillarIndex + 1;
 
         if (chosenPillarNumber != expectedPillarNumber)
         {
             enteredCount = 0;
-            status = "Wrong rune! Sequence reset. Try: 2 - 4 - 1 - 3";
+            status = "Wrong marker! Sequence reset. Try: 2 - 4 - 1 - 3";
             RefreshRuneVisuals();
             return;
         }
 
         enteredSequence[enteredCount] = chosenPillarNumber;
         enteredCount++;
-        status = "Rune accepted: " + enteredCount + "/4";
+        status = "Floor rune accepted: " + enteredCount + "/4";
 
         if (enteredCount >= 4)
         {
