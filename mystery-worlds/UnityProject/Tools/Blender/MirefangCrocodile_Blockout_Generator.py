@@ -45,6 +45,7 @@ def mat(name, color, roughness=0.82):
 hide = mat("MF_MudOlive_Blockout", (0.16, 0.22, 0.12))
 belly = mat("MF_Belly_Blockout", (0.38, 0.34, 0.22))
 armor = mat("MF_Osteoderm_Blockout", (0.09, 0.14, 0.08))
+power = mat("MF_TailPower_Teal_Blockout", (0.08, 0.42, 0.38), 0.38)
 eye = mat("MF_EyeAmber_Blockout", (0.75, 0.42, 0.08), 0.35)
 mouth = mat("MF_MouthDark_Blockout", (0.07, 0.055, 0.04))
 
@@ -110,6 +111,19 @@ for i, (x, ry, rz) in enumerate(tail_sections):
     uv("MF_TailSegment_%02d" % i, (x, 0.0, 0.99 - i * 0.025),
        (0.42 if i == 0 else 0.34, ry, rz), hide, 20, 12)
 
+# Signature three-lobed tail paddle: visual marker for the creature's tail combo power.
+# The fan is broad in the Y/Z plane so the silhouette reads clearly from behind.
+uv("MF_TailPaddle_Center", (-3.43, 0.0, 0.88),
+   (0.24, 0.39, 0.16), armor, 24, 14)
+uv("MF_TailPaddle_LeftLobe", (-3.40, -0.39, 0.91),
+   (0.20, 0.25, 0.13), hide, 20, 12)
+uv("MF_TailPaddle_RightLobe", (-3.40, 0.39, 0.91),
+   (0.20, 0.25, 0.13), hide, 20, 12)
+uv("MF_TailPaddle_UpperLobe", (-3.45, 0.0, 1.13),
+   (0.19, 0.20, 0.12), hide, 20, 12)
+uv("MF_TailPower_Channel", (-3.57, 0.0, 0.91),
+   (0.045, 0.27, 0.055), power, 16, 10)
+
 # Raised dorsal osteoderm plates in two offset rows.
 for i in range(11):
     x = -1.18 + i * 0.24
@@ -141,4 +155,5 @@ bpy.ops.export_scene.gltf(
 )
 print("MYSTERY WORLDS: exported Mirefang Crocodile greybox to", EXPORT_PATH)
 print("Generated objects:", len(generated))
+print("SIGNATURE POWER: three-stage Marshbreaker tail combo is specified; no gameplay logic is included.")
 print("STATUS: blockout only; sculpt, retopology, rig, textures, animation and Unity review remain.")
