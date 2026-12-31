@@ -16,6 +16,8 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
 
     private Canvas canvas;
     private Font builtInFont;
+    private Text powerOneStatus;
+    private Text powerTwoStatus;
     private bool layoutEditMode;
     private readonly System.Collections.Generic.List<MysteryWorldsControlLayoutHandle> layoutHandles = new System.Collections.Generic.List<MysteryWorldsControlLayoutHandle>();
 
@@ -37,6 +39,28 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
 
         EnsureEventSystem();
         BuildCanvas();
+    }
+
+    private void Update()
+    {
+        RefreshPowerHud();
+    }
+
+    private void RefreshPowerHud()
+    {
+        if (powerSlots == null) return;
+        UpdatePowerStatus(powerOneStatus, 0);
+        UpdatePowerStatus(powerTwoStatus, 1);
+    }
+
+    private void UpdatePowerStatus(Text label, int slotIndex)
+    {
+        if (label == null) return;
+        string powerName = powerSlots.GetPowerName(slotIndex);
+        float remaining = powerSlots.GetCooldownRemaining(slotIndex);
+        label.text = remaining > 0.05f
+            ? powerName + "\n" + remaining.ToString("0.0") + "s"
+            : powerName + "\nREADY";
     }
 
     private void OnDestroy()
@@ -113,6 +137,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         var powerOneSurface = powerOne.gameObject.AddComponent<MysteryWorldsTouchControlSurface>();
         powerOneSurface.Configure(MysteryWorldsTouchControlSurface.ControlType.PowerOne, movement, orbitCamera, powerOne, null);
         powerOneSurface.SetPowerSlots(powerSlots);
+        powerOneStatus = CreatePowerStatusLabel(powerOne);
         AddLayoutHandle(powerOne, "power1");
 
         RectTransform powerTwo = CreateButton("POWER 2", canvas.transform,
@@ -120,6 +145,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         var powerTwoSurface = powerTwo.gameObject.AddComponent<MysteryWorldsTouchControlSurface>();
         powerTwoSurface.Configure(MysteryWorldsTouchControlSurface.ControlType.PowerTwo, movement, orbitCamera, powerTwo, null);
         powerTwoSurface.SetPowerSlots(powerSlots);
+        powerTwoStatus = CreatePowerStatusLabel(powerTwo);
         AddLayoutHandle(powerTwo, "power2");
 
         RectTransform edit = CreateButton("EDIT LAYOUT", canvas.transform,
@@ -137,6 +163,24 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         {
             Debug.LogWarning("MYSTERY WORLDS: Add MysteryWorldsTwoPowerSlots to the player to enable power selection.");
         }
+    }
+
+    private Text CreatePowerStatusLabel(RectTransform parent)
+    {
+        var go = new GameObject("Power Name and Cooldown", typeof(RectTransform), typeof(Text));
+        go.transform.SetParent(parent, false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.04f, 0.02f);
+        rect.anchorMax = new Vector2(0.96f, 0.42f);
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        Text text = go.GetComponent<Text>();
+        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.fontSize = 17;
+        text.alignment = TextAnchor.MiddleCenter;
+        text.fontStyle = FontStyle.Bold;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        return text;
     }
 
     private void AddLayoutHandle(RectTransform rect, string key)
