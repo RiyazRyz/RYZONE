@@ -30,6 +30,16 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
     private static readonly int GroundedHash = Animator.StringToHash("IsGrounded");
     private static readonly int JumpHash = Animator.StringToHash("Jump");
 
+    private void OnValidate()
+    {
+        // The jump equation requires downward (negative) gravity.
+        gravity = Mathf.Min(-0.01f, gravity);
+        walkSpeed = Mathf.Max(0f, walkSpeed);
+        runSpeed = Mathf.Max(0f, runSpeed);
+        turnSpeed = Mathf.Max(0.1f, turnSpeed);
+        jumpHeight = Mathf.Max(0f, jumpHeight);
+    }
+
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
