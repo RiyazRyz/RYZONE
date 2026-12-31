@@ -27,6 +27,22 @@ sensory structures. Keep the anatomy readable as an original fantasy quadruped.
 10. **Face identity** — shorten and widen the snout slightly, add a rounded sensory pad at
     the nose tip, and keep the jaw line broad rather than needle-like.
 
+## Signature tail power — Marshbreaker Combo
+The tail is Mirefang's signature power source and its main gameplay identity.
+
+- **Combo 1: Ripple Charge** — the three-lobed tail paddle gathers a muted teal glow.
+  A visible water ring forms around the creature as a clear warning; the arena scenery stays still.
+- **Combo 2: Twin Current Sweep** — one broad tail sweep sends two low, curved water arcs
+  across the ground. The arcs are stylized water effects, not physical blades.
+- **Combo 3: Marshbreaker Pulse** — the tail paddle strikes the water and releases a circular
+  ripple that briefly pushes players back and interrupts their approach. It causes no gore.
+- **Combo chain:** Ripple Charge → Twin Current Sweep → Marshbreaker Pulse. Each stage has
+  a readable wind-up, recovery window, and dodge opportunity; do not make it unavoidable.
+- The tail paddle's three rounded lobes and central mineral channel visually communicate
+  the three-stage combo. The tail itself animates; only water may move in the environment.
+- Balance the combo with a cooldown and clear range indicator. It is a gameplay power,
+  not a real-world technique or weapon.
+
 ## Animation identity
 - Idle: slow breathing, subtle head sensing, gentle tail balance.
 - Alert: crown fins lift slightly through a controlled neck/head pose; no environment movement.
