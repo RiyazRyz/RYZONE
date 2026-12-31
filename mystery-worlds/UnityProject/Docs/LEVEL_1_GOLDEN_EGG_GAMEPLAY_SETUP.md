@@ -88,3 +88,15 @@ Each of the 14 encounter roots can use `MysteryWorldsCreatureEncounterBridge`:
 6. Optionally connect `onRejectedAsOutOfOrder` to a neutral locked-step response.
 
 The bridge prevents duplicate accepted signals from the same encounter instance. It does not implement creature AI, combat, health, or victory detection; those systems must be authored separately. Do not connect a simple trigger-enter event as the victory event.
+
+## Player three-life rule (runtime foundation)
+
+`MysteryWorldsPlayerLives` is the player-side life controller. Add it to the same player root as `MysteryWorldsCombatant` and `MysteryWorldsThirdPersonController`. Assign a real checkpoint Transform to `Respawn Point` in the Inspector.
+
+- The player starts with exactly 3 lives by default.
+- Each defeat consumes one life.
+- If at least one life remains, the player respawns after the configured delay and health is restored.
+- On the third defeat, movement is disabled and `onPlayerEliminated` fires. Connect this event to a spectator-camera controller and HUD in the scene.
+- Connect `onLivesChanged` to a three-heart/three-life HUD display, and `onPlayerRespawned` to any respawn feedback.
+
+This is a code foundation only. The HUD, spectator camera, checkpoint placement, co-op teammate logic, and Unity Play Mode validation are still outstanding. The script does not create a finished scene or APK.
