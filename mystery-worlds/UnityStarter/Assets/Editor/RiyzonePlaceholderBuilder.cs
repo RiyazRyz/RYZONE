@@ -82,7 +82,7 @@ public static class RiyzonePlaceholderBuilder
     {
         AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
         controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
-        controller.AddParameter("Grounded", AnimatorControllerParameterType.Bool);
+        controller.AddParameter("IsGrounded", AnimatorControllerParameterType.Bool);
         controller.AddParameter("VerticalSpeed", AnimatorControllerParameterType.Float);
         controller.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
 
@@ -118,12 +118,12 @@ public static class RiyzonePlaceholderBuilder
         anyJump.hasExitTime = false; anyJump.duration = 0.08f;
 
         AnimatorStateTransition anyFall = machine.AddAnyStateTransition(fallState);
-        anyFall.AddCondition(AnimatorConditionMode.IfNot, 0f, "Grounded");
+        anyFall.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsGrounded");
         anyFall.AddCondition(AnimatorConditionMode.Less, 0f, "VerticalSpeed");
         anyFall.hasExitTime = false; anyFall.duration = 0.1f;
 
-        AddBoolTransition(jumpState, idleState, "Grounded", true);
-        AddBoolTransition(fallState, idleState, "Grounded", true);
+        AddBoolTransition(jumpState, idleState, "IsGrounded", true);
+        AddBoolTransition(fallState, idleState, "IsGrounded", true);
         return controller;
     }
 
