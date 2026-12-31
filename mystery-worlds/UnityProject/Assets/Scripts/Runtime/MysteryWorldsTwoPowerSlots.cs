@@ -22,6 +22,18 @@ public sealed class MysteryWorldsTwoPowerSlots : MonoBehaviour
     public MysteryWorldsPowerAbility SlotOne => slotOne;
     public MysteryWorldsPowerAbility SlotTwo => slotTwo;
 
+    public float GetCooldownRemaining(int slotIndex)
+    {
+        MysteryWorldsPowerAbility ability = GetSlot(slotIndex);
+        return ability != null ? ability.CooldownRemaining : 0f;
+    }
+
+    public float GetCooldownProgress(int slotIndex)
+    {
+        MysteryWorldsPowerAbility ability = GetSlot(slotIndex);
+        return ability != null ? ability.CooldownProgress : 1f;
+    }
+
     public string GetPowerName(int slotIndex)
     {
         MysteryWorldsPowerAbility ability = GetSlot(slotIndex);
