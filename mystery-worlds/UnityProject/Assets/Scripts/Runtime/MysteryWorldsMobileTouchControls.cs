@@ -15,6 +15,8 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
 
     private Canvas canvas;
     private Font builtInFont;
+    private bool layoutEditMode;
+    private readonly System.Collections.Generic.List<MysteryWorldsControlLayoutHandle> layoutHandles = new System.Collections.Generic.List<MysteryWorldsControlLayoutHandle>();
 
     private void Awake()
     {
@@ -74,6 +76,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         RectTransform joystickBase = CreatePanel("Move Joystick", canvas.transform,
             new Vector2(0.12f, 0.19f), new Vector2(0.17f, 0.25f),
             new Vector2(190f, 190f), new Color(0.05f, 0.08f, 0.10f, 0.48f));
+        AddLayoutHandle(joystickBase, "move");
         var joystick = joystickBase.gameObject.AddComponent<MysteryWorldsTouchControlSurface>();
         joystick.Configure(MysteryWorldsTouchControlSurface.ControlType.Move, movement, orbitCamera, joystickBase, null);
 
@@ -87,18 +90,44 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
             new Vector2(0.58f, 0.18f), new Vector2(0.98f, 0.91f),
             Vector2.zero, new Color(0f, 0f, 0f, 0f));
         lookArea.GetComponent<Image>().raycastTarget = true;
+        AddLayoutHandle(lookArea, "look");
         var look = lookArea.gameObject.AddComponent<MysteryWorldsTouchControlSurface>();
         look.Configure(MysteryWorldsTouchControlSurface.ControlType.Look, movement, orbitCamera, lookArea, null);
 
         RectTransform jump = CreateButton("JUMP", canvas.transform,
             new Vector2(0.91f, 0.18f), new Vector2(0.91f, 0.18f), new Vector2(128f, 128f));
+        AddLayoutHandle(jump, "jump");
         var jumpSurface = jump.gameObject.AddComponent<MysteryWorldsTouchControlSurface>();
         jumpSurface.Configure(MysteryWorldsTouchControlSurface.ControlType.Jump, movement, orbitCamera, jump, null);
 
         RectTransform run = CreateButton("RUN", canvas.transform,
             new Vector2(0.78f, 0.16f), new Vector2(0.78f, 0.16f), new Vector2(112f, 112f));
+        AddLayoutHandle(run, "run");
         var runSurface = run.gameObject.AddComponent<MysteryWorldsTouchControlSurface>();
         runSurface.Configure(MysteryWorldsTouchControlSurface.ControlType.Run, movement, orbitCamera, run, null);
+
+        RectTransform edit = CreateButton("EDIT LAYOUT", canvas.transform,
+            new Vector2(0.88f, 0.94f), new Vector2(0.88f, 0.94f), new Vector2(210f, 64f));
+        Button editButton = edit.gameObject.AddComponent<Button>();
+        editButton.onClick.AddListener(ToggleLayoutEditMode);
+    }
+
+    private void AddLayoutHandle(RectTransform rect, string key)
+    {
+        var handle = rect.gameObject.AddComponent<MysteryWorldsControlLayoutHandle>();
+        handle.Configure(key, rect);
+        layoutHandles.Add(handle);
+    }
+
+    private void ToggleLayoutEditMode()
+    {
+        layoutEditMode = !layoutEditMode;
+        foreach (MysteryWorldsControlLayoutHandle handle in layoutHandles)
+            if (handle != null) handle.SetEditMode(layoutEditMode);
+
+        Debug.Log(layoutEditMode
+            ? "MYSTERY WORLDS: Drag controls to reposition them. Tap EDIT LAYOUT again when finished."
+            : "MYSTERY WORLDS: Control layout saved.");
     }
 
     private RectTransform CreatePanel(string objectName, Transform parent, Vector2 anchorMin,
