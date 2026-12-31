@@ -60,7 +60,9 @@ public static class MysteryWorldsLostCrystalSceneAudit
             if (!found) missing.Add("Add and name an authored " + RequiredLabels[i] + " object.");
         }
 
-        bool hasTerrain = UnityEngine.Object.FindFirstObjectByType<Terrain>() != null;
+        Terrain terrain = UnityEngine.Object.FindFirstObjectByType<Terrain>();
+        bool hasTerrain = terrain != null;
+        bool hasTerrainCollider = terrain != null && terrain.GetComponent<TerrainCollider>() != null;
         bool hasDirectionalSun = RenderSettings.sun != null &&
                                  RenderSettings.sun.type == LightType.Directional;
         bool hasPlayer = UnityEngine.Object.FindFirstObjectByType<MysteryWorldsThirdPersonController>() != null;
@@ -68,12 +70,14 @@ public static class MysteryWorldsLostCrystalSceneAudit
         bool hasCharacterController = UnityEngine.Object.FindFirstObjectByType<CharacterController>() != null;
 
         report.Add((hasTerrain ? "[FOUND] " : "[MISSING] ") + "Unity Terrain");
+        report.Add((hasTerrainCollider ? "[FOUND] " : "[MISSING] ") + "Terrain collision component");
         report.Add((hasDirectionalSun ? "[FOUND] " : "[MISSING] ") + "Directional sun");
         report.Add((hasPlayer ? "[FOUND] " : "[MISSING] ") + "Third-person player controller");
         report.Add((hasCamera ? "[FOUND] " : "[MISSING] ") + "Main gameplay camera");
         report.Add((hasCharacterController ? "[FOUND] " : "[MISSING] ") + "CharacterController collision");
 
         if (!hasTerrain) missing.Add("Add the authored terrain and validate terrain materials/collision.");
+        if (!hasTerrainCollider) missing.Add("Add or restore the TerrainCollider so the player can stand on the terrain.");
         if (!hasDirectionalSun) missing.Add("Assign a directional gameplay sun.");
         if (!hasPlayer) missing.Add("Integrate the real animated player prefab and third-person controller.");
         if (!hasCamera) missing.Add("Add and configure the third-person gameplay camera.");
@@ -88,16 +92,19 @@ public static class MysteryWorldsLostCrystalSceneAudit
         bool hasSkinnedMesh = UnityEngine.Object.FindFirstObjectByType<SkinnedMeshRenderer>() != null;
         bool hasAnimatedController = HasAnimatorControllerWithClips(objects);
         bool hasPbrMaterialEvidence = HasPbrMaterialEvidence(objects);
+        bool hasHumanoidPlayerAvatar = HasHumanoidAvatar(objects);
 
         report.Add((hasLodGroup ? "[FOUND] " : "[MISSING] ") + "At least one LODGroup for scalable scene detail");
         report.Add((hasSkinnedMesh ? "[FOUND] " : "[MISSING] ") + "SkinnedMeshRenderer for a deforming character/creature");
         report.Add((hasAnimatedController ? "[FOUND] " : "[MISSING] ") + "Animator with controller and at least one animation clip");
-        report.Add((hasPbrMaterialEvidence ? "[FOUND] " : "[MISSING] ") + "Material with PBR texture evidence");
+        report.Add((hasPbrMaterialEvidence ? "[FOUND] " : "[MISSING] ") + "URP material with base-colour and normal/metallic texture evidence");
+        report.Add((hasHumanoidPlayerAvatar ? "[FOUND] " : "[MISSING] ") + "Valid Humanoid Avatar");
 
         if (!hasLodGroup) missing.Add("Add and configure LODGroups for appropriate environment or character assets.");
         if (!hasSkinnedMesh) missing.Add("Add a real skinned character or creature mesh.");
         if (!hasAnimatedController) missing.Add("Assign an Animator Controller containing usable animation clips.");
         if (!hasPbrMaterialEvidence) missing.Add("Assign URP-compatible PBR materials with suitable texture maps.");
+        if (!hasHumanoidPlayerAvatar) missing.Add("Assign a valid Humanoid Avatar to the player Animator.");
 
         Debug.Log("MYSTERY WORLDS — LOST CRYSTAL SCENE AUDIT\n" +
                   string.Join("\n", report) +
@@ -105,7 +112,7 @@ public static class MysteryWorldsLostCrystalSceneAudit
                   (missing.Count == 0 ? "None detected by presence checks." : string.Join("\n- ", missing)));
 
         EditorUtility.DisplayDialog("Lost Crystal Scene Audit",
-            "Presence/evidence checks passed: " + (18 - missing.Count) + " / 18" +
+            "Presence/evidence checks passed: " + (20 - missing.Count) + " / 20" +
             "\nMissing checks: " + missing.Count +
             "\n\nSee the Console for details. This audit checks presence and names only; it does not certify realistic visuals, animation quality, boss behaviour, multiplayer, or Android performance.",
             "OK");
@@ -141,19 +148,34 @@ public static class MysteryWorldsLostCrystalSceneAudit
         foreach (GameObject obj in objects)
         {
             if (obj == null || !obj.scene.IsValid()) continue;
-            Renderer renderer = obj.GetComponent<Renderer>();
-            if (renderer == null) continue;
-
-            foreach (Material material in renderer.sharedMaterials)
+            Renderer[] renderers = obj.GetComponentsInChildren<Renderer>(true);
+            foreach (Renderer renderer in renderers)
             {
-                if (material == null || material.shader == null) continue;
-                bool hasBaseTexture = material.HasProperty("_BaseMap") && material.GetTexture("_BaseMap") != null;
-                bool hasLegacyBaseTexture = material.HasProperty("_MainTex") && material.GetTexture("_MainTex") != null;
-                bool hasNormalMap = material.HasProperty("_BumpMap") && material.GetTexture("_BumpMap") != null;
-                bool hasMetallicMap = material.HasProperty("_MetallicGlossMap") && material.GetTexture("_MetallicGlossMap") != null;
-                if ((hasBaseTexture || hasLegacyBaseTexture) && (hasNormalMap || hasMetallicMap))
-                    return true;
+                if (renderer == null) continue;
+                foreach (Material material in renderer.sharedMaterials)
+                {
+                    if (material == null || material.shader == null) continue;
+                    bool isUrp = material.shader.name.StartsWith("Universal Render Pipeline", StringComparison.OrdinalIgnoreCase);
+                    bool hasBaseTexture = material.HasProperty("_BaseMap") && material.GetTexture("_BaseMap") != null;
+                    bool hasLegacyBaseTexture = material.HasProperty("_MainTex") && material.GetTexture("_MainTex") != null;
+                    bool hasNormalMap = material.HasProperty("_BumpMap") && material.GetTexture("_BumpMap") != null;
+                    bool hasMetallicMap = material.HasProperty("_MetallicGlossMap") && material.GetTexture("_MetallicGlossMap") != null;
+                    if (isUrp && (hasBaseTexture || hasLegacyBaseTexture) && (hasNormalMap || hasMetallicMap)) return true;
+                }
             }
+        }
+        return false;
+    }
+
+    private static bool HasHumanoidAvatar(GameObject[] objects)
+    {
+        foreach (GameObject obj in objects)
+        {
+            if (obj == null || !obj.scene.IsValid()) continue;
+            Animator[] animators = obj.GetComponentsInChildren<Animator>(true);
+            foreach (Animator animator in animators)
+                if (animator != null && animator.avatar != null && animator.avatar.isValid && animator.avatar.isHuman)
+                    return true;
         }
         return false;
     }
