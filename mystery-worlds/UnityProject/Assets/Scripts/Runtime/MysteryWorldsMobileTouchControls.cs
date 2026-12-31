@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 /// <summary>
@@ -48,7 +49,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         var eventSystemObject = new GameObject("MYSTERY WORLDS EventSystem");
         DontDestroyOnLoad(eventSystemObject);
         eventSystemObject.AddComponent<EventSystem>();
-        eventSystemObject.AddComponent<StandaloneInputModule>();
+        eventSystemObject.AddComponent<InputSystemUIInputModule>();
     }
 
     private void BuildCanvas()
@@ -65,7 +66,6 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         RectTransform joystickBase = CreatePanel("Move Joystick", canvas.transform,
             new Vector2(0.12f, 0.19f), new Vector2(0.17f, 0.25f),
             new Vector2(190f, 190f), new Color(0.05f, 0.08f, 0.10f, 0.48f));
-        Image joystickBaseImage = joystickBase.GetComponent<Image>();
         var joystick = joystickBase.gameObject.AddComponent<MysteryWorldsTouchControlSurface>();
         joystick.Configure(MysteryWorldsTouchControlSurface.ControlType.Move, movement, orbitCamera, joystickBase, null);
 
