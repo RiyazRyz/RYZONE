@@ -13,7 +13,7 @@ public sealed class RiyzoneAnimationDriver : MonoBehaviour
     [SerializeField] private CharacterController characterController;
     [SerializeField, Min(0.01f)] private float speedDampTime = 0.12f;
     [SerializeField] private string speedParameter = "Speed";
-    [SerializeField] private string groundedParameter = "Grounded";
+    [SerializeField] private string groundedParameter = "IsGrounded";
     [SerializeField] private string verticalSpeedParameter = "VerticalSpeed";
     [SerializeField] private string jumpTrigger = "Jump";
     [SerializeField] private string climbingParameter = "Climbing";
