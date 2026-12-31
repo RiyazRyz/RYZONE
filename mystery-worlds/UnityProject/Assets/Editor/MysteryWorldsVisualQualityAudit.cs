@@ -59,6 +59,7 @@ public static class MysteryWorldsVisualQualityAudit
         int prefabCount = prefabGuids.Length;
         int validCharacterPrefabs = 0;
         int characterPrefabsWithLocomotionController = 0;
+        int characterPrefabsWithCompleteLocomotionClips = 0;
         var prefabAuditErrors = new List<string>();
         foreach (string prefabGuid in prefabGuids)
         {
@@ -85,7 +86,20 @@ public static class MysteryWorldsVisualQualityAudit
                 if (parameterNames.Contains("Speed") &&
                     parameterNames.Contains("IsGrounded") &&
                     parameterNames.Contains("Jump"))
+                {
                     characterPrefabsWithLocomotionController++;
+                    var controllerClipNames = new HashSet<string>(
+                        animator.runtimeAnimatorController.animationClips
+                            .Where(clip => clip != null)
+                            .Select(clip => clip.name),
+                        StringComparer.OrdinalIgnoreCase);
+                    bool hasIdle = controllerClipNames.Any(name => name.IndexOf("idle", StringComparison.OrdinalIgnoreCase) >= 0);
+                    bool hasWalk = controllerClipNames.Any(name => name.IndexOf("walk", StringComparison.OrdinalIgnoreCase) >= 0);
+                    bool hasRun = controllerClipNames.Any(name => name.IndexOf("run", StringComparison.OrdinalIgnoreCase) >= 0);
+                    bool hasJump = controllerClipNames.Any(name => name.IndexOf("jump", StringComparison.OrdinalIgnoreCase) >= 0);
+                    if (hasIdle && hasWalk && hasRun && hasJump)
+                        characterPrefabsWithCompleteLocomotionClips++;
+                }
             }
             catch (Exception exception)
             {
@@ -147,7 +161,9 @@ public static class MysteryWorldsVisualQualityAudit
         summary.Add("Prefabs: " + prefabCount +
                     " | Valid humanoid character prefabs with skinned mesh: " + validCharacterPrefabs +
                     " | Character prefabs with locomotion controller parameters: " +
-                    characterPrefabsWithLocomotionController);
+                    characterPrefabsWithLocomotionController +
+                    " | Character controllers containing idle/walk/run/jump clips: " +
+                    characterPrefabsWithCompleteLocomotionClips);
         summary.Add("Materials: " + materialCount + " | Textures: " + textureCount +
                     " | Materials with PBR map evidence: " + mappedMaterials);
         if (prefabAuditErrors.Count > 0)
@@ -165,6 +181,8 @@ public static class MysteryWorldsVisualQualityAudit
             issues.Add("No prefab contains a valid Humanoid Animator Avatar and a SkinnedMeshRenderer with a mesh.");
         if (characterPrefabsWithLocomotionController == 0)
             issues.Add("No validated character prefab has an Animator Controller with Speed, IsGrounded, and Jump parameters.");
+        if (characterPrefabsWithCompleteLocomotionClips == 0)
+            issues.Add("No validated character controller exposes idle, walk, run, and jump clip-name evidence. Check the controller's reachable clips and transitions.");
         if (prefabAuditErrors.Count > 0)
             issues.Add("Some prefab assets could not be inspected; review the Console details.");
         if (materialCount == 0 || textureCount == 0)
