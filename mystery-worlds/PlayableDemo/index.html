@@ -105,6 +105,7 @@
    if(reported)return;
    reported=true;
    const detail=String(message||'Unknown runtime error');
+   window.__mwLastRuntimeError={message:detail,stage:window.__mwStage||'before-stage-marker',time:Date.now()};
    if(errorText)errorText.textContent=detail+'\\nStage: '+(window.__mwStage||'before-stage-marker');
    if(errorBox)errorBox.style.display='block';
    if(panel)panel.classList.add('hide');
