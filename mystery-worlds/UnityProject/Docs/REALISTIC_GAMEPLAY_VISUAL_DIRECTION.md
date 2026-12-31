@@ -75,6 +75,12 @@ Use the device's actual Unity-reported GPU name and performance data rather than
 6. Build an Android APK and test on OPPO Find N3 Flip for sustained frame pacing, heat, memory, and touch controls.
 7. Expand the validated art pipeline to mountains, buildings, rivers, more characters, and larger world regions.
 
+## Full-game delivery rule
+
+- The intended user-facing deliverable is the complete MYSTERY WORLDS game, not a demo or a limited showcase build.
+- Internal prototypes, test scenes, and test APKs may be used only to validate systems and fix defects; they are not final deliverables and must not be described as the completed game.
+- Build the complete game through verified production milestones: all planned levels and world regions, progression, puzzles, bosses, fantasy powers, multiplayer systems, safety and save systems, UI, audio, optimization, and release testing. Do not claim any feature is complete until it is implemented and verified.
+
 ## Current status
 
 This document records the requested visual target and acceptance criteria. It does not mean the character, environment, water, buildings, or fantasy power assets have already been created or imported. Unity import, scene authoring, Android build, and device validation remain separate required steps.
