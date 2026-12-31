@@ -83,3 +83,19 @@ A Unity Editor tool has been added at:
 It requires a real assigned player prefab and an already-authored Terrain scene. It adds a CharacterController if missing, connects the existing third-person movement script, creates a Main Camera with the existing follow-camera script, and saves the open scene.
 
 The tool has not been run in Unity. The player prefab, rig, Animator parameters, capsule dimensions, camera collision, touch controls, and Android performance still require hands-on validation.
+
+## Mobile touch HUD integration
+
+Runtime scripts:
+- `Assets/Scripts/Runtime/MysteryWorldsMobileTouchControls.cs`
+- `Assets/Scripts/Runtime/MysteryWorldsTouchControlSurface.cs`
+
+The Player + Camera Integration editor tool now attaches the touch HUD component to the assigned player prefab instance. At runtime it creates a landscape overlay with:
+- Left virtual joystick for movement.
+- Right-side drag zone for camera orbit.
+- Hold-to-run button.
+- Jump button.
+
+The HUD uses Unity EventSystem pointer interfaces and the Input System UI module. The UI module API and pointer event interfaces are documented by Unity: https://docs.unity.cn/Packages/com.unity.inputsystem@1.6/api/UnityEngine.InputSystem.UI.InputSystemUIInputModule.html and https://docs.unity.cn/6000.0/Documentation/Manual/SupportedEvents.html
+
+Validation still required in Unity Play Mode and on an Android phone: multi-touch behaviour, safe-area layout, button reachability, joystick response, camera sensitivity, and input-module compatibility. The HUD has not been run or device-tested in this repository environment.
