@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Runtime collectible for the Ancient Crystal Relic in the hidden reward room.
+/// Runtime collectible for a stationary crystal relic in the hidden reward room.
 /// Assign the player Transform and relic visual in the Inspector.
 /// Mobile UI can call TryCollect() from an interaction button.
 /// </summary>
@@ -16,12 +16,6 @@ public sealed class AncientCrystalRelicCollectible : MonoBehaviour
     [SerializeField] private KeyCode keyboardKey = KeyCode.E;
     [SerializeField] private string saveKey = "MW_AncientCrystalRelic_Collected";
 
-    [Header("Visual Motion")]
-    [SerializeField] private float rotationSpeed = 35f;
-    [SerializeField] private float bobHeight = 0.16f;
-    [SerializeField] private float bobSpeed = 1.6f;
-
-    private Vector3 startLocalPosition;
     private bool collected;
 
     public bool IsCollected => collected;
@@ -31,7 +25,6 @@ public sealed class AncientCrystalRelicCollectible : MonoBehaviour
         if (relicVisual == null)
             relicVisual = gameObject;
 
-        startLocalPosition = relicVisual.transform.localPosition;
         collected = PlayerPrefs.GetInt(saveKey, 0) == 1;
 
         if (collected)
@@ -42,11 +35,6 @@ public sealed class AncientCrystalRelicCollectible : MonoBehaviour
     {
         if (collected || relicVisual == null || !relicVisual.activeSelf)
             return;
-
-        relicVisual.transform.Rotate(Vector3.up, rotationSpeed * Time.deltaTime, Space.World);
-        Vector3 position = startLocalPosition;
-        position.y += Mathf.Sin(Time.time * bobSpeed) * bobHeight;
-        relicVisual.transform.localPosition = position;
 
         if (player == null)
             return;
