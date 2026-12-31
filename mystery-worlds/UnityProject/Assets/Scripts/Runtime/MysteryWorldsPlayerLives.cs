@@ -104,6 +104,25 @@ public sealed class MysteryWorldsPlayerLives : MonoBehaviour
         livesRemaining = savedLives;
         handlingDefeat = false;
         eliminated = savedLives == 0;
+
+        // A save may have been written during the short respawn delay.
+        // Re-enter at the assigned checkpoint with clean health when lives remain.
+        if (savedLives > 0)
+        {
+            if (respawnPoint != null)
+            {
+                if (characterController != null) characterController.enabled = false;
+                transform.SetPositionAndRotation(respawnPoint.position, respawnPoint.rotation);
+                if (characterController != null) characterController.enabled = true;
+            }
+            combatant.ResetForRespawn();
+        }
+        else
+        {
+            // Keep a zero-life restored player defeated as well as movement-locked.
+            combatant.ApplyDamage(combatant.MaximumHealth + combatant.ShieldPoints + 1f);
+        }
+
         SetPlayerControlEnabled(!eliminated);
 
         if (eliminated)
