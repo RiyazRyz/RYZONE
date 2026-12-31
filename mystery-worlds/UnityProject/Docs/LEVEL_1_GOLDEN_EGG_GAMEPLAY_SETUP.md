@@ -74,7 +74,7 @@ The encounter AI/combat controller must call CompleteCreatureStep only after its
 
 ## Not yet complete
 
-No production creature assets or behaviour, finished world scene, 3D hero/rig, encounter arenas, Golden Egg asset, HUD, sound, save/load persistence, Android build, or device test is confirmed. Do not report Level 1 as complete until those are implemented and the full 15-step playthrough passes in Unity and on Android.
+No production creature assets or behaviour, finished world scene, 3D hero/rig, encounter arenas, Golden Egg asset, final HUD art, sound, Android build, or device test is confirmed. A local Level 1 save/load code foundation has since been added; it is not yet Unity-tested. Do not report Level 1 as complete until those are implemented and the full 15-step playthrough passes in Unity and on Android.
 
 
 ## Creature victory event bridge
@@ -186,3 +186,17 @@ Add `MysteryWorldsSpectatorCamera` to the same player root as `MysteryWorldsPlay
 - The mobile HUD changes the life readout to `SPECTATING` while spectator mode is active.
 
 Attach the component to each local player that needs spectator behaviour. The scene must contain one configured `MysteryWorldsThirdPersonCamera` for that player. The spectator component does not implement online player discovery, network replication, a team roster, spectator cycling controls, or a polished post-elimination menu. Test camera switching, teammate defeat, and solo fallback in Unity Play Mode before treating this feature as complete.
+
+
+## Local Level 1 save / restore foundation
+
+Add `MysteryWorldsLevel1SaveSystem` to one persistent manager GameObject in the Level 1 scene. Assign the scene's `MysteryWorldsLevel1Director` and local player's `MysteryWorldsPlayerLives` references in the Inspector. If left empty, the component attempts to find the first active instance at startup.
+
+- Stores the ordered completed creature-step IDs, Golden Egg completion flag, and remaining lives in one versioned JSON value using Unity PlayerPrefs.
+- Loads after the director and player-life components have initialized.
+- Validates the saved creature IDs against the configured 14-step sequence. Out-of-order IDs, unsupported versions, invalid life counts, and early Golden Egg completion are rejected.
+- Saves when progression/lives change, and again when the app pauses or quits.
+- `DeleteLocalSave()` is an explicit reset hook; do not connect it to ordinary gameplay UI.
+- This is local-device persistence only. PlayerPrefs is not tamper-proof, does not sync between devices/accounts, and must not be treated as authoritative for online multiplayer or rewards.
+
+Required Unity tests: complete one encounter, close/reopen and confirm the next step remains active; lose one life, close/reopen and confirm the saved count; complete all 14 and confirm Step 15 remains unlocked; confirm a corrupted/out-of-order save cannot skip encounters. Also test Android pause/resume and force-close behaviour. These tests have not yet been run because no Unity Editor build or Android APK is available.
