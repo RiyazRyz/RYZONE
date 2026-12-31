@@ -15,6 +15,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
     [SerializeField] private MysteryWorldsFantasyPowerSlots powerSlots;
     [SerializeField] private MysteryWorldsPlayerLives playerLives;
     [SerializeField] private MysteryWorldsTeammateHealing teammateHealing;
+    [SerializeField] private MysteryWorldsSpectatorCamera spectatorCamera;
     private MysteryWorldsCombatant playerCombatant;
 
     private Canvas canvas;
@@ -35,6 +36,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         if (powerSlots == null) powerSlots = GetComponent<MysteryWorldsFantasyPowerSlots>();
         if (playerLives == null) playerLives = GetComponent<MysteryWorldsPlayerLives>();
         if (teammateHealing == null) teammateHealing = GetComponent<MysteryWorldsTeammateHealing>();
+        if (spectatorCamera == null) spectatorCamera = GetComponent<MysteryWorldsSpectatorCamera>();
         playerCombatant = GetComponent<MysteryWorldsCombatant>();
     }
 
@@ -72,7 +74,8 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
             healthStatus.text = "HEALTH  " + Mathf.CeilToInt(playerCombatant.CurrentHealth) + " / " + Mathf.CeilToInt(playerCombatant.MaximumHealth)
                 + (playerCombatant.ShieldPoints > 0f ? "   SHIELD  " + Mathf.CeilToInt(playerCombatant.ShieldPoints) : "");
         if (livesStatus != null && playerLives != null)
-            livesStatus.text = "LIVES  " + playerLives.LivesRemaining + " / 3";
+            livesStatus.text = spectatorCamera != null && spectatorCamera.IsSpectating
+                ? "SPECTATING" : "LIVES  " + playerLives.LivesRemaining + " / 3";
     }
 
     private void UpdatePowerStatus(Text label, int slotIndex)
@@ -206,6 +209,8 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
             Debug.LogWarning("MYSTERY WORLDS: Add MysteryWorldsPlayerLives to the player to display lives.");
         if (teammateHealing == null)
             Debug.LogWarning("MYSTERY WORLDS: Add MysteryWorldsTeammateHealing to the player to enable the HEAL button.");
+        if (spectatorCamera == null)
+            Debug.LogWarning("MYSTERY WORLDS: Add MysteryWorldsSpectatorCamera to the player to enable teammate spectating after elimination.");
     }
 
     private Text CreatePowerStatusLabel(RectTransform parent)
