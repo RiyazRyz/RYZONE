@@ -1,5 +1,15 @@
 # MYSTERY WORLDS — Realistic 3D Asset Intake Standard
 
+## Global non-religious world-art rule — mandatory
+
+MYSTERY WORLDS must not contain any temple, mosque, church, shrine, chapel, religious gathering place, or other place of worship. Do not include religious symbols, idols, altars, prayer objects, sacred iconography, religious text, or worship-related props.
+
+Do not create buildings, landmarks, props, silhouettes, façades, roofs, towers, entrances, or decorative arrangements that resemble the recognizable shape or architectural language of a temple, mosque, or church. This includes (without limitation) temple-style tiered gopuram towers, mosque-style domes/minarets, church-style steeples/spires/cross forms, and close visual imitations or combinations of these forms.
+
+This rule applies globally to every level, biome, background silhouette, distant landmark, village, castle/fort, interior, collectible, texture, decal, skybox, concept image, and third-party asset. A structure is not acceptable merely because it is given a different name or fictional purpose if its shape still resembles a place of worship.
+
+Use clearly secular alternatives only: natural rock formations, cliffs, waterfalls, forests, caves, crystal formations, bridges, practical village homes, secular forts, observatories, research outposts, and original fantasy machinery. Review both close-up views and distant silhouettes before approving any environment asset. Reject or redesign any asset with an ambiguous worship-place resemblance.
+
 ## Purpose
 
 This document defines the minimum intake and review standard for original or properly licensed art assets. It is designed for a landscape Android game targeting high-end mobile visuals. It is not a claim that the current repository already contains these assets.
