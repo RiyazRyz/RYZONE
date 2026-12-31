@@ -8,6 +8,12 @@ This matrix turns the approved realistic visual direction into trackable product
 
 Every level must meet the same minimum production quality. Levels may share optimized, licensed asset families and reusable systems, but each level must have a distinct composition, route, landmark arrangement, puzzle flow, encounter design, and atmosphere. Reuse must not make the world feel like repeated copies.
 
+## Global non-religious architecture rule — mandatory for every level
+
+No level may contain a temple, mosque, church, shrine, chapel, worship place, religious symbol, religious prop, or any building, landmark, silhouette, roofline, tower, entrance, or decorative shape that resembles one. This prohibition applies to close-up assets and distant/background silhouettes alike, including third-party packs and concept art. Renaming a religious-looking structure does not make it acceptable.
+
+Do not use gopuram-like tiered towers, minarets, domes, steeples, spires, cross-shaped forms, bell-tower silhouettes, or combinations/near-imitations of these shapes. When uncertain, reject the asset. Use natural landforms, caves, crystal formations, bridges, waterfalls, and practical low-profile secular buildings instead. Human-made buildings should use simple functional rectangular massing, ordinary windows and doors, and plain flat or gently sloped roofs; no monumental religious-looking skyline.
+
 ## A. Shared production standards
 
 | Area | Required evidence before acceptance |
@@ -32,7 +38,7 @@ Build a reusable, licensed art library. Combine families differently so each reg
 1. Forest and woodland: multiple tree silhouettes, undergrowth, roots, ground cover, fallen timber, forest paths and varied canopy density.
 2. Mountains and cliffs: layered mountain profiles, rock faces, ledges, scree, caves, snow/ice variants and safe traversal collision.
 3. Rivers and waterfalls: riverbeds, banks, rocks, shallow/deep water variants, waterfall meshes/effects and mobile-scalable reflections.
-4. Settlements and architecture: villages, bridges, ruins, towers, castles, interiors, props and believable architectural scale.
+4. Settlements and architecture: villages with low-profile secular homes, bridges, practical outposts, interiors, props and believable architectural scale; exclude worship-like silhouettes and monumental rooflines.
 5. Caves and underground spaces: rock formations, mineral deposits, pools, tunnels, lighting fixtures and navigable collision.
 6. Mystery dimensions: original visual motifs, altered skies, floating landforms, portals and distinctive colour/light language without losing material realism.
 7. Weather and time: clear, overcast, rain, mist, dawn, day, dusk and night variants, with gameplay visibility preserved.
@@ -66,7 +72,7 @@ Before scaling content production, validate the pipeline against different stres
 - Dense forest with many animated foliage instances.
 - Mountain route with long sightlines, cliffs and complex collision.
 - River/waterfall scene with transparent and reflective surfaces.
-- Village/castle area with many buildings and interior/exterior transitions.
+- Village and low-profile research-outpost area with practical buildings and interior/exterior transitions.
 - Cave with low-light rendering and tight camera spaces.
 - Mystery-dimension scene with portals and layered visual effects.
 - Boss arena with simultaneous character, creature and power effects.
