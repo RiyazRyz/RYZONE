@@ -9,31 +9,63 @@ internal static class MysteryWorldsAndroidGraphicsProfile
 {
     internal enum Tier
     {
-        Low,
-        Balanced,
-        High
+        Low = 0,
+        Balanced = 1,
+        High = 2
     }
+
+    private const string TierPreferenceKey = "MW.GraphicsTier";
+    private const int AutoTierValue = -1;
 
     internal static Tier SelectedTier { get; private set; } = Tier.Balanced;
 
     internal static void ApplyAuto()
     {
+        int savedTier = PlayerPrefs.GetInt(TierPreferenceKey, AutoTierValue);
+        if (savedTier >= (int)Tier.Low && savedTier <= (int)Tier.High)
+        {
+            Apply((Tier)savedTier);
+            Debug.Log("MYSTERY WORLDS Android graphics profile: manual " + SelectedTier);
+            return;
+        }
+
         int systemMemoryMb = SystemInfo.systemMemorySize;
         int graphicsMemoryMb = SystemInfo.graphicsMemorySize;
 
-        // Avoid assuming an unknown/zero GPU-memory report means a powerful GPU.
+        // GPU memory is often unavailable or reported as zero on Android.
+        // In that case, do not automatically force Low solely for missing data.
         if (systemMemoryMb >= 8192 && graphicsMemoryMb >= 4096)
             Apply(Tier.High);
-        else if (systemMemoryMb >= 6144 && graphicsMemoryMb >= 2048)
+        else if (systemMemoryMb >= 6144 &&
+                 (graphicsMemoryMb == 0 || graphicsMemoryMb >= 2048))
             Apply(Tier.Balanced);
         else
             Apply(Tier.Low);
 
         Debug.Log(
-            "MYSTERY WORLDS Android graphics profile: " + SelectedTier +
+            "MYSTERY WORLDS Android graphics profile: auto " + SelectedTier +
             " | system RAM reported: " + systemMemoryMb + " MB" +
             " | graphics memory reported: " + graphicsMemoryMb + " MB" +
             " | GPU: " + SystemInfo.graphicsDeviceName);
+    }
+
+    /// <summary>Persists a user-selected graphics tier for the next startup.</summary>
+    internal static void SetManualTier(Tier tier)
+    {
+        if (tier < Tier.Low || tier > Tier.High)
+            tier = Tier.Balanced;
+
+        PlayerPrefs.SetInt(TierPreferenceKey, (int)tier);
+        PlayerPrefs.Save();
+        Apply(tier);
+    }
+
+    /// <summary>Returns graphics selection to automatic device-based mode.</summary>
+    internal static void UseAutoTier()
+    {
+        PlayerPrefs.SetInt(TierPreferenceKey, AutoTierValue);
+        PlayerPrefs.Save();
+        ApplyAuto();
     }
 
     internal static void Apply(Tier tier)
