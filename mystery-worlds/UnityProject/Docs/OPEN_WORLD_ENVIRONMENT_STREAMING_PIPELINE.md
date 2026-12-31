@@ -20,7 +20,7 @@ Suggested Lost Crystal cells:
 - LC_03_WaterfallBasin
 - LC_04_Village
 - LC_05_MountainAscent
-- LC_06_CastleApproach
+- LC_06_ResearchOutpostApproach
 - LC_07_CrystalArena
 - LC_08_FloatingIslandVista
 
@@ -58,7 +58,7 @@ Transitions must be idempotent. Duplicate load requests must not create duplicat
 - Use hysteresis: pre-load and unload boundaries must differ to prevent rapid load/unload oscillation near a border.
 - Keep the current and next critical cells resident during traversal.
 - Do not activate a destination until its collision, navigation, and gameplay-critical dependencies are ready.
-- For narrow transitions such as a cave or castle gate, use an authored transition point and a tested loading fallback.
+- For narrow transitions such as a cave or research-outpost entry, use an authored transition point and a tested loading fallback.
 - Do not hide a long load behind a door unless the door transition is genuinely part of the level design.
 - Keep a safe return cell available until the destination is fully active.
 
