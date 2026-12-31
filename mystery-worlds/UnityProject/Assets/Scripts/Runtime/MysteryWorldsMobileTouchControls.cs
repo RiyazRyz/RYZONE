@@ -12,12 +12,17 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
 {
     [SerializeField] private MysteryWorldsThirdPersonController movement;
     [SerializeField] private MysteryWorldsThirdPersonCamera orbitCamera;
-    [SerializeField] private MysteryWorldsTwoPowerSlots powerSlots;
+    [SerializeField] private MysteryWorldsFantasyPowerSlots powerSlots;
+    [SerializeField] private MysteryWorldsPlayerLives playerLives;
+    private MysteryWorldsCombatant playerCombatant;
 
     private Canvas canvas;
     private Font builtInFont;
     private Text powerOneStatus;
     private Text powerTwoStatus;
+    private Text powerThreeStatus;
+    private Text healthStatus;
+    private Text livesStatus;
     private bool layoutEditMode;
     private readonly System.Collections.Generic.List<MysteryWorldsControlLayoutHandle> layoutHandles = new System.Collections.Generic.List<MysteryWorldsControlLayoutHandle>();
 
@@ -25,7 +30,9 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
     {
         if (movement == null) movement = GetComponent<MysteryWorldsThirdPersonController>();
         if (orbitCamera == null) orbitCamera = FindFirstObjectByType<MysteryWorldsThirdPersonCamera>();
-        if (powerSlots == null) powerSlots = GetComponent<MysteryWorldsTwoPowerSlots>();
+        if (powerSlots == null) powerSlots = GetComponent<MysteryWorldsFantasyPowerSlots>();
+        if (playerLives == null) playerLives = GetComponent<MysteryWorldsPlayerLives>();
+        playerCombatant = GetComponent<MysteryWorldsCombatant>();
     }
 
     private void Start()
@@ -51,6 +58,12 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         if (powerSlots == null) return;
         UpdatePowerStatus(powerOneStatus, 0);
         UpdatePowerStatus(powerTwoStatus, 1);
+        UpdatePowerStatus(powerThreeStatus, 2);
+        if (healthStatus != null && playerCombatant != null)
+            healthStatus.text = "HEALTH  " + Mathf.CeilToInt(playerCombatant.CurrentHealth) + " / " + Mathf.CeilToInt(playerCombatant.MaximumHealth)
+                + (playerCombatant.ShieldPoints > 0f ? "   SHIELD  " + Mathf.CeilToInt(playerCombatant.ShieldPoints) : "");
+        if (livesStatus != null && playerLives != null)
+            livesStatus.text = "LIVES  " + playerLives.LivesRemaining + " / 3";
     }
 
     private void UpdatePowerStatus(Text label, int slotIndex)
@@ -148,21 +161,30 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         powerTwoStatus = CreatePowerStatusLabel(powerTwo);
         AddLayoutHandle(powerTwo, "power2");
 
+        RectTransform powerThree = CreateButton("POWER 3", canvas.transform,
+            new Vector2(0.80f, 0.70f), new Vector2(0.80f, 0.70f), new Vector2(118f, 118f));
+        var powerThreeSurface = powerThree.gameObject.AddComponent<MysteryWorldsTouchControlSurface>();
+        powerThreeSurface.Configure(MysteryWorldsTouchControlSurface.ControlType.PowerThree, movement, orbitCamera, powerThree, null);
+        powerThreeSurface.SetPowerSlots(powerSlots);
+        powerThreeStatus = CreatePowerStatusLabel(powerThree);
+        AddLayoutHandle(powerThree, "power3");
+
         RectTransform edit = CreateButton("EDIT LAYOUT", canvas.transform,
             new Vector2(0.88f, 0.94f), new Vector2(0.88f, 0.94f), new Vector2(210f, 64f));
         Button editButton = edit.gameObject.AddComponent<Button>();
         editButton.onClick.AddListener(ToggleLayoutEditMode);
 
-        if (powerSlots != null)
-        {
-            MysteryWorldsPowerSelectionMenu selectionMenu = GetComponent<MysteryWorldsPowerSelectionMenu>();
-            if (selectionMenu == null) selectionMenu = gameObject.AddComponent<MysteryWorldsPowerSelectionMenu>();
-            selectionMenu.Build(canvas.transform, powerSlots);
-        }
-        else
-        {
-            Debug.LogWarning("MYSTERY WORLDS: Add MysteryWorldsTwoPowerSlots to the player to enable power selection.");
-        }
+        healthStatus = CreateHudInfoLabel("Health and Shield", canvas.transform,
+            new Vector2(0.02f, 0.94f), new Vector2(0.30f, 0.99f), 24);
+        livesStatus = CreateHudInfoLabel("Lives", canvas.transform,
+            new Vector2(0.02f, 0.89f), new Vector2(0.18f, 0.94f), 22);
+
+        if (powerSlots == null)
+            Debug.LogWarning("MYSTERY WORLDS: Add MysteryWorldsFantasyPowerSlots to the player to enable all three fantasy powers.");
+        if (playerCombatant == null)
+            Debug.LogWarning("MYSTERY WORLDS: Add MysteryWorldsCombatant to the player to display health.");
+        if (playerLives == null)
+            Debug.LogWarning("MYSTERY WORLDS: Add MysteryWorldsPlayerLives to the player to display lives.");
     }
 
     private Text CreatePowerStatusLabel(RectTransform parent)
@@ -178,6 +200,26 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         text.fontSize = 17;
         text.alignment = TextAnchor.MiddleCenter;
         text.fontStyle = FontStyle.Bold;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        return text;
+    }
+
+    private Text CreateHudInfoLabel(string objectName, Transform parent,
+        Vector2 anchorMin, Vector2 anchorMax, int fontSize)
+    {
+        var go = new GameObject(objectName, typeof(RectTransform), typeof(Text));
+        go.transform.SetParent(parent, false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        Text text = go.GetComponent<Text>();
+        if (builtInFont == null) builtInFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.font = builtInFont;
+        text.fontSize = fontSize;
+        text.fontStyle = FontStyle.Bold;
+        text.alignment = TextAnchor.MiddleLeft;
         text.color = Color.white;
         text.raycastTarget = false;
         return text;
