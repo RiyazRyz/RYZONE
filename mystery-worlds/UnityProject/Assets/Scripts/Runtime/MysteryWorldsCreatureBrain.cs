@@ -52,6 +52,7 @@ public sealed class MysteryWorldsCreatureBrain : MonoBehaviour
     [SerializeField] private GameObject warningVisual;
 
     private MysteryWorldsCombatant self;
+    private MysteryWorldsCreatureSignatureAbility signatureAbility;
     private MysteryWorldsCombatant targetCombatant;
     private CharacterController characterController;
     private State state = State.Dormant;
@@ -66,6 +67,7 @@ public sealed class MysteryWorldsCreatureBrain : MonoBehaviour
     private void Awake()
     {
         self = GetComponent<MysteryWorldsCombatant>();
+        signatureAbility = GetComponent<MysteryWorldsCreatureSignatureAbility>();
         characterController = GetComponent<CharacterController>();
         if (animator == null) animator = GetComponentInChildren<Animator>();
         SetWarning(false);
@@ -222,7 +224,9 @@ public sealed class MysteryWorldsCreatureBrain : MonoBehaviour
                 break;
         }
 
-        if (distance <= reach && targetCombatant != null)
+        if (signatureAbility != null)
+            signatureAbility.Execute(targetCombatant, attackDamage * damageScale, reach);
+        else if (distance <= reach && targetCombatant != null)
             targetCombatant.ApplyDamage(attackDamage * damageScale);
 
         SetState(State.Attacking);
