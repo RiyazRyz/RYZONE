@@ -18,6 +18,7 @@ internal static class MysteryWorldsAndroidGraphicsProfile
     private const int AutoTierValue = -1;
 
     internal static Tier SelectedTier { get; private set; } = Tier.Balanced;
+    internal static bool IsAutoMode => PlayerPrefs.GetInt(TierPreferenceKey, AutoTierValue) == AutoTierValue;
 
     internal static void ApplyAuto()
     {
