@@ -93,6 +93,9 @@ public sealed class MysteryWorldsFantasyPowerSlots : MonoBehaviour
         {
             case PowerType.ArcaneBolt:
             case PowerType.CrystalPulse:
+                if (target == null)
+                    target = FindNearestEnemy(slot.range);
+
                 if (!IsValidEnemyTarget(target) ||
                     Vector3.Distance(transform.position, target.transform.position) > slot.range)
                 {
@@ -118,6 +121,28 @@ public sealed class MysteryWorldsFantasyPowerSlots : MonoBehaviour
         onPowerApplied?.Invoke(slotIndex, applied);
         onCooldownUpdated?.Invoke(slotIndex, cooldowns[slotIndex]);
         return applied;
+    }
+
+    private MysteryWorldsCombatant FindNearestEnemy(float maxRange)
+    {
+        MysteryWorldsCombatant[] candidates =
+            FindObjectsByType<MysteryWorldsCombatant>(FindObjectsSortMode.None);
+        MysteryWorldsCombatant nearest = null;
+        float nearestDistance = maxRange;
+
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            MysteryWorldsCombatant candidate = candidates[i];
+            if (!IsValidEnemyTarget(candidate)) continue;
+            float distance = Vector3.Distance(transform.position, candidate.transform.position);
+            if (distance <= nearestDistance)
+            {
+                nearest = candidate;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
     }
 
     private bool IsValidEnemyTarget(MysteryWorldsCombatant target)
