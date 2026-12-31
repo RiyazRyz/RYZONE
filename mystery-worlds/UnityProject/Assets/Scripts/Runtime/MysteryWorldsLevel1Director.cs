@@ -127,6 +127,56 @@ public sealed class MysteryWorldsLevel1Director : MonoBehaviour
             startCheckpoint = checkpoint;
     }
 
+
+    /// <summary>Returns the ordered completed encounter IDs for validated local saving.</summary>
+    public string[] GetCompletedCreatureIds()
+    {
+        string[] ids = new string[completedCreatureSteps];
+        for (int i = 0; i < completedCreatureSteps; i++)
+            ids[i] = creatureSteps[i].id;
+        return ids;
+    }
+
+    /// <summary>
+    /// Restores only a contiguous, valid prefix of the configured encounter list.
+    /// Invalid or out-of-order IDs are rejected; the egg can only be restored after all 14.
+    /// </summary>
+    public bool RestoreProgress(string[] completedIds, bool eggWasCollected)
+    {
+        if (!HasValidCreatureConfiguration() || completedIds == null ||
+            completedIds.Length > CreatureStepCount)
+            return false;
+
+        for (int i = 0; i < completedIds.Length; i++)
+        {
+            if (!string.Equals(completedIds[i], creatureSteps[i].id, StringComparison.OrdinalIgnoreCase))
+                return false;
+        }
+
+        if (eggWasCollected && completedIds.Length != CreatureStepCount)
+            return false;
+
+        completedCreatureIds.Clear();
+        for (int i = 0; i < completedIds.Length; i++)
+            completedCreatureIds.Add(creatureSteps[i].id);
+
+        completedCreatureSteps = completedIds.Length;
+        goldenEggCollected = eggWasCollected;
+        levelCompleted = eggWasCollected;
+
+        if (levelCompleted)
+            onObjectiveChanged?.Invoke("Level 1 complete — Golden Egg already discovered.");
+        else if (IsGoldenEggUnlocked)
+        {
+            onGoldenEggUnlocked?.Invoke();
+            onObjectiveChanged?.Invoke("Step 15/15 — Golden Egg discovered: reach the crystal chamber.");
+        }
+        else
+            PublishCurrentStep();
+
+        return true;
+    }
+
     private void PublishCurrentStep()
     {
         if (completedCreatureSteps >= CreatureStepCount || !HasValidCreatureConfiguration())
