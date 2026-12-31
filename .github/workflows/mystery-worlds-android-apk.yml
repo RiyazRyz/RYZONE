@@ -99,7 +99,7 @@ jobs:
           await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
           await page.waitForTimeout(60000);
           const lastStage = stageLogs[stageLogs.length - 1] || 'no-stage-reported';
-          const visualDiagnostics = await page.evaluate(() => ({ render: window.__mwVisualDiagnostics || null, errorPanel: document.getElementById('runtimeError')?.innerText || '', canvasCount: document.querySelectorAll('#scene canvas').length }));
+          const visualDiagnostics = await page.evaluate(() => ({ render: window.__mwVisualDiagnostics || null, errorPanel: document.getElementById('runtimeError')?.innerText || '', errorDetail: document.getElementById('runtimeErrorText')?.textContent || '', canvasCount: document.querySelectorAll('#scene canvas').length }));
           await page.screenshot({ path: '/tmp/mystery-worlds-render-check.png' });
           await browser.close();
           console.log('Browser startup diagnostics:', JSON.stringify({ lastStage, stageLogs, pageErrors, requestFailures, consoleErrors, visualDiagnostics }));
