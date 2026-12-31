@@ -1,0 +1,60 @@
+using UnityEngine;
+
+public enum MysteryWorldsTeam
+{
+    Neutral,
+    Player,
+    Ally,
+    Enemy
+}
+
+/// <summary>
+/// Shared health and temporary shield state for fantasy-power combatants.
+/// Assign Player/Ally/Enemy in the Inspector on actual character prefabs.
+/// </summary>
+[DisallowMultipleComponent]
+public sealed class MysteryWorldsCombatant : MonoBehaviour
+{
+    [SerializeField] private MysteryWorldsTeam team = MysteryWorldsTeam.Neutral;
+    [SerializeField, Min(1f)] private float maximumHealth = 100f;
+    [SerializeField] private float startingHealth = 100f;
+
+    private float currentHealth;
+    private float shieldPoints;
+
+    public MysteryWorldsTeam Team => team;
+    public float MaximumHealth => maximumHealth;
+    public float CurrentHealth => currentHealth;
+    public float ShieldPoints => shieldPoints;
+    public bool IsAlive => currentHealth > 0f;
+
+    private void Awake()
+    {
+        currentHealth = Mathf.Clamp(startingHealth, 0f, maximumHealth);
+    }
+
+    public float ApplyDamage(float amount)
+    {
+        if (!IsAlive || amount <= 0f) return 0f;
+        float remaining = amount;
+        float absorbed = Mathf.Min(shieldPoints, remaining);
+        shieldPoints -= absorbed;
+        remaining -= absorbed;
+        float applied = Mathf.Min(currentHealth, remaining);
+        currentHealth -= applied;
+        return applied;
+    }
+
+    public float RestoreHealth(float amount)
+    {
+        if (!IsAlive || amount <= 0f) return 0f;
+        float restored = Mathf.Min(amount, maximumHealth - currentHealth);
+        currentHealth += restored;
+        return restored;
+    }
+
+    public void AddShield(float amount)
+    {
+        if (IsAlive && amount > 0f) shieldPoints += amount;
+    }
+}
