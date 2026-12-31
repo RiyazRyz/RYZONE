@@ -51,6 +51,36 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
         capsuleSlopeLimit = EditorGUILayout.Slider("Slope Limit", capsuleSlopeLimit, 0f, 89f);
         capsuleSkinWidth = EditorGUILayout.FloatField("Skin Width (m)", capsuleSkinWidth);
 
+        if (playerPrefab != null)
+        {
+            Vector3 rootScale = playerPrefab.transform.localScale;
+            EditorGUILayout.HelpBox(
+                "Prefab root scale: " + rootScale.ToString("F3") +
+                ". The suggested capsule is measured in prefab-root local units; non-uniform root scale can distort the capsule in world space.",
+                Mathf.Abs(rootScale.x - rootScale.y) > 0.001f ||
+                Mathf.Abs(rootScale.y - rootScale.z) > 0.001f
+                    ? MessageType.Warning : MessageType.Info);
+
+            if (GUILayout.Button("Suggest Capsule from Rendered Mesh Bounds"))
+            {
+                if (TryGetPrefabLocalRenderBounds(playerPrefab, out Bounds meshBounds))
+                {
+                    capsuleHeight = Mathf.Max(0.2f, meshBounds.size.y);
+                    capsuleRadius = Mathf.Max(0.05f,
+                        Mathf.Min(meshBounds.extents.x, meshBounds.extents.z,
+                            capsuleHeight * 0.5f));
+                    capsuleCenter = meshBounds.center;
+                    capsuleStepOffset = Mathf.Clamp(capsuleHeight * 0.18f, 0.05f, 0.4f);
+                    capsuleSkinWidth = Mathf.Clamp(capsuleRadius * 0.08f, 0.01f, 0.06f);
+                }
+                else
+                {
+                    EditorUtility.DisplayDialog("Mesh Bounds Unavailable",
+                        "No enabled mesh renderer with valid mesh bounds was found.", "OK");
+                }
+            }
+        }
+
         bool validPrefabAsset = playerPrefab != null && PrefabUtility.IsPartOfPrefabAsset(playerPrefab);
         bool validScene = !string.IsNullOrEmpty(SceneManager.GetActiveScene().path);
         bool capsuleSettingsValid = capsuleHeight > 0f && capsuleRadius > 0f &&
@@ -71,6 +101,60 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
             EditorGUILayout.HelpBox("Save or open the authored forest scene before integration.", MessageType.Warning);
         if (!capsuleSettingsValid)
             EditorGUILayout.HelpBox("Capsule settings are invalid. Ensure height is at least twice the radius, values are non-negative, and the center Y is within the capsule height.", MessageType.Error);
+    }
+
+    private static bool TryGetPrefabLocalRenderBounds(GameObject prefab, out Bounds result)
+    {
+        result = new Bounds();
+        if (prefab == null) return false;
+
+        bool found = false;
+        Matrix4x4 rootWorldToLocal = prefab.transform.worldToLocalMatrix;
+        Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
+
+        foreach (Renderer renderer in renderers)
+        {
+            if (renderer == null || !renderer.enabled) continue;
+
+            Bounds localBounds;
+            if (renderer is SkinnedMeshRenderer skinned)
+            {
+                if (skinned.sharedMesh == null) continue;
+                localBounds = skinned.localBounds;
+            }
+            else
+            {
+                MeshFilter meshFilter = renderer.GetComponent<MeshFilter>();
+                if (meshFilter == null || meshFilter.sharedMesh == null) continue;
+                localBounds = meshFilter.sharedMesh.bounds;
+            }
+
+            Matrix4x4 toRoot = rootWorldToLocal * renderer.transform.localToWorldMatrix;
+            Vector3 min = localBounds.min;
+            Vector3 max = localBounds.max;
+
+            for (int x = 0; x < 2; x++)
+            for (int y = 0; y < 2; y++)
+            for (int z = 0; z < 2; z++)
+            {
+                Vector3 corner = new Vector3(
+                    x == 0 ? min.x : max.x,
+                    y == 0 ? min.y : max.y,
+                    z == 0 ? min.z : max.z);
+                Vector3 rootPoint = toRoot.MultiplyPoint3x4(corner);
+                if (!found)
+                {
+                    result = new Bounds(rootPoint, Vector3.zero);
+                    found = true;
+                }
+                else
+                {
+                    result.Encapsulate(rootPoint);
+                }
+            }
+        }
+
+        return found && result.size.y > 0.01f;
     }
 
     private static bool ValidatePlayerPrefab(GameObject prefab, bool showDialog)
