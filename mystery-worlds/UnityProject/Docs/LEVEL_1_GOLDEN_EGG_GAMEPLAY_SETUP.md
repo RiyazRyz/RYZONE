@@ -99,7 +99,7 @@ The bridge prevents duplicate accepted signals from the same encounter instance.
 - On the third defeat, movement is disabled and `onPlayerEliminated` fires. Connect this event to a spectator-camera controller and HUD in the scene.
 - Connect `onLivesChanged` to a three-heart/three-life HUD display, and `onPlayerRespawned` to any respawn feedback.
 
-This is a code foundation only. The HUD, spectator camera, checkpoint placement, co-op teammate logic, and Unity Play Mode validation are still outstanding. The script does not create a finished scene or APK.
+This is a code foundation only. Checkpoint placement, full spectator HUD polish, co-op network synchronisation, and Unity Play Mode validation remain outstanding. The script does not create a finished scene or APK.
 
 ## Cooperative teammate healing power
 
@@ -173,3 +173,16 @@ The HUD builds three touch power buttons plus a HEAL button. Arcane Bolt and Cry
 Enemy prefabs need MysteryWorldsCombatant with Team set to Enemy. For reliable target detection, ensure the enemy GameObjects are active and the combatant component is on the root or a parent of its collider. Test overlapping touch controls and screen safe areas on the target phone.
 
 This HUD is generated from legacy Unity UI Text/Image components and has not been compiled or visually tested. The HEAL button requires `MysteryWorldsTeammateHealing` on the player root. It is a first integration pass: no final art styling, target lock marker, health bar graphics, accessibility scaling, spectator HUD, or device-specific safe-area validation is included. The three-power controls do not imply that the complete Level 1 scene or APK is ready.
+
+
+## Spectator camera after final elimination
+
+Add `MysteryWorldsSpectatorCamera` to the same player root as `MysteryWorldsPlayerLives`. It automatically listens for the final-elimination and respawn events and finds the nearest living `Player` or `Ally` combatant in the loaded scene.
+
+- After the third defeat, player movement stays disabled and the gameplay camera follows the nearest living teammate.
+- If no living teammate exists (for example, solo play), the camera stays at the eliminated player's position rather than following an enemy.
+- If the followed teammate is defeated, the spectator camera searches for another living Player/Ally target.
+- On a legitimate respawn event, the camera returns to the player's own transform.
+- The mobile HUD changes the life readout to `SPECTATING` while spectator mode is active.
+
+Attach the component to each local player that needs spectator behaviour. The scene must contain one configured `MysteryWorldsThirdPersonCamera` for that player. The spectator component does not implement online player discovery, network replication, a team roster, spectator cycling controls, or a polished post-elimination menu. Test camera switching, teammate defeat, and solo fallback in Unity Play Mode before treating this feature as complete.
