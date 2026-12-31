@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// Scalable Android graphics defaults for MYSTERY WORLDS.
@@ -82,6 +83,32 @@ internal static class MysteryWorldsAndroidGraphicsProfile
         QualitySettings.vSyncCount = 0;
         QualitySettings.maximumLODLevel = 0;
         QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
+
+        // Apply scalable render resolution and MSAA to the active URP asset.
+        // Keep the native display resolution; renderScale controls internal 3D resolution.
+        UniversalRenderPipelineAsset urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+        if (urp != null)
+        {
+            switch (tier)
+            {
+                case Tier.High:
+                    urp.renderScale = 1.0f;
+                    urp.msaaSampleCount = 4;
+                    break;
+                case Tier.Balanced:
+                    urp.renderScale = 0.9f;
+                    urp.msaaSampleCount = 2;
+                    break;
+                default:
+                    urp.renderScale = 0.75f;
+                    urp.msaaSampleCount = 1;
+                    break;
+            }
+        }
+        else
+        {
+            Debug.LogWarning("MYSTERY WORLDS: active render pipeline is not URP; scalable URP render settings were not applied.");
+        }
 
         switch (tier)
         {
