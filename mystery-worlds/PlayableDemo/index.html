@@ -121,7 +121,7 @@
 let notice="Explore the forest. Find the three memory crystals.";let noticeTime=0;let deerFieldNote=false;
 (async()=>{try{
 window.__mwModuleStarted&&window.__mwModuleStarted();window.__mwStage='loading-three';console.log('MW_STAGE:loading-three');
-let THREE;try{THREE=await Promise.race([import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Primary 3D library request timed out')),12000))])}catch(primaryError){try{THREE=await Promise.race([import('https://unpkg.com/three@0.160.0/build/three.module.js'),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Backup 3D library request timed out')),12000))])}catch(backupError){throw new Error('Could not load the 3D engine from jsDelivr or unpkg. Check internet access, content blockers, or try Chrome. Details: '+(backupError?.message||primaryError?.message||'unknown network error'))}}
+const THREE=await import('./vendor/three.module.js');
 window.__mwStage='three-loaded';console.log('MW_STAGE:three-loaded');
 const host=document.getElementById('scene'),hint=document.getElementById('hint'),progress=document.getElementById('progress'),load=document.getElementById('load'),wallet=document.getElementById('wallet'),rewardToast=document.getElementById('rewardToast');
 const shopPanel=document.getElementById('shopPanel'),shopMessage=document.getElementById('shopMessage');
