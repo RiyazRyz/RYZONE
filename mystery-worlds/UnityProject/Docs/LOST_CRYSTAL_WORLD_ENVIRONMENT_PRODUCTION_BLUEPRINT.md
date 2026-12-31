@@ -6,7 +6,7 @@ MYSTERY WORLDS must not contain any temple, mosque, church, shrine, chapel, reli
 
 Do not create buildings, landmarks, props, silhouettes, façades, roofs, towers, entrances, or decorative arrangements that resemble the recognizable shape or architectural language of a temple, mosque, or church. This includes (without limitation) temple-style tiered gopuram towers, mosque-style domes/minarets, church-style steeples/spires/cross forms, and close visual imitations or combinations of these forms.
 
-This rule applies globally to every level, biome, background silhouette, distant landmark, village, castle/fort, interior, collectible, texture, decal, skybox, concept image, and third-party asset. A structure is not acceptable merely because it is given a different name or fictional purpose if its shape still resembles a place of worship.
+This rule applies globally to every level, biome, background silhouette, distant landmark, village, research outpost/fort, interior, collectible, texture, decal, skybox, concept image, and third-party asset. A structure is not acceptable merely because it is given a different name or fictional purpose if its shape still resembles a place of worship.
 
 Use clearly secular alternatives only: natural rock formations, cliffs, waterfalls, forests, caves, crystal formations, bridges, practical village homes, secular forts, observatories, research outposts, and original fantasy machinery. Review both close-up views and distant silhouettes before approving any environment asset. Reject or redesign any asset with an ambiguous worship-place resemblance.
 
@@ -14,7 +14,7 @@ Use clearly secular alternatives only: natural rock formations, cliffs, waterfal
 Production blueprint only. It does not create terrain, import assets, generate a Unity scene, or claim a finished HD level. The world must be assembled from approved original or commercially licensed assets and validated in Unity.
 
 ## Visual target
-A grounded, realistic third-person mystery world: a forested valley framed by layered cliffs and distant mountains, a readable river and waterfall route, a small lived-in village, a bridge crossing, a distant castle, and a mysterious floating-island landmark. The player and Rock Titan must remain readable against the environment. The design must feel like one coherent place rather than unrelated scenery placed together.
+A grounded, realistic third-person mystery world: a forested valley framed by layered cliffs and distant mountains, a readable river and waterfall route, a small lived-in village, a bridge crossing, a distant research outpost, and a mysterious floating-island landmark. The player and Rock Titan must remain readable against the environment. The design must feel like one coherent place rather than unrelated scenery placed together.
 
 Do not copy any recognisable map, landmark, character, creature, UI, or signature visual from another game. Use original compositions and licensed assets only.
 
@@ -23,19 +23,19 @@ Use these zones as a layout guide. Final dimensions must be chosen after terrain
 
 | Zone | Purpose | Required authored content | Gameplay / readability gate |
 |---|---|---|---|
-| A. Arrival overlook | Establish scale and direction | Hero start, valley view, forest edge, distant castle silhouette | Objective and first route are obvious without UI clutter |
+| A. Arrival overlook | Establish scale and direction | Hero start, valley view, forest edge, distant research outpost silhouette | Objective and first route are obvious without UI clutter |
 | B. Woodland approach | Introduce exploration | Multiple tree families, ground cover, roots, rocks, path variation | Clear walkable route; foliage does not block camera or controls |
 | C. River crossing | First traversal landmark | Riverbed, banks, bridge, shoreline rocks, water material | Bridge and banks have correct collision; no invisible water barriers |
 | D. Waterfall basin | Vertical focal point and puzzle space | Waterfall mesh/effects, wet rock treatment, pool, mist kept scalable | Player route and safe boundaries are clear; no camera clipping |
 | E. Village | Human-scale story space | Distinct buildings, paths, props, lights, signs, NPC staging points | Doorways, stairs and interiors have correct scale and collision |
 | F. Mountain ascent | Elevation and long sightline | Cliffs, ledges, terrain layers, cave entrance, distant mountain silhouettes | Traversal route is fair; no accidental gaps or snagging colliders |
-| G. Castle approach | Major objective landmark | Castle exterior, walls, gate, bridge/path, courtyard | Landmark visible from intended viewpoints; occlusion and route tested |
+| G. Research Outpost approach | Major objective landmark | Research Outpost exterior, walls, gate, bridge/path, courtyard | Landmark visible from intended viewpoints; occlusion and route tested |
 | H. Crystal mystery arena | Encounter climax | Original crystal formation, arena floor, Rock Titan staging, power VFX space | Boss scale, attack telegraphs and safe areas remain readable |
 | I. Floating-island vista | Mystery hook / distant landmark | Original floating landform and atmospheric depth | Visual landmark does not imply inaccessible route or break navigation |
 
 ## 2. Terrain and landmark blocking
 - Establish a real TerrainData asset with documented world dimensions, height range, terrain layers, and terrain collider.
-- Create named empty Transform anchors for the bridge, river/waterfall, village, castle, Rock Titan arena, and floating-island vista.
+- Create named empty Transform anchors for the bridge, river/waterfall, village, research outpost, Rock Titan arena, and floating-island vista.
 - Place major landmarks intentionally before scattering small props.
 - Keep a traversable route between zones and mark intended boundaries.
 - Use slope-aware vegetation and rock placement, then manually review every placement near paths, landmarks, water, and gameplay triggers.
@@ -67,7 +67,7 @@ Use these zones as a layout guide. Final dimensions must be chosen after terrain
 
 ### Buildings and landmarks
 - Use original/licensed building modules with consistent scale, pivots, materials, and collision.
-- Create a small visual language for village architecture and a distinct language for the castle.
+- Create a small visual language for village architecture and a distinct language for the low-profile research outpost.
 - Provide interior/exterior transition plans where interiors are playable.
 - Keep landmark silhouettes recognisable from the main approach and avoid excessive draw calls from tiny props.
 
@@ -85,7 +85,7 @@ Before the environment is accepted:
 - Player spawn, camera, movement, jump, and mobile controls work in the actual scene.
 - All critical routes have tested collision and no unintended holes or invisible walls.
 - Interaction anchors and puzzle trigger volumes are correctly positioned.
-- River, bridge, waterfall basin, village, mountain route, castle and boss arena each have clear navigation.
+- River, bridge, waterfall basin, village, mountain route, research outpost and boss arena each have clear navigation.
 - Rock Titan arena leaves room for readable movement, power effects, and encounter mechanics.
 - Quest objectives and landmarks are visible at the intended camera distance.
 - Checkpoints and return paths are defined; the player cannot become permanently trapped.
@@ -107,7 +107,7 @@ Keep the world visually coherent on Low settings; reduce costly effects and dist
 ## 7. Scene review checklist
 - [ ] TerrainData, terrain layers, terrain collider and world scale reviewed.
 - [ ] Main route and all major landmark anchors authored.
-- [ ] Forest, cliffs, river, waterfall, village, castle and crystal arena use approved production assets.
+- [ ] Forest, cliffs, river, waterfall, village, research outpost and crystal arena use approved production assets.
 - [ ] No final-scene placeholder primitives or unlicensed assets.
 - [ ] LODs, colliders, materials and shaders reviewed.
 - [ ] Lighting, probes, shadows and atmosphere reviewed in motion.
