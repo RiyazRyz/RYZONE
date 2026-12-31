@@ -93,6 +93,26 @@ public sealed class MysteryWorldsPlayerLives : MonoBehaviour
             characterController.enabled = enabledState;
     }
 
+
+    /// <summary>Restores a validated local save value without consuming a life.</summary>
+    public bool RestoreLives(int savedLives)
+    {
+        if (savedLives < 0 || savedLives > Mathf.Max(1, startingLives))
+            return false;
+
+        StopAllCoroutines();
+        livesRemaining = savedLives;
+        handlingDefeat = false;
+        eliminated = savedLives == 0;
+        SetPlayerControlEnabled(!eliminated);
+
+        if (eliminated)
+            onPlayerEliminated?.Invoke();
+
+        onLivesChanged?.Invoke(livesRemaining);
+        return true;
+    }
+
     public void SetRespawnPoint(Transform point)
     {
         if (point != null)
