@@ -2,6 +2,9 @@
 
 This is the first code milestone for MYSTERY WORLDS, kept inside the existing RYZONE repository. It is a Unity C# starter slice, not a complete Unity project or a compiled game build.
 
+## Mandatory world-art exclusion rule
+Do not build or import temples, mosques, churches, shrines, chapels, worship places, religious symbols, idols, altars, prayer objects, or worship-related props. Do not use any building or silhouette resembling a place of worship (including tiered gopuram-like towers, minarets, domes, steeples, spires, cross-shaped forms, or close imitations). Apply this to close-up assets and distant backgrounds. Use natural landmarks and simple low-profile secular buildings/outposts with practical rectangular forms and plain flat or gently sloped roofs. Reject ambiguous third-party assets; renaming does not make a prohibited shape acceptable.
+
 ## Included
 - `Assets/Scripts/Player/RiyzoneController.cs`: third-person movement, gravity, jump, run, and mobile input hooks.
 - `Assets/Scripts/Camera/RiyzoneCameraFollow.cs`: smooth follow camera.
