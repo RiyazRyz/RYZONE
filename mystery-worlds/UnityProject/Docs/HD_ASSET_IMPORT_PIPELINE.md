@@ -31,7 +31,7 @@ Assets/
         Mountains/
         Water/
         Village/
-        Castle/
+        ResearchOutpost/
         FloatingIslands/
       Materials/
       Textures/
