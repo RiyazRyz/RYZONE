@@ -84,6 +84,21 @@ public static class MysteryWorldsLostCrystalSceneAudit
         if (!hasVisibleWaterRenderer)
             missing.Add("Add a real water surface/river/waterfall renderer and validate shoreline transitions.");
 
+        bool hasLodGroup = UnityEngine.Object.FindFirstObjectByType<LODGroup>() != null;
+        bool hasSkinnedMesh = UnityEngine.Object.FindFirstObjectByType<SkinnedMeshRenderer>() != null;
+        bool hasAnimatedController = HasAnimatorControllerWithClips(objects);
+        bool hasPbrMaterialEvidence = HasPbrMaterialEvidence(objects);
+
+        report.Add((hasLodGroup ? "[FOUND] " : "[MISSING] ") + "At least one LODGroup for scalable scene detail");
+        report.Add((hasSkinnedMesh ? "[FOUND] " : "[MISSING] ") + "SkinnedMeshRenderer for a deforming character/creature");
+        report.Add((hasAnimatedController ? "[FOUND] " : "[MISSING] ") + "Animator with controller and at least one animation clip");
+        report.Add((hasPbrMaterialEvidence ? "[FOUND] " : "[MISSING] ") + "Material with PBR texture evidence");
+
+        if (!hasLodGroup) missing.Add("Add and configure LODGroups for appropriate environment or character assets.");
+        if (!hasSkinnedMesh) missing.Add("Add a real skinned character or creature mesh.");
+        if (!hasAnimatedController) missing.Add("Assign an Animator Controller containing usable animation clips.");
+        if (!hasPbrMaterialEvidence) missing.Add("Assign URP-compatible PBR materials with suitable texture maps.");
+
         Debug.Log("MYSTERY WORLDS — LOST CRYSTAL SCENE AUDIT\n" +
                   string.Join("\n", report) +
                   "\n\nMissing requirements:\n- " +
