@@ -202,3 +202,37 @@ Add `MysteryWorldsLevel1SaveSystem` to one persistent manager GameObject in the 
 - This is local-device persistence only. PlayerPrefs is not tamper-proof, does not sync between devices/accounts, and must not be treated as authoritative for online multiplayer or rewards.
 
 Required Unity tests: complete one encounter, close/reopen and confirm the next step remains active; lose one life, close/reopen and confirm the saved count; complete all 14 and confirm Step 15 remains unlocked; confirm a corrupted/out-of-order save cannot skip encounters. Also test Android pause/resume and force-close behaviour. These tests have not yet been run because no Unity Editor build or Android APK is available.
+
+## Level 1 — 15-step environment and encounter route
+
+This route applies the mandatory global non-religious world-art rule to the actual Level 1 progression. It is a production layout specification, not a claim that these arenas or assets already exist in Unity.
+
+| Step | Encounter / objective | Natural or secular arena | Route and fair-play focus |
+|---|---|---|---|
+| 01 | Thornmaw Boar | Dense forest trail and broad tree-root clearing | Read the charge warning; use sturdy natural cover; keep a clear retreat lane. |
+| 02 | Mirefang Crocodile | Shallow marsh edge with reeds and stable rock crossings | Read water ripples; use visible stepping stones and safe banks. |
+| 03 | Canopy Prowler | Forest canopy clearing with grounded tree-root paths | Track sound/light clues; provide clear cover and a readable escape route. |
+| 04 | Venomcrest Serpent | Narrow natural ravine with marked stone floor zones | Read the danger pattern; solve the ground-mark puzzle to open the path. |
+| 05 | Stonehide Bear | Wide meadow bordered by boulders and ordinary trees | Redirect its attention with environmental switches; avoid narrow dead ends. |
+| 06 | Webveil Spider | Natural cave tunnel with web-blocked side passages | Activate crystal nodes; maintain a visible, navigable main route. |
+| 07 | Emberclaw Scorpion | Sunlit rocky basin with low boulder cover | Read ground-warning cues; time movement around the marked hazard area. |
+| 08 | Mistfang Wolf | Foggy woodland clearing and branching forest paths | Follow tracks and sound clues; keep the correct route distinguishable. |
+| 09 | Cliffstorm Eagle | Open cliffside ledges and natural rock shelters | Use stable cover and timed switches; clearly mark safe traversal surfaces. |
+| 10 | Rootbreaker Ram | Broad mountain pass with natural breakable rock barriers | Redirect its charge toward the marked barrier; keep the player out of blind corners. |
+| 11 | Deepwater Guardian | River bend with shallow banks and a natural gate mechanism | Read current/ripple cues; activate the river controls from safe ground. |
+| 12 | Nightglass Panther | Dark crystal gorge with reflective mineral surfaces | Use reflected light clues to reveal the creature; preserve readable silhouettes. |
+| 13 | Ironback Monitor | Warm stone shelf and open patrol basin | Observe patrol routes; solve the terrain-switch challenge without hidden traps. |
+| 14 | Rock Titan | Large natural rock amphitheatre with green crystal seams | Learn attack tells; use arena power nodes; leave ample space for evasion and co-op later. |
+| 15 | Golden Egg discovery | Quiet natural crystal chamber: a recessed rock alcove with a simple crystal-lit floor ring | Reveal only after all 14 encounters; interact with the egg to complete Level 1. No altar, pedestal resembling a shrine, or worship-like architecture. |
+
+### Level 1 environment rejection checklist
+
+- No temple, mosque, church, shrine, chapel, worship place, religious symbol, idol, altar, prayer object, or religiously themed decoration.
+- No gopuram-like tiered towers, domes, minarets, steeples, spires, cross-shaped forms, or silhouettes resembling places of worship.
+- The Golden Egg chamber must remain a natural cave alcove; do not build a raised altar-like platform or ceremonial entrance around the egg.
+- Prefer natural rock, forest, river, waterfall, cliffs, crystal seams, and practical secular structures with simple functional shapes.
+- Apply the same review to distant silhouettes, skyboxes, textures, third-party packs, and background assets—not just close-up scene objects.
+- Keep background scenery static. Only the player, active creature characters, and water may animate under the current motion rule.
+- Review every step from the real third-person gameplay camera before approving the scene.
+
+This route table is a design specification only. It does not create the terrain, creature assets, encounter AI, crystal chamber, or playable Unity scene.
