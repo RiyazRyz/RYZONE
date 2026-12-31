@@ -12,8 +12,8 @@ public abstract class MysteryWorldsPowerAbility : MonoBehaviour
 
     private float nextReadyTime;
 
-    public string PowerId => powerId;
-    public string DisplayName => displayName;
+    public string PowerId => string.IsNullOrWhiteSpace(powerId) ? GetType().Name : powerId;
+    public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? GetType().Name.Replace("Power", "") : displayName;
     public float CooldownSeconds => cooldownSeconds;
     public bool IsReady => Time.time >= nextReadyTime;
 
@@ -23,6 +23,12 @@ public abstract class MysteryWorldsPowerAbility : MonoBehaviour
         if (!ActivatePower(user)) return false;
         nextReadyTime = Time.time + cooldownSeconds;
         return true;
+    }
+
+    private void OnValidate()
+    {
+        if (string.IsNullOrWhiteSpace(powerId)) powerId = GetType().Name;
+        if (string.IsNullOrWhiteSpace(displayName)) displayName = GetType().Name.Replace("Power", "");
     }
 
     /// <summary>Return true only when the power successfully activated.</summary>
