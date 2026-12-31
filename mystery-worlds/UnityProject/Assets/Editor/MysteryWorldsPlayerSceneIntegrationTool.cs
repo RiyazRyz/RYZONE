@@ -42,7 +42,7 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("Character Controller Capsule", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
-            "These are starting values only. Adjust them to the assigned model's actual height, root scale and feet position before testing. The tool does not infer body dimensions from the mesh.",
+            "The mesh-bounds button gives an approximate starting capsule, not a finished fit. Check the feet, head, arms, root scale and gameplay stance manually; mesh bounds may include clothing or accessories.",
             MessageType.Warning);
         capsuleHeight = EditorGUILayout.FloatField("Height (m)", capsuleHeight);
         capsuleRadius = EditorGUILayout.FloatField("Radius (m)", capsuleRadius);
@@ -67,7 +67,7 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
                 {
                     capsuleHeight = Mathf.Max(0.2f, meshBounds.size.y);
                     capsuleRadius = Mathf.Max(0.05f,
-                        Mathf.Min(meshBounds.extents.x, meshBounds.extents.z,
+                        Mathf.Min(Mathf.Max(meshBounds.extents.x, meshBounds.extents.z),
                             capsuleHeight * 0.5f));
                     capsuleCenter = meshBounds.center;
                     capsuleStepOffset = Mathf.Clamp(capsuleHeight * 0.18f, 0.05f, 0.4f);
