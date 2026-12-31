@@ -173,13 +173,23 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
 
     private static void Scatter(GameObject[] prefabs, int count, Terrain terrain, Transform parent, System.Random random, bool randomizeScale, float scaleMin, float scaleMax)
     {
-        if (count <= 0 || prefabs == null) return;
+        if (count <= 0 || prefabs == null || terrain == null) return;
+
+        // Filter once so empty slots in the Inspector cannot silently reduce
+        // the requested placement count or waste random selections.
+        var validPrefabs = new List<GameObject>();
+        foreach (GameObject candidate in prefabs)
+            if (candidate != null && PrefabUtility.IsPartOfPrefabAsset(candidate))
+                validPrefabs.Add(candidate);
+
+        if (validPrefabs.Count == 0)
+            throw new System.InvalidOperationException("No valid prefab assets were available for a requested scatter category.");
+
         TerrainData data = terrain.terrainData;
         Vector3 origin = terrain.transform.position;
         for (int i = 0; i < count; i++)
         {
-            GameObject prefab = prefabs[random.Next(prefabs.Length)];
-            if (prefab == null || !PrefabUtility.IsPartOfPrefabAsset(prefab)) continue;
+            GameObject prefab = validPrefabs[random.Next(validPrefabs.Count)];
             float x = (float)random.NextDouble() * data.size.x;
             float z = (float)random.NextDouble() * data.size.z;
             float y = data.GetInterpolatedHeight(x / data.size.x, z / data.size.z);
