@@ -6,7 +6,7 @@ MYSTERY WORLDS must not contain any temple, mosque, church, shrine, chapel, reli
 
 Do not create buildings, landmarks, props, silhouettes, façades, roofs, towers, entrances, or decorative arrangements that resemble the recognizable shape or architectural language of a temple, mosque, or church. This includes (without limitation) temple-style tiered gopuram towers, mosque-style domes/minarets, church-style steeples/spires/cross forms, and close visual imitations or combinations of these forms.
 
-This rule applies globally to every level, biome, background silhouette, distant landmark, village, castle/fort, interior, collectible, texture, decal, skybox, concept image, and third-party asset. A structure is not acceptable merely because it is given a different name or fictional purpose if its shape still resembles a place of worship.
+This rule applies globally to every level, biome, background silhouette, distant landmark, village, research outpost/fort, interior, collectible, texture, decal, skybox, concept image, and third-party asset. A structure is not acceptable merely because it is given a different name or fictional purpose if its shape still resembles a place of worship.
 
 Use clearly secular alternatives only: natural rock formations, cliffs, waterfalls, forests, caves, crystal formations, bridges, practical village homes, secular forts, observatories, research outposts, and original fantasy machinery. Review both close-up views and distant silhouettes before approving any environment asset. Reject or redesign any asset with an ambiguous worship-place resemblance.
 
@@ -17,21 +17,21 @@ This is a route/layout specification for the first representative world. It is n
 The player should understand where to go through terrain shape, landmark visibility, lighting, paths, and environmental storytelling—not by following a line of floating markers. The route must allow exploration while keeping the main objective discoverable.
 
 ## Route sequence
-1. **Arrival overlook** — safe spawn and first panoramic view. The forest path and distant castle should be identifiable. Keep the first movement area open for camera and control familiarisation.
+1. **Arrival overlook** — safe spawn and first panoramic view. The forest path and distant research outpost should be identifiable. Keep the first movement area open for camera and control familiarisation.
 2. **Woodland path** — a gently bending route through varied tree groups. Use natural clearings to reveal the next landmark. Avoid dense foliage directly around the player camera.
 3. **River approach** — guide the player toward the river using terrain and vegetation composition. The bridge should be visible before the player reaches the bank.
 4. **Bridge crossing** — a readable, collision-tested crossing. Provide a safe approach and exit, with no narrow snag points for the CharacterController.
 5. **Waterfall basin** — a side exploration space with a clear return route. Keep water boundaries, rocks, and camera collision reviewed.
 6. **Village hub** — a wider navigable area with recognisable buildings, NPC/interactable staging anchors, and a route toward the mountain ascent.
-7. **Mountain ascent** — a sequence of broad traversable ledges and turns. Use the castle as a distant orientation landmark. Avoid relying on visually convincing but non-traversable rock surfaces.
-8. **Castle approach** — a clear transition from natural terrain to authored architecture. Gate, courtyard, and interior routes require explicit collision and navigation review.
+7. **Mountain ascent** — a sequence of broad traversable ledges and turns. Use the research outpost as a distant orientation landmark. Avoid relying on visually convincing but non-traversable rock surfaces.
+8. **Research Outpost approach** — a clear transition from natural terrain to authored architecture. Gate, courtyard, and interior routes require explicit collision and navigation review.
 9. **Crystal arena** — a distinct encounter space for the Rock Titan. Leave room for player movement, teammate movement if enabled later, readable power effects, and clear escape boundaries.
 10. **Floating-island reveal** — a distant mystery landmark used for visual storytelling and later progression. Do not imply a reachable route until one is actually designed.
 
 ## Landmark visibility plan
 | Landmark | First reveal | Main gameplay purpose | Validation |
 |---|---|---|---|
-| Castle | Arrival overlook | Long-range orientation and destination | Visible at intended camera distance; not hidden by foliage |
+| Research Outpost | Arrival overlook | Long-range orientation and destination | Visible at intended camera distance; not hidden by foliage |
 | Bridge | River approach | River crossing | Both ends connect to walkable terrain |
 | Waterfall | River approach / basin | Exploration focal point | Waterfall silhouette visible; basin route and boundaries clear |
 | Village | After waterfall route | Rest / story / navigation hub | Buildings form a readable space; paths connect |
