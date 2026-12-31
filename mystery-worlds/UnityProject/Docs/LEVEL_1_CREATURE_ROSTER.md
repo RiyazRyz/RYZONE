@@ -58,3 +58,26 @@ The shared `MysteryWorldsCreatureBrain` component provides five configurable fan
 | 14 | Rock Titan | LeapSlam | Final encounter with longer warning and recovery windows |
 
 These are proposed tuning assignments, not finished enemy behaviours or final animation directions. The generic brain currently implements simple direct approach movement and range-based damage checks; it does not yet provide navigation around obstacles, actual leap/charge displacement, animation state machines, hit reactions, or unique per-creature abilities. Each prefab still needs authored art, rig, colliders, warning visuals, tuned values, and Unity Play Mode validation.
+
+## Signature ability component (runtime foundation)
+
+MysteryWorldsCreatureSignatureAbility now provides a distinct configurable attack profile for each of the 14 creatures and is called by MysteryWorldsCreatureBrain when its telegraphed attack resolves.
+
+| Step | Creature | Signature profile | Gameplay read |
+|---|---|---|---|
+| 01 | Thornmaw Boar | Bramble Charge | Longer, stronger single-target rush |
+| 02 | Mirefang Crocodile | Marsh Ring | Wider low-strength area pulse |
+| 03 | Canopy Prowler | Sky Pounce | Extended single-target reach |
+| 04 | Venomcrest Serpent | Rune Burst | Small area burst |
+| 05 | Stonehide Bear | Guard Break | Gains a small temporary shield while attacking |
+| 06 | Webveil Spider | Crystal Snare | Wider low-strength area effect |
+| 07 | Emberclaw Scorpion | Scorch Arc | Medium-radius area attack |
+| 08 | Mistfang Wolf | Echo Pounce | Faster-reach pounce profile |
+| 09 | Cliffstorm Eagle | Dive Mark | Longest single-target reach profile |
+| 10 | Rootbreaker Ram | Barrier Rush | Stronger charge profile |
+| 11 | Deepwater Guardian | Tide Surge | Broad area pulse |
+| 12 | Nightglass Panther | Shadow Strike | Stronger close single-target hit |
+| 13 | Ironback Monitor | Tail Sweep | Wide area sweep |
+| 14 | Rock Titan | Crystal Quake | Largest area profile plus a temporary self-shield |
+
+These profiles currently modify attack damage, reach, area radius, and (for two creatures) temporary shield points. They do not yet create status effects such as venom damage-over-time, snares, knockback, actual leaps, or destructible barriers. Those require separate movement/status/VFX systems and authored animation. Values are starter tuning and must be balanced in Unity Play Mode. Attach the signature component beside the creature brain and choose the matching profile in the Inspector.
