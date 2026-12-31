@@ -53,11 +53,12 @@
 #load{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#092a24,#061712);z-index:5;text-align:center;padding:24px}#load small{display:block;color:#a8d9c2;margin-top:8px}#load.hide{display:none}
 @media(hover:hover) and (pointer:fine){#pad,#interact{opacity:.7}}
 @media(orientation:landscape) and (max-height:520px){#top{top:4px;left:6px;right:6px;gap:4px}.chip{padding:5px 7px;font-size:10px}#hint{top:48px;font-size:10px;padding:6px 9px}#questCompass{top:48px;max-width:48vw;padding:4px 8px}#journalOpen,#shopOpen{top:calc(48px + env(safe-area-inset-top));padding:6px 9px;font-size:11px}#mapOpen,#profileOpen{top:calc(91px + env(safe-area-inset-top));padding:6px 9px;font-size:11px}#socialOpen{top:calc(134px + env(safe-area-inset-top));padding:6px 9px;font-size:11px}#phoneOpen{top:calc(177px + env(safe-area-inset-top));padding:6px 9px;font-size:11px}#foot{font-size:9px;bottom:4px}#cameraHint{font-size:8px}#staminaWrap{bottom:calc(92px + env(safe-area-inset-bottom));width:125px}}
-</style>
+#runtimeError{display:none;position:fixed;z-index:99;left:12px;right:12px;top:50%;transform:translateY(-50%);padding:18px;border:2px solid #ffbd78;border-radius:14px;background:#17120ff5;color:#fff;font:14px/1.5 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;max-height:75vh;overflow:auto}#runtimeError b{display:block;color:#ffd29b;margin-bottom:8px}</style>
 </head>
 <body>
 <div id="scene"></div>
 <div id="load"><div><strong>🌿 MYSTERY WORLDS</strong><small id="loadtext">Building the 3D forest…</small></div></div>
+<div id="runtimeError" role="alert"><b>3D RUNTIME ERROR</b><span id="runtimeErrorText"></span></div>
 <div id="top"><div class="chip"><b>MYSTERY WORLDS</b><br>3D Forest Trial</div><div class="chip" id="progress">Memory: 0 / 3</div><div class="chip" id="discoveries">Secrets: 0 / 3</div><div class="chip" id="wallet">✦ 0 Coins</div></div>
 <div id="hint">Explore the forest. Find the three memory crystals.</div>
 <div id="rewardToast" class="chip" style="position:fixed;top:112px;left:50%;transform:translateX(-50%);display:none;border-color:#f4d77a;color:#ffe9a5;font-weight:800;pointer-events:none;z-index:2"></div>
@@ -93,22 +94,30 @@
 <button id="interact">INTERACT</button>
 <div id="foot">Move: WASD / arrows · Mobile: touch controls · INTERACT near glowing markers</div>
 <script>
-/* Visible startup diagnostics for mobile browsers. */
+/* Visible startup and post-start diagnostics for mobile browsers. */
 (function(){
  const panel=document.getElementById('load');
  const label=document.getElementById('loadtext');
- let started=false;
+ const errorBox=document.getElementById('runtimeError');
+ const errorText=document.getElementById('runtimeErrorText');
+ let started=false,reported=false;
+ function showError(message){
+   if(reported)return;
+   reported=true;
+   const detail=String(message||'Unknown runtime error');
+   if(errorText)errorText.textContent=detail+'\\nStage: '+(window.__mwStage||'before-stage-marker');
+   if(errorBox)errorBox.style.display='block';
+   if(panel)panel.classList.add('hide');
+   console.error('MW_VISIBLE_RUNTIME_ERROR',detail,'stage=',window.__mwStage||'unknown');
+ }
+ window.__mwShowError=showError;
  window.__mwModuleStarted=function(){started=true;label.textContent='Loading the 3D engine…';};
  window.addEventListener('error',function(e){
-   if(panel&&!panel.classList.contains('hide')){
-     label.textContent='Startup error: '+(e.message||'A game script failed to load')+'. Reload the page and try Chrome.';
-   }
+   showError((e.message||'A game script failed to load')+(e.filename?'\\nFile: '+e.filename:'')+(e.lineno?'\\nLine: '+e.lineno:''));
  });
  window.addEventListener('unhandledrejection',function(e){
-   if(panel&&!panel.classList.contains('hide')){
-     const reason=e.reason;
-     label.textContent='Startup error: '+(reason&&reason.message?reason.message:String(reason||'A request failed'))+'. Check your connection and reload.';
-   }
+   const reason=e.reason;
+   showError(reason&&reason.stack?reason.stack:(reason&&reason.message?reason.message:String(reason||'A request failed')));
  });
  setTimeout(function(){
    if(!started&&panel&&!panel.classList.contains('hide')){
@@ -1998,7 +2007,7 @@ window.__mwStage='animate-defined';console.log('MW_STAGE:animate-defined');
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
 if(!renderer.capabilities.isWebGL2&&!renderer.capabilities.isWebGL1){throw new Error('WebGL is unavailable in this browser.')}
 window.__mwStage='game-ready';console.log('MW_STAGE:game-ready');say('Find the Moon, River and Star memory crystals in order.');load.classList.add('hide');animate();setTimeout(()=>loadMwInteractionPart(0),250);
-}catch(err){console.error(err);const label=document.getElementById('loadtext');label.textContent='The 3D game could not start. '+(err&&err.message?err.message:'Unknown startup error')+' Check internet access and WebGL, then reload.';document.getElementById('load').classList.remove('hide')}
+}catch(err){console.error(err);if(window.__mwShowError){window.__mwShowError(err&&err.stack?err.stack:(err&&err.message?err.message:'Unknown startup error'))}else{const label=document.getElementById('loadtext');label.textContent='The 3D game could not start. '+(err&&err.message?err.message:'Unknown startup error');document.getElementById('load').classList.remove('hide')}}
 })();
 </script>
 </body>
