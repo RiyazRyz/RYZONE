@@ -212,7 +212,18 @@ namespace MysteryWorlds.EditorTools
             return sb.ToString();
         }
 
-        private static bool HasAssignedTexture(Material material, params string[] propertyNames)\n        {\n            if (material == null || material.shader == null) return false;\n            foreach (string propertyName in propertyNames)\n                if (material.HasProperty(propertyName) && material.GetTexture(propertyName) != null)\n                    return true;\n            return false;\n        }\n\n        private static long CountTriangles(Mesh mesh)
+        private static bool HasAssignedTexture(Material material, params string[] propertyNames)
+        {
+            if (material == null || material.shader == null) return false;
+            foreach (string propertyName in propertyNames)
+                if (material.HasProperty(propertyName) && material.GetTexture(propertyName) != null)
+                    return true;
+            return false;
+        }
+
+        private static long CountTriangles(Mesh mesh)
+
+
         {
             long count = 0;
             for (int i = 0; i < mesh.subMeshCount; i++)
