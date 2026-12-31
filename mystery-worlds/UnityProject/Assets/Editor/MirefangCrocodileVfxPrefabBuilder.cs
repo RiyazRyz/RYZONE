@@ -105,7 +105,7 @@ public static class MirefangCrocodileVfxPrefabBuilder
         Color color, int count, float lifetime, float speed, float size, float sizeEnd, float radius, float duration)
     {
         Transform existing = parent.Find(objectName);
-        GameObject go = existing != null ? existing.gameObject : FindManagedEffect(objectName);
+        GameObject go = existing != null ? existing.gameObject : FindManagedEffect(parent.root, objectName);
         if (go == null) go = new GameObject(objectName);
         if (go.transform.parent != parent) go.transform.SetParent(parent, false);
         go.transform.localPosition = localPosition;
@@ -116,15 +116,13 @@ public static class MirefangCrocodileVfxPrefabBuilder
         return ps;
     }
 
-    private static GameObject FindManagedEffect(string objectName)
+    private static GameObject FindManagedEffect(Transform prefabRoot, string objectName)
     {
-        GameObject[] all = Resources.FindObjectsOfTypeAll<GameObject>();
-        foreach (GameObject candidate in all)
-        {
-            if (candidate != null && candidate.name == objectName &&
-                candidate.scene.IsValid() && candidate.GetComponent<ParticleSystem>() != null)
-                return candidate;
-        }
+        if (prefabRoot == null) return null;
+        ParticleSystem[] effects = prefabRoot.GetComponentsInChildren<ParticleSystem>(true);
+        foreach (ParticleSystem effect in effects)
+            if (effect != null && effect.gameObject.name == objectName)
+                return effect.gameObject;
         return null;
     }
 
