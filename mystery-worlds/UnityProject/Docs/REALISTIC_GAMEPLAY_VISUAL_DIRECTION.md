@@ -84,3 +84,16 @@ Use the device's actual Unity-reported GPU name and performance data rather than
 ## Current status
 
 This document records the requested visual target and acceptance criteria. It does not mean the character, environment, water, buildings, or fantasy power assets have already been created or imported. Unity import, scene authoring, Android build, and device validation remain separate required steps.
+
+## 7. First full-world visual composition — Lost Crystal
+
+Use the latest Lost Crystal scene concept as the visual composition reference for the first production world region:
+- Third-person hero in the foreground, with a distinctive original outfit and cape.
+- A readable valley layout with forested cliffs, river, waterfall, bridge, village, and a distant central castle.
+- Snowy mountain silhouettes and floating-island mystery landmarks in the far distance.
+- The Rock Titan appears as a major encounter landmark, with an original green-crystal/stone visual identity.
+- Fantasy power effects are bright and readable but must not obscure the player, boss, or environment.
+- Mobile HUD includes quest objective, health/mana, minimap, joystick, action/power buttons, inventory, and performance telemetry; adapt safely to foldable screen layouts.
+- Keep the scene composition coherent at gameplay camera distance, not just as a static poster.
+
+This is a visual direction for the production scene, not evidence that the scene or assets exist in Unity. Implement the environment with licensed/original assets, real terrain and collision, functional water, a valid animated humanoid, boss gameplay, and responsive mobile controls. Verify it in motion on the OPPO Find N3 Flip before marking it complete.
