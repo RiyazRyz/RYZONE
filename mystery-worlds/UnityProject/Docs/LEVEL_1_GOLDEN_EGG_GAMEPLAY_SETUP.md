@@ -100,3 +100,15 @@ The bridge prevents duplicate accepted signals from the same encounter instance.
 - Connect `onLivesChanged` to a three-heart/three-life HUD display, and `onPlayerRespawned` to any respawn feedback.
 
 This is a code foundation only. The HUD, spectator camera, checkpoint placement, co-op teammate logic, and Unity Play Mode validation are still outstanding. The script does not create a finished scene or APK.
+
+## Cooperative teammate healing power
+
+Add `MysteryWorldsTeammateHealing` to each player-side character that can provide support. It requires `MysteryWorldsCombatant` on the same root.
+
+- The default heal restores up to 25 health to one nearby teammate within 8 metres.
+- A successful heal starts a 12-second cooldown.
+- Only living `Player` / `Ally` team members can be healed; enemies, neutral characters, self-targets, defeated teammates, out-of-range targets, and full-health targets are rejected.
+- Wire the Medical Kit / Health Transfer Power UI to `TryHeal(MysteryWorldsCombatant teammate)`.
+- Connect `onHealSucceeded`, `onHealRejected`, and `onCooldownStarted` to HUD feedback.
+
+This is a cooperative-healing code foundation, not a completed inventory, targeting UI, network synchronisation, or tested multiplayer feature. Unity Play Mode and co-op validation remain outstanding.
