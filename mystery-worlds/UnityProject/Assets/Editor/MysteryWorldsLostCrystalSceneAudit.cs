@@ -90,7 +90,7 @@ public static class MysteryWorldsLostCrystalSceneAudit
                   (missing.Count == 0 ? "None detected by presence checks." : string.Join("\n- ", missing)));
 
         EditorUtility.DisplayDialog("Lost Crystal Scene Audit",
-            "Scene presence checks passed: " + (14 - missing.Count) + " / 14" +
+            "Presence/evidence checks passed: " + (18 - missing.Count) + " / 18" +
             "\nMissing checks: " + missing.Count +
             "\n\nSee the Console for details. This audit checks presence and names only; it does not certify realistic visuals, animation quality, boss behaviour, multiplayer, or Android performance.",
             "OK");
@@ -104,6 +104,41 @@ public static class MysteryWorldsLostCrystalSceneAudit
             string name = obj.name.ToLowerInvariant();
             foreach (string keyword in keywords)
                 if (name.Contains(keyword)) return true;
+        }
+        return false;
+    }
+
+    private static bool HasAnimatorControllerWithClips(GameObject[] objects)
+    {
+        foreach (GameObject obj in objects)
+        {
+            if (obj == null || !obj.scene.IsValid()) continue;
+            Animator animator = obj.GetComponent<Animator>();
+            if (animator == null || animator.runtimeAnimatorController == null) continue;
+            AnimationClip[] clips = animator.runtimeAnimatorController.animationClips;
+            if (clips != null && clips.Length > 0) return true;
+        }
+        return false;
+    }
+
+    private static bool HasPbrMaterialEvidence(GameObject[] objects)
+    {
+        foreach (GameObject obj in objects)
+        {
+            if (obj == null || !obj.scene.IsValid()) continue;
+            Renderer renderer = obj.GetComponent<Renderer>();
+            if (renderer == null) continue;
+
+            foreach (Material material in renderer.sharedMaterials)
+            {
+                if (material == null || material.shader == null) continue;
+                bool hasBaseTexture = material.HasProperty("_BaseMap") && material.GetTexture("_BaseMap") != null;
+                bool hasLegacyBaseTexture = material.HasProperty("_MainTex") && material.GetTexture("_MainTex") != null;
+                bool hasNormalMap = material.HasProperty("_BumpMap") && material.GetTexture("_BumpMap") != null;
+                bool hasMetallicMap = material.HasProperty("_MetallicGlossMap") && material.GetTexture("_MetallicGlossMap") != null;
+                if ((hasBaseTexture || hasLegacyBaseTexture) && (hasNormalMap || hasMetallicMap))
+                    return true;
+            }
         }
         return false;
     }
