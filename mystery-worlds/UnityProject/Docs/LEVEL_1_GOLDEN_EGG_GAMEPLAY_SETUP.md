@@ -75,3 +75,16 @@ The encounter AI/combat controller must call CompleteCreatureStep only after its
 ## Not yet complete
 
 No production creature assets or behaviour, finished world scene, 3D hero/rig, encounter arenas, Golden Egg asset, HUD, sound, save/load persistence, Android build, or device test is confirmed. Do not report Level 1 as complete until those are implemented and the full 15-step playthrough passes in Unity and on Android.
+
+
+## Creature victory event bridge
+
+Each of the 14 encounter roots can use `MysteryWorldsCreatureEncounterBridge`:
+1. Attach one bridge to the encounter root.
+2. Assign the shared `MysteryWorldsLevel1Director`.
+3. Enter the same unique creature step ID configured in the director.
+4. Connect the creature AI/combat controller's confirmed victory UnityEvent to `NotifyEncounterWon()`.
+5. Connect `onAcceptedAsCurrentStep` to the encounter's completed feedback/exit unlock.
+6. Optionally connect `onRejectedAsOutOfOrder` to a neutral locked-step response.
+
+The bridge prevents duplicate accepted signals from the same encounter instance. It does not implement creature AI, combat, health, or victory detection; those systems must be authored separately. Do not connect a simple trigger-enter event as the victory event.
