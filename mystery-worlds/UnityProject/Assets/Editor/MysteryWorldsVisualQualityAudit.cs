@@ -194,6 +194,21 @@ public static class MysteryWorldsVisualQualityAudit
         summary.Add("Current open scene directional sun: " + (hasSun ? "present" : "not assigned"));
         if (!hasSun) issues.Add("Assign a directional Light as RenderSettings.sun in the gameplay scene.");
 
+        bool hasSkybox = RenderSettings.skybox != null;
+        summary.Add("Current open scene skybox material: " + (hasSkybox ? RenderSettings.skybox.name : "not assigned"));
+        if (!hasSkybox)
+            issues.Add("Assign an authored, licensed skybox material and review its horizon, exposure, and ambient contribution.");
+
+        Terrain[] activeTerrains = Terrain.activeTerrains;
+        summary.Add("Active scene terrains: " + (activeTerrains == null ? 0 : activeTerrains.Length));
+        if (activeTerrains == null || activeTerrains.Length == 0)
+            issues.Add("No active Terrain found in the open scene; create and validate real TerrainData rather than using a flat placeholder plane.");
+
+        int sceneCameras = UnityEngine.Object.FindObjectsOfType<Camera>().Length;
+        summary.Add("Active scene cameras: " + sceneCameras);
+        if (sceneCameras == 0)
+            issues.Add("No active camera found in the open scene; add and validate the gameplay camera before visual review.");
+
         Debug.Log("MYSTERY WORLDS VISUAL QUALITY AUDIT\n" + string.Join("\n", summary));
         if (issues.Count == 0)
             Debug.Log("Asset-presence checks passed. This is not a visual-quality or device-performance certification.");
