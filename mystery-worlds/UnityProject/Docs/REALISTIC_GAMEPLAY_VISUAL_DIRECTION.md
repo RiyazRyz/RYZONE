@@ -8,7 +8,7 @@ Do not create buildings, landmarks, props, silhouettes, façades, roofs, towers,
 
 This rule applies globally to every level, biome, background silhouette, distant landmark, village, castle/fort, interior, collectible, texture, decal, skybox, concept image, and third-party asset. A structure is not acceptable merely because it is given a different name or fictional purpose if its shape still resembles a place of worship.
 
-Use clearly secular alternatives only: natural rock formations, cliffs, waterfalls, forests, caves, crystal formations, bridges, practical village homes, secular forts, observatories, research outposts, and original fantasy machinery. Review both close-up views and distant silhouettes before approving any environment asset. Reject or redesign any asset with an ambiguous worship-place resemblance.
+Use clearly secular alternatives only: natural rock formations, cliffs, waterfalls, forests, caves, crystal formations, bridges, practical village homes, low-profile secular research outposts with simple rectangular forms, ordinary windows, and plain flat or gently sloped roofs; natural rock landmarks and original fantasy machinery. Avoid monumental towers or distinctive rooflines. Review both close-up views and distant silhouettes before approving any environment asset. Reject or redesign any asset with an ambiguous worship-place resemblance.
 
 ## Approved direction
 
@@ -83,7 +83,7 @@ Use the device's actual Unity-reported GPU name and performance data rather than
 4. Integrate player, camera, joystick, collision, and one original fantasy power effect.
 5. Run visual audit and fix rig, material, collision, and animation issues.
 6. Build an Android APK and test on OPPO Find N3 Flip for sustained frame pacing, heat, memory, and touch controls.
-7. Expand the validated art pipeline to mountains, buildings, rivers, more characters, and larger world regions.
+7. Expand the validated art pipeline to mountains, secular outposts, rivers, more characters, and larger world regions.
 
 ## Full-game delivery rule
 
@@ -99,7 +99,7 @@ This document records the requested visual target and acceptance criteria. It do
 
 Use the latest Lost Crystal scene concept as the visual composition reference for the first production world region:
 - Third-person hero in the foreground, with a distinctive original outfit and cape.
-- A readable valley layout with forested cliffs, river, waterfall, bridge, village, and a distant central castle.
+- A readable valley layout with forested cliffs, river, waterfall, bridge, village, and a distant low-profile research outpost built into the cliffside.
 - Snowy mountain silhouettes and floating-island mystery landmarks in the far distance.
 - The Rock Titan appears as a major encounter landmark, with an original green-crystal/stone visual identity.
 - Fantasy power effects are bright and readable but must not obscure the player, boss, or environment.
