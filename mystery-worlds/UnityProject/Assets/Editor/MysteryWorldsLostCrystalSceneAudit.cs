@@ -90,7 +90,7 @@ public static class MysteryWorldsLostCrystalSceneAudit
                   (missing.Count == 0 ? "None detected by presence checks." : string.Join("\n- ", missing)));
 
         EditorUtility.DisplayDialog("Lost Crystal Scene Audit",
-            "Scene presence checks passed: " + (13 - missing.Count) + " / 13" +
+            "Scene presence checks passed: " + (14 - missing.Count) + " / 14" +
             "\nMissing checks: " + missing.Count +
             "\n\nSee the Console for details. This audit checks presence and names only; it does not certify realistic visuals, animation quality, boss behaviour, multiplayer, or Android performance.",
             "OK");
