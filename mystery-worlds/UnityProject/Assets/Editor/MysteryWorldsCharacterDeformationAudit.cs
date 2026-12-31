@@ -18,6 +18,7 @@ namespace MysteryWorlds.EditorTools
         [SerializeField] private string hairNameHint = "Hair";
         [SerializeField] private string clothingNameHint = "Cloth";
         [SerializeField] private int recommendedBlendshapeEvidence = 1;
+        [SerializeField] private string[] expectedFacialBlendshapeHints = { "Blink", "Jaw", "Brow", "Smile", "Frown" };
         private Vector2 scroll;
         private string report = "Assign a character prefab or scene object, then run the audit.";
 
@@ -69,6 +70,7 @@ namespace MysteryWorlds.EditorTools
             int clothingRenderers = 0;
             int skinnedRenderersWithoutRootBone = 0;
             int skinnedRenderersWithoutBones = 0;
+            var facialBlendshapeNames = new List<string>();
 
             foreach (SkinnedMeshRenderer skin in skins)
             {
@@ -77,7 +79,14 @@ namespace MysteryWorlds.EditorTools
 
                 if (Contains(skin.name, faceNameHint) ||
                     (skin.sharedMesh != null && Contains(skin.sharedMesh.name, faceNameHint)))
+                {
                     faceBlendshapes += blendshapes;
+                    if (skin.sharedMesh != null)
+                    {
+                        for (int shapeIndex = 0; shapeIndex < skin.sharedMesh.blendShapeCount; shapeIndex++)
+                            facialBlendshapeNames.Add(skin.sharedMesh.GetBlendShapeName(shapeIndex));
+                    }
+                }
 
                 if (Contains(skin.name, hairNameHint) ||
                     (skin.sharedMesh != null && Contains(skin.sharedMesh.name, hairNameHint)))
@@ -96,6 +105,22 @@ namespace MysteryWorlds.EditorTools
             sb.AppendLine("Skinned Mesh Renderers: " + skins.Length);
             sb.AppendLine("Total blendshapes: " + totalBlendshapes);
             sb.AppendLine("Face-matched blendshapes: " + faceBlendshapes);
+            sb.AppendLine("Facial blendshape names:");
+            if (facialBlendshapeNames.Count == 0)
+                sb.AppendLine("- None found on face-matched meshes.");
+            else
+                foreach (string shapeName in facialBlendshapeNames) sb.AppendLine("- " + shapeName);
+            sb.AppendLine("Expected facial expression evidence:");
+            if (expectedFacialBlendshapeHints != null)
+            {
+                foreach (string hint in expectedFacialBlendshapeHints)
+                {
+                    bool found = false;
+                    foreach (string shapeName in facialBlendshapeNames)
+                        if (Contains(shapeName, hint)) { found = true; break; }
+                    sb.AppendLine("- " + hint + ": " + (found ? "name evidence found" : "not found; manual review or alternate rig may apply"));
+                }
+            }
             sb.AppendLine("Hair-matched SkinnedMeshRenderers: " + hairRenderers);
             sb.AppendLine("Clothing-matched SkinnedMeshRenderers: " + clothingRenderers);
             sb.AppendLine("Cloth components: " + clothComponents.Length);
