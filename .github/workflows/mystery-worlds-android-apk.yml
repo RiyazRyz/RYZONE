@@ -69,6 +69,14 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
 
+      - name: Bundle Three.js locally for browser and Android WebView
+        run: |
+          npm install --prefix /tmp/mw-three --no-package-lock three@0.160.0
+          mkdir -p mystery-worlds/PlayableDemo/vendor
+          cp /tmp/mw-three/node_modules/three/build/three.module.js mystery-worlds/PlayableDemo/vendor/three.module.js
+          test -s mystery-worlds/PlayableDemo/vendor/three.module.js
+          echo "Bundled local Three.js module: $(wc -c < mystery-worlds/PlayableDemo/vendor/three.module.js) bytes"
+
       - name: Verify 3D game startup in a browser
         run: |
           python3 -m http.server 4173 --directory mystery-worlds/PlayableDemo >/tmp/mw-http.log 2>&1 &
@@ -103,7 +111,8 @@ jobs:
       - name: Prepare isolated game app
         run: |
           mkdir -p mystery-native/www
-          cp mystery-worlds/PlayableDemo/index.html mystery-native/www/index.html
+          cp -R mystery-worlds/PlayableDemo/. mystery-native/www/
+          test -s mystery-native/www/vendor/three.module.js
           cd mystery-native
           npm init -y
           npm install @capacitor/core@7.4.3 @capacitor/android@7.4.3 @capacitor/cli@7.4.3
