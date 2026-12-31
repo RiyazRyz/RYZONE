@@ -33,8 +33,15 @@ internal static class MysteryWorldsAndroidGraphicsProfile
         int graphicsMemoryMb = SystemInfo.graphicsMemorySize;
 
         // GPU memory is often unavailable or reported as zero on Android.
-        // In that case, do not automatically force Low solely for missing data.
-        if (systemMemoryMb >= 8192 && graphicsMemoryMb >= 4096)
+        // Recognize the Immortalis-G715 / Mali-G715 family used by Dimensity 9200
+        // devices as a high-tier GPU when sufficient system RAM is reported.
+        string gpuName = SystemInfo.graphicsDeviceName ?? string.Empty;
+        bool isG715ClassGpu =
+            gpuName.IndexOf("G715", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+            gpuName.IndexOf("Immortalis", System.StringComparison.OrdinalIgnoreCase) >= 0;
+
+        if (systemMemoryMb >= 8192 &&
+            (graphicsMemoryMb >= 4096 || isG715ClassGpu))
             Apply(Tier.High);
         else if (systemMemoryMb >= 6144 &&
                  (graphicsMemoryMb == 0 || graphicsMemoryMb >= 2048))
