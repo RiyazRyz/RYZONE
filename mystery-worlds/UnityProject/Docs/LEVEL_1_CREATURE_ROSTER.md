@@ -34,3 +34,27 @@ All encounters use non-graphic fantasy gameplay. Each creature has a distinct si
 
 ## Level progression rule
 Steps 1–14 each have exactly one distinct creature encounter. Step 15 is reserved for the Golden Egg. The egg cannot unlock early, and completing an encounter out of order must not advance the level.
+
+
+## AI encounter profile mapping (implementation plan)
+
+The shared `MysteryWorldsCreatureBrain` component provides five configurable fantasy encounter patterns. Assign one profile per creature prefab and tune notice range, attack range, movement speed, warning duration, recovery, cooldown, and damage independently.
+
+| Step | Creature | Suggested AI pattern | Encounter emphasis |
+|---|---|---|---|
+| 01 | Thornmaw Boar | Charge | Read the warning and move behind cover |
+| 02 | Mirefang Crocodile | GroundPulse | Watch the marked water-side danger area |
+| 03 | Canopy Prowler | Pounce | React to a short, clear leap warning |
+| 04 | Venomcrest Serpent | GuardedRush | Wait for its guard opening |
+| 05 | Stonehide Bear | Charge | Create distance during its slow wind-up |
+| 06 | Webveil Spider | GroundPulse | Move out of the visible warning radius |
+| 07 | Emberclaw Scorpion | GuardedRush | Wait for its recovery window |
+| 08 | Mistfang Wolf | Pounce | Read the approach and evade its leap |
+| 09 | Cliffstorm Eagle | LeapSlam | Leave the marked landing area |
+| 10 | Rootbreaker Ram | Charge | Redirect its approach using arena cover |
+| 11 | Deepwater Guardian | GroundPulse | Move clear of the marked pulse area |
+| 12 | Nightglass Panther | Pounce | React to its distinct warning cue |
+| 13 | Ironback Monitor | GuardedRush | Bait the rush and use the recovery window |
+| 14 | Rock Titan | LeapSlam | Final encounter with longer warning and recovery windows |
+
+These are proposed tuning assignments, not finished enemy behaviours or final animation directions. The generic brain currently implements simple direct approach movement and range-based damage checks; it does not yet provide navigation around obstacles, actual leap/charge displacement, animation state machines, hit reactions, or unique per-creature abilities. Each prefab still needs authored art, rig, colliders, warning visuals, tuned values, and Unity Play Mode validation.
