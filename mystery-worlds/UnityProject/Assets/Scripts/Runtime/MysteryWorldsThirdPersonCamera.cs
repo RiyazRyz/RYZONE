@@ -31,6 +31,8 @@ public sealed class MysteryWorldsThirdPersonCamera : MonoBehaviour
     private float yaw;
     private Vector3 followVelocity;
     private bool initialized;
+    // Reused buffer avoids per-frame allocations on mobile.
+    private readonly RaycastHit[] collisionHits = new RaycastHit[16];
 
     /// <summary>Pass touch drag delta from the mobile look area.</summary>
     public void SetLookInput(Vector2 dragDelta)
@@ -63,13 +65,30 @@ public sealed class MysteryWorldsThirdPersonCamera : MonoBehaviour
 
         Vector3 toCamera = desiredPosition - focus;
         float desiredDistance = toCamera.magnitude;
-        if (desiredDistance > 0.001f &&
-            Physics.SphereCast(focus, collisionRadius, toCamera.normalized,
-                out RaycastHit hit, desiredDistance, collisionLayers,
-                QueryTriggerInteraction.Ignore))
+        if (desiredDistance > 0.001f)
         {
-            desiredPosition = focus + toCamera.normalized *
-                Mathf.Max(0.15f, hit.distance - collisionPadding);
+            int hitCount = Physics.SphereCastNonAlloc(
+                focus, collisionRadius, toCamera.normalized, collisionHits,
+                desiredDistance, collisionLayers, QueryTriggerInteraction.Ignore);
+
+            // The cast can overlap the player's own capsule or child colliders.
+            // Ignore the target hierarchy and use the nearest real world obstacle.
+            float nearestDistance = float.MaxValue;
+            for (int i = 0; i < hitCount; i++)
+            {
+                Collider hitCollider = collisionHits[i].collider;
+                if (hitCollider == null) continue;
+                Transform hitTransform = hitCollider.transform;
+                if (hitTransform == target || hitTransform.IsChildOf(target)) continue;
+                if (collisionHits[i].distance < nearestDistance)
+                    nearestDistance = collisionHits[i].distance;
+            }
+
+            if (nearestDistance < float.MaxValue)
+            {
+                desiredPosition = focus + toCamera.normalized *
+                    Mathf.Max(0.15f, nearestDistance - collisionPadding);
+            }
         }
 
         if (!initialized)
