@@ -1,0 +1,187 @@
+#if UNITY_EDITOR
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+
+namespace MysteryWorlds.EditorTools
+{
+    /// <summary>
+    /// Evidence-oriented intake audit for a selected character or environment prefab.
+    /// This reports measurable structure only; it cannot certify artistic realism.
+    /// </summary>
+    public sealed class MysteryWorldsHDAssetIntakeAudit : EditorWindow
+    {
+        private GameObject assetRoot;
+        private Vector2 scroll;
+        private string report = "Select a model prefab or scene object, then run the audit.";
+
+        [MenuItem("MYSTERY WORLDS/Art Pipeline/HD Asset Intake Audit")]
+        private static void Open()
+        {
+            GetWindow<MysteryWorldsHDAssetIntakeAudit>("HD Asset Audit");
+        }
+
+        private void OnGUI()
+        {
+            EditorGUILayout.LabelField("HD Asset Intake Audit", EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox(
+                "Checks measurable import evidence such as meshes, materials, textures, LODs, and humanoid rig data. " +
+                "A passing report is not proof of realistic visual quality, licence permission, or Android performance.",
+                MessageType.Info);
+
+            assetRoot = (GameObject)EditorGUILayout.ObjectField(
+                "Model / Prefab", assetRoot, typeof(GameObject), true);
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUI.enabled = assetRoot != null;
+                if (GUILayout.Button("Run Audit", GUILayout.Height(28)))
+                    report = BuildReport(assetRoot);
+
+                if (GUILayout.Button("Copy Report", GUILayout.Height(28)))
+                    EditorGUIUtility.systemCopyBuffer = report;
+                GUI.enabled = true;
+            }
+
+            scroll = EditorGUILayout.BeginScrollView(scroll);
+            EditorGUILayout.TextArea(report, GUILayout.ExpandHeight(true), GUILayout.MinHeight(260));
+            EditorGUILayout.EndScrollView();
+        }
+
+        private static string BuildReport(GameObject root)
+        {
+            var sb = new StringBuilder(4096);
+            sb.AppendLine("MYSTERY WORLDS — HD ASSET INTAKE AUDIT");
+            sb.AppendLine("Asset: " + root.name);
+            sb.AppendLine("Generated: " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            sb.AppendLine("NOTE: structural evidence only; manual visual, licence, and device review remain mandatory.");
+            sb.AppendLine();
+
+            var renderers = root.GetComponentsInChildren<Renderer>(true);
+            var meshFilters = root.GetComponentsInChildren<MeshFilter>(true);
+            var skinned = root.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            var lodGroups = root.GetComponentsInChildren<LODGroup>(true);
+            var animators = root.GetComponentsInChildren<Animator>(true);
+
+            long triangles = 0;
+            int meshCount = 0;
+            foreach (var filter in meshFilters)
+            {
+                if (filter.sharedMesh == null) continue;
+                meshCount++;
+                triangles += CountTriangles(filter.sharedMesh);
+            }
+            foreach (var skin in skinned)
+            {
+                if (skin.sharedMesh == null) continue;
+                meshCount++;
+                triangles += CountTriangles(skin.sharedMesh);
+            }
+
+            int materialCount = 0;
+            int urpMaterialCount = 0;
+            int materialWithoutTextureCount = 0;
+            int maxTextureDimension = 0;
+            var seenMaterials = new System.Collections.Generic.HashSet<Material>();
+            foreach (var renderer in renderers)
+            {
+                foreach (var material in renderer.sharedMaterials)
+                {
+                    if (material == null || !seenMaterials.Add(material)) continue;
+                    materialCount++;
+                    string shaderName = material.shader != null ? material.shader.name : "(missing shader)";
+                    if (shaderName.StartsWith("Universal Render Pipeline", System.StringComparison.OrdinalIgnoreCase))
+                        urpMaterialCount++;
+
+                    bool hasTexture = false;
+                    if (material.shader != null)
+                    {
+                        int propertyCount = material.shader.GetPropertyCount();
+                        for (int i = 0; i < propertyCount; i++)
+                        {
+                            if (material.shader.GetPropertyType(i) != UnityEngine.Rendering.ShaderPropertyType.Texture)
+                                continue;
+                            string propertyName = material.shader.GetPropertyName(i);
+                            var texture = material.GetTexture(propertyName);
+                            if (texture == null) continue;
+                            hasTexture = true;
+                            maxTextureDimension = Mathf.Max(maxTextureDimension, texture.width, texture.height);
+                        }
+                    }
+                    if (!hasTexture) materialWithoutTextureCount++;
+                }
+            }
+
+            sb.AppendLine("STRUCTURE");
+            sb.AppendLine("- Renderer components: " + renderers.Length);
+            sb.AppendLine("- Mesh assets found: " + meshCount);
+            sb.AppendLine("- Approx. source triangles: " + triangles);
+            sb.AppendLine("- Unique materials: " + materialCount);
+            sb.AppendLine("- URP shader materials: " + urpMaterialCount);
+            sb.AppendLine("- Materials with no assigned texture properties: " + materialWithoutTextureCount);
+            sb.AppendLine("- Largest referenced texture dimension: " + maxTextureDimension + " px");
+            sb.AppendLine("- LOD Groups: " + lodGroups.Length);
+            for (int i = 0; i < lodGroups.Length; i++)
+                sb.AppendLine("  LOD Group " + (i + 1) + ": " + lodGroups[i].GetLODs().Length + " levels");
+
+            sb.AppendLine();
+            sb.AppendLine("RIG AND ANIMATION");
+            sb.AppendLine("- Animator components: " + animators.Length);
+            for (int i = 0; i < animators.Length; i++)
+            {
+                var animator = animators[i];
+                sb.AppendLine("  Animator " + (i + 1) + ": Avatar=" +
+                    (animator.avatar != null ? animator.avatar.name : "MISSING") +
+                    ", Humanoid=" + (animator.avatar != null && animator.avatar.isHuman) +
+                    ", Controller=" + (animator.runtimeAnimatorController != null));
+                if (animator.runtimeAnimatorController != null)
+                {
+                    var clips = animator.runtimeAnimatorController.animationClips;
+                    sb.AppendLine("    Animation clips: " + (clips != null ? clips.Length : 0));
+                }
+            }
+
+            sb.AppendLine();
+            sb.AppendLine("REVIEW FLAGS");
+            AddFlag(sb, renderers.Length > 0, "At least one Renderer exists.");
+            AddFlag(sb, meshCount > 0, "At least one readable mesh reference exists.");
+            AddFlag(sb, materialCount > 0, "At least one material exists.");
+            AddFlag(sb, urpMaterialCount == materialCount && materialCount > 0,
+                "All unique materials use a URP shader (verify shader appearance in the actual project).");
+            AddFlag(sb, lodGroups.Length > 0, "At least one LOD Group exists; inspect every renderer and transition.");
+            AddFlag(sb, animators.Length > 0, "Animator exists.");
+            bool hasHumanoid = false;
+            foreach (var animator in animators)
+                if (animator.avatar != null && animator.avatar.isHuman) hasHumanoid = true;
+            AddFlag(sb, hasHumanoid, "At least one valid Humanoid Avatar exists (required only for humanoid characters).");
+
+            sb.AppendLine();
+            sb.AppendLine("NOT CHECKED BY THIS TOOL");
+            sb.AppendLine("- Artistic realism, topology quality, UV correctness, skinning deformation, facial quality, or animation naturalness.");
+            sb.AppendLine("- Texture compression, mipmaps, normal-map correctness, material channel packing, and shader visual output.");
+            sb.AppendLine("- Asset licence, creator permissions, commercial-use rights, or redistribution terms.");
+            sb.AppendLine("- Android frame time, memory, thermals, loading, touch layout, or foldable-screen behaviour.");
+            sb.AppendLine("- Scene collision, gameplay correctness, multiplayer, or level integration.");
+            sb.AppendLine();
+            sb.AppendLine("DECISION: Treat this as a technical intake report only. Do not mark the asset approved until the full licence, visual, Unity, and Android gates pass.");
+            return sb.ToString();
+        }
+
+        private static long CountTriangles(Mesh mesh)
+        {
+            long count = 0;
+            for (int i = 0; i < mesh.subMeshCount; i++)
+            {
+                if (mesh.GetTopology(i) != MeshTopology.Triangles) continue;
+                count += (long)mesh.GetIndexCount(i) / 3L;
+            }
+            return count;
+        }
+
+        private static void AddFlag(StringBuilder sb, bool passed, string description)
+        {
+            sb.AppendLine((passed ? "[FOUND] " : "[REVIEW] ") + description);
+        }
+    }
+}
+#endif
