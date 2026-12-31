@@ -117,6 +117,11 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
             animatorProperty.objectReferenceValue = animator;
         movementSettings.ApplyModifiedPropertiesWithoutUndo();
 
+        MysteryWorldsMobileTouchControls touchControls =
+            player.GetComponent<MysteryWorldsMobileTouchControls>();
+        if (touchControls == null)
+            touchControls = Undo.AddComponent<MysteryWorldsMobileTouchControls>(player);
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         EditorUtility.DisplayDialog(
