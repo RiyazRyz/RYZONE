@@ -36,18 +36,48 @@ def finish(obj, name, material):
         obj.data.materials.append(material)
     return obj
 
-def mat(name, color, roughness=0.82):
+def mat(name, color, roughness=0.82, metallic=0.0, micro_bump=0.0, emission=0.0):
+    """Create a restrained procedural preview material; not a baked PBR texture set."""
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.diffuse_color = (*color, 1.0)
     m.roughness = roughness
+    m.use_nodes = True
+    nodes = m.node_tree.nodes
+    links = m.node_tree.links
+    nodes.clear()
+    output = nodes.new("ShaderNodeOutputMaterial")
+    output.location = (520, 40)
+    shader = nodes.new("ShaderNodeBsdfPrincipled")
+    shader.location = (250, 40)
+    shader.inputs["Base Color"].default_value = (*color, 1.0)
+    shader.inputs["Roughness"].default_value = roughness
+    shader.inputs["Metallic"].default_value = metallic
+    links.new(shader.outputs["BSDF"], output.inputs["Surface"])
+
+    if micro_bump > 0.0:
+        noise = nodes.new("ShaderNodeTexNoise")
+        noise.location = (-520, -100)
+        noise.inputs["Scale"].default_value = 38.0
+        noise.inputs["Detail"].default_value = 3.0
+        noise.inputs["Roughness"].default_value = 0.68
+        bump = nodes.new("ShaderNodeBump")
+        bump.location = (20, -120)
+        bump.inputs["Strength"].default_value = micro_bump
+        bump.inputs["Distance"].default_value = 0.035
+        links.new(noise.outputs["Fac"], bump.inputs["Height"])
+        links.new(bump.outputs["Normal"], shader.inputs["Normal"])
+
+    if emission > 0.0:
+        shader.inputs["Emission Color"].default_value = (*color, 1.0)
+        shader.inputs["Emission Strength"].default_value = emission
     return m
 
-hide = mat("MF_MudOlive_Blockout", (0.16, 0.22, 0.12))
-belly = mat("MF_Belly_Blockout", (0.38, 0.34, 0.22))
-armor = mat("MF_Osteoderm_Blockout", (0.09, 0.14, 0.08))
-power = mat("MF_TailPower_Teal_Blockout", (0.08, 0.42, 0.38), 0.38)
-eye = mat("MF_EyeAmber_Blockout", (0.75, 0.42, 0.08), 0.35)
-mouth = mat("MF_MouthDark_Blockout", (0.07, 0.055, 0.04))
+hide = mat("MF_MudOlive_Blockout", (0.16, 0.22, 0.12), 0.88, 0.0, 0.12)
+belly = mat("MF_Belly_Blockout", (0.38, 0.34, 0.22), 0.92, 0.0, 0.07)
+armor = mat("MF_Osteoderm_Blockout", (0.09, 0.14, 0.08), 0.72, 0.08, 0.10)
+power = mat("MF_TailPower_Teal_Blockout", (0.08, 0.42, 0.38), 0.42, 0.05, 0.0, 0.35)
+eye = mat("MF_EyeAmber_Blockout", (0.75, 0.42, 0.08), 0.28, 0.05, 0.0, 0.04)
+mouth = mat("MF_MouthDark_Blockout", (0.07, 0.055, 0.04), 0.94, 0.0, 0.04)
 
 def uv(name, loc, scale, material, segments=20, rings=12):
     bpy.ops.mesh.primitive_uv_sphere_add(
