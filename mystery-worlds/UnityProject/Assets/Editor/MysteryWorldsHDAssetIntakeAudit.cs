@@ -65,27 +65,52 @@ namespace MysteryWorlds.EditorTools
 
             long triangles = 0;
             int meshCount = 0;
+            int meshesWithoutNormals = 0;
+            int meshesWithoutUv0 = 0;
             foreach (var filter in meshFilters)
             {
                 if (filter.sharedMesh == null) continue;
                 meshCount++;
                 triangles += CountTriangles(filter.sharedMesh);
+                if (filter.sharedMesh.normals == null || filter.sharedMesh.normals.Length == 0)
+                    meshesWithoutNormals++;
+                if (filter.sharedMesh.uv == null || filter.sharedMesh.uv.Length == 0)
+                    meshesWithoutUv0++;
             }
             foreach (var skin in skinned)
             {
                 if (skin.sharedMesh == null) continue;
                 meshCount++;
                 triangles += CountTriangles(skin.sharedMesh);
+                if (skin.sharedMesh.normals == null || skin.sharedMesh.normals.Length == 0)
+                    meshesWithoutNormals++;
+                if (skin.sharedMesh.uv == null || skin.sharedMesh.uv.Length == 0)
+                    meshesWithoutUv0++;
             }
 
             int materialCount = 0;
+            int renderersWithMissingMaterials = 0;
+            int submeshMaterialMismatches = 0;
             int urpMaterialCount = 0;
             int materialWithoutTextureCount = 0;
             int maxTextureDimension = 0;
             var seenMaterials = new System.Collections.Generic.HashSet<Material>();
             foreach (var renderer in renderers)
             {
-                foreach (var material in renderer.sharedMaterials)
+                var assignedMaterials = renderer.sharedMaterials;
+                bool hasMissingMaterial = false;
+                foreach (var material in assignedMaterials)
+                    if (material == null) hasMissingMaterial = true;
+                if (hasMissingMaterial) renderersWithMissingMaterials++;
+
+                Mesh rendererMesh = renderer is SkinnedMeshRenderer skinnedRenderer
+                    ? skinnedRenderer.sharedMesh
+                    : (renderer.GetComponent<MeshFilter>() != null
+                        ? renderer.GetComponent<MeshFilter>().sharedMesh : null);
+                if (rendererMesh != null && assignedMaterials.Length != rendererMesh.subMeshCount)
+                    submeshMaterialMismatches++;
+
+                foreach (var material in assignedMaterials)
                 {
                     if (material == null || !seenMaterials.Add(material)) continue;
                     materialCount++;
@@ -120,6 +145,10 @@ namespace MysteryWorlds.EditorTools
             sb.AppendLine("- URP shader materials: " + urpMaterialCount);
             sb.AppendLine("- Materials with no assigned texture properties: " + materialWithoutTextureCount);
             sb.AppendLine("- Largest referenced texture dimension: " + maxTextureDimension + " px");
+            sb.AppendLine("- Meshes missing normals: " + meshesWithoutNormals);
+            sb.AppendLine("- Meshes missing UV0: " + meshesWithoutUv0);
+            sb.AppendLine("- Renderers with missing material slots: " + renderersWithMissingMaterials);
+            sb.AppendLine("- Mesh/material submesh-count mismatches: " + submeshMaterialMismatches);
             sb.AppendLine("- LOD Groups: " + lodGroups.Length);
             for (int i = 0; i < lodGroups.Length; i++)
                 sb.AppendLine("  LOD Group " + (i + 1) + ": " + lodGroups[i].GetLODs().Length + " levels");
@@ -145,6 +174,10 @@ namespace MysteryWorlds.EditorTools
             sb.AppendLine("REVIEW FLAGS");
             AddFlag(sb, renderers.Length > 0, "At least one Renderer exists.");
             AddFlag(sb, meshCount > 0, "At least one readable mesh reference exists.");
+            AddFlag(sb, meshesWithoutNormals == 0, "All found meshes expose normals; inspect shading visually.");
+            AddFlag(sb, meshesWithoutUv0 == 0, "All found meshes expose UV0; inspect UV quality visually.");
+            AddFlag(sb, renderersWithMissingMaterials == 0, "No renderer has a null material slot.");
+            AddFlag(sb, submeshMaterialMismatches == 0, "Renderer material-slot counts match mesh submesh counts.");
             AddFlag(sb, materialCount > 0, "At least one material exists.");
             AddFlag(sb, urpMaterialCount == materialCount && materialCount > 0,
                 "All unique materials use a URP shader (verify shader appearance in the actual project).");
@@ -159,6 +192,7 @@ namespace MysteryWorlds.EditorTools
             sb.AppendLine("NOT CHECKED BY THIS TOOL");
             sb.AppendLine("- Artistic realism, topology quality, UV correctness, skinning deformation, facial quality, or animation naturalness.");
             sb.AppendLine("- Texture compression, mipmaps, normal-map correctness, material channel packing, and shader visual output.");
+            sb.AppendLine("- UV distortion, overlapping UVs, tangent quality, mesh scale, and visual artefacts.");
             sb.AppendLine("- Asset licence, creator permissions, commercial-use rights, or redistribution terms.");
             sb.AppendLine("- Android frame time, memory, thermals, loading, touch layout, or foldable-screen behaviour.");
             sb.AppendLine("- Scene collision, gameplay correctness, multiplayer, or level integration.");
