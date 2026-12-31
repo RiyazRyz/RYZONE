@@ -61,7 +61,7 @@ public sealed class MysteryWorldsCreatureSignatureAbility : MonoBehaviour
         float reach = Mathf.Max(0.1f, baseReach * profileReach * reachTuning);
         float damage = Mathf.Max(0f, baseDamage * profileDamage * damageTuning);
         float areaRadius = profileRadius + extraAreaRadius;
-        if (selfShield > 0f) self.AddShield(selfShield);
+        if (selfShield > self.ShieldPoints) self.AddShield(selfShield - self.ShieldPoints);
         float totalApplied = 0f;
 
         if (areaRadius <= 0f)
@@ -86,7 +86,7 @@ public sealed class MysteryWorldsCreatureSignatureAbility : MonoBehaviour
         }
 
         // Preserve a clear primary-target result even if its collider is not on the queried layer.
-        if (affected.Count == 0 &&
+        if (!affected.Contains(primaryTarget) &&
             Vector3.Distance(transform.position, primaryTarget.transform.position) <= reach + areaRadius)
             totalApplied += primaryTarget.ApplyDamage(damage);
 
