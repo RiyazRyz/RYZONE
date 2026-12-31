@@ -52,8 +52,15 @@ The tail is Mirefang's signature power source and its main gameplay identity.
 - Assign a visible warning object for the charge telegraph and ensure player/ally colliders
   are included in the target layer mask. Rigidbody pushback is optional; damage still works
   without a Rigidbody when colliders are present.
-- The code is committed but has not yet been compiled or tested inside Unity. The prefab
-  hookup, tail animation, water-wave VFX, and Android gameplay test remain pending.
+- Optional presentation fields are available on the combo component: tail joint, local swing
+  axis, swing angle/duration, charge glow, ripple ring, left/right current arcs, and final pulse.
+- Assign artist-authored ParticleSystem objects and the actual tail joint in the Mirefang
+  prefab. Keep the water effects low to the ground and avoid moving plants, fog, clouds,
+  terrain, or other background scenery.
+- The code provides a simple local tail swing and VFX playback hooks; it does not create
+  animation clips, particle assets, rig bones, or a finished HD creature.
+- The code is committed but has not yet been compiled or tested inside Unity. Prefab
+  references, authored particle effects, rigged tail hookup, and Android gameplay test remain pending.
 
 ## Animation identity
 - Idle: slow breathing, subtle head sensing, gentle tail balance.
