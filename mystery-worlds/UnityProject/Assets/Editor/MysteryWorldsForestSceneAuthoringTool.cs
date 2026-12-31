@@ -149,9 +149,9 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
         Undo.RegisterCreatedObjectUndo(root, "Create forest dressing root");
 
         var random = new System.Random(randomSeed);
-        Scatter(treePrefabs, treeCount, terrainObject.GetComponent<Terrain>(), root.transform, random, true);
-        Scatter(rockPrefabs, rockCount, terrainObject.GetComponent<Terrain>(), root.transform, random, false);
-        Scatter(landmarkPrefabs, landmarkCount, terrainObject.GetComponent<Terrain>(), root.transform, random, false);
+        Scatter(treePrefabs, treeCount, terrainObject.GetComponent<Terrain>(), root.transform, random, true, minTreeScale, maxTreeScale);
+        Scatter(rockPrefabs, rockCount, terrainObject.GetComponent<Terrain>(), root.transform, random, false, 1f, 1f);
+        Scatter(landmarkPrefabs, landmarkCount, terrainObject.GetComponent<Terrain>(), root.transform, random, false, 1f, 1f);
 
         var sunObject = new GameObject("Forest Sun");
         var sun = sunObject.AddComponent<Light>();
@@ -171,7 +171,7 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
             "OK");
     }
 
-    private static void Scatter(GameObject[] prefabs, int count, Terrain terrain, Transform parent, System.Random random, bool randomizeScale)
+    private static void Scatter(GameObject[] prefabs, int count, Terrain terrain, Transform parent, System.Random random, bool randomizeScale, float scaleMin, float scaleMax)
     {
         if (count <= 0 || prefabs == null) return;
         TerrainData data = terrain.terrainData;
@@ -189,7 +189,7 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
             instance.transform.rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
             if (randomizeScale)
             {
-                float scale = Mathf.Lerp(0.85f, 1.15f, (float)random.NextDouble());
+                float scale = Mathf.Lerp(scaleMin, scaleMax, (float)random.NextDouble());
                 instance.transform.localScale *= scale;
             }
         }
