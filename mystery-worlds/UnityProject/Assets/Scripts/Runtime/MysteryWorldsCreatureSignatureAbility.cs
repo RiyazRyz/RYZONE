@@ -29,10 +29,10 @@ public sealed class MysteryWorldsCreatureSignatureAbility : MonoBehaviour
     }
 
     [SerializeField] private Signature signature;
-    [SerializeField, Min(0.1f)] private float damageMultiplier = 1f;
-    [SerializeField, Min(0f)] private float areaRadius = 0f;
-    [SerializeField, Min(0.1f)] private float reachMultiplier = 1f;
-    [SerializeField, Min(0f)] private float selfShieldOnCast = 0f;
+    [Header("Optional tuning multipliers (1 = default)")]
+    [SerializeField, Min(0.1f)] private float damageTuning = 1f;
+    [SerializeField, Min(0.1f)] private float reachTuning = 1f;
+    [SerializeField, Min(0f)] private float extraAreaRadius = 0f;
 
     private MysteryWorldsCombatant self;
 
@@ -41,7 +41,6 @@ public sealed class MysteryWorldsCreatureSignatureAbility : MonoBehaviour
     private void Awake()
     {
         self = GetComponent<MysteryWorldsCombatant>();
-        ApplySignatureDefaults();
     }
 
     /// <summary>
@@ -58,8 +57,11 @@ public sealed class MysteryWorldsCreatureSignatureAbility : MonoBehaviour
         if (selfShieldOnCast > 0f)
             self.AddShield(selfShieldOnCast);
 
-        float reach = Mathf.Max(0.1f, baseReach * reachMultiplier);
-        float damage = Mathf.Max(0f, baseDamage * damageMultiplier);
+        GetProfile(out float profileDamage, out float profileReach, out float profileRadius, out float selfShield);
+        float reach = Mathf.Max(0.1f, baseReach * profileReach * reachTuning);
+        float damage = Mathf.Max(0f, baseDamage * profileDamage * damageTuning);
+        float areaRadius = profileRadius + extraAreaRadius;
+        if (selfShield > 0f) self.AddShield(selfShield);
         float totalApplied = 0f;
 
         if (areaRadius <= 0f)
@@ -97,61 +99,32 @@ public sealed class MysteryWorldsCreatureSignatureAbility : MonoBehaviour
                target.Team == MysteryWorldsTeam.Ally;
     }
 
-    private void ApplySignatureDefaults()
+    private void GetProfile(out float damage, out float reach, out float radius, out float shield)
     {
-        // Each creature gets its own combat read: single-target reach, area pulse, or guarded attack.
+        damage = 1f; reach = 1f; radius = 0f; shield = 0f;
         switch (signature)
         {
-            case Signature.ThornmawBrambleCharge:
-                damageMultiplier = 1.15f; reachMultiplier = 1.35f; areaRadius = 0f; selfShieldOnCast = 0f;
-                break;
-            case Signature.MirefangMarshRing:
-                damageMultiplier = 0.8f; reachMultiplier = 1.1f; areaRadius = 3.2f; selfShieldOnCast = 0f;
-                break;
-            case Signature.CanopyProwlerSkyPounce:
-                damageMultiplier = 1.1f; reachMultiplier = 1.5f; areaRadius = 0f; selfShieldOnCast = 0f;
-                break;
-            case Signature.VenomcrestRuneBurst:
-                damageMultiplier = 0.75f; reachMultiplier = 1.1f; areaRadius = 2.5f; selfShieldOnCast = 0f;
-                break;
-            case Signature.StonehideGuardBreak:
-                damageMultiplier = 0.9f; reachMultiplier = 1f; areaRadius = 0f; selfShieldOnCast = 12f;
-                break;
-            case Signature.WebveilCrystalSnare:
-                damageMultiplier = 0.7f; reachMultiplier = 1f; areaRadius = 3.8f; selfShieldOnCast = 0f;
-                break;
-            case Signature.EmberclawScorchArc:
-                damageMultiplier = 0.85f; reachMultiplier = 1.15f; areaRadius = 2.8f; selfShieldOnCast = 0f;
-                break;
-            case Signature.MistfangEchoPounce:
-                damageMultiplier = 0.95f; reachMultiplier = 1.4f; areaRadius = 0f; selfShieldOnCast = 0f;
-                break;
-            case Signature.CliffstormDiveMark:
-                damageMultiplier = 1.05f; reachMultiplier = 1.65f; areaRadius = 0f; selfShieldOnCast = 0f;
-                break;
-            case Signature.RootbreakerBarrierRush:
-                damageMultiplier = 1.2f; reachMultiplier = 1.25f; areaRadius = 0f; selfShieldOnCast = 0f;
-                break;
-            case Signature.DeepwaterTideSurge:
-                damageMultiplier = 0.8f; reachMultiplier = 1.2f; areaRadius = 4.2f; selfShieldOnCast = 0f;
-                break;
-            case Signature.NightglassShadowStrike:
-                damageMultiplier = 1.3f; reachMultiplier = 1.1f; areaRadius = 0f; selfShieldOnCast = 0f;
-                break;
-            case Signature.IronbackTailSweep:
-                damageMultiplier = 0.8f; reachMultiplier = 1f; areaRadius = 3.5f; selfShieldOnCast = 0f;
-                break;
-            case Signature.RockTitanCrystalQuake:
-                damageMultiplier = 0.9f; reachMultiplier = 1.2f; areaRadius = 5f; selfShieldOnCast = 20f;
-                break;
+            case Signature.ThornmawBrambleCharge: damage = 1.15f; reach = 1.35f; break;
+            case Signature.MirefangMarshRing: damage = 0.8f; reach = 1.1f; radius = 3.2f; break;
+            case Signature.CanopyProwlerSkyPounce: damage = 1.1f; reach = 1.5f; break;
+            case Signature.VenomcrestRuneBurst: damage = 0.75f; reach = 1.1f; radius = 2.5f; break;
+            case Signature.StonehideGuardBreak: damage = 0.9f; shield = 12f; break;
+            case Signature.WebveilCrystalSnare: damage = 0.7f; radius = 3.8f; break;
+            case Signature.EmberclawScorchArc: damage = 0.85f; reach = 1.15f; radius = 2.8f; break;
+            case Signature.MistfangEchoPounce: damage = 0.95f; reach = 1.4f; break;
+            case Signature.CliffstormDiveMark: damage = 1.05f; reach = 1.65f; break;
+            case Signature.RootbreakerBarrierRush: damage = 1.2f; reach = 1.25f; break;
+            case Signature.DeepwaterTideSurge: damage = 0.8f; reach = 1.2f; radius = 4.2f; break;
+            case Signature.NightglassShadowStrike: damage = 1.3f; reach = 1.1f; break;
+            case Signature.IronbackTailSweep: damage = 0.8f; radius = 3.5f; break;
+            case Signature.RockTitanCrystalQuake: damage = 0.9f; reach = 1.2f; radius = 5f; shield = 20f; break;
         }
     }
 
     private void OnValidate()
     {
-        damageMultiplier = Mathf.Max(0.1f, damageMultiplier);
-        areaRadius = Mathf.Max(0f, areaRadius);
-        reachMultiplier = Mathf.Max(0.1f, reachMultiplier);
-        selfShieldOnCast = Mathf.Max(0f, selfShieldOnCast);
+        damageTuning = Mathf.Max(0.1f, damageTuning);
+        reachTuning = Mathf.Max(0.1f, reachTuning);
+        extraAreaRadius = Mathf.Max(0f, extraAreaRadius);
     }
 }
