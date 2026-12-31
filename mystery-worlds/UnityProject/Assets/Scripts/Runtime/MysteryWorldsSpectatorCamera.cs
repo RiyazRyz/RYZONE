@@ -54,7 +54,8 @@ public sealed class MysteryWorldsSpectatorCamera : MonoBehaviour
     {
         if (!isSpectating) return;
 
-        if (currentSpectatorTarget == null || !IsLivingPlayerSide(currentSpectatorTarget))
+        if (currentSpectatorTarget == null ||
+            (currentSpectatorTarget != transform && !IsLivingPlayerSide(currentSpectatorTarget)))
             SelectSpectatorTarget();
     }
 
