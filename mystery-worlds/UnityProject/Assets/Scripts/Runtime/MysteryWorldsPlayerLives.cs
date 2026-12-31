@@ -20,9 +20,9 @@ public sealed class MysteryWorldsPlayerLives : MonoBehaviour
     [SerializeField] private Transform respawnPoint;
 
     [Header("Scene events")]
-    public UnityEvent<int> onLivesChanged;
-    public UnityEvent onPlayerRespawned;
-    public UnityEvent onPlayerEliminated;
+    public UnityEvent<int> onLivesChanged = new UnityEvent<int>();
+    public UnityEvent onPlayerRespawned = new UnityEvent();
+    public UnityEvent onPlayerEliminated = new UnityEvent();
 
     private MysteryWorldsCombatant combatant;
     private CharacterController characterController;
