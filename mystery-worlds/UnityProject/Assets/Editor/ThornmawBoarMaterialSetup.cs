@@ -15,7 +15,8 @@ public static class ThornmawBoarMaterialSetup
     private const string MaterialFolder = Root + "/Materials";
     private const string AlbedoName = "TB_Albedo";
     private const string NormalName = "TB_Normal";
-    private const string MaskName = "TB_Mask";
+    private const string MetallicSmoothnessName = "TB_MetallicSmoothness";
+    private const string AoName = "TB_AO";
     private const string MaterialPath = MaterialFolder + "/M_ThornmawBoar_URP.mat";
 
     [MenuItem("MYSTERY WORLDS/Creatures/Build Thornmaw Boar URP Material")]
@@ -36,9 +37,10 @@ public static class ThornmawBoarMaterialSetup
 
         Texture2D albedo = FindTexture(AlbedoName);
         Texture2D normal = FindTexture(NormalName);
-        Texture2D mask = FindTexture(MaskName);
+        Texture2D metallicSmoothness = FindTexture(MetallicSmoothnessName);
+        Texture2D ao = FindTexture(AoName);
 
-        if (albedo == null || normal == null || mask == null)
+        if (albedo == null || normal == null || metallicSmoothness == null || ao == null)
         {
             Debug.LogWarning(
                 "Thornmaw Boar material not created. Missing required imported maps: " +
@@ -67,11 +69,13 @@ public static class ThornmawBoarMaterialSetup
 
         material.SetTexture("_BaseMap", albedo);
         material.SetTexture("_BumpMap", normal);
-        material.SetTexture("_MetallicGlossMap", mask);
+        material.SetTexture("_MetallicGlossMap", metallicSmoothness);
+        material.SetTexture("_OcclusionMap", ao);
         material.SetFloat("_Metallic", 0.0f);
         material.SetFloat("_Smoothness", 0.28f);
         material.EnableKeyword("_NORMALMAP");
         material.EnableKeyword("_METALLICSPECGLOSSMAP");
+        material.EnableKeyword("_OCCLUSIONMAP");
         material.SetFloat("_OcclusionStrength", 1.0f);
 
         AssetDatabase.CreateAsset(material, MaterialPath);
