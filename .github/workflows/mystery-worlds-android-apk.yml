@@ -99,13 +99,20 @@ jobs:
           await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
           await page.waitForTimeout(60000);
           const lastStage = stageLogs[stageLogs.length - 1] || 'no-stage-reported';
+          const visualDiagnostics = await page.evaluate(() => ({ render: window.__mwVisualDiagnostics || null, errorPanel: document.getElementById('runtimeError')?.innerText || '', canvasCount: document.querySelectorAll('#scene canvas').length }));
+          await page.screenshot({ path: '/tmp/mystery-worlds-render-check.png' });
           await browser.close();
-          console.log('Browser startup diagnostics:', JSON.stringify({ lastStage, stageLogs, pageErrors, requestFailures, consoleErrors }));
+          console.log('Browser startup diagnostics:', JSON.stringify({ lastStage, stageLogs, pageErrors, requestFailures, consoleErrors, visualDiagnostics }));
           if (pageErrors.length) throw new Error('Browser runtime errors:\\n' + pageErrors.join('\\n'));
           if (!stageLogs.includes('MW_STAGE:game-ready') || !stageLogs.includes('MW_STAGE:interact-ready')) {
             throw new Error('3D startup or interaction loading did not complete. Last stage: ' + lastStage);
           }
-          console.log('3D browser startup and interaction smoke test passed at stage:', lastStage);
+          const render = visualDiagnostics.render;
+          if (!render || render.frames < 10 || render.drawCalls < 1 || render.triangles < 1000 || render.canvas.width < 1 || render.canvas.height < 1 || visualDiagnostics.canvasCount !== 1) {
+            throw new Error('3D scene did not prove visible geometry rendering: ' + JSON.stringify(visualDiagnostics));
+          }
+          if (visualDiagnostics.errorPanel.trim()) throw new Error('Visible game error panel appeared: ' + visualDiagnostics.errorPanel);
+          console.log('3D scene render verification passed:', JSON.stringify(render));
           NODE
 
       - name: Prepare isolated game app
