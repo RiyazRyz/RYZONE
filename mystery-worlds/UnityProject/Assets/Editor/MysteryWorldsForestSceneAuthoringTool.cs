@@ -97,26 +97,33 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
     private bool ValidateAssets(bool showDialog)
     {
         var errors = new List<string>();
+        var warnings = new List<string>();
         if (terrainData == null) errors.Add("TerrainData is not assigned.");
-        ValidatePrefabList("Tree", treePrefabs, treeCount, errors);
-        ValidatePrefabList("Rock", rockPrefabs, rockCount, errors);
-        ValidatePrefabList("Landmark", landmarkPrefabs, landmarkCount, errors);
+        else if (terrainData.size.x <= 0f || terrainData.size.z <= 0f || terrainData.size.y < 0f)
+            errors.Add("TerrainData dimensions are invalid.");
+        ValidatePrefabList("Tree", treePrefabs, treeCount, errors, warnings, true);
+        ValidatePrefabList("Rock", rockPrefabs, rockCount, errors, warnings, false);
+        ValidatePrefabList("Landmark", landmarkPrefabs, landmarkCount, errors, warnings, false);
         if (!scenePath.StartsWith("Assets/")) errors.Add("Scene path must be inside Assets/.");
         if (minTreeScale <= 0f || maxTreeScale < minTreeScale) errors.Add("Tree scale range is invalid.");
 
         if (errors.Count == 0)
-            Debug.Log("MYSTERY WORLDS forest asset validation passed. This validates references only, not visual quality.");
+            Debug.Log("MYSTERY WORLDS forest asset validation passed. This validates references only, not visual quality.\n" +
+                (warnings.Count == 0 ? "No structural warnings." : "Warnings:\n- " + string.Join("\n- ", warnings)));
         else
             Debug.LogError("MYSTERY WORLDS forest asset validation failed:\n- " + string.Join("\n- ", errors));
 
         if (showDialog)
-            EditorUtility.DisplayDialog("Forest Asset Validation",
-                errors.Count == 0 ? "Assigned assets are structurally valid. Review their licences and visual quality separately."
-                                  : string.Join("\n", errors), "OK");
+        {
+            string message = errors.Count == 0 ? "Assigned assets passed structural validation." : string.Join("\n", errors);
+            if (warnings.Count > 0) message += "\n\nWarnings:\n- " + string.Join("\n- ", warnings);
+            message += "\n\nThis does not certify visual quality, licences, or Android performance.";
+            EditorUtility.DisplayDialog("Forest Asset Validation", message, "OK");
+        }
         return errors.Count == 0;
     }
 
-    private static void ValidatePrefabList(string label, GameObject[] prefabs, int count, List<string> errors)
+    private static void ValidatePrefabList(string label, GameObject[] prefabs, int count, List<string> errors, List<string> warnings, bool requireLodReview)
     {
         if (count == 0) return;
         if (!HasPrefab(prefabs))
@@ -125,8 +132,21 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
             return;
         }
         foreach (GameObject prefab in prefabs)
-            if (prefab != null && !PrefabUtility.IsPartOfPrefabAsset(prefab))
+        {
+            if (prefab == null) continue;
+            if (!PrefabUtility.IsPartOfPrefabAsset(prefab))
+            {
                 errors.Add(label + " reference '" + prefab.name + "' is not a prefab asset.");
+                continue;
+            }
+
+            if (prefab.GetComponentsInChildren<Renderer>(true).Length == 0)
+                errors.Add(label + " prefab '" + prefab.name + "' has no Renderer and will not be visible.");
+            if (requireLodReview && prefab.GetComponentsInChildren<LODGroup>(true).Length == 0)
+                warnings.Add("Tree prefab '" + prefab.name + "' has no LOD Group; inspect its mobile cost and add LODs where appropriate.");
+            if (prefab.GetComponentsInChildren<Collider>(true).Length == 0)
+                warnings.Add(label + " prefab '" + prefab.name + "' has no Collider; confirm whether gameplay collision is required.");
+        }
     }
 
     private void BuildScene()
