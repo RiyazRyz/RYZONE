@@ -68,8 +68,20 @@ public static class ThornmawBoarRigAudit
                 }
 
                 Mesh mesh = renderer.sharedMesh;
-                if (mesh.boneWeights.Length > 0 || mesh.GetBonesPerVertex().Length > 0)
-                    meshesWithWeights++;
+                bool hasWeightData = mesh.boneWeights.Length > 0;
+                var perVertexWeights = mesh.GetBonesPerVertex();
+                try
+                {
+                    hasWeightData = hasWeightData ||
+                                    (perVertexWeights.IsCreated && perVertexWeights.Length > 0);
+                }
+                finally
+                {
+                    if (perVertexWeights.IsCreated) perVertexWeights.Dispose();
+                }
+
+                if (hasWeightData) meshesWithWeights++;
+                else issues.Add(renderer.name + " has no skin weight data evidence.");
 
                 int boneCount = renderer.bones == null ? 0 : renderer.bones.Length;
                 report.Add(path + " | renderer=" + renderer.name +
