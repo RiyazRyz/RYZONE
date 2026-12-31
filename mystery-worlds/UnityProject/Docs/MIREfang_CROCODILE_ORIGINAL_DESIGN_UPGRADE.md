@@ -43,6 +43,18 @@ The tail is Mirefang's signature power source and its main gameplay identity.
 - Balance the combo with a cooldown and clear range indicator. It is a gameplay power,
   not a real-world technique or weapon.
 
+## Unity gameplay hookup
+- Runtime behaviour: `Assets/Scripts/Runtime/MysteryWorldsMirefangTailCombo.cs`.
+- The creature brain detects this component and calls its three-stage combo instead of
+  resolving a generic single-hit signature attack.
+- Add the component to the actual Mirefang creature root beside
+  `MysteryWorldsCreatureBrain` and `MysteryWorldsCombatant`.
+- Assign a visible warning object for the charge telegraph and ensure player/ally colliders
+  are included in the target layer mask. Rigidbody pushback is optional; damage still works
+  without a Rigidbody when colliders are present.
+- The code is committed but has not yet been compiled or tested inside Unity. The prefab
+  hookup, tail animation, water-wave VFX, and Android gameplay test remain pending.
+
 ## Animation identity
 - Idle: slow breathing, subtle head sensing, gentle tail balance.
 - Alert: crown fins lift slightly through a controlled neck/head pose; no environment movement.
