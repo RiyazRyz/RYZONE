@@ -26,7 +26,7 @@ public static class SecretCrystalCaveInteriorBuilder
         Material darkMat = MakeMaterial("Cave Deep Shadow", new Color(0.025f, 0.04f, 0.055f));
         Material crystalMat = MakeGlowMaterial("Cave Cyan Crystal", new Color(0.08f, 0.68f, 0.95f));
         Material runeMat = MakeGlowMaterial("Ancient Rune Blue", new Color(0.22f, 0.48f, 1f));
-        Material altarMat = MakeMaterial("Ancient Altar Stone", new Color(0.28f, 0.31f, 0.34f));
+        Material mechanismMat = MakeMaterial("Crystal Mechanism Stone", new Color(0.28f, 0.31f, 0.34f));
 
         CreatePrimitive("Cave Floor", PrimitiveType.Cube, new Vector3(0f, -0.35f, 8f),
             new Vector3(18f, 0.7f, 26f), floorMat);
@@ -70,14 +70,14 @@ public static class SecretCrystalCaveInteriorBuilder
             CreatePointLight("Crystal Glow", shard.transform.position, new Color(0.08f, 0.55f, 1f), 2.2f, 5.5f);
         }
 
-        // The central route leads to a raised ancient puzzle altar.
-        CreatePrimitive("Altar Base", PrimitiveType.Cylinder, new Vector3(0f, 0.18f, 17f),
-            new Vector3(3.4f, 0.35f, 3.4f), altarMat);
-        CreatePrimitive("Puzzle Altar", PrimitiveType.Cube, new Vector3(0f, 0.85f, 17f),
-            new Vector3(2.2f, 1.1f, 2.2f), altarMat);
-        CreatePrimitive("Altar Crystal", PrimitiveType.Sphere, new Vector3(0f, 1.75f, 17f),
+        // The central route leads to a raised crystal puzzle console.
+        CreatePrimitive("Console Foundation", PrimitiveType.Cylinder, new Vector3(0f, 0.18f, 17f),
+            new Vector3(3.4f, 0.35f, 3.4f), mechanismMat);
+        CreatePrimitive("Crystal Puzzle Console", PrimitiveType.Cube, new Vector3(0f, 0.85f, 17f),
+            new Vector3(2.2f, 1.1f, 2.2f), mechanismMat);
+        CreatePrimitive("Console Power Crystal", PrimitiveType.Sphere, new Vector3(0f, 1.75f, 17f),
             new Vector3(0.48f, 0.95f, 0.48f), crystalMat);
-        CreatePointLight("Altar Light", new Vector3(0f, 2.2f, 17f),
+        CreatePointLight("Console Light", new Vector3(0f, 2.2f, 17f),
             new Color(0.12f, 0.55f, 1f), 3.5f, 8f);
 
         Transform[] runePillars = new Transform[4];
@@ -86,7 +86,7 @@ public static class SecretCrystalCaveInteriorBuilder
             float angle = i * 90f * Mathf.Deg2Rad;
             Vector3 p = new Vector3(Mathf.Sin(angle) * 3.2f, 1.15f, 17f + Mathf.Cos(angle) * 3.2f);
             GameObject pillar = CreatePrimitive("Rune Pillar " + (i + 1), PrimitiveType.Cube, p,
-                new Vector3(0.65f, 2.3f, 0.65f), altarMat);
+                new Vector3(0.65f, 2.3f, 0.65f), mechanismMat);
             pillar.transform.rotation = Quaternion.Euler(0f, i * 90f, 0f);
             runePillars[i] = pillar.transform;
             GameObject rune = CreatePrimitive("Glowing Rune", PrimitiveType.Cube,
@@ -132,7 +132,7 @@ public static class SecretCrystalCaveInteriorBuilder
         }
 
         CreatePrimitive("Crystal Heart Pedestal Base", PrimitiveType.Cylinder,
-            new Vector3(0f, 0.2f, 34f), new Vector3(4.2f, 0.4f, 4.2f), altarMat);
+            new Vector3(0f, 0.2f, 34f), new Vector3(4.2f, 0.4f, 4.2f), mechanismMat);
         CreatePrimitive("Crystal Heart Pedestal", PrimitiveType.Cylinder,
             new Vector3(0f, 1.1f, 34f), new Vector3(2.2f, 1.4f, 2.2f), wallMat);
         GameObject heart = CreatePrimitive("Ancient Crystal Heart", PrimitiveType.Sphere,
