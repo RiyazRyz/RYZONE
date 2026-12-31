@@ -35,7 +35,7 @@ public sealed class MysteryWorldsLostCrystalLandmarkLayoutTool : EditorWindow
     {
         EditorGUILayout.LabelField("Lost Crystal Landmark Layout", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
-            "Assign licensed prefab assets and Transform anchors in an authored scene. This tool places only the supplied assets; it does not invent bridges, water, buildings, castles, or boss models.",
+            "Assign licensed prefab assets and Transform anchors in an authored scene. This tool places only the supplied assets; it does not invent bridges, water, buildings, secular research outposts, or boss models.",
             MessageType.Info);
 
         rootName = EditorGUILayout.TextField("Hierarchy Root", rootName);
@@ -74,7 +74,7 @@ public sealed class MysteryWorldsLostCrystalLandmarkLayoutTool : EditorWindow
         }
 
         EditorGUILayout.HelpBox(
-            "Suggested anchors: Bridge, River/Waterfall, Village, Castle, Rock Titan. Use separate anchors for separate authored prefab parts. Existing root objects are never replaced.",
+            "Suggested anchors: Bridge, River/Waterfall, Village, Research Outpost, Rock Titan. Use separate anchors for separate authored prefab parts. Existing root objects are never replaced.",
             MessageType.None);
     }
 
