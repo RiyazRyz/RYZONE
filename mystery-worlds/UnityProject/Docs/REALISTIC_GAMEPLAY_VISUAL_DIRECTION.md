@@ -97,3 +97,17 @@ Use the latest Lost Crystal scene concept as the visual composition reference fo
 - Keep the scene composition coherent at gameplay camera distance, not just as a static poster.
 
 This is a visual direction for the production scene, not evidence that the scene or assets exist in Unity. Implement the environment with licensed/original assets, real terrain and collision, functional water, a valid animated humanoid, boss gameplay, and responsive mobile controls. Verify it in motion on the OPPO Find N3 Flip before marking it complete.
+
+## 8. Mandatory visual standard for all 1,000 levels
+
+The same realistic visual-quality bar applies to every one of the 1,000 planned levels, not only the Lost Crystal opening region or selected showcase levels.
+
+- Every level must use production-ready realistic environment art, believable scale, detailed materials, coherent lighting, and finished collision.
+- Every level must use the same quality standard for playable characters, creatures, bosses, clothing, animation, and fantasy effects wherever those elements appear.
+- Levels must have distinct themes, layouts, landmarks, puzzles, encounters, and atmosphere. Reuse of optimized shared assets is allowed, but do not make all levels look like copies of one scene.
+- Mobile LODs, texture streaming/compression, occlusion, effects budgets, and lighting scalability must preserve visual coherence while meeting the target device's measured performance.
+- No level may be marked complete based only on a concept image, a greybox, a scene name, or an automated presence audit.
+- Each level must pass visual review, gameplay/collision checks, save/progression checks, and performance testing on representative Android hardware before release approval.
+- Track completion per level with asset/licence evidence and test results. Do not claim all 1,000 levels are complete until each planned level has been implemented and verified.
+
+The 1,000-level requirement is a full-game production target. It is not a claim that 1,000 completed levels currently exist in the Unity project.
