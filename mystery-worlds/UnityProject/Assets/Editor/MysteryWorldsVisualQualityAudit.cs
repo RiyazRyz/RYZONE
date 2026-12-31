@@ -38,6 +38,7 @@ public static class MysteryWorldsVisualQualityAudit
         string[] modelGuids = AssetDatabase.FindAssets("t:Model", new[] { Root });
         int humanoidModels = 0;
         int modelClips = 0;
+        var clipNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (string guid in modelGuids)
         {
             string assetPath = AssetDatabase.GUIDToAssetPath(guid);
@@ -45,15 +46,44 @@ public static class MysteryWorldsVisualQualityAudit
             if (importer != null && importer.animationType == ModelImporterAnimationType.Human)
                 humanoidModels++;
 
-            modelClips += AssetDatabase.LoadAllAssetsAtPath(assetPath)
-                .OfType<AnimationClip>()
-                .Count(clip => !clip.name.StartsWith("__preview__", StringComparison.OrdinalIgnoreCase));
+            foreach (AnimationClip clip in AssetDatabase.LoadAllAssetsAtPath(assetPath).OfType<AnimationClip>())
+            {
+                if (clip == null || clip.name.StartsWith("__preview__", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                modelClips++;
+                clipNames.Add(clip.name);
+            }
         }
 
         int prefabCount = AssetDatabase.FindAssets("t:Prefab", new[] { Root }).Length;
         int materialCount = AssetDatabase.FindAssets("t:Material", new[] { Root }).Length;
         int textureCount = AssetDatabase.FindAssets("t:Texture2D", new[] { Root }).Length;
-        int standaloneClipCount = AssetDatabase.FindAssets("t:AnimationClip", new[] { Root }).Length;
+        string[] standaloneClipGuids = AssetDatabase.FindAssets("t:AnimationClip", new[] { Root });
+        int standaloneClipCount = 0;
+        foreach (string clipGuid in standaloneClipGuids)
+        {
+            string clipPath = AssetDatabase.GUIDToAssetPath(clipGuid);
+            AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
+            if (clip == null) continue;
+            standaloneClipCount++;
+            clipNames.Add(clip.name);
+        }
+
+        string[] requiredClipNames = { "idle", "walk", "run", "jump" };
+        var missingClipNames = new List<string>();
+        foreach (string requiredName in requiredClipNames)
+        {
+            bool found = false;
+            foreach (string clipName in clipNames)
+            {
+                if (clipName.IndexOf(requiredName, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) missingClipNames.Add(requiredName);
+        }
 
         int mappedMaterials = 0;
         foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { Root }))
@@ -70,12 +100,17 @@ public static class MysteryWorldsVisualQualityAudit
 
         summary.Add("Models: " + modelGuids.Length + " | Humanoid-rigged models: " + humanoidModels);
         summary.Add("Animation clips (model + standalone): " + (modelClips + standaloneClipCount));
+        summary.Add("Required locomotion clip names missing: " +
+                    (missingClipNames.Count == 0 ? "none detected" : string.Join(", ", missingClipNames)));
         summary.Add("Prefabs: " + prefabCount + " | Materials: " + materialCount +
                     " | Textures: " + textureCount + " | Materials with PBR map evidence: " + mappedMaterials);
 
         if (humanoidModels == 0) issues.Add("No humanoid-rigged model found under " + Root);
-        if (modelClips + standaloneClipCount < 3)
-            issues.Add("Fewer than three animation clips found; add and verify idle, walk, run, and jump clips.");
+        if (modelClips + standaloneClipCount < 4)
+            issues.Add("Fewer than four animation clips found; add idle, walk, run, and jump clips.");
+        if (missingClipNames.Count > 0)
+            issues.Add("Animation clip-name evidence is missing for: " + string.Join(", ", missingClipNames) +
+                       ". Rename or map clips clearly, then inspect actual motion in Play Mode.");
         if (prefabCount < 3)
             issues.Add("Fewer than three authored prefabs found; verify character, environment, and vehicle prefabs.");
         if (materialCount == 0 || textureCount == 0)
@@ -97,6 +132,7 @@ public static class MysteryWorldsVisualQualityAudit
             "MYSTERY WORLDS Visual Audit",
             "Models: " + modelGuids.Length + "\nHumanoid rigs: " + humanoidModels +
             "\nAnimation clips: " + (modelClips + standaloneClipCount) +
+            "\nMissing clip names: " + (missingClipNames.Count == 0 ? "none" : string.Join(", ", missingClipNames)) +
             "\nPrefabs: " + prefabCount + "\nPBR-mapped materials: " + mappedMaterials +
             "\n\nItems to fix: " + issues.Count +
             "\n\nSee the Console for details. This audit does not certify graphics quality.",
