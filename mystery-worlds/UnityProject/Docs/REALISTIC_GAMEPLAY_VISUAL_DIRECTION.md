@@ -1,0 +1,80 @@
+# MYSTERY WORLDS — Realistic Gameplay Visual Direction
+
+## Approved direction
+
+The game must use a grounded, realistic 3D visual direction. Do not replace this with cartoon, toy-like, low-poly, flat-colour, or primitive placeholder art for the final game. Temporary greybox assets may be used only for internal layout and collision tests and must never be presented as final visuals.
+
+The visual target is a polished, believable high-end mobile open-world adventure. This is a target specification, not a claim that the current project already meets it.
+
+## 1. Realistic playable character
+
+Required:
+- Original or properly licensed, detailed humanoid character model with clean proportions and a valid Humanoid rig.
+- Detailed clothing with believable fabric folds, stitching, layered materials, footwear, and accessories where appropriate.
+- PBR material maps configured for URP: base colour, normal, metallic/smoothness, and ambient occlusion where supplied.
+- Tested idle, walk, run, jump, landing, turning, and interaction animations.
+- Natural animation blending, grounded foot placement, and no visible mesh clipping or severe deformation.
+- Mobile-ready LODs, texture sizes, skinning settings, and mesh complexity.
+- Character identity and costume design must be original; do not copy PUBG, Free Fire, or other commercial game characters.
+
+Acceptance: inspect the character in motion from gameplay camera distance and close range; verify Humanoid Avatar, animation transitions, skinning, materials, and sustained Android performance.
+
+## 2. Realistic open-world environment
+
+Required:
+- Natural forest with varied tree silhouettes, believable foliage, undergrowth, and ground cover.
+- Mountain ranges with layered distance silhouettes, rock faces, and terrain variation.
+- Rocks, cliffs, paths, riverbanks, and water surfaces with appropriate scale and materials.
+- Rivers with convincing water appearance and shoreline transitions; water effects must be scalable for mobile.
+- Original or licensed buildings and environmental props with coherent architectural scale.
+- Terrain materials with appropriate tiling, normal detail, and blending; avoid obvious texture repetition.
+- Directional sunlight, ambient/environment lighting, natural shadows, atmospheric depth, and restrained reflections.
+- LODs, instancing, occlusion, and density controls for foliage and world props.
+
+Acceptance: review the complete playable area under gameplay lighting on the target phone. Check terrain seams, foliage shimmer, shadow artefacts, water edges, collision, visibility, and frame pacing.
+
+## 3. Mobile gameplay
+
+Required:
+- Smooth third-person follow/orbit camera with collision handling.
+- Responsive left-side virtual joystick and camera-look touch area.
+- Walk/run, jump, landing, and collision against terrain and world objects.
+- Reliable mobile multi-touch; UI controls must respect display safe areas and foldable screen layouts.
+- Fantasy powers represented with original visual effects and gameplay feedback; no firearms.
+- Clear gameplay feedback for power activation, cooldown, hit confirmation, and player state.
+- Scalable effects, shadows, foliage density, render scale, and post-processing.
+
+Acceptance: test controls, collision, camera obstruction, animation response, touch behaviour, and sustained performance in a real Android build.
+
+## 4. OPPO Find N3 Flip target device
+
+Primary test device supplied by the project owner:
+- Model: CPH2519 / OPPO Find N3 Flip.
+- SoC: MediaTek Dimensity 9200.
+- RAM: 12 GB physical; 4 GB virtual expansion reported by device settings.
+- Display: foldable device; test both folded and unfolded supported layouts if the game supports both.
+
+Use the device's actual Unity-reported GPU name and performance data rather than assuming the GPU string. Profile GPU/CPU frame times, memory, thermal behaviour, battery use, loading, and frame pacing over sustained sessions. Do not infer performance from RAM alone.
+
+## 5. Art and implementation rules
+
+- Use original work or assets with verified licences permitting the intended distribution and commercial use.
+- Preserve creator licence files and attribution records.
+- Do not rip or reuse assets from PUBG, Free Fire, or other commercial games.
+- Do not substitute primitive shapes, cartoon assets, or low-poly packs for final characters or environments.
+- Do not claim realistic high-end visuals are complete until the real assets are imported, configured, integrated, reviewed in motion, and tested on the target Android device.
+- A source-code commit or asset shortlist is not a playable visual result.
+
+## 6. Delivery stages
+
+1. Select and verify a real humanoid character asset and licence.
+2. Import it into Unity, configure the Humanoid Avatar and URP materials, and validate animation clips.
+3. Build a small representative forest test scene with realistic terrain, trees, rocks, water, and lighting.
+4. Integrate player, camera, joystick, collision, and one original fantasy power effect.
+5. Run visual audit and fix rig, material, collision, and animation issues.
+6. Build an Android APK and test on OPPO Find N3 Flip for sustained frame pacing, heat, memory, and touch controls.
+7. Expand the validated art pipeline to mountains, buildings, rivers, more characters, and larger world regions.
+
+## Current status
+
+This document records the requested visual target and acceptance criteria. It does not mean the character, environment, water, buildings, or fantasy power assets have already been created or imported. Unity import, scene authoring, Android build, and device validation remain separate required steps.
