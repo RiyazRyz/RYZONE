@@ -122,3 +122,48 @@ Lost Crystal is the first representative environment blueprint, not a completed 
 
 ## Current project reality
 The project has editor tools for prefab-based forest authoring, landmark placement, and structural audits. Those tools have not been run in Unity in this workflow. No production terrain, approved environment asset set, saved Lost Crystal scene, final water solution, or Android performance evidence is confirmed. All acceptance checks remain open.
+
+
+## 9. Full-world HD realism requirements — forest, hills, land, mountains, and sky
+
+These requirements apply to every outdoor scene and every camera-facing background. They extend the visual target; they do not mean the assets or scene have already been created.
+
+### Forest and vegetation
+- Build the forest from several original tree species with believable trunk taper, bark detail, branch structure, leaf clusters, roots, and varied canopy silhouettes.
+- Use layered vegetation: canopy trees, mid-height plants, shrubs, ferns, grasses, fallen leaves, roots, and ground debris, with density controlled around playable routes.
+- Ground contact must look natural: roots meet soil, rocks sit into terrain, and vegetation must not visibly float.
+- Use detailed PBR bark, leaf, soil, moss, and wet-surface materials. Avoid obvious repeated tiling and identical tree placement.
+- Background trees remain static. Do not add wind sway to trees, grass, bushes, hanging vines, flags, or other scenery. Only the player/avatar, creatures, and water may move.
+
+### Hills, plains, soil, and walkable land
+- Create natural terrain with broad readable hills, gentle slopes, ridgelines, valleys, plains, paths, exposed soil, stones, and transitions between terrain materials.
+- Terrain must have believable large-scale shape as well as close-range surface detail; do not rely on a flat plane with a texture.
+- Blend grassland, forest floor, mud, rock, sand, and shoreline materials according to slope and location.
+- Provide accurate terrain collision and tested player routes. Decorative ground detail must not create snagging or false collision.
+- All landforms and background terrain remain static during gameplay.
+
+### Mountains and distant landscape
+- Use layered mountain ranges with distinct near, middle, and far silhouettes, believable erosion, rock strata, ledges, scree, and vegetation zones.
+- Use authored meshes or terrain forms for major cliffs and peaks; do not use repeated identical mountain meshes as a visible skyline.
+- Add atmospheric perspective so distant mountains become progressively lower-contrast and cooler without disappearing into a flat fog wall.
+- Ensure mountain silhouettes are natural and secular; do not shape peaks, ridges, caves, or rock arches to resemble religious buildings or symbols.
+- Mountains, cliffs, and distant landscape remain static.
+
+### Sky, clouds, sunlight, and atmosphere
+- Use a high-resolution, original or properly licensed sky solution with a natural horizon gradient, physically coherent sun direction, and a consistent world-lighting setup.
+- Sky must read as open outdoor atmosphere, not a flat single-colour background. Use a coherent skybox or URP-compatible sky system with appropriate ambient contribution.
+- If clouds are used, keep them static as requested; do not animate cloud layers, sky panoramas, stars, birds, leaves, or atmospheric background props.
+- Establish one consistent sun direction and tune sky exposure, ambient colour, fog, and shadow direction together.
+- Use subtle distance haze to separate terrain layers while preserving visibility of gameplay landmarks. Avoid heavy bloom, oversaturated colours, and artificial HDR glare.
+- Keep sky and atmospheric effects scalable for High, Balanced, and Low mobile tiers without changing the world composition.
+
+### Water — only approved moving environment element
+- Water surfaces, rivers, pools, and waterfalls may animate with restrained flow, ripples, and foam.
+- Keep surrounding banks, rocks, trees, reeds, bridges, and waterfalls' solid geometry static. Do not animate scenery or background objects.
+- Any water motion must remain visually coherent with river direction, waterfall flow, and shoreline geometry, and must have a mobile performance fallback.
+
+### Final visual review
+- Review the world from ground level, normal third-person camera height, elevated overlooks, and distant approach views.
+- Check that forest, hills, plains, mountains, and sky form one continuous believable landscape with no visible seams, floating props, texture stretching, or abrupt low-detail background cut-offs.
+- Reject any asset that violates the global non-religious world-art rule, including distant silhouettes and accidental shape resemblance.
+- The scene passes only after the actual imported assets are viewed and played in Unity on the target Android device.
