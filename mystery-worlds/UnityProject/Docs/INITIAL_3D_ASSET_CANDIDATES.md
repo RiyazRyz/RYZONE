@@ -46,3 +46,40 @@ Decision: approved source library for selecting individual assets, subject to ch
 - No Android performance result exists yet.
 
 Next acceptance step: obtain the chosen original files, preserve their licence/readme, import into the matching art folders, then run the Unity visual audit and test the character in a real gameplay scene.
+
+## Additional Unity Asset Store candidates reviewed
+
+These are acquisition candidates only. They have not been downloaded or imported, and their current price/availability must be checked in the Unity Asset Store before choosing them.
+
+### Realistic forest vegetation: Realistic Forest Asset Pack
+Source: https://assetstore.unity.com/packages/3d/vegetation/realistic-forest-asset-pack-282815
+
+The listing describes poplar, spruce, fir, and pine trees with LOD Groups, billboard LODs, wind animation, and roughly 400–3,800 triangles depending on the tree. The listing describes compatibility with Unity render pipelines, but the custom foliage shader must be tested in this project's URP version.
+
+Decision: strong visual candidate for a mobile forest after URP shader validation and device profiling.
+
+### Realistic human cast: Realistic Modern Character Pack
+Source: https://assetstore.unity.com/packages/3d/characters/realistic-modern-character-pack-329789
+
+The listing describes 11 rigged humanoid characters, 2K PBR textures, URP support, and approximately 14,000–20,000 triangles per character. It lists no LODs and only two demo animations.
+
+Decision: visual-quality candidate for player/NPC testing, but add animation coverage and LODs before crowd use. Confirm price and licence in the store before acquisition.
+
+### Character locomotion: Basic Character Animations — Free
+Source: https://assetstore.unity.com/packages/3d/animations/basic-character-animations-free-409552
+
+The listing describes a Humanoid character and retargetable idle, walk, run, crouch, swim, climb, and jump clips, with URP compatibility and a Unity Asset Store Standard EULA.
+
+Decision: useful animation integration candidate. Inspect the included character's visual quality before using it as the final hero model; animation usefulness does not mean the character meets the realistic art target.
+
+### Deliberately not selected as final realistic foliage
+The free WoodLand low-poly environment and free forest sample packs are mobile-friendly, but their low-poly/stylized art direction does not meet the requested realistic visual target. They may be useful for greybox tests only and should not be presented as final graphics.
+
+## Player and camera integration tool
+
+A Unity Editor tool has been added at:
+`Assets/Editor/MysteryWorldsPlayerSceneIntegrationTool.cs`
+
+It requires a real assigned player prefab and an already-authored Terrain scene. It adds a CharacterController if missing, connects the existing third-person movement script, creates a Main Camera with the existing follow-camera script, and saves the open scene.
+
+The tool has not been run in Unity. The player prefab, rig, Animator parameters, capsule dimensions, camera collision, touch controls, and Android performance still require hands-on validation.
