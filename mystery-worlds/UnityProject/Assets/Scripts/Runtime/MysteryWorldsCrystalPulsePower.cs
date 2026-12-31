@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Original short-range crystal pulse that affects hostile combatants only.</summary>
@@ -12,13 +13,14 @@ public sealed class MysteryWorldsCrystalPulsePower : MysteryWorldsPowerAbility
         Collider[] hits = Physics.OverlapSphere(user.transform.position, radius, targetLayers,
             QueryTriggerInteraction.Ignore);
         bool affected = false;
+        var processedTargets = new HashSet<MysteryWorldsCombatant>();
         MysteryWorldsCombatant caster = user.GetComponentInParent<MysteryWorldsCombatant>();
 
         foreach (Collider hit in hits)
         {
             if (hit == null) continue;
             MysteryWorldsCombatant target = hit.GetComponentInParent<MysteryWorldsCombatant>();
-            if (target == null || target == caster || !target.IsAlive) continue;
+            if (target == null || target == caster || !target.IsAlive || !processedTargets.Add(target)) continue;
             if (!IsHostile(caster, target)) continue;
             target.ApplyDamage(powerDamage);
             affected = true;
