@@ -2,6 +2,12 @@
 
 This game is being developed inside the existing RiyazRyz/RYZONE repository. Keep the existing RYZONE app/site files intact. Game work belongs in this `mystery-worlds/` area; do not create a separate repository.
 
+## Global non-religious world architecture rule — mandatory
+- No temple, mosque, church, shrine, chapel, worship place, religious symbols, idols, altars, prayer objects, or worship-related props anywhere in the game.
+- No building or silhouette may resemble a place of worship, including gopuram-like tiered towers, minarets, domes, steeples, spires, cross-shaped forms, or close imitations. This includes distant background shapes and third-party assets.
+- Use natural landforms, forests, caves, waterfalls, crystal formations, bridges, and simple low-profile secular outposts/homes with practical rectangular forms and plain flat or gently sloped roofs.
+- Reject ambiguous assets; changing their name does not make their shape acceptable. Apply this to every one of the 1,000 levels, all scene builders, concept art, props, and assets.
+
 ## Identity and creative direction
 - Game title: MYSTERY WORLDS
 - Hero: RIYZONE
@@ -12,7 +18,7 @@ This game is being developed inside the existing RiyazRyz/RYZONE repository. Kee
 ## Core gameplay
 - 1,000 challenging but fair levels with varied exploration, creature encounters, powers, boss challenges, rescue/adventure missions and occasional puzzles. Avoid making every level a puzzle.
 - World 1: Mystery Forest. Level 1: “The Lost Golden Egg”.
-- Planned regions: Living Forest, Waterfall Valley, Rock Titan Territory, Secret Crystal Cave, Ancient Temple and Golden Egg Chamber.
+- Planned regions: Living Forest, Waterfall Valley, Rock Titan Territory, Secret Crystal Cave and Golden Egg Chamber.
 - Confirmed creature name: Rock Titan.
 - Hidden powers can be found through exploration and earned through fair creature/boss challenges. Optional purchases must not be required to finish levels or create pay-to-win advantages.
 - Weather and day/night changes can affect clues, routes and creature behaviour.
