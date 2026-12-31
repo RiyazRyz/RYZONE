@@ -22,6 +22,7 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
 
     private CharacterController characterController;
     private Vector2 mobileMoveInput;
+    private bool mobileRunHeld;
     private bool jumpQueued;
     private float verticalVelocity;
 
@@ -46,6 +47,12 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
     public void RequestJump()
     {
         jumpQueued = true;
+    }
+
+    /// <summary>Hold to run from a mobile touch control.</summary>
+    public void SetRunInput(bool held)
+    {
+        mobileRunHeld = held;
     }
 
     private void Update()
@@ -86,7 +93,8 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
         jumpQueued = false;
         verticalVelocity += gravity * Time.deltaTime;
 
-        float speed = keyboard != null && keyboard.leftShiftKey.isPressed ? runSpeed : walkSpeed;
+        bool keyboardRun = keyboard != null && keyboard.leftShiftKey.isPressed;
+        float speed = keyboardRun || mobileRunHeld ? runSpeed : walkSpeed;
         Vector3 horizontalVelocity = desiredDirection * speed;
 
         if (desiredDirection.sqrMagnitude > 0.001f)
