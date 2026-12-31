@@ -129,3 +129,28 @@ Add `MysteryWorldsFantasyPowerSlots` to the player root beside `MysteryWorldsCom
 - Power amounts, ranges, and cooldowns are editable per slot in the Unity Inspector.
 
 These are starter tuning values, not final balance. Visual effects, targeting/aim selection, animation, audio, network authority, and Play Mode testing are not yet implemented. The script does not create finished power VFX or a playable build.
+
+## Creature signature abilities — setup
+
+The runtime now includes MysteryWorldsCreatureSignatureAbility. Add it to each creature prefab beside MysteryWorldsCreatureBrain and MysteryWorldsCombatant. The brain automatically finds the component and uses it when the telegraphed attack resolves.
+
+Choose the matching Inspector profile:
+
+1. Thornmaw Boar — Bramble Charge
+2. Mirefang Crocodile — Marsh Ring
+3. Canopy Prowler — Sky Pounce
+4. Venomcrest Serpent — Rune Burst
+5. Stonehide Bear — Guard Break
+6. Webveil Spider — Crystal Snare
+7. Emberclaw Scorpion — Scorch Arc
+8. Mistfang Wolf — Echo Pounce
+9. Cliffstorm Eagle — Dive Mark
+10. Rootbreaker Ram — Barrier Rush
+11. Deepwater Guardian — Tide Surge
+12. Nightglass Panther — Shadow Strike
+13. Ironback Monitor — Tail Sweep
+14. Rock Titan — Crystal Quake
+
+The profiles give each encounter different damage, reach, area radius, or temporary shield behaviour. All effects only affect living Player/Ally targets; area profiles use a physics overlap query. Damage Tuning, Reach Tuning, and Extra Area Radius can be adjusted per prefab without changing the signature identity.
+
+This is an AI-combat code foundation. It does not yet provide unique creature locomotion, navigation, status effects, animation/VFX/audio, destructible scenery, or multiplayer authority. Add suitable colliders/layers and test the overlap radius in Unity Play Mode before balancing. No Unity compile or device test has been run.
