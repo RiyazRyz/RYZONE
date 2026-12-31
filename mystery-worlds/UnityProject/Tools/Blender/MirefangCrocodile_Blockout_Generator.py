@@ -88,6 +88,36 @@ for side in (-1, 1):
         cone_between("MF_Tooth", (x, side * 0.29, 0.91),
                      (x + 0.015, side * 0.29, 0.82), 0.045, 0.008, belly, 8)
 
+# Three asymmetrical blunt crown fins: broad mineral plates, not weapon spikes.
+# Their backward sweep gives Mirefang a recognizable head silhouette.
+for idx, (y, height, lean) in enumerate(((-0.23, 0.34, -0.12), (0.0, 0.48, -0.20), (0.23, 0.30, -0.08))):
+    fin = uv("MF_CrownFin_%02d" % idx,
+             (1.72 + lean, y, 1.52 + height * 0.42),
+             (0.20, 0.115, height), armor, 16, 10)
+    fin.rotation_euler[1] = math.radians(-18 - idx * 4)
+    fin.rotation_euler[0] = math.radians((idx - 1) * 9)
+
+# Wide split brow shield, framing rather than hiding the amber eyes.
+for side in (-1, 1):
+    brow = uv("MF_BrowShield", (1.91, side * 0.37, 1.49),
+              (0.29, 0.19, 0.105), armor, 20, 12)
+    brow.rotation_euler[1] = math.radians(-10)
+    # Layered marsh-filter cheek frills behind the jaw hinge.
+    for layer in range(3):
+        frill = uv("MF_MarshFilterFrill",
+                   (1.52 - layer * 0.07, side * (0.43 + layer * 0.035),
+                    1.08 - layer * 0.12),
+                   (0.20, 0.075, 0.105), belly, 16, 10)
+        frill.rotation_euler[1] = math.radians(-18 - layer * 8)
+
+# Paired shallow dorsal power channels; restrained teal blockout accents.
+for side in (-1, 1):
+    for i in range(7):
+        x = 0.92 - i * 0.30
+        uv("MF_DorsalPowerChannel",
+           (x, side * 0.29, 1.505 - abs(x) * 0.025),
+           (0.13, 0.025, 0.025), power, 12, 8)
+
 # Four low, muscular legs with broad toes.
 for side in (-1, 1):
     for x, label in ((0.88, "Front"), (-1.0, "Rear")):
@@ -155,5 +185,5 @@ bpy.ops.export_scene.gltf(
 )
 print("MYSTERY WORLDS: exported Mirefang Crocodile greybox to", EXPORT_PATH)
 print("Generated objects:", len(generated))
-print("SIGNATURE POWER: three-stage Marshbreaker tail combo is specified; no gameplay logic is included.")
-print("STATUS: blockout only; sculpt, retopology, rig, textures, animation and Unity review remain.")
+print("SIGNATURE POWER: Marshbreaker combo runtime behaviour is in the Unity Runtime scripts; this export contains creature geometry only.")
+print("STATUS: enhanced primitive blockout only; sculpt, retopology, rig, textures, animation and Unity review remain.")
