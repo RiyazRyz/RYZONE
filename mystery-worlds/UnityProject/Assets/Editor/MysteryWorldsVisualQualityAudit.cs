@@ -55,7 +55,49 @@ public static class MysteryWorldsVisualQualityAudit
             }
         }
 
-        int prefabCount = AssetDatabase.FindAssets("t:Prefab", new[] { Root }).Length;
+        string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab", new[] { Root });
+        int prefabCount = prefabGuids.Length;
+        int validCharacterPrefabs = 0;
+        int characterPrefabsWithLocomotionController = 0;
+        var prefabAuditErrors = new List<string>();
+        foreach (string prefabGuid in prefabGuids)
+        {
+            string prefabPath = AssetDatabase.GUIDToAssetPath(prefabGuid);
+            GameObject prefabRoot = null;
+            try
+            {
+                prefabRoot = PrefabUtility.LoadPrefabContents(prefabPath);
+                if (prefabRoot == null) continue;
+
+                Animator animator = prefabRoot.GetComponentInChildren<Animator>(true);
+                bool hasVisibleSkinnedMesh = prefabRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                    .Any(renderer => renderer.sharedMesh != null);
+                if (animator == null || animator.avatar == null || !animator.avatar.isValid ||
+                    !animator.avatar.isHuman || !hasVisibleSkinnedMesh)
+                    continue;
+
+                validCharacterPrefabs++;
+                if (animator.runtimeAnimatorController == null) continue;
+
+                var parameterNames = new HashSet<string>(
+                    animator.parameters.Select(parameter => parameter.name),
+                    StringComparer.Ordinal);
+                if (parameterNames.Contains("Speed") &&
+                    parameterNames.Contains("IsGrounded") &&
+                    parameterNames.Contains("Jump"))
+                    characterPrefabsWithLocomotionController++;
+            }
+            catch (Exception exception)
+            {
+                prefabAuditErrors.Add(prefabPath + ": " + exception.Message);
+            }
+            finally
+            {
+                if (prefabRoot != null)
+                    PrefabUtility.UnloadPrefabContents(prefabRoot);
+            }
+        }
+
         int materialCount = AssetDatabase.FindAssets("t:Material", new[] { Root }).Length;
         int textureCount = AssetDatabase.FindAssets("t:Texture2D", new[] { Root }).Length;
         string[] standaloneClipGuids = AssetDatabase.FindAssets("t:AnimationClip", new[] { Root });
@@ -102,8 +144,14 @@ public static class MysteryWorldsVisualQualityAudit
         summary.Add("Animation clips (model + standalone): " + (modelClips + standaloneClipCount));
         summary.Add("Required locomotion clip names missing: " +
                     (missingClipNames.Count == 0 ? "none detected" : string.Join(", ", missingClipNames)));
-        summary.Add("Prefabs: " + prefabCount + " | Materials: " + materialCount +
-                    " | Textures: " + textureCount + " | Materials with PBR map evidence: " + mappedMaterials);
+        summary.Add("Prefabs: " + prefabCount +
+                    " | Valid humanoid character prefabs with skinned mesh: " + validCharacterPrefabs +
+                    " | Character prefabs with locomotion controller parameters: " +
+                    characterPrefabsWithLocomotionController);
+        summary.Add("Materials: " + materialCount + " | Textures: " + textureCount +
+                    " | Materials with PBR map evidence: " + mappedMaterials);
+        if (prefabAuditErrors.Count > 0)
+            summary.Add("Prefab inspection errors: " + string.Join(" | ", prefabAuditErrors));
 
         if (humanoidModels == 0) issues.Add("No humanoid-rigged model found under " + Root);
         if (modelClips + standaloneClipCount < 4)
@@ -113,6 +161,12 @@ public static class MysteryWorldsVisualQualityAudit
                        ". Rename or map clips clearly, then inspect actual motion in Play Mode.");
         if (prefabCount < 3)
             issues.Add("Fewer than three authored prefabs found; verify character, environment, and vehicle prefabs.");
+        if (validCharacterPrefabs == 0)
+            issues.Add("No prefab contains a valid Humanoid Animator Avatar and a SkinnedMeshRenderer with a mesh.");
+        if (characterPrefabsWithLocomotionController == 0)
+            issues.Add("No validated character prefab has an Animator Controller with Speed, IsGrounded, and Jump parameters.");
+        if (prefabAuditErrors.Count > 0)
+            issues.Add("Some prefab assets could not be inspected; review the Console details.");
         if (materialCount == 0 || textureCount == 0)
             issues.Add("No authored material/texture set found under " + Root);
         if (mappedMaterials == 0)
@@ -133,7 +187,9 @@ public static class MysteryWorldsVisualQualityAudit
             "Models: " + modelGuids.Length + "\nHumanoid rigs: " + humanoidModels +
             "\nAnimation clips: " + (modelClips + standaloneClipCount) +
             "\nMissing clip names: " + (missingClipNames.Count == 0 ? "none" : string.Join(", ", missingClipNames)) +
-            "\nPrefabs: " + prefabCount + "\nPBR-mapped materials: " + mappedMaterials +
+            "\nPrefabs: " + prefabCount + "\nValid humanoid character prefabs: " + validCharacterPrefabs +
+            "\nCharacter prefabs with locomotion controller parameters: " +
+            characterPrefabsWithLocomotionController + "\nPBR-mapped materials: " + mappedMaterials +
             "\n\nItems to fix: " + issues.Count +
             "\n\nSee the Console for details. This audit does not certify graphics quality.",
             "OK");
