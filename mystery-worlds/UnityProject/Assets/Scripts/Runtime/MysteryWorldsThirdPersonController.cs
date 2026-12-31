@@ -17,6 +17,7 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
     [SerializeField, Min(0f)] private float walkSpeed = 3.2f;
     [SerializeField, Min(0f)] private float runSpeed = 5.4f;
     [SerializeField, Min(0.1f)] private float turnSpeed = 14f;
+    [SerializeField, Min(0f)] private float animationDampTime = 0.12f;
     [SerializeField, Min(0f)] private float jumpHeight = 1.15f;
     [SerializeField] private float gravity = -22f;
 
@@ -37,6 +38,7 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
         walkSpeed = Mathf.Max(0f, walkSpeed);
         runSpeed = Mathf.Max(0f, runSpeed);
         turnSpeed = Mathf.Max(0.1f, turnSpeed);
+        animationDampTime = Mathf.Max(0f, animationDampTime);
         jumpHeight = Mathf.Max(0f, jumpHeight);
     }
 
@@ -45,6 +47,10 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
         characterController = GetComponent<CharacterController>();
         if (cameraTransform == null && Camera.main != null)
             cameraTransform = Camera.main.transform;
+
+        // CharacterController owns translation; root motion would compete with it.
+        if (animator != null)
+            animator.applyRootMotion = false;
     }
 
     /// <summary>Connect a virtual joystick; values should be in the -1..1 range.</summary>
@@ -119,7 +125,8 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
 
         if (animator != null)
         {
-            animator.SetFloat(SpeedHash, horizontalVelocity.magnitude / Mathf.Max(runSpeed, 0.01f));
+            float normalizedSpeed = horizontalVelocity.magnitude / Mathf.Max(runSpeed, 0.01f);
+            animator.SetFloat(SpeedHash, normalizedSpeed, animationDampTime, Time.deltaTime);
             animator.SetBool(GroundedHash, characterController.isGrounded);
         }
     }
