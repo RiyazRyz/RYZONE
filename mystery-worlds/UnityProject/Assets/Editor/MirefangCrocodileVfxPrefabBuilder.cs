@@ -80,11 +80,20 @@ public static class MirefangCrocodileVfxPrefabBuilder
                 0, 1f, 0.8f, 0.35f, 0.02f, 0.02f, 1.8f, true);
             warning.SetActive(false);
 
+            Material rippleMaterial = EnsureRippleMaterial();
             foreach (var pair in managed)
             {
                 SerializedProperty property = serialized.FindProperty(pair.Key);
                 if (property != null) property.objectReferenceValue = pair.Value;
+                if (rippleMaterial != null)
+                {
+                    ParticleSystemRenderer psRenderer = pair.Value.GetComponent<ParticleSystemRenderer>();
+                    if (psRenderer != null) psRenderer.sharedMaterial = rippleMaterial;
+                }
             }
+            ParticleSystemRenderer warningRenderer = warningPs.GetComponent<ParticleSystemRenderer>();
+            if (warningRenderer != null && rippleMaterial != null)
+                warningRenderer.sharedMaterial = rippleMaterial;
             SerializedProperty warningProperty = serialized.FindProperty("chargeWarningVisual");
             if (warningProperty != null) warningProperty.objectReferenceValue = warning;
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -114,6 +123,55 @@ public static class MirefangCrocodileVfxPrefabBuilder
         if (ps == null) ps = go.AddComponent<ParticleSystem>();
         Configure(ps, color, count, lifetime, speed, size, sizeEnd, radius, duration, false);
         return ps;
+    }
+
+    private static Material EnsureRippleMaterial()
+    {
+        const string materialPath =
+            "Assets/MysteryWorlds/Art/Characters/MirefangCrocodile/Materials/M_Mirefang_Ripple.mat";
+        const string shaderPath =
+            "Assets/MysteryWorlds/Shaders/MirefangProceduralRipple.shader";
+        Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(shaderPath);
+        if (shader == null)
+        {
+            Debug.LogWarning("MIREfang ripple shader not found. Particle effects will keep their current materials.");
+            return null;
+        }
+
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+        if (material == null)
+        {
+            string folder = System.IO.Path.GetDirectoryName(materialPath);
+            if (!AssetDatabase.IsValidFolder(folder))
+                EnsureFolder(folder);
+            material = new Material(shader) { name = "M_Mirefang_Ripple" };
+            AssetDatabase.CreateAsset(material, materialPath);
+        }
+        else if (material.shader != shader)
+        {
+            material.shader = shader;
+            EditorUtility.SetDirty(material);
+        }
+
+        material.SetColor("_BaseColor", new Color(0.08f, 0.72f, 0.68f, 0.72f));
+        material.SetFloat("_RingFrequency", 8f);
+        material.SetFloat("_RingWidth", 0.08f);
+        material.SetFloat("_RippleSpeed", 1.1f);
+        EditorUtility.SetDirty(material);
+        return material;
+    }
+
+    private static void EnsureFolder(string folderPath)
+    {
+        string[] parts = folderPath.Split('/');
+        string current = parts[0];
+        for (int i = 1; i < parts.Length; i++)
+        {
+            string next = current + "/" + parts[i];
+            if (!AssetDatabase.IsValidFolder(next))
+                AssetDatabase.CreateFolder(current, parts[i]);
+            current = next;
+        }
     }
 
     private static GameObject FindManagedEffect(Transform prefabRoot, string objectName)
