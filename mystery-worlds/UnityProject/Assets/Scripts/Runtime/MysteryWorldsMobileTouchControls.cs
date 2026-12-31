@@ -14,6 +14,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
     [SerializeField] private MysteryWorldsThirdPersonCamera orbitCamera;
     [SerializeField] private MysteryWorldsFantasyPowerSlots powerSlots;
     [SerializeField] private MysteryWorldsPlayerLives playerLives;
+    [SerializeField] private MysteryWorldsTeammateHealing teammateHealing;
     private MysteryWorldsCombatant playerCombatant;
 
     private Canvas canvas;
@@ -23,6 +24,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
     private Text powerThreeStatus;
     private Text healthStatus;
     private Text livesStatus;
+    private Text healingStatus;
     private bool layoutEditMode;
     private readonly System.Collections.Generic.List<MysteryWorldsControlLayoutHandle> layoutHandles = new System.Collections.Generic.List<MysteryWorldsControlLayoutHandle>();
 
@@ -32,6 +34,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         if (orbitCamera == null) orbitCamera = FindFirstObjectByType<MysteryWorldsThirdPersonCamera>();
         if (powerSlots == null) powerSlots = GetComponent<MysteryWorldsFantasyPowerSlots>();
         if (playerLives == null) playerLives = GetComponent<MysteryWorldsPlayerLives>();
+        if (teammateHealing == null) teammateHealing = GetComponent<MysteryWorldsTeammateHealing>();
         playerCombatant = GetComponent<MysteryWorldsCombatant>();
     }
 
@@ -55,10 +58,16 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
 
     private void RefreshPowerHud()
     {
-        if (powerSlots == null) return;
-        UpdatePowerStatus(powerOneStatus, 0);
-        UpdatePowerStatus(powerTwoStatus, 1);
-        UpdatePowerStatus(powerThreeStatus, 2);
+        if (powerSlots != null)
+        {
+            UpdatePowerStatus(powerOneStatus, 0);
+            UpdatePowerStatus(powerTwoStatus, 1);
+            UpdatePowerStatus(powerThreeStatus, 2);
+        }
+        if (healingStatus != null && teammateHealing != null)
+            healingStatus.text = teammateHealing.CooldownRemaining > 0.05f
+                ? "HEAL\n" + teammateHealing.CooldownRemaining.ToString("0.0") + "s"
+                : "HEAL\nREADY";
         if (healthStatus != null && playerCombatant != null)
             healthStatus.text = "HEALTH  " + Mathf.CeilToInt(playerCombatant.CurrentHealth) + " / " + Mathf.CeilToInt(playerCombatant.MaximumHealth)
                 + (playerCombatant.ShieldPoints > 0f ? "   SHIELD  " + Mathf.CeilToInt(playerCombatant.ShieldPoints) : "");
@@ -171,6 +180,14 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         powerThreeStatus = CreatePowerStatusLabel(powerThree);
         AddLayoutHandle(powerThree, "power3");
 
+        RectTransform heal = CreateButton("HEAL", canvas.transform,
+            new Vector2(0.70f, 0.48f), new Vector2(0.70f, 0.48f), new Vector2(118f, 118f));
+        var healSurface = heal.gameObject.AddComponent<MysteryWorldsTouchControlSurface>();
+        healSurface.Configure(MysteryWorldsTouchControlSurface.ControlType.Heal, movement, orbitCamera, heal, null);
+        healSurface.SetTeammateHealing(teammateHealing);
+        healingStatus = CreatePowerStatusLabel(heal);
+        AddLayoutHandle(heal, "heal");
+
         RectTransform edit = CreateButton("EDIT LAYOUT", canvas.transform,
             new Vector2(0.88f, 0.94f), new Vector2(0.88f, 0.94f), new Vector2(210f, 64f));
         Button editButton = edit.gameObject.AddComponent<Button>();
@@ -187,6 +204,8 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
             Debug.LogWarning("MYSTERY WORLDS: Add MysteryWorldsCombatant to the player to display health.");
         if (playerLives == null)
             Debug.LogWarning("MYSTERY WORLDS: Add MysteryWorldsPlayerLives to the player to display lives.");
+        if (teammateHealing == null)
+            Debug.LogWarning("MYSTERY WORLDS: Add MysteryWorldsTeammateHealing to the player to enable the HEAL button.");
     }
 
     private Text CreatePowerStatusLabel(RectTransform parent)
