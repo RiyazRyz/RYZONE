@@ -53,6 +53,13 @@ public sealed class MysteryWorldsCombatant : MonoBehaviour
         return restored;
     }
 
+    /// <summary>Restores a defeated combatant for a legitimate respawn.</summary>
+    public void ResetForRespawn()
+    {
+        currentHealth = maximumHealth;
+        shieldPoints = 0f;
+    }
+
     public void AddShield(float amount)
     {
         if (IsAlive && amount > 0f) shieldPoints += amount;
