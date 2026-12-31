@@ -46,17 +46,26 @@ public static class MirefangCrocodileVfxPrefabBuilder
                 vfxRoot = holder.transform;
             }
 
+            SerializedObject serialized = new SerializedObject(combo);
+            SerializedProperty tailProperty = serialized.FindProperty("tailJoint");
+            Transform tailAnchor = tailProperty != null
+                ? tailProperty.objectReferenceValue as Transform
+                : null;
+            if (tailAnchor == null)
+                Debug.LogWarning("MIREfang VFX: tailJoint is not assigned. Tail effects will use the VFX root as a temporary anchor.");
+
+            Transform tailFxAnchor = tailAnchor != null ? tailAnchor : vfxRoot;
             var managed = new Dictionary<string, ParticleSystem>();
-            managed["chargeGlowVfx"] = BuildEffect(vfxRoot, "MF_VFX_ChargeGlow",
-                new Color(0.08f, 0.85f, 0.72f, 0.9f), 28, 0.65f, 0.8f, 0.55f, 0.12f, 0.34f, 0.45f);
+            managed["chargeGlowVfx"] = BuildEffect(tailFxAnchor, "MF_VFX_ChargeGlow",
+                new Vector3(0f, 0.12f, 0f), new Color(0.08f, 0.85f, 0.72f, 0.9f), 28, 0.65f, 0.8f, 0.55f, 0.12f, 0.34f, 0.45f);
             managed["rippleRingVfx"] = BuildEffect(vfxRoot, "MF_VFX_RippleRing",
-                new Color(0.10f, 0.78f, 0.78f, 0.78f), 34, 0.85f, 0.5f, 0.75f, 0.16f, 0.42f, 1.4f);
-            managed["leftCurrentVfx"] = BuildEffect(vfxRoot, "MF_VFX_LeftCurrent",
-                new Color(0.10f, 0.72f, 0.80f, 0.85f), 22, 0.55f, 0.35f, 0.45f, 0.12f, 0.28f, 0.7f);
-            managed["rightCurrentVfx"] = BuildEffect(vfxRoot, "MF_VFX_RightCurrent",
-                new Color(0.10f, 0.72f, 0.80f, 0.85f), 22, 0.55f, 0.35f, 0.45f, 0.12f, 0.28f, 0.7f);
+                new Vector3(0f, 0.12f, 0f), new Color(0.10f, 0.78f, 0.78f, 0.78f), 34, 0.85f, 0.5f, 0.75f, 0.16f, 0.42f, 1.4f);
+            managed["leftCurrentVfx"] = BuildEffect(tailFxAnchor, "MF_VFX_LeftCurrent",
+                new Vector3(-0.35f, 0.08f, 0f), new Color(0.10f, 0.72f, 0.80f, 0.85f), 22, 0.55f, 0.35f, 0.45f, 0.12f, 0.28f, 0.7f);
+            managed["rightCurrentVfx"] = BuildEffect(tailFxAnchor, "MF_VFX_RightCurrent",
+                new Vector3(0.35f, 0.08f, 0f), new Color(0.10f, 0.72f, 0.80f, 0.85f), 22, 0.55f, 0.35f, 0.45f, 0.12f, 0.28f, 0.7f);
             managed["marshbreakerPulseVfx"] = BuildEffect(vfxRoot, "MF_VFX_MarshbreakerPulse",
-                new Color(0.12f, 0.88f, 0.72f, 0.85f), 48, 0.95f, 0.65f, 0.8f, 0.18f, 0.48f, 1.8f);
+                new Vector3(0f, 0.1f, 0f), new Color(0.12f, 0.88f, 0.72f, 0.85f), 48, 0.95f, 0.65f, 0.8f, 0.18f, 0.48f, 1.8f);
 
             // A disabled warning emitter is activated by the combo during charge.
             GameObject warning = vfxRoot.Find("MF_VFX_ChargeWarning")
@@ -71,7 +80,6 @@ public static class MirefangCrocodileVfxPrefabBuilder
                 0, 1f, 0.8f, 0.35f, 0.02f, 0.02f, 1.8f, true);
             warning.SetActive(false);
 
-            var serialized = new SerializedObject(combo);
             foreach (var pair in managed)
             {
                 SerializedProperty property = serialized.FindProperty(pair.Key);
@@ -93,18 +101,31 @@ public static class MirefangCrocodileVfxPrefabBuilder
         }
     }
 
-    private static ParticleSystem BuildEffect(Transform parent, string objectName, Color color,
-        int count, float lifetime, float speed, float size, float sizeEnd, float radius, float duration)
+    private static ParticleSystem BuildEffect(Transform parent, string objectName, Vector3 localPosition,
+        Color color, int count, float lifetime, float speed, float size, float sizeEnd, float radius, float duration)
     {
         Transform existing = parent.Find(objectName);
-        GameObject go = existing != null ? existing.gameObject : new GameObject(objectName);
+        GameObject go = existing != null ? existing.gameObject : FindManagedEffect(objectName);
+        if (go == null) go = new GameObject(objectName);
         if (go.transform.parent != parent) go.transform.SetParent(parent, false);
-        go.transform.localPosition = Vector3.zero;
+        go.transform.localPosition = localPosition;
         go.transform.localRotation = Quaternion.identity;
         ParticleSystem ps = go.GetComponent<ParticleSystem>();
         if (ps == null) ps = go.AddComponent<ParticleSystem>();
         Configure(ps, color, count, lifetime, speed, size, sizeEnd, radius, duration, false);
         return ps;
+    }
+
+    private static GameObject FindManagedEffect(string objectName)
+    {
+        GameObject[] all = Resources.FindObjectsOfTypeAll<GameObject>();
+        foreach (GameObject candidate in all)
+        {
+            if (candidate != null && candidate.name == objectName &&
+                candidate.scene.IsValid() && candidate.GetComponent<ParticleSystem>() != null)
+                return candidate;
+        }
+        return null;
     }
 
     private static void Configure(ParticleSystem ps, Color color, int count,
