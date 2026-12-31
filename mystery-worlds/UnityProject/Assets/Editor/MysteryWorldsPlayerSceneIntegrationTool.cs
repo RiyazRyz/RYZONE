@@ -14,6 +14,12 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private Vector3 spawnPosition = new Vector3(0f, 0.5f, 0f);
     [SerializeField] private string playerObjectName = "MYSTERY WORLDS Player";
+    [SerializeField, Min(0.1f)] private float capsuleHeight = 1.8f;
+    [SerializeField, Min(0.05f)] private float capsuleRadius = 0.32f;
+    [SerializeField] private Vector3 capsuleCenter = new Vector3(0f, 0.9f, 0f);
+    [SerializeField, Min(0f)] private float capsuleStepOffset = 0.3f;
+    [SerializeField, Range(0f, 89f)] private float capsuleSlopeLimit = 45f;
+    [SerializeField, Min(0f)] private float capsuleSkinWidth = 0.03f;
 
     [MenuItem("MYSTERY WORLDS/World Building/Player + Camera Integration")]
     private static void Open()
@@ -33,9 +39,25 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
         spawnPosition = EditorGUILayout.Vector3Field("Spawn Position (X/Z)", spawnPosition);
         playerObjectName = EditorGUILayout.TextField("Scene Object Name", playerObjectName);
 
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Character Controller Capsule", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "These are starting values only. Adjust them to the assigned model's actual height, root scale and feet position before testing. The tool does not infer body dimensions from the mesh.",
+            MessageType.Warning);
+        capsuleHeight = EditorGUILayout.FloatField("Height (m)", capsuleHeight);
+        capsuleRadius = EditorGUILayout.FloatField("Radius (m)", capsuleRadius);
+        capsuleCenter = EditorGUILayout.Vector3Field("Center (m)", capsuleCenter);
+        capsuleStepOffset = EditorGUILayout.FloatField("Step Offset (m)", capsuleStepOffset);
+        capsuleSlopeLimit = EditorGUILayout.Slider("Slope Limit", capsuleSlopeLimit, 0f, 89f);
+        capsuleSkinWidth = EditorGUILayout.FloatField("Skin Width (m)", capsuleSkinWidth);
+
         bool validPrefabAsset = playerPrefab != null && PrefabUtility.IsPartOfPrefabAsset(playerPrefab);
         bool validScene = !string.IsNullOrEmpty(SceneManager.GetActiveScene().path);
-        bool preflightPassed = validPrefabAsset && ValidatePlayerPrefab(playerPrefab, false);
+        bool capsuleSettingsValid = capsuleHeight > 0f && capsuleRadius > 0f &&
+            capsuleRadius * 2f <= capsuleHeight && capsuleStepOffset >= 0f &&
+            capsuleSkinWidth >= 0f && capsuleCenter.y >= 0f && capsuleCenter.y <= capsuleHeight;
+        bool preflightPassed = validPrefabAsset && capsuleSettingsValid &&
+            ValidatePlayerPrefab(playerPrefab, false);
 
         using (new EditorGUI.DisabledScope(!validPrefabAsset || !validScene || !preflightPassed))
         {
@@ -47,6 +69,8 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
             EditorGUILayout.HelpBox("Choose a real prefab asset from the Project window.", MessageType.Warning);
         if (!validScene)
             EditorGUILayout.HelpBox("Save or open the authored forest scene before integration.", MessageType.Warning);
+        if (!capsuleSettingsValid)
+            EditorGUILayout.HelpBox("Capsule settings are invalid. Ensure height is at least twice the radius, values are non-negative, and the center Y is within the capsule height.", MessageType.Error);
     }
 
     private static bool ValidatePlayerPrefab(GameObject prefab, bool showDialog)
@@ -165,6 +189,12 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
         CharacterController characterController = player.GetComponent<CharacterController>();
         if (characterController == null)
             characterController = Undo.AddComponent<CharacterController>(player);
+        characterController.height = capsuleHeight;
+        characterController.radius = capsuleRadius;
+        characterController.center = capsuleCenter;
+        characterController.stepOffset = capsuleStepOffset;
+        characterController.slopeLimit = capsuleSlopeLimit;
+        characterController.skinWidth = capsuleSkinWidth;
 
         Animator animator = player.GetComponentInChildren<Animator>(true);
         MysteryWorldsThirdPersonController movement =
@@ -211,7 +241,7 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
         EditorUtility.DisplayDialog("Player Integration Added",
             "The preflight-approved prefab, movement controller, camera and touch-control references were added to:\n" +
             scene.path +
-            "\n\nUnity Play Mode and a physical-device test are still required. Review capsule dimensions, rig scale, ground contact, animation transitions and touch input before calling this playable.",
+            "\n\nThe CharacterController capsule uses the dimensions entered in the integration window. Confirm these match the model's scale and feet position. Unity Play Mode and a physical-device test are still required before calling this playable.",
             "OK");
     }
 }
