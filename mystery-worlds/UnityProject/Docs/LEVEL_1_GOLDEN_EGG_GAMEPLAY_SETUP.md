@@ -193,6 +193,8 @@ Attach the component to each local player that needs spectator behaviour. The sc
 Add `MysteryWorldsLevel1SaveSystem` to one persistent manager GameObject in the Level 1 scene. Assign the scene's `MysteryWorldsLevel1Director` and local player's `MysteryWorldsPlayerLives` references in the Inspector. If left empty, the component attempts to find the first active instance at startup.
 
 - Stores the ordered completed creature-step IDs, Golden Egg completion flag, and remaining lives in one versioned JSON value using Unity PlayerPrefs.
+- If the app closes during the short respawn delay, a restored save with lives remaining returns the player to the assigned respawn checkpoint and restores health, preventing the same defeat from consuming another life after reopening.
+- A save with zero lives restores the player as defeated and movement-locked.
 - Loads after the director and player-life components have initialized.
 - Validates the saved creature IDs against the configured 14-step sequence. Out-of-order IDs, unsupported versions, invalid life counts, and early Golden Egg completion are rejected.
 - Saves when progression/lives change, and again when the app pauses or quits.
