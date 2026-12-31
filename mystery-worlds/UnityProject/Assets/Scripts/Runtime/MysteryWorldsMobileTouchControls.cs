@@ -126,6 +126,17 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
             new Vector2(0.88f, 0.94f), new Vector2(0.88f, 0.94f), new Vector2(210f, 64f));
         Button editButton = edit.gameObject.AddComponent<Button>();
         editButton.onClick.AddListener(ToggleLayoutEditMode);
+
+        if (powerSlots != null)
+        {
+            MysteryWorldsPowerSelectionMenu selectionMenu = GetComponent<MysteryWorldsPowerSelectionMenu>();
+            if (selectionMenu == null) selectionMenu = gameObject.AddComponent<MysteryWorldsPowerSelectionMenu>();
+            selectionMenu.Build(canvas.transform, powerSlots);
+        }
+        else
+        {
+            Debug.LogWarning("MYSTERY WORLDS: Add MysteryWorldsTwoPowerSlots to the player to enable power selection.");
+        }
     }
 
     private void AddLayoutHandle(RectTransform rect, string key)
