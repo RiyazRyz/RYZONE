@@ -154,3 +154,20 @@ Choose the matching Inspector profile:
 The profiles give each encounter different damage, reach, area radius, or temporary shield behaviour. All effects only affect living Player/Ally targets; area profiles use a physics overlap query. Damage Tuning, Reach Tuning, and Extra Area Radius can be adjusted per prefab without changing the signature identity.
 
 This is an AI-combat code foundation. It does not yet provide unique creature locomotion, navigation, status effects, animation/VFX/audio, destructible scenery, or multiplayer authority. Add suitable colliders/layers and test the overlap radius in Unity Play Mode before balancing. No Unity compile or device test has been run.
+
+## Three-power mobile HUD, health and lives
+
+The generated landscape HUD now targets MysteryWorldsFantasyPowerSlots (not the older two-slot component). Attach these components to the player root:
+
+- MysteryWorldsThirdPersonController
+- MysteryWorldsThirdPersonCamera (scene camera rig)
+- MysteryWorldsCombatant with Team set to Player
+- MysteryWorldsPlayerLives with a valid checkpoint assigned
+- MysteryWorldsFantasyPowerSlots
+- MysteryWorldsMobileTouchControls
+
+The HUD builds three touch power buttons. Arcane Bolt and Crystal Pulse automatically select the nearest living Enemy combatant within that power's configured range. Guardian Shield applies to the player. A health/shield readout and remaining-lives counter are also shown. The existing move joystick, camera-look area, jump, run, and editable layout controls remain.
+
+Enemy prefabs need MysteryWorldsCombatant with Team set to Enemy. For reliable target detection, ensure the enemy GameObjects are active and the combatant component is on the root or a parent of its collider. Test overlapping touch controls and screen safe areas on the target phone.
+
+This HUD is generated from legacy Unity UI Text/Image components and has not been compiled or visually tested. It is a first integration pass: no final art styling, target lock marker, health bar graphics, accessibility scaling, spectator HUD, or device-specific safe-area validation is included. The three-power controls do not imply that the complete Level 1 scene or APK is ready.
