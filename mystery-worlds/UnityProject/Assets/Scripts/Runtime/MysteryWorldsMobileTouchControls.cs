@@ -12,6 +12,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
 {
     [SerializeField] private MysteryWorldsThirdPersonController movement;
     [SerializeField] private MysteryWorldsThirdPersonCamera orbitCamera;
+    [SerializeField] private MysteryWorldsTwoPowerSlots powerSlots;
 
     private Canvas canvas;
     private Font builtInFont;
@@ -22,6 +23,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
     {
         if (movement == null) movement = GetComponent<MysteryWorldsThirdPersonController>();
         if (orbitCamera == null) orbitCamera = FindFirstObjectByType<MysteryWorldsThirdPersonCamera>();
+        if (powerSlots == null) powerSlots = GetComponent<MysteryWorldsTwoPowerSlots>();
     }
 
     private void Start()
@@ -105,6 +107,20 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         AddLayoutHandle(run, "run");
         var runSurface = run.gameObject.AddComponent<MysteryWorldsTouchControlSurface>();
         runSurface.Configure(MysteryWorldsTouchControlSurface.ControlType.Run, movement, orbitCamera, run, null);
+
+        RectTransform powerOne = CreateButton("POWER 1", canvas.transform,
+            new Vector2(0.84f, 0.34f), new Vector2(0.84f, 0.34f), new Vector2(118f, 118f));
+        var powerOneSurface = powerOne.gameObject.AddComponent<MysteryWorldsTouchControlSurface>();
+        powerOneSurface.Configure(MysteryWorldsTouchControlSurface.ControlType.PowerOne, movement, orbitCamera, powerOne, null);
+        powerOneSurface.SetPowerSlots(powerSlots);
+        AddLayoutHandle(powerOne, "power1");
+
+        RectTransform powerTwo = CreateButton("POWER 2", canvas.transform,
+            new Vector2(0.94f, 0.48f), new Vector2(0.94f, 0.48f), new Vector2(118f, 118f));
+        var powerTwoSurface = powerTwo.gameObject.AddComponent<MysteryWorldsTouchControlSurface>();
+        powerTwoSurface.Configure(MysteryWorldsTouchControlSurface.ControlType.PowerTwo, movement, orbitCamera, powerTwo, null);
+        powerTwoSurface.SetPowerSlots(powerSlots);
+        AddLayoutHandle(powerTwo, "power2");
 
         RectTransform edit = CreateButton("EDIT LAYOUT", canvas.transform,
             new Vector2(0.88f, 0.94f), new Vector2(0.88f, 0.94f), new Vector2(210f, 64f));
