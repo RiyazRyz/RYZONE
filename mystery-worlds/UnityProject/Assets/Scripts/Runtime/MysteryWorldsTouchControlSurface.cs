@@ -5,11 +5,12 @@ using UnityEngine.EventSystems;
 public sealed class MysteryWorldsTouchControlSurface : MonoBehaviour,
     IPointerDownHandler, IPointerUpHandler, IDragHandler
 {
-    public enum ControlType { Move, Look, Jump, Run }
+    public enum ControlType { Move, Look, Jump, Run, PowerOne, PowerTwo }
 
     [SerializeField] private ControlType controlType;
     private MysteryWorldsThirdPersonController movement;
     private MysteryWorldsThirdPersonCamera orbitCamera;
+    private MysteryWorldsTwoPowerSlots powerSlots;
     private RectTransform area;
     private RectTransform knob;
     private int activePointerId = int.MinValue;
@@ -26,6 +27,7 @@ public sealed class MysteryWorldsTouchControlSurface : MonoBehaviour,
     }
 
     public void SetJoystickKnob(RectTransform joystickKnob) { knob = joystickKnob; }
+    public void SetPowerSlots(MysteryWorldsTwoPowerSlots slots) { powerSlots = slots; }
 
     public void OnPointerDown(PointerEventData eventData)
     {
@@ -33,6 +35,8 @@ public sealed class MysteryWorldsTouchControlSurface : MonoBehaviour,
         activePointerId = eventData.pointerId;
         if (controlType == ControlType.Jump && movement != null) movement.RequestJump();
         if (controlType == ControlType.Run && movement != null) movement.SetRunInput(true);
+        if (controlType == ControlType.PowerOne && powerSlots != null) powerSlots.ActivateSlot(0);
+        if (controlType == ControlType.PowerTwo && powerSlots != null) powerSlots.ActivateSlot(1);
         if (controlType == ControlType.Move) UpdateJoystick(eventData);
     }
 
