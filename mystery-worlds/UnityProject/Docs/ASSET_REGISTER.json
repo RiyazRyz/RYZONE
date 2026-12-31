@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "project": "MYSTERY WORLDS",
+  "policy": {
+    "productionApprovalRequired": true,
+    "publicRepositoryMayContainRestrictedSourceAssets": false,
+    "requireLicenceEvidence": true,
+    "requireAndroidDeviceValidation": true
+  },
+  "assets": [
+    {
+      "assetId": "example-replace-before-use",
+      "displayName": "",
+      "category": "character|environment|vehicle|animation|material|texture|audio|other",
+      "creator": "",
+      "sourceUrl": "",
+      "acquiredAtUtc": "",
+      "version": "",
+      "licence": {
+        "name": "",
+        "evidenceFile": "",
+        "commercialUseAllowed": null,
+        "attributionRequired": null,
+        "redistributionAllowed": null,
+        "modificationAllowed": null,
+        "notes": ""
+      },
+      "files": [],
+      "unity": {
+        "testedEditorVersion": "",
+        "renderPipeline": "URP",
+        "imported": false,
+        "rigType": "",
+        "lodCount": 0,
+        "materialMapEvidence": [],
+        "prefabPath": ""
+      },
+      "mobileValidation": {
+        "deviceModel": "",
+        "tested": false,
+        "targetFrameRate": 60,
+        "observedFrameRate": null,
+        "memoryMb": null,
+        "visualReviewPassed": false,
+        "notes": ""
+      },
+      "approval": {
+        "status": "candidate",
+        "approvedBy": "",
+        "approvedAtUtc": "",
+        "notes": ""
+      }
+    }
+  ]
+}
