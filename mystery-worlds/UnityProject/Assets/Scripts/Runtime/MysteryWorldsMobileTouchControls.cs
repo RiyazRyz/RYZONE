@@ -69,7 +69,9 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
     private void UpdatePowerStatus(Text label, int slotIndex)
     {
         if (label == null) return;
-        string powerName = powerSlots.GetPowerName(slotIndex);
+        string powerName = slotIndex == 0 ? "ARCANE BOLT"
+            : slotIndex == 1 ? "CRYSTAL PULSE"
+            : slotIndex == 2 ? "GUARDIAN SHIELD" : "POWER";
         float remaining = powerSlots.GetCooldownRemaining(slotIndex);
         label.text = remaining > 0.05f
             ? powerName + "\n" + remaining.ToString("0.0") + "s"
