@@ -93,6 +93,9 @@ namespace MysteryWorlds.EditorTools
             int submeshMaterialMismatches = 0;
             int urpMaterialCount = 0;
             int materialWithoutTextureCount = 0;
+            int materialsWithoutBaseColorMap = 0;
+            int materialsWithoutNormalMap = 0;
+            int materialsWithoutMetallicMap = 0;
             int maxTextureDimension = 0;
             var seenMaterials = new System.Collections.Generic.HashSet<Material>();
             foreach (var renderer in renderers)
@@ -134,6 +137,9 @@ namespace MysteryWorlds.EditorTools
                         }
                     }
                     if (!hasTexture) materialWithoutTextureCount++;
+                    if (!HasAssignedTexture(material, "_BaseMap", "_MainTex")) materialsWithoutBaseColorMap++;
+                    if (!HasAssignedTexture(material, "_BumpMap", "_NormalMap")) materialsWithoutNormalMap++;
+                    if (!HasAssignedTexture(material, "_MetallicGlossMap", "_MetallicMap")) materialsWithoutMetallicMap++;
                 }
             }
 
@@ -145,6 +151,9 @@ namespace MysteryWorlds.EditorTools
             sb.AppendLine("- URP shader materials: " + urpMaterialCount);
             sb.AppendLine("- Materials with no assigned texture properties: " + materialWithoutTextureCount);
             sb.AppendLine("- Largest referenced texture dimension: " + maxTextureDimension + " px");
+            sb.AppendLine("- Materials without base-colour texture: " + materialsWithoutBaseColorMap);
+            sb.AppendLine("- Materials without normal texture: " + materialsWithoutNormalMap);
+            sb.AppendLine("- Materials without metallic texture: " + materialsWithoutMetallicMap);
             sb.AppendLine("- Meshes missing normals: " + meshesWithoutNormals);
             sb.AppendLine("- Meshes missing UV0: " + meshesWithoutUv0);
             sb.AppendLine("- Renderers with missing material slots: " + renderersWithMissingMaterials);
@@ -179,6 +188,8 @@ namespace MysteryWorlds.EditorTools
             AddFlag(sb, renderersWithMissingMaterials == 0, "No renderer has a null material slot.");
             AddFlag(sb, submeshMaterialMismatches == 0, "Renderer material-slot counts match mesh submesh counts.");
             AddFlag(sb, materialCount > 0, "At least one material exists.");
+            AddFlag(sb, materialsWithoutBaseColorMap == 0, "Every material exposes an assigned base-colour texture; review intentional exceptions such as solid-colour materials.");
+            AddFlag(sb, materialsWithoutNormalMap == 0, "Every material exposes an assigned normal texture; review intentional exceptions for simple materials.");
             AddFlag(sb, urpMaterialCount == materialCount && materialCount > 0,
                 "All unique materials use a URP shader (verify shader appearance in the actual project).");
             AddFlag(sb, lodGroups.Length > 0, "At least one LOD Group exists; inspect every renderer and transition.");
@@ -201,7 +212,7 @@ namespace MysteryWorlds.EditorTools
             return sb.ToString();
         }
 
-        private static long CountTriangles(Mesh mesh)
+        private static bool HasAssignedTexture(Material material, params string[] propertyNames)\n        {\n            if (material == null || material.shader == null) return false;\n            foreach (string propertyName in propertyNames)\n                if (material.HasProperty(propertyName) && material.GetTexture(propertyName) != null)\n                    return true;\n            return false;\n        }\n\n        private static long CountTriangles(Mesh mesh)
         {
             long count = 0;
             for (int i = 0; i < mesh.subMeshCount; i++)
