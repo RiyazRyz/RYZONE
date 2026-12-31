@@ -22,6 +22,8 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
     [SerializeField] private int randomSeed = 2401;
     [SerializeField] private float minTreeScale = 0.85f;
     [SerializeField] private float maxTreeScale = 1.15f;
+    [SerializeField] private float maxPlacementSlope = 32f;
+    [SerializeField] private int placementAttemptsPerObject = 40;
     [SerializeField] private string scenePath = "Assets/MysteryWorlds/Scenes/MysteryForestWorld.unity";
 
     [MenuItem("MYSTERY WORLDS/World Building/Forest Scene Authoring")]
@@ -50,6 +52,8 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
         randomSeed = EditorGUILayout.IntField("Random Seed", randomSeed);
         minTreeScale = EditorGUILayout.Slider("Minimum Tree Scale", minTreeScale, 0.5f, 1.5f);
         maxTreeScale = EditorGUILayout.Slider("Maximum Tree Scale", maxTreeScale, minTreeScale, 2f);
+        maxPlacementSlope = EditorGUILayout.Slider("Maximum Placement Slope", maxPlacementSlope, 0f, 60f);
+        placementAttemptsPerObject = EditorGUILayout.IntSlider("Placement Attempts / Object", placementAttemptsPerObject, 5, 120);
         scenePath = EditorGUILayout.TextField("Scene Save Path", scenePath);
 
         EditorGUILayout.Space();
@@ -106,6 +110,8 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
         ValidatePrefabList("Landmark", landmarkPrefabs, landmarkCount, errors, warnings, false);
         if (!scenePath.StartsWith("Assets/")) errors.Add("Scene path must be inside Assets/.");
         if (minTreeScale <= 0f || maxTreeScale < minTreeScale) errors.Add("Tree scale range is invalid.");
+        if (maxPlacementSlope < 0f || maxPlacementSlope > 60f) errors.Add("Maximum placement slope must be between 0 and 60 degrees.");
+        if (placementAttemptsPerObject < 5 || placementAttemptsPerObject > 120) errors.Add("Placement attempts must be between 5 and 120.");
 
         if (errors.Count == 0)
             Debug.Log("MYSTERY WORLDS forest asset validation passed. This validates references only, not visual quality.\n" +
@@ -169,9 +175,10 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
         Undo.RegisterCreatedObjectUndo(root, "Create forest dressing root");
 
         var random = new System.Random(randomSeed);
-        Scatter(treePrefabs, treeCount, terrainObject.GetComponent<Terrain>(), root.transform, random, true, minTreeScale, maxTreeScale);
-        Scatter(rockPrefabs, rockCount, terrainObject.GetComponent<Terrain>(), root.transform, random, false, 1f, 1f);
-        Scatter(landmarkPrefabs, landmarkCount, terrainObject.GetComponent<Terrain>(), root.transform, random, false, 1f, 1f);
+        int placedTrees = Scatter(treePrefabs, treeCount, terrainObject.GetComponent<Terrain>(), root.transform, random, true, minTreeScale, maxTreeScale, maxPlacementSlope, placementAttemptsPerObject);
+        int placedRocks = Scatter(rockPrefabs, rockCount, terrainObject.GetComponent<Terrain>(), root.transform, random, false, 1f, 1f, Mathf.Min(50f, maxPlacementSlope + 10f), placementAttemptsPerObject);
+        int placedLandmarks = Scatter(landmarkPrefabs, landmarkCount, terrainObject.GetComponent<Terrain>(), root.transform, random, false, 1f, 1f, Mathf.Min(45f, maxPlacementSlope), placementAttemptsPerObject);
+        Debug.Log("MYSTERY WORLDS forest placement: trees " + placedTrees + "/" + treeCount + ", rocks " + placedRocks + "/" + rockCount + ", landmarks " + placedLandmarks + "/" + landmarkCount + ". Review all placements manually.");
 
         var sunObject = new GameObject("Forest Sun");
         var sun = sunObject.AddComponent<Light>();
@@ -191,38 +198,49 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
             "OK");
     }
 
-    private static void Scatter(GameObject[] prefabs, int count, Terrain terrain, Transform parent, System.Random random, bool randomizeScale, float scaleMin, float scaleMax)
+    private static int Scatter(GameObject[] prefabs, int count, Terrain terrain, Transform parent, System.Random random,
+        bool randomizeScale, float scaleMin, float scaleMax, float maxSlopeAngle, int attemptsPerObject)
     {
-        if (count <= 0 || prefabs == null || terrain == null) return;
-
-        // Filter once so empty slots in the Inspector cannot silently reduce
-        // the requested placement count or waste random selections.
+        if (count <= 0 || prefabs == null || terrain == null) return 0;
         var validPrefabs = new List<GameObject>();
         foreach (GameObject candidate in prefabs)
-            if (candidate != null && PrefabUtility.IsPartOfPrefabAsset(candidate))
-                validPrefabs.Add(candidate);
-
+            if (candidate != null && PrefabUtility.IsPartOfPrefabAsset(candidate)) validPrefabs.Add(candidate);
         if (validPrefabs.Count == 0)
             throw new System.InvalidOperationException("No valid prefab assets were available for a requested scatter category.");
 
         TerrainData data = terrain.terrainData;
         Vector3 origin = terrain.transform.position;
+        int placed = 0;
+        int rejected = 0;
         for (int i = 0; i < count; i++)
         {
+            bool foundPosition = false;
+            Vector3 position = Vector3.zero;
+            for (int attempt = 0; attempt < attemptsPerObject; attempt++)
+            {
+                float x = (float)random.NextDouble() * data.size.x;
+                float z = (float)random.NextDouble() * data.size.z;
+                float nx = x / data.size.x;
+                float nz = z / data.size.z;
+                Vector3 normal = data.GetInterpolatedNormal(nx, nz);
+                if (Vector3.Angle(normal, Vector3.up) > maxSlopeAngle) continue;
+                float y = data.GetInterpolatedHeight(nx, nz);
+                position = origin + new Vector3(x, y, z);
+                foundPosition = true;
+                break;
+            }
+            if (!foundPosition) { rejected++; continue; }
             GameObject prefab = validPrefabs[random.Next(validPrefabs.Count)];
-            float x = (float)random.NextDouble() * data.size.x;
-            float z = (float)random.NextDouble() * data.size.z;
-            float y = data.GetInterpolatedHeight(x / data.size.x, z / data.size.z);
-            Vector3 position = origin + new Vector3(x, y, z);
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             instance.transform.position = position;
             instance.transform.rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
             if (randomizeScale)
-            {
-                float scale = Mathf.Lerp(scaleMin, scaleMax, (float)random.NextDouble());
-                instance.transform.localScale *= scale;
-            }
+                instance.transform.localScale *= Mathf.Lerp(scaleMin, scaleMax, (float)random.NextDouble());
+            placed++;
         }
+        if (rejected > 0)
+            Debug.LogWarning("MYSTERY WORLDS: " + rejected + " placements skipped because terrain slope exceeded the placement limit. Review terrain or increase attempts.");
+        return placed;
     }
 
     private static void EnsureFolder(string path)
