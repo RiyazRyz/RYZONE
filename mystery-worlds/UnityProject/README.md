@@ -1,0 +1,31 @@
+# MYSTERY WORLDS — Unity foundation
+
+This folder is an isolated Unity project foundation. It does not replace the existing browser demo or the RIYZONE Random Chat project.
+
+## Engine target
+- Unity 6 LTS
+- Universal Render Pipeline (URP)
+- Android as the first target; landscape orientation
+- Input System for touch controls
+
+## Current status
+This is a project foundation only. A complete game is **not** produced by these files. The repository still needs an actual Unity Editor import/build and verified, licensed production assets.
+
+## Required art deliverables
+Add original or properly licensed assets under `Assets/Art/`:
+- Humanoid character mesh with a valid humanoid skeleton and walk/run/jump/idle clips
+- Clothing meshes/materials with base-colour, normal, metallic and roughness/smoothness maps
+- Environment: trees, foliage, rocks, terrain, water and props
+- Vehicles with meshes, materials and controller-ready pivots
+- LOD variants and mobile texture formats (ASTC/ETC2)
+
+Do not use ripped PUBG or Free Fire assets. Their models, textures, sounds and animations are not included.
+
+## Render and mobile targets
+Use URP with baked lighting for static environment geometry, a single controlled real-time sun shadow, reflection probes where useful, GPU instancing for repeated foliage, LOD Groups, occlusion culling, and adaptive render scale. Profile on the target Android device before raising shadow resolution or render scale.
+
+## Existing code
+The existing C# gameplay and editor scripts remain in the repository root `Assets/`. They must be reviewed and migrated into this project deliberately; copying them blindly may create compile errors because editor/runtime dependencies and scene references need validation.
+
+## Build gate
+Do not call this a playable APK until Unity imports without errors, a real scene and rigged character are present, movement and animation are tested, and an Android APK has been built and installed successfully.
