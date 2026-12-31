@@ -53,6 +53,7 @@ public sealed class MysteryWorldsCreatureBrain : MonoBehaviour
 
     private MysteryWorldsCombatant self;
     private MysteryWorldsCreatureSignatureAbility signatureAbility;
+    private MysteryWorldsMirefangTailCombo mirefangTailCombo;
     private MysteryWorldsCombatant targetCombatant;
     private CharacterController characterController;
     private State state = State.Dormant;
@@ -68,6 +69,7 @@ public sealed class MysteryWorldsCreatureBrain : MonoBehaviour
     {
         self = GetComponent<MysteryWorldsCombatant>();
         signatureAbility = GetComponent<MysteryWorldsCreatureSignatureAbility>();
+        mirefangTailCombo = GetComponent<MysteryWorldsMirefangTailCombo>();
         characterController = GetComponent<CharacterController>();
         if (animator == null) animator = GetComponentInChildren<Animator>();
         SetWarning(false);
@@ -224,7 +226,12 @@ public sealed class MysteryWorldsCreatureBrain : MonoBehaviour
                 break;
         }
 
-        if (signatureAbility != null)
+        if (mirefangTailCombo != null)
+        {
+            // Mirefang uses its dedicated three-stage tail combo instead of a generic hit.
+            mirefangTailCombo.ExecuteCombo();
+        }
+        else if (signatureAbility != null)
             signatureAbility.Execute(targetCombatant, attackDamage * damageScale, reach);
         else if (distance <= reach && targetCombatant != null)
             targetCombatant.ApplyDamage(attackDamage * damageScale);
@@ -234,6 +241,7 @@ public sealed class MysteryWorldsCreatureBrain : MonoBehaviour
 
     private float AttackDuration()
     {
+        if (mirefangTailCombo != null) return 1.2f;
         switch (attackPattern)
         {
             case AttackPattern.Pounce: return 0.55f;
