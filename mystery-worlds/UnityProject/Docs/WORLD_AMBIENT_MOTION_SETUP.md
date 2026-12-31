@@ -1,36 +1,35 @@
-# MYSTERY WORLDS — World Ambient Motion Setup
+# MYSTERY WORLDS — Water Motion Setup
 
-## Purpose
+## Motion rule
 
-`MysteryWorldsWorldMotion.cs` is a lightweight, opt-in runtime component for adding motion to already-authored scene objects. It does not create placeholder meshes, trees, water, birds, clouds, or character models.
+Only two things are intended to move during ordinary exploration:
 
-It supports four groups:
+- The player character, controlled by the third-person controller and Animator.
+- Water surfaces, animated by this component.
 
-1. **Wind sway** — subtle local rotation for assigned foliage branches, flower stems, and optional secondary-motion bones.
-2. **Ambient drift** — slow local movement for cloud meshes or floating environmental objects. Objects return to their starting position after the configured travel distance; place reset points outside the camera view or use overlapping cloud layers to hide the loop.
-3. **Water UV flow** — scrolls a configurable texture transform property through a MaterialPropertyBlock. The assigned water shader must read that property (URP Lit commonly uses `_BaseMap_ST`). Use a seamless/tileable texture. This creates flowing surface detail, not simulated fluid dynamics, foam, splashes, or waterfall geometry.
-4. **Flight paths** — moves an assigned original creature/bird transform through a loop of waypoint transforms. A separate rig/Animator is still needed for wing flapping and natural body motion.
+Keep all scenery static: terrain, mountains, cliffs, trees, branches, grass, flowers, clouds, rocks, bridges, buildings, castle, and landmarks. Do not assign scenery transforms to animation scripts, drift systems, wind systems, or waypoint movers.
 
-## Unity setup
+## Water component
 
-1. Import the script under `Assets/Scripts/Runtime`.
-2. Add `MysteryWorldsWorldMotion` to one scene-level manager object.
-3. Assign only real scene objects in the Inspector.
-4. For wind, add selected branch/stem transforms. Keep angle values small (start around 1–3 degrees); do not assign the entire tree root if it would make the tree visibly pivot.
-5. For clouds, assign cloud mesh transforms and tune direction, speed, and wrap distance. Arrange the loop so the reset is not visible from the gameplay camera.
-6. For water, assign the river/waterfall Renderer, confirm the shader's texture transform property, and tune UV speed. If the shader does not read the property block value, use a compatible shader or a dedicated water shader before expecting visible flow.
-7. For birds/creatures, assign the root transform and at least two waypoint transforms. Add a suitable Animator and original wing/body animation separately.
-8. Set `motionScale` to 0 to pause ambient movement, 1 for authored speed, or a lower value for a calmer scene.
+`MysteryWorldsWorldMotion.cs` scrolls the UV texture transform for explicitly assigned water Renderers through a MaterialPropertyBlock. It does not create water geometry or simulate fluid physics.
 
-## Character animation boundary
+1. Add the component to a scene-level manager.
+2. Assign only river and waterfall surface Renderers.
+3. Confirm the water shader reads the configured texture transform property (default `_BaseMap_ST`; custom shaders may use another property).
+4. Use a seamless/tileable water texture and tune UV speed and scale.
+5. Test direction, seams, reflections, transparency, and visual quality in the actual URP scene.
 
-This component can add gentle transform sway to selected cape/hair secondary bones, but it does not generate character locomotion, cloth simulation, facial animation, or a humanoid rig. The hero still needs a correctly rigged original model, Idle/Walk/Run/Jump clips, Animator controller, and separately validated cloth/hair secondary motion. Do not assign the character root to the foliage sway list.
+If the shader does not read the configured property block value, the surface will not visibly scroll. A compatible water shader is required. Realistic waterfalls may also need authored mesh flow, foam, spray particles, and sound, but those effects must remain confined to the water itself.
 
-## Performance and validation
+## Character motion
 
-- Use a small number of grouped targets; avoid assigning every leaf as a separate Transform.
-- Prefer shader-based GPU wind for dense forests. This script's transform sway is intended for a modest number of selected objects.
-- Use one water renderer/material setup per surface where practical.
-- Profile CPU/GPU frame time, memory, thermals, and visual quality on the target Android device.
-- Test camera-visible reset points, waypoint loops, scene unload/reload, and all graphics tiers.
-- This is an implementation foundation only. It has not been imported, compiled, run in Unity, or tested on Android in this commit. No scene objects or final art assets have been created or animated by this file alone.
+Player movement and character animation stay in the third-person controller and Animator pipeline: Idle, Walk, Run, Jump, and other character-only actions. Do not animate the world scenery to imitate camera or character movement.
+
+## Validation
+
+- Confirm that only the player and water surfaces visibly move.
+- Keep all environmental landmark transforms unchanged during Play Mode.
+- Test river and waterfall motion at each graphics tier on Android.
+- Profile CPU/GPU time, memory, thermals, and frame pacing.
+
+This document and script are implementation guidance only. The script has not been compiled or run in Unity, and no water shader, scene, or Android build has been validated yet.
