@@ -112,3 +112,20 @@ Add `MysteryWorldsTeammateHealing` to each player-side character that can provid
 - Connect `onHealSucceeded`, `onHealRejected`, and `onCooldownStarted` to HUD feedback.
 
 This is a cooperative-healing code foundation, not a completed inventory, targeting UI, network synchronisation, or tested multiplayer feature. Unity Play Mode and co-op validation remain outstanding.
+
+## Three-slot fantasy power system
+
+Add `MysteryWorldsFantasyPowerSlots` to the player root beside `MysteryWorldsCombatant`. The default three slots are:
+
+| Slot | Power | Default effect | Cooldown |
+|---|---|---:|---:|
+| 1 | Arcane Bolt | 20 damage to an enemy within 12 m | 5 s |
+| 2 | Crystal Pulse | 12 damage to an enemy within 7 m | 8 s |
+| 3 | Guardian Shield | Adds 30 shield points to the caster | 14 s |
+
+- Mobile HUD buttons call `CastSlot(slotIndex, target)`. Pass the selected enemy combatant for slots 1 and 2; slot 3 does not need a target.
+- Offensive powers only affect living `Enemy` combatants. Friendly, neutral, defeated, self, and out-of-range targets are rejected.
+- Slot cooldowns are independent. Connect `onCooldownUpdated`, `onSlotReady`, `onPowerApplied`, and `onPowerRejected` to the HUD.
+- Power amounts, ranges, and cooldowns are editable per slot in the Unity Inspector.
+
+These are starter tuning values, not final balance. Visual effects, targeting/aim selection, animation, audio, network authority, and Play Mode testing are not yet implemented. The script does not create finished power VFX or a playable build.
