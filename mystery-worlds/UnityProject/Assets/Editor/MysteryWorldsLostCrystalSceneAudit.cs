@@ -1,0 +1,123 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// Checks whether the authored Lost Crystal production scene contains its
+/// required world and gameplay systems. This is a presence audit only; it
+/// cannot certify visual quality, gameplay correctness, or device performance.
+/// </summary>
+public static class MysteryWorldsLostCrystalSceneAudit
+{
+    private static readonly string[][] RequiredNameGroups =
+    {
+        new[] { "forest", "tree", "foliage" },
+        new[] { "mountain", "cliff", "rock" },
+        new[] { "river", "water" },
+        new[] { "waterfall" },
+        new[] { "bridge" },
+        new[] { "village", "building", "house" },
+        new[] { "castle" },
+        new[] { "rock titan", "rocktitan" }
+    };
+
+    private static readonly string[] RequiredLabels =
+    {
+        "Forest / foliage",
+        "Mountain / cliff / rock",
+        "River / water",
+        "Waterfall",
+        "Bridge",
+        "Village / buildings",
+        "Castle",
+        "Rock Titan boss"
+    };
+
+    [MenuItem("MYSTERY WORLDS/World Building/Audit Lost Crystal Scene")]
+    public static void Run()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (!scene.IsValid() || string.IsNullOrEmpty(scene.path))
+        {
+            EditorUtility.DisplayDialog("Lost Crystal Audit",
+                "Open and save the authored Lost Crystal scene before running this audit.", "OK");
+            return;
+        }
+
+        GameObject[] objects = UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+        var missing = new List<string>();
+        var report = new List<string>();
+        report.Add("Scene: " + scene.path);
+
+        for (int i = 0; i < RequiredNameGroups.Length; i++)
+        {
+            bool found = ContainsNamedObject(objects, RequiredNameGroups[i]);
+            report.Add((found ? "[FOUND] " : "[MISSING] ") + RequiredLabels[i]);
+            if (!found) missing.Add("Add and name an authored " + RequiredLabels[i] + " object.");
+        }
+
+        bool hasTerrain = UnityEngine.Object.FindFirstObjectByType<Terrain>() != null;
+        bool hasDirectionalSun = RenderSettings.sun != null &&
+                                 RenderSettings.sun.type == LightType.Directional;
+        bool hasPlayer = UnityEngine.Object.FindFirstObjectByType<MysteryWorldsThirdPersonController>() != null;
+        bool hasCamera = Camera.main != null;
+        bool hasCharacterController = UnityEngine.Object.FindFirstObjectByType<CharacterController>() != null;
+
+        report.Add((hasTerrain ? "[FOUND] " : "[MISSING] ") + "Unity Terrain");
+        report.Add((hasDirectionalSun ? "[FOUND] " : "[MISSING] ") + "Directional sun");
+        report.Add((hasPlayer ? "[FOUND] " : "[MISSING] ") + "Third-person player controller");
+        report.Add((hasCamera ? "[FOUND] " : "[MISSING] ") + "Main gameplay camera");
+        report.Add((hasCharacterController ? "[FOUND] " : "[MISSING] ") + "CharacterController collision");
+
+        if (!hasTerrain) missing.Add("Add the authored terrain and validate terrain materials/collision.");
+        if (!hasDirectionalSun) missing.Add("Assign a directional gameplay sun.");
+        if (!hasPlayer) missing.Add("Integrate the real animated player prefab and third-person controller.");
+        if (!hasCamera) missing.Add("Add and configure the third-person gameplay camera.");
+        if (!hasCharacterController) missing.Add("Configure player collision with a fitted CharacterController.");
+
+        bool hasVisibleWaterRenderer = ContainsNamedRenderer(objects, "river", "water", "waterfall");
+        report.Add((hasVisibleWaterRenderer ? "[FOUND] " : "[MISSING] ") + "Visible water renderer near river/waterfall");
+        if (!hasVisibleWaterRenderer)
+            missing.Add("Add a real water surface/river/waterfall renderer and validate shoreline transitions.");
+
+        Debug.Log("MYSTERY WORLDS — LOST CRYSTAL SCENE AUDIT\n" +
+                  string.Join("\n", report) +
+                  "\n\nMissing requirements:\n- " +
+                  (missing.Count == 0 ? "None detected by presence checks." : string.Join("\n- ", missing)));
+
+        EditorUtility.DisplayDialog("Lost Crystal Scene Audit",
+            "Scene presence checks passed: " + (13 - missing.Count) + " / 13" +
+            "\nMissing checks: " + missing.Count +
+            "\n\nSee the Console for details. This audit checks presence and names only; it does not certify realistic visuals, animation quality, boss behaviour, multiplayer, or Android performance.",
+            "OK");
+    }
+
+    private static bool ContainsNamedObject(GameObject[] objects, string[] keywords)
+    {
+        foreach (GameObject obj in objects)
+        {
+            if (obj == null || !obj.scene.IsValid()) continue;
+            string name = obj.name.ToLowerInvariant();
+            foreach (string keyword in keywords)
+                if (name.Contains(keyword)) return true;
+        }
+        return false;
+    }
+
+    private static bool ContainsNamedRenderer(GameObject[] objects, params string[] keywords)
+    {
+        foreach (GameObject obj in objects)
+        {
+            if (obj == null || !obj.scene.IsValid() || obj.GetComponent<Renderer>() == null) continue;
+            string name = obj.name.ToLowerInvariant();
+            foreach (string keyword in keywords)
+                if (name.Contains(keyword)) return true;
+        }
+        return false;
+    }
+}
+#endif
