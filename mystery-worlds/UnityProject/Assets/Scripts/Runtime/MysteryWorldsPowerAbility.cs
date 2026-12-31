@@ -16,6 +16,8 @@ public abstract class MysteryWorldsPowerAbility : MonoBehaviour
     public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? GetType().Name.Replace("Power", "") : displayName;
     public float CooldownSeconds => cooldownSeconds;
     public bool IsReady => Time.time >= nextReadyTime;
+    public float CooldownRemaining => Mathf.Max(0f, nextReadyTime - Time.time);
+    public float CooldownProgress => cooldownSeconds <= 0f ? 1f : Mathf.Clamp01(1f - (CooldownRemaining / cooldownSeconds));
 
     public bool TryActivate(GameObject user)
     {
