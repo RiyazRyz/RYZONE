@@ -38,13 +38,9 @@ public static class CrystalRewardRoomBuilder
         CreatePrimitive("Reward Chamber Ceiling", PrimitiveType.Cube, new Vector3(0f, 6.2f, 5f),
             new Vector3(18f, 0.6f, 18f), dark);
 
-        // Raised central dais and a non-monetary ancient relic.
-        CreatePrimitive("Reward Dais Steps", PrimitiveType.Cylinder, new Vector3(0f, 0.12f, 9f),
-            new Vector3(6f, 0.25f, 6f), stone);
-        CreatePrimitive("Reward Dais", PrimitiveType.Cylinder, new Vector3(0f, 0.42f, 9f),
-            new Vector3(4.2f, 0.38f, 4.2f), gold);
+        // Ground-level crystal marker and collectible; no raised platform or ceremonial focal point.
         GameObject relic = CreatePrimitive("Ancient Crystal Relic", PrimitiveType.Sphere,
-            new Vector3(0f, 1.75f, 9f), new Vector3(0.9f, 1.6f, 0.9f), crystal);
+            new Vector3(0f, 0.9f, 9f), new Vector3(0.9f, 1.6f, 0.9f), crystal);
         relic.name = "Ancient Crystal Relic - Placeholder Collectible";
         AncientCrystalRelicCollectible collectible = relic.AddComponent<AncientCrystalRelicCollectible>();
         SetObjectReference(collectible, "relicVisual", relic);
@@ -63,14 +59,7 @@ public static class CrystalRewardRoomBuilder
                 ? new Color(0.08f, 0.5f, 1f) : new Color(1f, 0.48f, 0.1f), 1.4f, 3.5f);
         }
 
-        // Four quiet wall alcoves give the chamber a mysterious, ceremonial feel.
-        for (int i = 0; i < 4; i++)
-        {
-            float x = i < 2 ? -7.9f : 7.9f;
-            float z = i % 2 == 0 ? 2.5f : 10.5f;
-            CreatePrimitive("Wall Relic Niche", PrimitiveType.Cube, new Vector3(x, 1.8f, z),
-                new Vector3(0.35f, 2.2f, 2.4f), dark);
-        }
+        // Keep the chamber walls plain and functional; no niches, shrines, or altar-like forms.
 
         GameObject player = CreatePrimitive("RewardRoom_Test_Player", PrimitiveType.Capsule,
             new Vector3(0f, 1.1f, -2f), new Vector3(0.8f, 1.1f, 0.8f),
