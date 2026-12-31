@@ -150,3 +150,29 @@ The current Realistic Builder listing reports no URP compatibility and lists Uni
 
 ### Acquisition gate remains unchanged
 No asset is approved just because a listing describes it as realistic or mobile-ready. Before purchase/download, check the exact current licence, package contents, Unity 6.3 import compatibility, character rig/animations or environment LODs, and Android device performance. Do not commit restricted purchased source files to this public repository. No assets have been acquired as part of this research.
+
+
+## Source verification follow-up — 2026-12-31
+
+Public listing pages and the Poly Haven licence page were checked again for this review. This is research evidence only; it is not acquisition or Unity compatibility certification.
+
+### Current review outcomes
+
+| Candidate/source | What the public page currently states | Decision |
+|---|---|---|
+| Realistic Forest Asset Pack | Unity Asset Store lists Single Entity under the Standard Unity Asset Store EULA, $20 USD before applicable taxes; 4 tree families, mesh LODs and billboards; URP compatibility is listed, with custom wind/translucency shaders. | Keep as first forest import-test candidate. Its listing's original Unity version is 2021.3.36f1, so Unity 6.3 shader/material testing is mandatory. |
+| Realistic Modern Character Pack | Unity Asset Store lists Single Entity, $29.99 USD before applicable taxes; 11 Humanoid characters, 2K Albedo/AO/Normal maps, 2 demo animations, no LODs; tested listing version is Unity 2022.3.62f3 and URP is listed. | Keep as optional human visual/rig test only. Not suitable as final hero without custom animation coverage, LOD work, and Unity 6.3/device validation. |
+| Essential Nature Pack | Unity Asset Store listing describes trees, shrubs, weeds, rocks and terrain textures; two tree LOD levels; 1024/2048 textures; URP listed; tested listing version 2022.3.62f3. | Secondary forest candidate. Compare actual art quality and import cost against the first forest candidate before selecting one. |
+| Poly Haven | Official licence page states assets are CC0 and can be used commercially without attribution. | Approved source library at source level. Each selected asset still needs its own page/metadata captured, optimization, and Unity/device review. |
+
+### Source links checked
+- Realistic Forest Asset Pack: https://assetstore.unity.com/packages/3d/vegetation/realistic-forest-asset-pack-282815
+- Realistic Modern Character Pack: https://assetstore.unity.com/packages/3d/characters/realistic-modern-character-pack-329789
+- Essential Nature Pack: https://assetstore.unity.com/packages/3d/environments/essential-nature-pack-381800
+- Poly Haven licence: https://polyhaven.com/license
+
+### Important restrictions and next step
+- Store listing compatibility refers to the versions shown on each listing; it does not prove compatibility with this project's Unity 6.3.0f1 / URP 17.3.0 baseline.
+- Asset Store Single Entity is not a blanket permission to publish the raw source package in this public GitHub repository. Keep restricted source packages private and retain the applicable EULA/receipt.
+- No candidate was purchased, downloaded, imported, or approved in this review. No production asset register entry should be marked acquired or approved yet.
+- Next safe technical step: compare the actual acquired package contents in an isolated Unity import test only after the owner explicitly chooses and obtains an asset. Until then, continue using the documented candidate status.
