@@ -4,95 +4,112 @@ using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
-/// Runtime progression for MYSTERY WORLDS Level 1: Golden Egg.
-/// Puzzle solving is submitted by authored puzzle UI/interactors; this component
-/// does not auto-complete puzzles when the player enters a trigger.
+/// Sequential progression for MYSTERY WORLDS Level 1: Golden Egg.
+/// Steps 1-14 are separate creature encounters. Step 15 is Golden Egg discovery.
+/// Creature AI/combat calls CompleteCreatureStep only after its encounter is won.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class MysteryWorldsLevel1Director : MonoBehaviour
 {
+    public const int CreatureStepCount = 14;
+    public const int TotalStepCount = 15;
+
     [Serializable]
-    public sealed class PuzzleDefinition
+    public sealed class CreatureStepDefinition
     {
+        [Tooltip("Stable unique ID used by the encounter that completes this step.")]
         public string id;
-        [TextArea] public string clue;
-        [Tooltip("Author the actual answer in the Inspector. Do not expose this field in player UI.")]
-        public string solution;
+        [Tooltip("Original creature name shown in the objective/HUD.")]
+        public string creatureName;
+        [TextArea] public string objective;
     }
 
-    [Header("Level 1 puzzle sequence")]
-    [SerializeField] private PuzzleDefinition[] puzzles;
+    [Header("Level 1 — exactly 14 creature encounters, then Step 15 Golden Egg")]
+    [SerializeField] private CreatureStepDefinition[] creatureSteps = new CreatureStepDefinition[CreatureStepCount];
     [SerializeField] private Transform startCheckpoint;
     [SerializeField] private Transform goldenEggSpawn;
 
-    [Header("Events for HUD/audio/scene objects")]
+    [Header("Events for HUD, creature encounters, audio and scene objects")]
     public UnityEvent<string> onObjectiveChanged;
-    public UnityEvent<string> onPuzzleSolved;
+    public UnityEvent<string> onCreatureStepStarted;
+    public UnityEvent<string> onCreatureStepCompleted;
     public UnityEvent onGoldenEggUnlocked;
     public UnityEvent onLevelCompleted;
     public UnityEvent onCheckpointRespawn;
 
-    private readonly HashSet<string> solvedPuzzleIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> completedCreatureIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    private int completedCreatureSteps;
     private bool goldenEggCollected;
     private bool levelCompleted;
 
-    public int PuzzleCount => puzzles == null ? 0 : puzzles.Length;
-    public int SolvedPuzzleCount => solvedPuzzleIds.Count;
-    public bool IsGoldenEggUnlocked => AllPuzzlesSolved();
+    public int CompletedCreatureSteps => completedCreatureSteps;
+    public int CurrentStepNumber => levelCompleted ? TotalStepCount : Mathf.Min(completedCreatureSteps + 1, TotalStepCount);
+    public int TotalSteps => TotalStepCount;
+    public bool IsGoldenEggUnlocked => completedCreatureSteps == CreatureStepCount && HasValidCreatureConfiguration();
     public bool IsLevelCompleted => levelCompleted;
+    public Transform GoldenEggSpawn => goldenEggSpawn;
 
     private void Start()
     {
-        PublishObjective();
+        if (!HasValidCreatureConfiguration())
+        {
+            onObjectiveChanged?.Invoke("Level 1 setup incomplete: configure 14 unique creature encounters.");
+            return;
+        }
+
+        PublishCurrentStep();
     }
 
     /// <summary>
-    /// Called by a puzzle UI/interactor after the player submits an answer.
-    /// Returns false for unknown puzzle IDs, incorrect answers, or completed levels.
+    /// Called by the active creature encounter after the player has genuinely
+    /// completed its challenge. Only the currently active creature can advance.
     /// </summary>
-    public bool SubmitPuzzleAnswer(string puzzleId, string submittedAnswer)
+    public bool CompleteCreatureStep(string creatureStepId)
     {
-        if (levelCompleted || string.IsNullOrWhiteSpace(puzzleId) || string.IsNullOrWhiteSpace(submittedAnswer))
+        if (levelCompleted || !HasValidCreatureConfiguration() ||
+            completedCreatureSteps >= CreatureStepCount ||
+            string.IsNullOrWhiteSpace(creatureStepId))
             return false;
 
-        PuzzleDefinition puzzle = FindPuzzle(puzzleId);
-        if (puzzle == null || string.IsNullOrWhiteSpace(puzzle.solution))
+        CreatureStepDefinition current = creatureSteps[completedCreatureSteps];
+        if (!string.Equals(current.id, creatureStepId, StringComparison.OrdinalIgnoreCase))
             return false;
 
-        if (!string.Equals(puzzle.solution.Trim(), submittedAnswer.Trim(), StringComparison.OrdinalIgnoreCase))
+        if (!completedCreatureIds.Add(current.id))
             return false;
 
-        if (solvedPuzzleIds.Add(puzzle.id))
+        completedCreatureSteps++;
+        onCreatureStepCompleted?.Invoke(current.id);
+
+        if (completedCreatureSteps == CreatureStepCount)
         {
-            onPuzzleSolved?.Invoke(puzzle.id);
-            if (AllPuzzlesSolved())
-            {
-                onGoldenEggUnlocked?.Invoke();
-                onObjectiveChanged?.Invoke("Golden Egg unlocked — reach the crystal chamber.");
-            }
-            else
-            {
-                PublishObjective();
-            }
+            onGoldenEggUnlocked?.Invoke();
+            onObjectiveChanged?.Invoke("Step 15/15 — Golden Egg discovered: reach the crystal chamber.");
+        }
+        else
+        {
+            PublishCurrentStep();
         }
 
         return true;
     }
 
-    /// <summary>Call from the Golden Egg interaction button after range/trigger validation.</summary>
+    /// <summary>
+    /// Call from the egg interaction after proximity and interaction checks pass.
+    /// Egg collection is impossible before all 14 creature encounters are complete.
+    /// </summary>
     public bool TryCollectGoldenEgg()
     {
-        if (levelCompleted || goldenEggCollected || !AllPuzzlesSolved())
+        if (levelCompleted || goldenEggCollected || !IsGoldenEggUnlocked)
             return false;
 
         goldenEggCollected = true;
         levelCompleted = true;
-        onObjectiveChanged?.Invoke("Level 1 complete — Golden Egg discovered!");
+        onObjectiveChanged?.Invoke("Step 15/15 complete — Level 1 Golden Egg discovered!");
         onLevelCompleted?.Invoke();
         return true;
     }
 
-    /// <summary>Respawn helper for a player-death or fall-recovery system.</summary>
     public void RespawnAtCheckpoint(Transform player)
     {
         if (player == null) return;
@@ -104,39 +121,46 @@ public sealed class MysteryWorldsLevel1Director : MonoBehaviour
         onCheckpointRespawn?.Invoke();
     }
 
-    /// <summary>Allows a checkpoint trigger to set a new respawn point at runtime.</summary>
     public void SetCheckpoint(Transform checkpoint)
     {
         if (checkpoint != null)
             startCheckpoint = checkpoint;
     }
 
-    private PuzzleDefinition FindPuzzle(string id)
+    private void PublishCurrentStep()
     {
-        if (puzzles == null) return null;
-        foreach (PuzzleDefinition puzzle in puzzles)
-        {
-            if (puzzle != null && string.Equals(puzzle.id, id, StringComparison.OrdinalIgnoreCase))
-                return puzzle;
-        }
-        return null;
+        if (completedCreatureSteps >= CreatureStepCount || !HasValidCreatureConfiguration())
+            return;
+
+        CreatureStepDefinition current = creatureSteps[completedCreatureSteps];
+        string name = string.IsNullOrWhiteSpace(current.creatureName) ? current.id : current.creatureName;
+        string objective = string.IsNullOrWhiteSpace(current.objective)
+            ? "Overcome the creature encounter."
+            : current.objective;
+
+        onObjectiveChanged?.Invoke($"Step {completedCreatureSteps + 1}/15 — {name}: {objective}");
+        onCreatureStepStarted?.Invoke(current.id);
     }
 
-    private bool AllPuzzlesSolved()
+    private bool HasValidCreatureConfiguration()
     {
-        if (puzzles == null || puzzles.Length == 0) return false;
-        foreach (PuzzleDefinition puzzle in puzzles)
+        if (creatureSteps == null || creatureSteps.Length != CreatureStepCount)
+            return false;
+
+        HashSet<string> ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (CreatureStepDefinition step in creatureSteps)
         {
-            if (puzzle == null || string.IsNullOrWhiteSpace(puzzle.id) || !solvedPuzzleIds.Contains(puzzle.id))
+            if (step == null || string.IsNullOrWhiteSpace(step.id) ||
+                string.IsNullOrWhiteSpace(step.creatureName) || !ids.Add(step.id))
                 return false;
         }
+
         return true;
     }
 
-    private void PublishObjective()
+    private void OnValidate()
     {
-        if (levelCompleted) return;
-        int total = PuzzleCount;
-        onObjectiveChanged?.Invoke($"Solve the Lost Crystal mysteries ({SolvedPuzzleCount}/{total}).");
+        if (creatureSteps == null || creatureSteps.Length != CreatureStepCount)
+            Debug.LogWarning("Level 1 requires exactly 14 configured creature encounters. Step 15 is reserved for the Golden Egg.", this);
     }
 }
