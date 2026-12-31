@@ -1,0 +1,211 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// Builds a forest scene only from user-assigned, authored assets.
+/// It intentionally refuses to generate primitive placeholder trees or rocks.
+/// </summary>
+public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
+{
+    [SerializeField] private TerrainData terrainData;
+    [SerializeField] private Material skyboxMaterial;
+    [SerializeField] private GameObject[] treePrefabs = new GameObject[0];
+    [SerializeField] private GameObject[] rockPrefabs = new GameObject[0];
+    [SerializeField] private GameObject[] landmarkPrefabs = new GameObject[0];
+    [SerializeField] private int treeCount = 180;
+    [SerializeField] private int rockCount = 45;
+    [SerializeField] private int landmarkCount = 4;
+    [SerializeField] private int randomSeed = 2401;
+    [SerializeField] private float minTreeScale = 0.85f;
+    [SerializeField] private float maxTreeScale = 1.15f;
+    [SerializeField] private string scenePath = "Assets/MysteryWorlds/Scenes/MysteryForestWorld.unity";
+
+    [MenuItem("MYSTERY WORLDS/World Building/Forest Scene Authoring")]
+    private static void Open()
+    {
+        GetWindow<MysteryWorldsForestSceneAuthoringTool>("Forest Authoring");
+    }
+
+    private void OnGUI()
+    {
+        EditorGUILayout.LabelField("Authored Forest Scene", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "Assign real, licensed TerrainData and authored prefabs. This tool does not create placeholder meshes, materials, or trees.",
+            MessageType.Info);
+
+        terrainData = (TerrainData)EditorGUILayout.ObjectField("Terrain Data", terrainData, typeof(TerrainData), false);
+        skyboxMaterial = (Material)EditorGUILayout.ObjectField("Skybox Material", skyboxMaterial, typeof(Material), false);
+        treePrefabs = DrawPrefabList("Tree Prefabs", treePrefabs);
+        rockPrefabs = DrawPrefabList("Rock Prefabs", rockPrefabs);
+        landmarkPrefabs = DrawPrefabList("Landmark Prefabs", landmarkPrefabs);
+
+        EditorGUILayout.Space();
+        treeCount = EditorGUILayout.IntSlider("Tree Count", treeCount, 0, 1200);
+        rockCount = EditorGUILayout.IntSlider("Rock Count", rockCount, 0, 500);
+        landmarkCount = EditorGUILayout.IntSlider("Landmark Count", landmarkCount, 0, 20);
+        randomSeed = EditorGUILayout.IntField("Random Seed", randomSeed);
+        minTreeScale = EditorGUILayout.Slider("Minimum Tree Scale", minTreeScale, 0.5f, 1.5f);
+        maxTreeScale = EditorGUILayout.Slider("Maximum Tree Scale", maxTreeScale, minTreeScale, 2f);
+        scenePath = EditorGUILayout.TextField("Scene Save Path", scenePath);
+
+        EditorGUILayout.Space();
+        using (new EditorGUI.DisabledScope(!CanBuild()))
+        {
+            if (GUILayout.Button("Validate Assigned Assets"))
+                ValidateAssets(true);
+            if (GUILayout.Button("Create Forest Scene"))
+                BuildScene();
+        }
+
+        if (!CanBuild())
+            EditorGUILayout.HelpBox("Assign TerrainData and at least one valid prefab for every category with a count above zero.", MessageType.Warning);
+    }
+
+    private static GameObject[] DrawPrefabList(string label, GameObject[] current)
+    {
+        int size = Mathf.Max(0, EditorGUILayout.IntField(label + " Size", current == null ? 0 : current.Length));
+        var result = new GameObject[size];
+        for (int i = 0; i < size; i++)
+        {
+            GameObject existing = current != null && i < current.Length ? current[i] : null;
+            result[i] = (GameObject)EditorGUILayout.ObjectField(label + " " + (i + 1), existing, typeof(GameObject), false);
+        }
+        return result;
+    }
+
+    private bool CanBuild()
+    {
+        return terrainData != null &&
+               (treeCount == 0 || HasPrefab(treePrefabs)) &&
+               (rockCount == 0 || HasPrefab(rockPrefabs)) &&
+               (landmarkCount == 0 || HasPrefab(landmarkPrefabs)) &&
+               !string.IsNullOrWhiteSpace(scenePath) && scenePath.StartsWith("Assets/");
+    }
+
+    private static bool HasPrefab(GameObject[] prefabs)
+    {
+        if (prefabs == null) return false;
+        foreach (GameObject prefab in prefabs)
+            if (prefab != null && PrefabUtility.IsPartOfPrefabAsset(prefab)) return true;
+        return false;
+    }
+
+    private bool ValidateAssets(bool showDialog)
+    {
+        var errors = new List<string>();
+        if (terrainData == null) errors.Add("TerrainData is not assigned.");
+        ValidatePrefabList("Tree", treePrefabs, treeCount, errors);
+        ValidatePrefabList("Rock", rockPrefabs, rockCount, errors);
+        ValidatePrefabList("Landmark", landmarkPrefabs, landmarkCount, errors);
+        if (!scenePath.StartsWith("Assets/")) errors.Add("Scene path must be inside Assets/.");
+        if (minTreeScale <= 0f || maxTreeScale < minTreeScale) errors.Add("Tree scale range is invalid.");
+
+        if (errors.Count == 0)
+            Debug.Log("MYSTERY WORLDS forest asset validation passed. This validates references only, not visual quality.");
+        else
+            Debug.LogError("MYSTERY WORLDS forest asset validation failed:\n- " + string.Join("\n- ", errors));
+
+        if (showDialog)
+            EditorUtility.DisplayDialog("Forest Asset Validation",
+                errors.Count == 0 ? "Assigned assets are structurally valid. Review their licences and visual quality separately."
+                                  : string.Join("\n", errors), "OK");
+        return errors.Count == 0;
+    }
+
+    private static void ValidatePrefabList(string label, GameObject[] prefabs, int count, List<string> errors)
+    {
+        if (count == 0) return;
+        if (!HasPrefab(prefabs))
+        {
+            errors.Add(label + " count is above zero but no prefab asset is assigned.");
+            return;
+        }
+        foreach (GameObject prefab in prefabs)
+            if (prefab != null && !PrefabUtility.IsPartOfPrefabAsset(prefab))
+                errors.Add(label + " reference '" + prefab.name + "' is not a prefab asset.");
+    }
+
+    private void BuildScene()
+    {
+        if (!ValidateAssets(true)) return;
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) != null &&
+            !EditorUtility.DisplayDialog("Replace scene?", "A scene already exists at this path. Replace it?", "Replace", "Cancel"))
+            return;
+
+        string folder = System.IO.Path.GetDirectoryName(scenePath).Replace("\\", "/");
+        EnsureFolder(folder);
+
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        var terrainObject = Terrain.CreateTerrainGameObject(terrainData);
+        terrainObject.name = "Authored Forest Terrain";
+        terrainObject.transform.position = Vector3.zero;
+        Undo.RegisterCreatedObjectUndo(terrainObject, "Create forest terrain");
+
+        var root = new GameObject("Authored Forest Dressing");
+        Undo.RegisterCreatedObjectUndo(root, "Create forest dressing root");
+
+        var random = new System.Random(randomSeed);
+        Scatter(treePrefabs, treeCount, terrainObject.GetComponent<Terrain>(), root.transform, random, true);
+        Scatter(rockPrefabs, rockCount, terrainObject.GetComponent<Terrain>(), root.transform, random, false);
+        Scatter(landmarkPrefabs, landmarkCount, terrainObject.GetComponent<Terrain>(), root.transform, random, false);
+
+        var sunObject = new GameObject("Forest Sun");
+        var sun = sunObject.AddComponent<Light>();
+        sun.type = LightType.Directional;
+        sun.intensity = 1.15f;
+        sun.shadows = LightShadows.Soft;
+        sunObject.transform.rotation = Quaternion.Euler(42f, -28f, 0f);
+        RenderSettings.sun = sun;
+        if (skyboxMaterial != null) RenderSettings.skybox = skyboxMaterial;
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
+        RenderSettings.ambientIntensity = 1f;
+
+        EditorSceneManager.SaveScene(scene, scenePath);
+        AssetDatabase.SaveAssets();
+        EditorUtility.DisplayDialog("Forest Scene Created",
+            "Created " + scenePath + "\nOnly assigned prefabs were used. Review placements, lighting, collisions, LODs, and mobile performance in Unity.",
+            "OK");
+    }
+
+    private static void Scatter(GameObject[] prefabs, int count, Terrain terrain, Transform parent, System.Random random, bool randomizeScale)
+    {
+        if (count <= 0 || prefabs == null) return;
+        TerrainData data = terrain.terrainData;
+        Vector3 origin = terrain.transform.position;
+        for (int i = 0; i < count; i++)
+        {
+            GameObject prefab = prefabs[random.Next(prefabs.Length)];
+            if (prefab == null || !PrefabUtility.IsPartOfPrefabAsset(prefab)) continue;
+            float x = (float)random.NextDouble() * data.size.x;
+            float z = (float)random.NextDouble() * data.size.z;
+            float y = data.GetInterpolatedHeight(x / data.size.x, z / data.size.z);
+            Vector3 position = origin + new Vector3(x, y, z);
+            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            instance.transform.position = position;
+            instance.transform.rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
+            if (randomizeScale)
+            {
+                float scale = Mathf.Lerp(0.85f, 1.15f, (float)random.NextDouble());
+                instance.transform.localScale *= scale;
+            }
+        }
+    }
+
+    private static void EnsureFolder(string path)
+    {
+        string[] parts = path.Split('/');
+        string current = parts[0];
+        for (int i = 1; i < parts.Length; i++)
+        {
+            string next = current + "/" + parts[i];
+            if (!AssetDatabase.IsValidFolder(next))
+                AssetDatabase.CreateFolder(current, parts[i]);
+            current = next;
+        }
+    }
+}
+#endif
