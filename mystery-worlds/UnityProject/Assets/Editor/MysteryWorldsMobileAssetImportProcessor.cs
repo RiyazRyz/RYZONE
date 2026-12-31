@@ -13,6 +13,9 @@ public sealed class MysteryWorldsMobileAssetImportProcessor : AssetPostprocessor
     private const string CharacterSourceRoot = "Assets/MysteryWorlds/Art/Characters/Source/";
     private const string TextureRoot = "Assets/MysteryWorlds/Art/Textures/";
 
+    // Bump this when import rules change so Unity can re-evaluate imported assets.
+    public override uint GetVersion() => 2;
+
     private void OnPreprocessModel()
     {
         if (!assetPath.StartsWith(CharacterSourceRoot, StringComparison.OrdinalIgnoreCase))
@@ -39,15 +42,18 @@ public sealed class MysteryWorldsMobileAssetImportProcessor : AssetPostprocessor
         string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
         string upper = file.ToUpperInvariant();
 
-        bool normal = EndsWithAny(upper, "_NORMAL", "_NORM", "_NRM", "_N");
+        bool normal = EndsWithAny(upper, "_NORMAL", "_NORMALS", "_NORM", "_NRM", "_N");
         bool dataMap = normal || EndsWithAny(
-            upper, "_ORM", "_MRA", "_RMA", "_METALLIC", "_ROUGHNESS", "_AO", "_OCCLUSION");
+            upper, "_ORM", "_MRA", "_RMA", "_METALLIC", "_ROUGHNESS",
+            "_AO", "_OCCLUSION", "_HEIGHT", "_DISP", "_MASK");
 
         importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
         importer.sRGBTexture = !dataMap;
         importer.mipmapEnabled = true;
         importer.maxTextureSize = 2048;
         importer.textureCompression = TextureImporterCompression.Compressed;
+        importer.filterMode = FilterMode.Trilinear;
+        importer.anisoLevel = 4;
         importer.alphaIsTransparency = !dataMap && upper.Contains("ALPHA");
     }
 
