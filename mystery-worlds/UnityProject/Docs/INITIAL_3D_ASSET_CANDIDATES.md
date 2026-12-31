@@ -113,3 +113,40 @@ A candidate link is not an acquired asset and is not proof of a compatible licen
 6. Approve an asset for production only after visual review and physical-device profiling. A file existing in the project or passing an automated audit is not proof of realistic quality.
 
 No candidate listed above has passed this gate yet. Do not download, purchase, redistribute, or describe any candidate as integrated until the specific asset is approved and its licence has been checked.
+
+
+## Additional asset research — 2026-12-31
+
+These entries were checked against current public listing information on this date. They remain candidates only: nothing has been purchased, downloaded, imported, or approved for the game.
+
+### Human character candidate: Realistic Modern Character Pack
+Source: https://assetstore.unity.com/packages/3d/characters/realistic-modern-character-pack-329789
+
+The current listing describes 11 rigged Humanoid characters, URP compatibility, 2K PBR maps (Albedo, AO, Normal), and roughly 14,672–20,241 triangles per character. It lists two demo animations and no LODs; the listing's tested editor version is Unity 2022.3.62f3.
+
+Assessment: useful candidate for a realistic human visual/rig test, but not a complete player solution. Add/retarget the full locomotion set, create LODs, check current Unity 6.3 compatibility, and profile on Android before production approval.
+
+### Forest candidate: Realistic Forest Asset Pack
+Source: https://assetstore.unity.com/packages/3d/vegetation/realistic-forest-asset-pack-282815
+
+The current listing describes four tree families, two mesh LODs plus billboard LODs, wind animation, and approximately 400–3,800 triangles depending on tree type. It lists URP compatibility, but uses a custom foliage shader.
+
+Assessment: promising foliage candidate. Import into an isolated test project first; verify shader behaviour in this project's Unity 6 URP version, mobile overdraw, wind cost, shadow cost, and device performance.
+
+### Forest candidate: Essential Nature Pack
+Source: https://assetstore.unity.com/packages/3d/environments/essential-nature-pack-381800
+
+The current listing describes realistic trees, shrubs, weeds, rocks, and terrain textures. Tree LODs are included (two levels); listed texture sizes are 1024 and 2048. It lists URP compatibility and Unity 2022.3.62f3.
+
+Assessment: possible lower-complexity environment starter. Verify Unity 6.3 import, foliage quality, LOD transitions, shader compatibility, and Android performance before approval.
+
+### Free material/environment source: Poly Haven
+Source: https://polyhaven.com/license
+
+Poly Haven's current licence page states that its assets are CC0 and can be used commercially without required attribution. Preserve source URLs and asset metadata anyway. Each selected scan still needs mobile texture/mesh optimization and an import test.
+
+### Explicitly rejected for this project's current URP baseline
+The current Realistic Builder listing reports no URP compatibility and lists Unity 6000.6.11f1. Do not select it for the present Unity 6000.3.0f1 URP project without a separately validated conversion path.
+
+### Acquisition gate remains unchanged
+No asset is approved just because a listing describes it as realistic or mobile-ready. Before purchase/download, check the exact current licence, package contents, Unity 6.3 import compatibility, character rig/animations or environment LODs, and Android device performance. Do not commit restricted purchased source files to this public repository. No assets have been acquired as part of this research.
