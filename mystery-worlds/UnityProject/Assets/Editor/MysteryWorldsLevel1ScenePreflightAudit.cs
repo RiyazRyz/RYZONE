@@ -84,6 +84,15 @@ public sealed class MysteryWorldsLevel1ScenePreflightAudit : EditorWindow
         AddCheck(sb, worldMotion >= 1, "Water/world motion component is present. Found: " + worldMotion);
 
         sb.AppendLine();
+        sb.AppendLine("NON-RELIGIOUS ART NAME SCAN");
+        int flaggedNames = ScanForbiddenArtNames(sb, scene);
+        AddCheck(sb, flaggedNames == 0,
+            flaggedNames == 0
+                ? "No prohibited worship-place terms were found in scene object names."
+                : "Review the " + flaggedNames + " flagged scene object name(s) listed above.");
+        sb.AppendLine("Name scan only: it cannot recognise visual silhouettes or geometry. Inspect every structure, roofline, distant landmark, prop, texture, and background from the gameplay camera.");
+
+        sb.AppendLine();
         sb.AppendLine("MANUAL REVIEW STILL REQUIRED");
         sb.AppendLine("- Confirm the 14 bridges are assigned to the correct unique step IDs in order; this audit only counts components.");
         sb.AppendLine("- Confirm all 14 creature prefabs have original approved models, rigs, animations, colliders, materials, and distinct encounter arenas.");
@@ -96,6 +105,52 @@ public sealed class MysteryWorldsLevel1ScenePreflightAudit : EditorWindow
         sb.AppendLine("LIMITATION");
         sb.AppendLine("This is a structural checklist, not a compile test, gameplay test, visual realism assessment, licence review, or Android performance certification.");
         return sb.ToString();
+    }
+
+    private static int ScanForbiddenArtNames(StringBuilder sb, Scene scene)
+    {
+        string[] forbiddenTerms =
+        {
+            "temple", "mosque", "church", "shrine", "chapel", "altar",
+            "gopuram", "minaret", "steeple", "spire", "sanctum",
+            "pagoda", "prayer", "worship", "religious dome"
+        };
+
+        int flagged = 0;
+        GameObject[] roots = scene.GetRootGameObjects();
+        foreach (GameObject root in roots)
+        {
+            Transform[] transforms = root.GetComponentsInChildren<Transform>(true);
+            foreach (Transform item in transforms)
+            {
+                if (item == null) continue;
+                string objectName = item.name ?? string.Empty;
+                string lowerName = objectName.ToLowerInvariant();
+                foreach (string term in forbiddenTerms)
+                {
+                    if (lowerName.IndexOf(term, System.StringComparison.Ordinal) < 0)
+                        continue;
+
+                    flagged++;
+                    sb.AppendLine("[REVIEW NAME] " + GetHierarchyPath(item) +
+                        " — contains prohibited term: " + term);
+                    break;
+                }
+            }
+        }
+        return flagged;
+    }
+
+    private static string GetHierarchyPath(Transform item)
+    {
+        string path = item.name;
+        Transform parent = item.parent;
+        while (parent != null)
+        {
+            path = parent.name + "/" + path;
+            parent = parent.parent;
+        }
+        return path;
     }
 
     private static int CountType(MonoBehaviour[] behaviours, string typeName)
