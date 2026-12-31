@@ -2,6 +2,9 @@
 
 This folder is an isolated Unity project foundation. It does not replace the existing browser demo or the RIYZONE Random Chat project.
 
+## Mandatory world-art exclusion rule
+No temple, mosque, church, shrine, chapel, worship place, religious symbol, idol, altar, prayer object, or worship-related prop may appear anywhere in MYSTERY WORLDS. No building, landmark, prop, roofline, tower, entrance, or distant silhouette may resemble a place of worship, including gopuram-like tiers, minarets, domes, steeples, spires, or cross-shaped forms. Use natural landforms and simple low-profile secular outposts/homes; reject ambiguous third-party assets. This applies to all 1,000 planned levels.
+
 ## Engine target
 - Unity 6 LTS
 - Universal Render Pipeline (URP)
