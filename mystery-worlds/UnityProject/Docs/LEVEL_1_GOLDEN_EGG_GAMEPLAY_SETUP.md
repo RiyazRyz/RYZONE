@@ -108,7 +108,9 @@ Add `MysteryWorldsTeammateHealing` to each player-side character that can provid
 - The default heal restores up to 25 health to one nearby teammate within 8 metres.
 - A successful heal starts a 12-second cooldown.
 - Only living `Player` / `Ally` team members can be healed; enemies, neutral characters, self-targets, defeated teammates, out-of-range targets, and full-health targets are rejected.
-- Wire the Medical Kit / Health Transfer Power UI to `TryHeal(MysteryWorldsCombatant teammate)`.
+- The mobile HUD now includes a HEAL button that calls `TryHealNearestTeammate()`, which selects the nearest eligible living teammate inside the heal range.
+- A successful heal starts the cooldown; the HUD displays HEAL READY or the remaining cooldown.
+- The targeting helper still relies on local scene objects. Multiplayer/network authority and replicated healing are not implemented.
 - Connect `onHealSucceeded`, `onHealRejected`, and `onCooldownStarted` to HUD feedback.
 
 This is a cooperative-healing code foundation, not a completed inventory, targeting UI, network synchronisation, or tested multiplayer feature. Unity Play Mode and co-op validation remain outstanding.
@@ -166,8 +168,8 @@ The generated landscape HUD now targets MysteryWorldsFantasyPowerSlots (not the 
 - MysteryWorldsFantasyPowerSlots
 - MysteryWorldsMobileTouchControls
 
-The HUD builds three touch power buttons. Arcane Bolt and Crystal Pulse automatically select the nearest living Enemy combatant within that power's configured range. Guardian Shield applies to the player. A health/shield readout and remaining-lives counter are also shown. The existing move joystick, camera-look area, jump, run, and editable layout controls remain.
+The HUD builds three touch power buttons plus a HEAL button. Arcane Bolt and Crystal Pulse automatically select the nearest living Enemy combatant within that power's configured range. Guardian Shield applies to the player. HEAL selects the nearest eligible living Player/Ally teammate within the healing range. A health/shield readout, remaining-lives counter, and healing cooldown label are also shown. The existing move joystick, camera-look area, jump, run, and editable layout controls remain.
 
 Enemy prefabs need MysteryWorldsCombatant with Team set to Enemy. For reliable target detection, ensure the enemy GameObjects are active and the combatant component is on the root or a parent of its collider. Test overlapping touch controls and screen safe areas on the target phone.
 
-This HUD is generated from legacy Unity UI Text/Image components and has not been compiled or visually tested. It is a first integration pass: no final art styling, target lock marker, health bar graphics, accessibility scaling, spectator HUD, or device-specific safe-area validation is included. The three-power controls do not imply that the complete Level 1 scene or APK is ready.
+This HUD is generated from legacy Unity UI Text/Image components and has not been compiled or visually tested. The HEAL button requires `MysteryWorldsTeammateHealing` on the player root. It is a first integration pass: no final art styling, target lock marker, health bar graphics, accessibility scaling, spectator HUD, or device-specific safe-area validation is included. The three-power controls do not imply that the complete Level 1 scene or APK is ready.
