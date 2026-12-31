@@ -99,3 +99,17 @@ The Player + Camera Integration editor tool now attaches the touch HUD component
 The HUD uses Unity EventSystem pointer interfaces and the Input System UI module. The UI module API and pointer event interfaces are documented by Unity: https://docs.unity.cn/Packages/com.unity.inputsystem@1.6/api/UnityEngine.InputSystem.UI.InputSystemUIInputModule.html and https://docs.unity.cn/6000.0/Documentation/Manual/SupportedEvents.html
 
 Validation still required in Unity Play Mode and on an Android phone: multi-touch behaviour, safe-area layout, button reachability, joystick response, camera sensitivity, and input-module compatibility. The HUD has not been run or device-tested in this repository environment.
+
+
+## Mandatory asset acceptance gate
+
+A candidate link is not an acquired asset and is not proof of a compatible licence. Before an asset is approved for the game:
+
+1. Open the creator's exact asset page and retain dated evidence of the licence terms shown at acquisition.
+2. Inspect the downloaded archive for its own licence, attribution instructions, readme, source files, and version. If the page and archive disagree, stop and resolve the conflict with the creator/store.
+3. Record the original source URL, creator, licence name, acquisition date, permitted commercial use, attribution requirement, redistribution restriction, and any purchase receipt/reference in Docs/ASSET_REGISTER.json.
+4. Never commit purchased or restricted source assets to this public repository unless the licence explicitly permits that distribution. Keep private licensed assets outside Git and document their local import path.
+5. Import into a separate test project/branch first. Check rig/avatar, mesh, material maps, shader compatibility, animation retargeting, LODs, colliders, and Android memory/performance.
+6. Approve an asset for production only after visual review and physical-device profiling. A file existing in the project or passing an automated audit is not proof of realistic quality.
+
+No candidate listed above has passed this gate yet. Do not download, purchase, redistribute, or describe any candidate as integrated until the specific asset is approved and its licence has been checked.
