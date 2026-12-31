@@ -1,41 +1,77 @@
-# MYSTERY WORLDS — Level 1 Golden Egg Gameplay Setup
+# MYSTERY WORLDS — Level 1: Golden Egg
 
-## Status
-Runtime progression foundation added. It is not yet a finished or playable level. The Unity project has not been imported, compiled, or run in Unity, and no production character, terrain, puzzle props, egg model, scene, or Android build is confirmed.
+## Progress status
+The runtime progression script now enforces the agreed 15-step structure:
+- Steps 1–14: one distinct dangerous creature encounter per step.
+- Step 15: Golden Egg discovery and Level 1 completion.
 
-## Intended Level 1 flow
-1. Player starts at the authored arrival checkpoint.
-2. Player explores the Lost Crystal route and reaches authored puzzle stations.
-3. Each puzzle UI/interactor submits an answer to `MysteryWorldsLevel1Director.SubmitPuzzleAnswer(puzzleId, answer)`.
-4. Correct answers are recorded once. Incorrect answers do not advance progression.
-5. The Golden Egg unlocks only after every configured puzzle is solved.
-6. The player reaches the egg and calls `TryCollectGoldenEgg()` from the interaction button after the game has validated player proximity.
-7. Successful collection raises the completion event and updates the objective.
-8. A fall/death recovery system may call `RespawnAtCheckpoint(player)`; checkpoint triggers may call `SetCheckpoint(transform)`.
+This is a progression-code milestone, not a claim that the complete playable level is finished. The Unity project has not yet been imported, compiled, or run in Unity. Production creature models/rigs/AI, player character assets, terrain, encounter spaces, egg model, scene, audio, and Android build are not yet confirmed.
+
+## Approved level structure
+
+| Step | Required content | Completion gate |
+|---|---|---|
+| 01 | Unique dangerous creature 01 | Win encounter 01 |
+| 02 | Unique dangerous creature 02 | Win encounter 02 |
+| 03 | Unique dangerous creature 03 | Win encounter 03 |
+| 04 | Unique dangerous creature 04 | Win encounter 04 |
+| 05 | Unique dangerous creature 05 | Win encounter 05 |
+| 06 | Unique dangerous creature 06 | Win encounter 06 |
+| 07 | Unique dangerous creature 07 | Win encounter 07 |
+| 08 | Unique dangerous creature 08 | Win encounter 08 |
+| 09 | Unique dangerous creature 09 | Win encounter 09 |
+| 10 | Unique dangerous creature 10 | Win encounter 10 |
+| 11 | Unique dangerous creature 11 | Win encounter 11 |
+| 12 | Unique dangerous creature 12 | Win encounter 12 |
+| 13 | Unique dangerous creature 13 | Win encounter 13 |
+| 14 | Unique dangerous creature 14 | Win encounter 14 |
+| 15 | Golden Egg discovery | Complete the egg interaction |
+
+The 14 creature identities, appearances, abilities, encounter arenas, and animation sets must be designed as original content. Do not copy creature designs or assets from other games. Each encounter should have its own readable challenge and fair counterplay. Exact creature names and gameplay behaviours remain to be authored; the numbered slots above are not final creature designs.
+
+## Runtime progression API
+
+MysteryWorldsLevel1Director requires exactly 14 configured CreatureStepDefinition entries. Each entry needs a unique stable ID, creature display name, and objective text.
+
+- CompleteCreatureStep(creatureStepId) advances only the currently active encounter. Calls for future, previous, unknown, or duplicate IDs are rejected.
+- After encounter 14 is completed, onGoldenEggUnlocked fires and the objective changes to Step 15.
+- TryCollectGoldenEgg() succeeds only after all 14 creature encounters are complete. The interaction layer must first validate player proximity.
+- SetCheckpoint(transform) updates the respawn point.
+- RespawnAtCheckpoint(player) restores player position and rotation.
+
+The encounter AI/combat controller must call CompleteCreatureStep only after its own win condition is satisfied. Entering a trigger alone must not award a win.
 
 ## Unity scene wiring
-- Create a Level 1 scene and add one GameObject named `Level1Director`.
-- Attach `MysteryWorldsLevel1Director`.
-- Configure a non-empty list of uniquely named puzzle IDs and their answers in the Inspector. Keep solution strings out of visible UI and logs.
-- Assign the start checkpoint Transform.
-- Connect `onObjectiveChanged` to the HUD objective label.
-- Connect `onPuzzleSolved` to puzzle feedback/audio.
-- Connect `onGoldenEggUnlocked` to the egg reveal/door/visual state.
-- Connect `onLevelCompleted` to the Level Complete screen and reward flow.
-- Connect the player puzzle submit controls to `SubmitPuzzleAnswer` and the egg interaction button to `TryCollectGoldenEgg`.
-- Validate player-to-egg distance/trigger state in the interaction layer; the director intentionally does not collect the egg from a remote UI press.
-- Keep scenery static. Only the player controller/Animator and configured water surface animation should move, per the approved visual rule.
 
-## Required test cases
-- Empty puzzle list never unlocks the egg.
-- Unknown puzzle ID is rejected.
-- Wrong answer is rejected and does not increment solved count.
-- Correct answer increments count once only.
-- Re-submitting an already solved puzzle does not duplicate events.
-- Egg remains locked until every configured puzzle is solved.
-- Egg collection succeeds once after unlock and raises completion once.
-- Checkpoint respawn restores player position/rotation.
-- Scene reload and Android touch interaction are tested after Unity import.
+1. Create the Level 1 scene and add a Level1Director GameObject.
+2. Attach MysteryWorldsLevel1Director.
+3. Configure exactly 14 unique creature entries in the Inspector.
+4. Assign the starting checkpoint and Golden Egg spawn transform.
+5. Create 14 distinct encounter areas and connect each encounter's confirmed win event to CompleteCreatureStep with that entry's ID.
+6. Connect onObjectiveChanged to the HUD.
+7. Connect onCreatureStepStarted / onCreatureStepCompleted to encounter activation, feedback, and audio.
+8. Connect onGoldenEggUnlocked to the egg reveal and crystal-chamber access.
+9. Connect the nearby egg interaction to TryCollectGoldenEgg.
+10. Connect checkpoint triggers and player recovery to the checkpoint methods.
 
-## Not yet included
-This foundation does not create the world scene, 3D assets, puzzle UI, puzzle station trigger volumes, Golden Egg model/animation, enemy/boss encounter, save/cloud progression, audio, final HUD, or Android build. Those must be authored and tested before Level 1 can be called complete.
+## Visual and motion rules
+
+- Target realistic, high-detail mobile 3D quality using original/licensed assets and properly authored PBR materials, rigs, animation, lighting, shadows, and LODs.
+- Keep mountains, forest, trees, flowers, clouds, buildings, bridges, and other scenery static.
+- Only the player character and water surface should animate/move, following the user's motion requirement. Creature encounter animations are gameplay character animations; do not animate background scenery.
+- Water animation must use a compatible material/shader and be profiled on target Android hardware.
+
+## Required validation
+
+- Configuration with fewer or more than 14 creature entries is rejected as incomplete.
+- Duplicate or blank creature IDs prevent valid configuration.
+- Only the current creature ID can advance progression.
+- Replaying a completed creature step does not advance the counter again.
+- Step 15 cannot unlock before all 14 encounters are won.
+- Golden Egg cannot be collected before unlock and can be collected only once.
+- Checkpoint respawn restores position and rotation.
+- Test all 15 steps in Unity Play Mode, then build and test on the target Android device.
+
+## Not yet complete
+
+No production creature assets or behaviour, finished world scene, 3D hero/rig, encounter arenas, Golden Egg asset, HUD, sound, save/load persistence, Android build, or device test is confirmed. Do not report Level 1 as complete until those are implemented and the full 15-step playthrough passes in Unity and on Android.
