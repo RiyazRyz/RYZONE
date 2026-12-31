@@ -63,6 +63,35 @@ public sealed class MysteryWorldsTeammateHealing : MonoBehaviour
         return restored;
     }
 
+    /// <summary>Finds and heals the nearest eligible living teammate within range.</summary>
+    public float TryHealNearestTeammate()
+    {
+        if (!CanHeal || owner == null || !owner.IsAlive)
+        {
+            onHealRejected?.Invoke();
+            return 0f;
+        }
+
+        MysteryWorldsCombatant[] candidates =
+            FindObjectsByType<MysteryWorldsCombatant>(FindObjectsSortMode.None);
+        MysteryWorldsCombatant nearest = null;
+        float nearestDistance = healRange;
+
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            MysteryWorldsCombatant candidate = candidates[i];
+            if (!IsFriendlyTarget(candidate) || !candidate.IsAlive) continue;
+            float distance = Vector3.Distance(transform.position, candidate.transform.position);
+            if (distance <= nearestDistance)
+            {
+                nearest = candidate;
+                nearestDistance = distance;
+            }
+        }
+
+        return TryHeal(nearest);
+    }
+
     private bool IsFriendlyTarget(MysteryWorldsCombatant target)
     {
         if (target == null || target == owner) return false;
