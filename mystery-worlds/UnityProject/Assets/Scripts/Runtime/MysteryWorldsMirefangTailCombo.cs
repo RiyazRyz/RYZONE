@@ -26,6 +26,19 @@ public sealed class MysteryWorldsMirefangTailCombo : MonoBehaviour
     [SerializeField] private LayerMask targetLayers = ~0;
     [SerializeField] private GameObject chargeWarningVisual;
 
+    [Header("Optional authored presentation references")]
+    [SerializeField] private Transform tailJoint;
+    [SerializeField] private Vector3 tailSwingLocalAxis = Vector3.right;
+    [SerializeField, Range(5f, 80f)] private float tailSwingAngle = 32f;
+    [SerializeField, Min(0.05f)] private float tailSwingSeconds = 0.24f;
+    [SerializeField] private ParticleSystem chargeGlowVfx;
+    [SerializeField] private ParticleSystem rippleRingVfx;
+    [SerializeField] private ParticleSystem leftCurrentVfx;
+    [SerializeField] private ParticleSystem rightCurrentVfx;
+    [SerializeField] private ParticleSystem marshbreakerPulseVfx;
+
+    private Quaternion tailRestRotation;
+
     private MysteryWorldsCombatant self;
     private bool isRunning;
 
@@ -34,6 +47,7 @@ public sealed class MysteryWorldsMirefangTailCombo : MonoBehaviour
     private void Awake()
     {
         self = GetComponent<MysteryWorldsCombatant>();
+        if (tailJoint != null) tailRestRotation = tailJoint.localRotation;
         SetWarning(false);
     }
 
@@ -54,21 +68,33 @@ public sealed class MysteryWorldsMirefangTailCombo : MonoBehaviour
 
         // 1) Ripple Charge: readable charge-up before the first circular wave.
         SetWarning(true);
-        yield return new WaitForSeconds(chargeSeconds);
+        PlayVfx(chargeGlowVfx);
+        yield return AnimateTail(tailSwingAngle * 0.35f, chargeSeconds);
         SetWarning(false);
+        StopVfx(chargeGlowVfx);
+        PlayVfx(rippleRingVfx);
         ApplyRadialWave(rippleRadius, rippleDamage, false);
 
         yield return new WaitForSeconds(stageGapSeconds);
 
-        // 2) Twin Current Sweep: two separate forward water-wave hit checks.
+        // 2) Twin Current Sweep: tail swings while two authored water arcs play.
+        PlayVfx(leftCurrentVfx);
+        PlayVfx(rightCurrentVfx);
+        yield return AnimateTail(-tailSwingAngle, tailSwingSeconds);
         ApplyForwardSweep();
         yield return new WaitForSeconds(0.16f);
+        yield return AnimateTail(tailSwingAngle, tailSwingSeconds);
         ApplyForwardSweep();
+        StopVfx(leftCurrentVfx);
+        StopVfx(rightCurrentVfx);
 
         yield return new WaitForSeconds(stageGapSeconds);
 
-        // 3) Marshbreaker Pulse: final circular pulse with optional Rigidbody pushback.
+        // 3) Marshbreaker Pulse: tail drops and a circular water pulse resolves.
+        PlayVfx(marshbreakerPulseVfx);
+        yield return AnimateTail(tailSwingAngle * 0.65f, tailSwingSeconds);
         ApplyRadialWave(pulseRadius, pulseDamage, true);
+        yield return AnimateTail(0f, tailSwingSeconds);
 
         isRunning = false;
         SetWarning(false);
@@ -133,6 +159,36 @@ public sealed class MysteryWorldsMirefangTailCombo : MonoBehaviour
         return result;
     }
 
+    private IEnumerator AnimateTail(float angle, float duration)
+    {
+        if (tailJoint == null) yield break;
+
+        Quaternion from = tailJoint.localRotation;
+        Vector3 axis = tailSwingLocalAxis.sqrMagnitude < 0.001f
+            ? Vector3.right : tailSwingLocalAxis.normalized;
+        Quaternion to = tailRestRotation * Quaternion.AngleAxis(angle, axis);
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float eased = t * t * (3f - 2f * t);
+            tailJoint.localRotation = Quaternion.Slerp(from, to, eased);
+            yield return null;
+        }
+        tailJoint.localRotation = to;
+    }
+
+    private static void PlayVfx(ParticleSystem effect)
+    {
+        if (effect != null) effect.Play(true);
+    }
+
+    private static void StopVfx(ParticleSystem effect)
+    {
+        if (effect != null) effect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+    }
+
     private void SetWarning(bool visible)
     {
         if (chargeWarningVisual != null && chargeWarningVisual.activeSelf != visible)
@@ -144,6 +200,10 @@ public sealed class MysteryWorldsMirefangTailCombo : MonoBehaviour
         StopAllCoroutines();
         isRunning = false;
         SetWarning(false);
+        StopVfx(chargeGlowVfx);
+        StopVfx(leftCurrentVfx);
+        StopVfx(rightCurrentVfx);
+        if (tailJoint != null) tailJoint.localRotation = tailRestRotation;
     }
 
     private void OnValidate()
@@ -157,5 +217,7 @@ public sealed class MysteryWorldsMirefangTailCombo : MonoBehaviour
         sweepDamage = Mathf.Max(0f, sweepDamage);
         pulseDamage = Mathf.Max(0f, pulseDamage);
         finalPushImpulse = Mathf.Max(0f, finalPushImpulse);
+        tailSwingSeconds = Mathf.Max(0.05f, tailSwingSeconds);
+        tailSwingLocalAxis = tailSwingLocalAxis.sqrMagnitude < 0.001f ? Vector3.right : tailSwingLocalAxis;
     }
 }
