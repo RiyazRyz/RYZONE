@@ -14,11 +14,7 @@ from mathutils import Vector
 
 # Export into the isolated Unity blockout staging folder by default.
 # The batch exporter can override this single path declaration safely.
-EXPORT_PATH = str(
-    Path(__file__).resolve().parents[2]
-    / "Assets" / "MysteryWorlds" / "Art" / "BlockoutImports"
-    / "ThornmawBoar_Blockout.glb"
-)
+EXPORT_PATH = str(Path(__file__).resolve().parents[2] / "Assets" / "MysteryWorlds" / "Art" / "BlockoutImports" / "ThornmawBoar_Blockout.glb")
 
 # Start clean in this generated Blender scene only.
 bpy.ops.object.select_all(action='SELECT')
