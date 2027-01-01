@@ -35,6 +35,7 @@ CREATURES = (
 )
 CATEGORIES = {
     "model_source": {".fbx", ".obj", ".dae", ".glb", ".gltf"},
+    "authoring_scene": {".blend"},
     "prefab": {".prefab"},
     "material": {".mat"},
     "texture": {".png", ".tga", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".exr"},
@@ -133,6 +134,7 @@ def write_reports(rows, output_dir=OUTPUT_DIR):
         "assets": rows,
         "limitations": [
             "File presence does not prove valid mesh geometry, UVs, PBR quality, rigging, animation, licensing, or Unity import.",
+            "A Blender authoring scene is source material only and is not counted as an imported Unity model.",
             "A staging GLB is a blockout candidate, not a production model or playable prefab.",
             "Unity Editor audits, Play Mode, Android build, and physical-device QA remain separate gates.",
         ],
