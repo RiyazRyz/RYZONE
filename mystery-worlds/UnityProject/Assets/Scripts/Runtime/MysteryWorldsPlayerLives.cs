@@ -37,7 +37,7 @@ namespace MysteryWorlds.Runtime
         // Compatibility aliases used by the existing movement and mobile HUD scripts.
         public int CurrentLives => livesRemaining;
         public bool IsEliminated => eliminated;
-        public bool CanContinue => !eliminated && livesRemaining > 0;
+        public bool CanContinue => !eliminated && !handlingDefeat && livesRemaining > 0;
         public bool IsInvulnerable => Time.time < invulnerableUntil;
 
         private float invulnerableUntil;
@@ -85,6 +85,7 @@ namespace MysteryWorlds.Runtime
                 return;
     
             handlingDefeat = true;
+            invulnerableUntil = 0f;
             livesRemaining = Mathf.Max(0, livesRemaining - 1);
             onLivesChanged?.Invoke(livesRemaining);
     
@@ -112,6 +113,7 @@ namespace MysteryWorlds.Runtime
             }
     
             combatant.ResetForRespawn();
+            invulnerableUntil = 0f;
             SetPlayerControlEnabled(true);
             handlingDefeat = false;
             onPlayerRespawned?.Invoke();
@@ -139,6 +141,7 @@ namespace MysteryWorlds.Runtime
                 return false;
     
             StopAllCoroutines();
+            invulnerableUntil = 0f;
             livesRemaining = savedLives;
             handlingDefeat = false;
             eliminated = savedLives == 0;
