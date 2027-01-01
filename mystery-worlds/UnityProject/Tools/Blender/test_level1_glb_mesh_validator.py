@@ -9,7 +9,7 @@ import unittest
 from Level1_GLB_Mesh_Validator import validate_glb
 
 
-def make_glb(positions):
+def make_glb(positions, document_override=None):
     binary = b"".join(struct.pack("<3f", *point) for point in positions)
     binary += b"\0" * ((4 - len(binary) % 4) % 4)
     document = {
@@ -22,6 +22,8 @@ def make_glb(positions):
                        "type": "VEC3"}],
         "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
     }
+    if document_override is not None:
+        document = document_override
     json_bytes = json.dumps(document, separators=(",", ":")).encode("utf-8")
     json_bytes += b" " * ((4 - len(json_bytes) % 4) % 4)
     total = 12 + 8 + len(json_bytes) + 8 + len(binary)
@@ -59,6 +61,26 @@ class GLBMeshValidatorTests(unittest.TestCase):
         ]))
         self.assertFalse(valid)
         self.assertIn("bounds are empty", message)
+
+    def test_rejects_json_root_that_is_not_an_object(self):
+        valid, message = self.validate_bytes(make_glb(
+            [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)],
+            document_override=["not", "an", "object"],
+        ))
+        self.assertFalse(valid)
+        self.assertIn("JSON document must be an object", message)
+
+    def test_rejects_malformed_mesh_collection_without_exception(self):
+        document = {
+            "asset": {"version": "2.0"},
+            "buffers": [{"byteLength": 0}],
+            "bufferViews": [],
+            "accessors": [],
+            "meshes": {"unexpected": "object"},
+        }
+        valid, message = self.validate_bytes(make_glb([], document_override=document))
+        self.assertFalse(valid)
+        self.assertIn("no mesh definitions", message)
 
     def test_rejects_truncated_file(self):
         valid, message = self.validate_bytes(b"glTF")
