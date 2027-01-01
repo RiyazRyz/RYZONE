@@ -363,7 +363,7 @@ jobs:
           print("OK: all 14 creature folders contain model, prefab, material, and texture files.")
           
           # Step 15 is also a production asset package, not a UI-only reward.
-          egg = root / "Assets/MysteryWorlds/Art/Rewards/GoldenEgg"
+          egg = root.parent / "Rewards/GoldenEgg"
           egg_requirements = {
               "model": {".fbx", ".obj", ".dae"},
               "prefab": {".prefab"},
