@@ -29,14 +29,15 @@ public sealed class MysteryWorldsLevel1EncounterBridge : MonoBehaviour
             return false;
         }
 
-        if (!progression.TryBeginCurrentEncounter()) return false;
-
+        // Validate the next creature before locking progression into an active encounter.
         string creatureId = progression.GetCurrentCreatureId();
         if (string.IsNullOrEmpty(creatureId))
         {
             onProgressionRejected.Invoke();
             return false;
         }
+
+        if (!progression.TryBeginCurrentEncounter()) return false;
 
         onSpawnRequested.Invoke(creatureId);
         return true;
