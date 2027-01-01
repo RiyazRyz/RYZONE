@@ -153,3 +153,10 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Source review found the Step 15 asset gate was resolving the Golden Egg folder beneath the creature `Characters` directory instead of the shared `Art/Rewards` directory.
 - Corrected the workflow path to resolve from the parent of `Art/Characters` into `Art/Rewards/GoldenEgg`. The workflow file was fetched back and the old expression's removal and corrected expression's presence were verified.
 - This is a path-resolution source correction only. No Golden Egg assets are present/verified by this change, and a subsequent GitHub Actions run is still required to observe the gate behaviour.
+
+## Golden Egg prefab identity gate correction — 2027-01-01
+
+- Tightened the GitHub Actions asset intake check so a generic `.prefab` file can no longer satisfy both the reward-prefab and reveal-VFX requirements.
+- The gate now independently requires the exact `PF_GoldenEgg.prefab` at the Golden Egg package root and `VFX/VFX_GoldenEggReveal.prefab` in its dedicated VFX folder, in addition to the model, material, texture, reveal clip, and Animator controller file categories.
+- Workflow commit: `f8870cb57f4ecb743d46ca301142204c9c0c301c`. The workflow was fetched back; both exact-path checks were verified in the committed source.
+- No push-triggered workflow run was returned at the time of this update. The new checks are source-verified, not yet CI-executed. They do not prove the prefab contents, ParticleSystem wiring, visual quality, or runtime behavior; the Unity Editor intake audit remains unrun.
