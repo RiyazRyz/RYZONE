@@ -321,3 +321,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Added `test_level1_provenance_gate_workflow_contract.py` and wired it into the workflow. It checks that the provenance validator remains present and that the step cannot mask its non-zero exit.
 - The validator still checks manifest structure and file hashes only. It cannot determine legal ownership or independently approve licence rights; human review remains mandatory.
 - This is a workflow-policy correction, not a fix for the missing 15 manifests. No manifests or licence claims were fabricated. The next Actions run must verify the new step and the expected blocking behaviour.
+
+
+## Production gate diagnostic aggregation refinement — 2027-01-01
+
+- Refined the fail-closed provenance correction so the provenance and production-asset checks record their individual outcomes while allowing independent source, syntax, and inventory diagnostics to complete.
+- Added a final `if: always()` aggregate gate. It reads both check outcomes and exits non-zero if either provenance intake or production asset intake failed. Thus `continue-on-error` is used only to collect diagnostics; it cannot produce an overall passing job when either blocker remains.
+- Extended the workflow contract test to require both outcome checks and the final non-zero exit path.
+- This design avoids the earlier problem where a provenance failure skipped all later diagnostics, while preserving a blocking overall result. CI execution of this refinement is pending.
