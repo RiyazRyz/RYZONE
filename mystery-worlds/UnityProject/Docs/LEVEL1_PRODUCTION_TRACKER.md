@@ -58,6 +58,10 @@ Steps 1–14 each require a distinct original creature encounter, a real product
 
 The GitHub production-gate workflow checks source/spec presence, creature-ID coverage, and reports Unity asset inventory. It does **not** run Unity Editor, compile C#, create 3D art, run Play Mode, build the production Android APK, or test a physical phone. A green GitHub check must never be described as proof of a playable build.
 
+## Reference creature asset pipeline
+
+The first end-to-end reference creature is **Thornmaw Boar** (Step 1). Its artist/import handoff is defined in `Docs/ART_BRIEF_THORNMAW_BOAR.md`. This is a specification only; it does not create or verify art. The acceptance sequence is: original source model → UV/PBR materials → rig and skinning → six distinct imported clips → LOD/collision → Unity prefab and gameplay hooks → four localized VFX prefabs → Editor audit → Play Mode → Android device evidence. Keep Step 1 marked **Not asset-verified** until the complete evidence exists.
+
 ## Next blocking inputs
 
 1. Production art assets must be authored/imported into the Unity project (14 creatures, hero, environment, animation and VFX).
