@@ -344,7 +344,24 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
         Camera camera = Undo.AddComponent<Camera>(cameraObject);
         camera.fieldOfView = 60f;
         camera.nearClipPlane = 0.08f;
-        Undo.AddComponent<AudioListener>(cameraObject);
+
+        // Unity should have only one active AudioListener. Reuse an existing
+        // scene listener rather than silently introducing an audio warning.
+        AudioListener[] existingListeners = Object.FindObjectsByType<AudioListener>(
+            FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        bool hasActiveListener = false;
+        foreach (AudioListener listener in existingListeners)
+        {
+            if (listener != null && listener.enabled && listener.gameObject.activeInHierarchy)
+            {
+                hasActiveListener = true;
+                break;
+            }
+        }
+        if (!hasActiveListener)
+            Undo.AddComponent<AudioListener>(cameraObject);
+        else
+            Debug.LogWarning("MYSTERY WORLDS: an active AudioListener already exists; the new gameplay camera was created without a second listener.");
 
         MysteryWorldsThirdPersonCamera followCamera =
             Undo.AddComponent<MysteryWorldsThirdPersonCamera>(cameraObject);
