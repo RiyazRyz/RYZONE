@@ -332,7 +332,7 @@ jobs:
               "rock-titan": "RockTitan",
           }
           requirements = {
-              "model": {".fbx", ".obj", ".dae"},
+              "model": {".fbx", ".obj", ".dae", ".glb", ".gltf"},
               "prefab": {".prefab"},
               "material": {".mat"},
               "texture": {".png", ".tga", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".exr"},
@@ -356,7 +356,7 @@ jobs:
 
           print(f"\nCreature packages checked: {len(folders)}")
           print(f"Packages missing one or more required asset types: {len(failures)}")
-          print("This gate checks file presence only; Unity import, rigging, visual quality, licensing, and runtime tests remain separate.")
+          print("This gate checks file presence only. GLB/GLTF files are source-model candidates and still require a compatible Unity importer plus import/rig validation; file presence does not prove a usable Unity model. Rigging, visual quality, licensing, and runtime tests remain separate.")
           if failures:
               print("FAIL: one or more creature production packages are incomplete; continuing so the Golden Egg blocker is also reported.")
           else:
