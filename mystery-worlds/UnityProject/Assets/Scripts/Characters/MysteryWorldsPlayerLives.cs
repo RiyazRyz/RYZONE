@@ -32,7 +32,8 @@ public sealed class MysteryWorldsPlayerLives : MonoBehaviour
     /// <summary>Grants a short, timed dodge window after a valid player dodge action.</summary>
     public void GrantInvulnerability(float durationSeconds)
     {
-        if (currentLives <= 0 || durationSeconds <= 0f) return;
+        if (currentLives <= 0 || durationSeconds <= 0f ||
+            float.IsNaN(durationSeconds) || float.IsInfinity(durationSeconds)) return;
         invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + durationSeconds);
     }
 
