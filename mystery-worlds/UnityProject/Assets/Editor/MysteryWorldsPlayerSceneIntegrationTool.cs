@@ -257,6 +257,31 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
         EditorUtility.SetDirty(eventOwner);
     }
 
+    private static string ValidateSpawnTerrain(Terrain terrain, Vector3 worldSpawnPosition)
+    {
+        if (terrain == null)
+            return "The open scene has no Terrain. Create the authored forest scene first.";
+        if (!terrain.gameObject.activeInHierarchy || !terrain.enabled)
+            return "The Terrain component or its GameObject is inactive.";
+        if (terrain.terrainData == null)
+            return "The Terrain has no TerrainData asset assigned.";
+        TerrainCollider terrainCollider = terrain.GetComponent<TerrainCollider>();
+        if (terrainCollider == null || !terrainCollider.enabled ||
+            terrainCollider.terrainData == null)
+            return "An enabled TerrainCollider with assigned TerrainData is required for safe player spawning.";
+        if (terrainCollider.terrainData != terrain.terrainData)
+            return "Terrain and TerrainCollider reference different TerrainData assets.";
+
+        Vector3 localSpawn = terrain.transform.InverseTransformPoint(worldSpawnPosition);
+        Vector3 size = terrain.terrainData.size;
+        const float edgeMargin = 0.25f;
+        if (localSpawn.x < edgeMargin || localSpawn.z < edgeMargin ||
+            localSpawn.x > size.x - edgeMargin || localSpawn.z > size.z - edgeMargin)
+            return "The configured player spawn X/Z position is outside the Terrain or too close to its edge. Move the spawn point inside the authored Terrain.";
+
+        return null;
+    }
+
     private void Integrate()
     {
         if (!ValidatePlayerPrefab(playerPrefab, true))
@@ -267,10 +292,11 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
             return;
 
         Terrain terrain = Object.FindFirstObjectByType<Terrain>();
-        if (terrain == null)
+        string terrainError = ValidateSpawnTerrain(terrain, spawnPosition);
+        if (!string.IsNullOrEmpty(terrainError))
         {
-            EditorUtility.DisplayDialog("Terrain Required",
-                "The open scene has no Terrain. Create the authored forest scene first.", "OK");
+            EditorUtility.DisplayDialog("Terrain Spawn Preflight Failed",
+                terrainError, "OK");
             return;
         }
 
