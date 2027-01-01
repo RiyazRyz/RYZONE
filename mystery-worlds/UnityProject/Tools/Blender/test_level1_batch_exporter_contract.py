@@ -67,6 +67,13 @@ class BatchExporterContractTests(unittest.TestCase):
         self.assertIn("NOT PRODUCTION ASSETS", self.batch_source)
         self.assertIn("never writes into the production Characters", self.batch_source)
 
+    def test_only_fresh_validated_pending_export_replaces_staging_file(self):
+        self.assertIn("tempfile.NamedTemporaryFile", self.batch_source)
+        self.assertIn("pending_output_path.is_file()", self.batch_source)
+        self.assertIn("validate_glb(pending_output_path)", self.batch_source)
+        self.assertIn("os.replace(str(pending_output_path), str(output_path))", self.batch_source)
+        self.assertIn("pending_output_path.unlink(missing_ok=True)", self.batch_source)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
