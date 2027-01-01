@@ -297,9 +297,16 @@ jobs:
               for token in ("json.loads", "0x4E4F534A", "GLB contains no mesh definitions", "asset.get(\"version\") != \"2.0\""):
                   if token not in text:
                       failures.append(f"batch exporter missing GLB structural check: {token}")
-              for token in ("math.isfinite(value)", "POSITION accessor", "mesh contains a non-finite vertex position", "combined mesh bounds are empty or non-finite", "vertex_count"):
-                  if token not in text:
-                      failures.append(f"batch exporter missing mesh quality check: {token}")
+              validator = root / "Level1_GLB_Mesh_Validator.py"
+              if not validator.is_file():
+                  failures.append("standalone GLB mesh validator module missing")
+              else:
+                  validator_text = validator.read_text(encoding="utf-8")
+                  for token in ("math.isfinite(value)", "POSITION accessor", "mesh contains a non-finite vertex position", "combined mesh bounds are empty or non-finite", "vertex_count"):
+                      if token not in validator_text:
+                          failures.append(f"GLB mesh validator missing quality check: {token}")
+              if "from Level1_GLB_Mesh_Validator import validate_glb" not in text:
+                  failures.append("batch exporter does not import standalone GLB mesh validator")
           if failures:
               for failure in failures:
                   print("FAIL:", failure)
