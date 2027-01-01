@@ -8,6 +8,7 @@ import csv
 import hashlib
 import json
 import re
+import struct
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 UNITY_ROOT = SCRIPT_DIR.parents[1]
@@ -22,6 +23,7 @@ ASSETS = (
 
 def main():
     from Level1_GLB_Mesh_Validator import validate_glb
+    from Level1_GLB_Node_Transform_Audit import inspect_world_bounds
 
     rows = []
     for asset in ASSETS:
@@ -29,6 +31,18 @@ def main():
         valid, message = validate_glb(path)
         digest = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else ""
         match = re.search(r"bounds ([0-9.]+ x [0-9.]+ x [0-9.]+) m", message)
+        world_status = "PENDING"
+        world_bounds = ""
+        world_message = "world-space node audit not available"
+        if valid:
+            try:
+                world = inspect_world_bounds(path)
+                world_status = "PASS"
+                world_bounds = " x ".join(f"{value:.3f}" for value in world["extent"])
+                world_message = world["space"]
+            except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError, struct.error) as exc:
+                world_status = "FAIL"
+                world_message = str(exc)
         rows.append({
             "asset": asset,
             "status": "PASS" if valid else "FAIL",
@@ -37,13 +51,16 @@ def main():
             "sha256": digest,
             "mesh_accessor_bounds": match.group(1) if match else "",
             "bounds_space": "mesh-local POSITION accessor; node transforms not applied",
+            "world_space_audit": world_status,
+            "world_space_bounds": world_bounds,
+            "world_space_message": world_message,
             "unit_note": "GLB coordinate units; metre convention requires review",
         })
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     csv_path = OUTPUT_DIR / "Level1_Blockout_Audit.csv"
     fields = ("asset", "status", "message", "glb", "sha256",
-              "mesh_accessor_bounds", "bounds_space", "unit_note")
+              "mesh_accessor_bounds", "bounds_space", "world_space_audit", "world_space_bounds", "world_space_message", "unit_note")
     with csv_path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
@@ -54,6 +71,7 @@ def main():
         "report_scope": "staging blockout export audit; not production approval",
         "bounds_note": "Aggregated mesh-local POSITION accessor bounds; node transforms are not applied.",
         "unit_note": "GLB coordinate units; metre convention and Unity imported bounds require separate review.",
+        "world_space_note": "World-space bounds apply active-scene node hierarchy transforms; review against Unity imported bounds.",
         "assets": rows,
     }, indent=2), encoding="utf-8")
     passed = sum(row["status"] == "PASS" for row in rows)
