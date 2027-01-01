@@ -38,6 +38,32 @@ namespace MysteryWorlds.Runtime
         public int CurrentLives => livesRemaining;
         public bool IsEliminated => eliminated;
         public bool CanContinue => !eliminated && livesRemaining > 0;
+        public bool IsInvulnerable => Time.time < invulnerableUntil;
+
+        private float invulnerableUntil;
+
+        /// <summary>Grants a bounded dodge-protection window on the authoritative local life component.</summary>
+        public void GrantInvulnerability(float durationSeconds)
+        {
+            if (!CanContinue || float.IsNaN(durationSeconds) || float.IsInfinity(durationSeconds) || durationSeconds <= 0f)
+                return;
+            float requestedUntil = Time.time + Mathf.Min(durationSeconds, 5f);
+            if (float.IsNaN(requestedUntil) || float.IsInfinity(requestedUntil))
+                return;
+            invulnerableUntil = Mathf.Max(invulnerableUntil, requestedUntil);
+        }
+
+        /// <summary>Applies one accepted creature hit unless dodge protection is active.</summary>
+        public bool TryApplyAcceptedHit(float damage)
+        {
+            if (!CanContinue || IsInvulnerable || float.IsNaN(damage) || float.IsInfinity(damage) || damage <= 0f)
+                return false;
+
+            float healthBefore = combatant.CurrentHealth;
+            float shieldBefore = combatant.ShieldPoints;
+            combatant.ApplyDamage(damage);
+            return combatant.CurrentHealth < healthBefore || combatant.ShieldPoints < shieldBefore;
+        }
     
         private void Awake()
         {
