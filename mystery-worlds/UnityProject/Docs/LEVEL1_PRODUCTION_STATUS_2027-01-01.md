@@ -364,3 +364,15 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - The JSON report and PNGs are added to the existing per-run inventory artifact when generated.
 - Added a static contract test for the geometry report, three review views, and non-destructive behaviour.
 - Acceptance boundary: these are diagnostics and review aids only. They do not prove anatomical quality, retopology, UVs, PBR, rigging, animation, provenance/licensing, Unity import, Play Mode, or Android performance. The production gate remains unchanged and fail-closed.
+
+
+## Run #455 evidence — 2027-01-01
+
+- Run: https://github.com/RiyazRyz/RYZONE/actions/runs/53155247507
+- Tested commit: `8834119a05bf0fab91a7ae005b16f46f3006f393` on `mw-level1-ai-20261231`.
+- Passed: staging GLB generation/validation, Thornmaw sculpt and UV preflight checks, creature ID and source contracts, Golden Egg audit source contract, provenance validator unit tests, C# grammar parsing, Blender Python syntax, production inventory tests, acceptance report tests, report generation/upload, and player lives/dodge/mobile source contracts.
+- Passed new animation contract: the audit source declares all ten required names (`Idle`, `Walk`, `Run`, `Charge`, `Attack`, `Hit`, `Retreat`, `Turn_L`, `Turn_R`, `Stagger`). This verifies the audit's declared contract only; no imported animation clips or animation quality were tested.
+- Failed for genuine missing deliverables: provenance validator found **0/15** real `asset-provenance.json` manifests. All 14 creature production folders were missing model, prefab, material, texture, `.anim` clip, and `.controller` files. Golden Egg was missing model, material, texture, animation clip, Animator Controller, exact `PF_GoldenEgg.prefab`, and exact `VFX/VFX_GoldenEggReveal.prefab`.
+- The final blocker correctly kept Level 1 blocked. These failures are not evidence of a C# syntax failure or a broken ten-clip name check; the real art and rights evidence have not been delivered.
+- The production inventory report artifact uploaded successfully: `mystery-worlds-level1-production-asset-inventory` (artifact ID `18408156748`, SHA-256 `cb696c77fc2fdc00838177baedc24e5ab524ef2716e8928dccb7d573e55dc587`).
+- Unity Editor compilation, Play Mode, Android build/device review, real asset quality, and human licence/ownership review remain unverified. Do not create placeholder manifests or claim production approval.
