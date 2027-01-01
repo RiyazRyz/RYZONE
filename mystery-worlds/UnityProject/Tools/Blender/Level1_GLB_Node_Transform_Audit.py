@@ -45,17 +45,23 @@ def _multiply(a, b):
                        for c in range(4)) for r in range(4))
 
 def _node_matrix(node):
+    if not isinstance(node, dict):
+        raise ValueError("node entry must be an object")
     if "matrix" in node:
         values = node["matrix"]
-        if len(values) != 16 or not all(math.isfinite(float(v)) for v in values):
+        if not isinstance(values, list) or len(values) != 16:
+            raise ValueError("node matrix must contain 16 finite values")
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in values):
             raise ValueError("node matrix must contain 16 finite values")
         return tuple(tuple(float(values[c * 4 + r]) for c in range(4)) for r in range(4))
     t = node.get("translation", (0.0, 0.0, 0.0))
     s = node.get("scale", (1.0, 1.0, 1.0))
     q = node.get("rotation", (0.0, 0.0, 0.0, 1.0))
+    if not all(isinstance(v, list) for v in (t, s, q)):
+        raise ValueError("node TRS has an invalid component type")
     if len(t) != 3 or len(s) != 3 or len(q) != 4:
         raise ValueError("node TRS has an invalid component count")
-    if not all(math.isfinite(float(v)) for v in (*t, *s, *q)):
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in (*t, *s, *q)):
         raise ValueError("node TRS contains non-finite values")
     x, y, z, w = map(float, q)
     norm = math.sqrt(x*x + y*y + z*z + w*w)
@@ -77,12 +83,16 @@ def _position_values(document, binary, accessor_index):
     if not isinstance(accessor_index, int) or not 0 <= accessor_index < len(accessors):
         raise ValueError("invalid POSITION accessor index")
     accessor = accessors[accessor_index]
+    if not isinstance(accessor, dict):
+        raise ValueError("POSITION accessor must be an object")
     if accessor.get("componentType") != 5126 or accessor.get("type") != "VEC3":
         raise ValueError("POSITION accessor must be float VEC3")
     view_index = accessor.get("bufferView")
     if not isinstance(view_index, int) or not 0 <= view_index < len(views):
         raise ValueError("POSITION accessor bufferView is invalid")
     view = views[view_index]
+    if not isinstance(view, dict):
+        raise ValueError("POSITION accessor bufferView must be an object")
     if view.get("buffer", 0) != 0 or binary is None:
         raise ValueError("POSITION accessor must use the GLB BIN buffer")
     count = accessor.get("count", 0)
@@ -103,9 +113,13 @@ def _position_values(document, binary, accessor_index):
 def inspect_world_bounds(path):
     """Return world-space AABB and node/mesh counts, respecting node hierarchy."""
     document, binary = _read_glb(path)
+    if not isinstance(document, dict):
+        raise ValueError("GLB JSON document must be an object")
     nodes = document.get("nodes", [])
     meshes = document.get("meshes", [])
     scenes = document.get("scenes", [])
+    if not all(isinstance(value, list) for value in (nodes, meshes, scenes)):
+        raise ValueError("GLB nodes, meshes, and scenes must be arrays")
     if not nodes or not meshes or not scenes:
         raise ValueError("GLB must contain nodes, meshes, and scenes for world-space audit")
     scene_index = document.get("scene", 0)
@@ -119,20 +133,32 @@ def inspect_world_bounds(path):
 
     def visit(node_index, parent_matrix):
         nonlocal mesh_instances, vertices
-        if not isinstance(node_index, int) or not 0 <= node_index < len(nodes):
+        if isinstance(node_index, bool) or not isinstance(node_index, int) or not 0 <= node_index < len(nodes):
             raise ValueError("scene references an invalid node")
         if node_index in visited:
             raise ValueError("node hierarchy contains a cycle or repeated node reference")
         visited.add(node_index)
         node = nodes[node_index]
+        if not isinstance(node, dict):
+            raise ValueError("node entry must be an object")
         world = _multiply(parent_matrix, _node_matrix(node))
         mesh_index = node.get("mesh")
         if mesh_index is not None:
             if not isinstance(mesh_index, int) or not 0 <= mesh_index < len(meshes):
                 raise ValueError("node references an invalid mesh")
+            mesh = meshes[mesh_index]
+            if not isinstance(mesh, dict):
+                raise ValueError("mesh entry must be an object")
+            primitives = mesh.get("primitives", [])
+            if not isinstance(primitives, list) or not primitives:
+                raise ValueError("mesh primitives must be a non-empty array")
             mesh_instances += 1
-            for primitive in meshes[mesh_index].get("primitives", []):
+            for primitive in primitives:
+                if not isinstance(primitive, dict):
+                    raise ValueError("mesh primitive must be an object")
                 attributes = primitive.get("attributes", {})
+                if not isinstance(attributes, dict):
+                    raise ValueError("mesh primitive attributes must be an object")
                 if "POSITION" not in attributes:
                     raise ValueError("mesh primitive has no POSITION attribute")
                 for point in _position_values(document, binary, attributes["POSITION"]):
@@ -142,10 +168,19 @@ def inspect_world_bounds(path):
                         minimum[axis] = min(minimum[axis], value)
                         maximum[axis] = max(maximum[axis], value)
                     vertices += 1
-        for child in node.get("children", []):
+        children = node.get("children", [])
+        if not isinstance(children, list):
+            raise ValueError("node children must be an array")
+        for child in children:
             visit(child, world)
 
-    for root in scenes[scene_index].get("nodes", []):
+    active_scene = scenes[scene_index]
+    if not isinstance(active_scene, dict):
+        raise ValueError("active scene must be an object")
+    roots = active_scene.get("nodes", [])
+    if not isinstance(roots, list):
+        raise ValueError("active scene nodes must be an array")
+    for root in roots:
         visit(root, _identity())
     if vertices == 0:
         raise ValueError("active scene contains no mesh vertices")
