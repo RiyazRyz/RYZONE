@@ -46,9 +46,9 @@ public static class ThornmawBoarMaterialSetup
                 "Thornmaw Boar material not created. Missing required imported maps: " +
                 (albedo == null ? AlbedoName + " " : "") +
                 (normal == null ? NormalName + " " : "") +
-                (mask == null ? MaskName : "") +
+                (metallicSmoothness == null ? MetallicSmoothnessName + " " : "") +
                 ". Expected maps: Albedo (sRGB), Normal (import as Normal Map), " +
-                "Mask (R=Metallic, G=Ambient Occlusion, A=Smoothness).");
+                "Metallic/Smoothness (Metallic in RGB as authored by the pipeline; confirm the URP mask channel convention), and AO. The separate AO map is assigned to Occlusion.");
             return;
         }
 
