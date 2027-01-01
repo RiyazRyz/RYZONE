@@ -147,3 +147,9 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Revised `Docs/ART_BRIEF_VENOMCREST_SERPENT.md` after the earlier concept was judged too familiar. The new identity uses a flattened glider-profile head, paired offset flexible dorsal sail-fins, and a three-ridge body cross-section, with distinct scale transitions and a silhouette that must read in neutral grey.
 - Updated the Step 4 tracker row to describe the new design and retain the pending neutral-grey silhouette and real-model reviews.
 - Both changed files were fetched back from `mw-level1-ai-20261231` and their expected content was verified. These are design-document changes only; no model, rig, texture, prefab, animation, or Unity visual review has been completed.
+
+## Golden Egg production-gate path correction — 2027-01-01
+
+- Source review found the Step 15 asset gate was resolving the Golden Egg folder beneath the creature `Characters` directory instead of the shared `Art/Rewards` directory.
+- Corrected the workflow path to resolve from the parent of `Art/Characters` into `Art/Rewards/GoldenEgg`. The workflow file was fetched back and the old expression's removal and corrected expression's presence were verified.
+- This is a path-resolution source correction only. No Golden Egg assets are present/verified by this change, and a subsequent GitHub Actions run is still required to observe the gate behaviour.
