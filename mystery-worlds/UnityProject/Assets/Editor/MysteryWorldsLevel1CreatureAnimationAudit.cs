@@ -52,6 +52,8 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
         int insufficientClipSets = 0;
         int invalidClips = 0;
         int missingAnimators = 0;
+        int missingMovementParameters = 0;
+        int missingAttackParameters = 0;
 
         report.AppendLine("MYSTERY WORLDS — LEVEL 1 / CREATURE ANIMATION INTAKE");
         report.AppendLine("Expected import type: Generic (creature-specific rigs; no Humanoid assumption).");
@@ -117,6 +119,8 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
             int assignedControllerCount = 0;
             int controllerClipCount = 0;
             int rootMotionEnabledCount = 0;
+            int animatorsWithMovementParameters = 0;
+            int animatorsWithAttackParameter = 0;
             foreach (string guid in prefabGuids)
             {
                 string prefabPath = AssetDatabase.GUIDToAssetPath(guid);
@@ -126,6 +130,26 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
                 {
                     prefabAnimatorCount++;
                     if (animator.applyRootMotion) rootMotionEnabledCount++;
+                    bool hasMoving = false;
+                    bool hasSpeed = false;
+                    bool hasAttack = false;
+                    foreach (AnimatorControllerParameter parameter in animator.parameters)
+                    {
+                        if (parameter.name == "IsMoving" && parameter.type == AnimatorControllerParameterType.Bool)
+                            hasMoving = true;
+                        else if (parameter.name == "Speed" && parameter.type == AnimatorControllerParameterType.Float)
+                            hasSpeed = true;
+                        else if (parameter.name == "Attack" && parameter.type == AnimatorControllerParameterType.Trigger)
+                            hasAttack = true;
+                    }
+
+                    if (hasMoving || hasSpeed) animatorsWithMovementParameters++;
+                    else report.AppendLine("[REVIEW] " + animator.name +
+                        " has neither IsMoving (bool) nor Speed (float) for movement animation.");
+                    if (hasAttack) animatorsWithAttackParameter++;
+                    else report.AppendLine("[REVIEW] " + animator.name +
+                        " has no Attack (trigger) parameter; connect attack animation another way if needed.");
+
                     RuntimeAnimatorController controller = animator.runtimeAnimatorController;
                     if (controller == null) continue;
                     assignedControllerCount++;
@@ -139,6 +163,10 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
 
             if (prefabAnimatorCount == 0) missingAnimators++;
             if (assignedControllerCount == 0) missingControllers++;
+            if (prefabAnimatorCount > 0 && animatorsWithMovementParameters == 0)
+                missingMovementParameters++;
+            if (prefabAnimatorCount > 0 && animatorsWithAttackParameter == 0)
+                missingAttackParameters++;
             if (clipCount < SuggestedMinimumClipCount || controllerClipCount < SuggestedMinimumClipCount)
                 insufficientClipSets++;
             invalidClips += invalidClipCount;
@@ -154,6 +182,8 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
             report.AppendLine("Prefab Animators: " + prefabAnimatorCount +
                               " | Assigned controllers: " + assignedControllerCount +
                               " | Controller clip references: " + controllerClipCount);
+            report.AppendLine("Animators with movement parameters: " + animatorsWithMovementParameters +
+                              " | Animators with Attack trigger: " + animatorsWithAttackParameter);
             report.AppendLine("Animators with Apply Root Motion: " + rootMotionEnabledCount +
                               " (review per creature; not a universal pass/fail rule).");
             report.AppendLine(clipCount >= SuggestedMinimumClipCount &&
@@ -173,6 +203,8 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
         report.AppendLine("Model sets with missing/non-Generic imports: " + nonGenericModels);
         report.AppendLine("Prefab sets without Animator components: " + missingAnimators);
         report.AppendLine("Prefab sets without assigned controllers: " + missingControllers);
+        report.AppendLine("Prefab sets without movement animation parameters: " + missingMovementParameters);
+        report.AppendLine("Prefab sets without Attack trigger parameter: " + missingAttackParameters);
         report.AppendLine("Sets below the suggested five-clip evidence threshold: " + insufficientClipSets);
         report.AppendLine("Invalid clip durations: " + invalidClips);
         report.AppendLine("Not verified: animation naming suitability, pose quality, deformation, foot/wing contact, timing, transitions, root-motion correctness, combat responsiveness, visual polish, or Android performance.");
