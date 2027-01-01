@@ -305,3 +305,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Added `test_expired_player_cooldowns_are_pruned` to the static attack-contact contract tests.
 - Both source and test changes were fetched back from the feature branch. No workflow run has been returned for the latest documentation commit, so this change is not marked CI-passed.
 - Unity compilation, collision callback behavior, and Play Mode remain unverified.
+
+
+### Unified Avatar life, dodge, and creature-hit integration — 2027-01-01
+
+- Bound `MysteryWorldsPlayerDodgeAction` and `MysteryWorldsCreatureAttackContact` to the same `MysteryWorlds.Runtime.MysteryWorldsPlayerLives` component used by the runtime third-person controller and respawn flow.
+- Added bounded dodge invulnerability and a validated hit method to the runtime life component. Creature contact now applies configured damage to the same runtime combatant health/shield state; health depletion continues to drive the existing three-life respawn/elimination flow.
+- Added static source-contract assertions for the shared fully-qualified life type and accepted-hit path. All four changed source/test files were fetched back from the feature branch and their expected contents verified.
+- No CI run was returned for the latest test commit. Unity compilation, prefab component wiring, Play Mode hit/dodge/respawn tests, and Android device QA remain unverified.
