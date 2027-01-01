@@ -150,6 +150,13 @@ public static class MysteryWorldsLevel1ProgressionAudit
             CheckReference(so, "creatureSpawner", "Victory runtime creature spawner", ref errors);
         }
 
+        var eggRuntimes = UnityEngine.Object.FindObjectsByType<MysteryWorldsLevel1GoldenEggRuntime>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (MysteryWorldsLevel1GoldenEggRuntime eggRuntime in eggRuntimes)
+        {
+            SerializedObject so = new SerializedObject(eggRuntime);
+            CheckReference(so, "progression", "Golden Egg runtime progression", ref errors);
+        }
+
         string summary = "Spawners: " + spawners.Length + "\nVictory runtimes: " + runtimes.Length + "\nErrors: " + errors + " | Warnings: " + warnings + "\nScene references only; gameplay and Android build tests are not run.";
         Debug.Log("MYSTERY WORLDS SCENE WIRING AUDIT — " + summary);
         EditorUtility.DisplayDialog("MYSTERY WORLDS Scene Wiring Audit", summary, "OK");
