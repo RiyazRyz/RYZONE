@@ -188,3 +188,12 @@ Added `ArtReferences/EmberclawScorpion_ConceptSheet.svg` as an original visual r
 ## Step 7 Emberclaw Scorpion Blender blockout source
 
 Added `Tools/Blender/EmberclawScorpion_Blockout_Generator.py` (commit `ff4a28925fd3c416cfefc1d6bad3672e5e906360`). The source defines a low basalt-plated body, eight walking-leg assemblies, asymmetric crusher/precision claws, copper plate accents, and an offset segmented S-curve tail with a blunt amber crystal lantern. It exports a GLB when run in Blender 4.x. **The script has not been executed in Blender in this workflow, so no GLB export or visual result is verified.** It is a blockout generator, not final topology, UV/PBR maps, rig, the ten required clips, VFX, prefab, or Unity-tested art. Step 7 remains **Not asset-verified**.
+
+
+## Step 8 Mistfang Wolf concept reference
+
+Added `ArtReferences/MistfangWolf_ConceptSheet.svg` as an original 2D visual reference. It illustrates the compact slate-grey quadruped, raised crescent keratin shoulder mantle, short broad muzzle, swept-back ear fins, restrained frosted-cyan brow ridge, and split leaf-like tail stabilizer. This is a concept sheet only, not a production 3D model or texture set. Step 8 remains **Not asset-verified**.
+
+## Step 8 Mistfang Wolf Blender blockout source
+
+Added `Tools/Blender/MistfangWolf_Blockout_Generator.py`. The source defines a compact deep-chested quadruped, four articulated-looking limb assemblies, overlapping crescent shoulder fins, swept-back ear fins, restrained cyan brow accent, and split leaf-like tail. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final topology, UV/PBR maps, rig, the ten required MW_* clips, VFX, prefab, or Unity-tested art. Step 8 remains **Not asset-verified**.
