@@ -86,7 +86,7 @@ def main():
         source = source_path.read_text(encoding="utf-8")
         replacement = "EXPORT_PATH = " + repr(str(output_path))
         source, replacements = re.subn(
-            r"^\\s*EXPORT_PATH\\s*=.*$",
+            r"^\s*EXPORT_PATH\s*=.*$",
             replacement,
             source,
             count=1,
@@ -97,7 +97,7 @@ def main():
         # out_path = out_dir + "...". Redirect that one legacy declaration too.
         if replacements == 0:
             source, replacements = re.subn(
-                r"""^\\s*out_path\\s*=\\s*out_dir\\s*\\+\\s*['"]([^'"]+)['"]\\s*$""",
+                r"""^\s*out_path\s*=\s*out_dir\s*\+\s*['"]([^'"]+)['"]\s*$""",
                 "out_path = " + repr(str(output_path)),
                 source,
                 count=1,
