@@ -313,3 +313,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Added bounded dodge invulnerability and a validated hit method to the runtime life component. Creature contact now applies configured damage to the same runtime combatant health/shield state; health depletion continues to drive the existing three-life respawn/elimination flow.
 - Added static source-contract assertions for the shared fully-qualified life type and accepted-hit path. All four changed source/test files were fetched back from the feature branch and their expected contents verified.
 - No CI run was returned for the latest test commit. Unity compilation, prefab component wiring, Play Mode hit/dodge/respawn tests, and Android device QA remain unverified.
+
+
+## Provenance gate fail-closed correction — 2027-01-01
+
+- Removed `continue-on-error: true` from the Level 1 provenance/licence intake step. A missing, malformed, or hash-mismatched manifest now causes the workflow job to fail instead of allowing the job to continue as though the gate succeeded.
+- Added `test_level1_provenance_gate_workflow_contract.py` and wired it into the workflow. It checks that the provenance validator remains present and that the step cannot mask its non-zero exit.
+- The validator still checks manifest structure and file hashes only. It cannot determine legal ownership or independently approve licence rights; human review remains mandatory.
+- This is a workflow-policy correction, not a fix for the missing 15 manifests. No manifests or licence claims were fabricated. The next Actions run must verify the new step and the expected blocking behaviour.
