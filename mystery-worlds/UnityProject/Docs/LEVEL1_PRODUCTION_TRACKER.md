@@ -168,3 +168,8 @@ Added `Tools/Blender/CanopyProwler_Blockout_Generator.py` (commit `f3c8b134abfd1
 ## Step 4 Venomcrest Serpent Blender blockout generator
 
 Added `Tools/Blender/VenomcrestSerpent_Blockout_Generator.py` (commit `98f1d1af02a4cb63af095307a7c497f035bb24d4`). The original greybox silhouette encodes the three-ridge body section, flattened glider-profile head with swept cheek flanges, offset short-left/long-right dorsal sail membranes, cheek sensory pits, and shoulder-rail scale cues from the revised art brief. The file was re-fetched from the feature branch and its key structures verified. It has **not** been executed in Blender; no GLB export is claimed. The segmented primitive assembly is only for silhouette/proportion review and does not satisfy the final continuous-mesh, UV/PBR, rig, ten-clip, prefab, or Unity QA requirements. Step 4 remains **Not asset-verified**.
+
+
+## Step 5 Stonehide Bear Blender blockout generator
+
+Added `Tools/Blender/StonehideBear_Blockout_Generator.py` (commit `08959eb8d9cb765a9ef17afac1c8121253db0fe0`). The original silhouette blockout encodes the broad chest and shoulder hump, heavy quadruped limbs with separated toes, compact bear-like head, and irregular rounded mineralized plates concentrated over the shoulder ridge and upper back. It is source-authored only and has not been executed in Blender; no GLB export is claimed. It is not a finished HD sculpt, deformation-ready topology, UV/PBR texture set, rig, ten imported clips, prefab, or Unity-tested creature. Step 5 remains **Not asset-verified**.
