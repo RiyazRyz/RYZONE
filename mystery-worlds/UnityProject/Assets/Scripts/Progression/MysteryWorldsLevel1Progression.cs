@@ -126,6 +126,8 @@ public sealed class MysteryWorldsLevel1Progression : MonoBehaviour
 
     private void LoadProgress()
     {
+        encounterInProgress = false;
+        activeCreatureId = string.Empty;
         save = new SaveData();
         string json = PlayerPrefs.GetString(SaveKey, string.Empty);
         if (string.IsNullOrEmpty(json)) return;
