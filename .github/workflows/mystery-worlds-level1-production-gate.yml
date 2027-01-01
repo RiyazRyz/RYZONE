@@ -103,6 +103,47 @@ jobs:
               sys.exit(1)
           PY
 
+      - name: Parse all Unity C# source files
+        shell: bash
+        run: |
+          python3 -m pip install --disable-pip-version-check tree-sitter==0.21.3 tree-sitter-languages==1.10.2
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          from tree_sitter_languages import get_parser
+
+          root = Path("mystery-worlds/UnityProject/Assets")
+          parser = get_parser("c_sharp")
+          files = sorted(root.rglob("*.cs"))
+          if not files:
+              print("FAIL: no C# source files found under Unity Assets")
+              sys.exit(1)
+
+          failures = []
+          for path in files:
+              source = path.read_bytes()
+              tree = parser.parse(source)
+              if tree.root_node.has_error:
+                  failures.append((path, tree.root_node))
+                  print(f"FAIL: C# syntax parse error: {path}")
+                  stack = [tree.root_node]
+                  shown = 0
+                  while stack and shown < 5:
+                      node = stack.pop()
+                      if node.type == "ERROR" or node.is_missing:
+                          row, column = node.start_point
+                          print(f"  at {row + 1}:{column + 1} ({node.type})")
+                          shown += 1
+                      stack.extend(reversed(node.children))
+
+          print(f"Parsed {len(files)} C# files.")
+          if failures:
+              sys.exit(1)
+          print("OK: no C# grammar syntax errors detected.")
+
+          print("LIMIT: parsing does not resolve Unity APIs, assemblies, types, or semantic compiler errors.")
+          PY
+
       - name: Publish gate result
         if: always()
         run: |
