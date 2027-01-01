@@ -23,6 +23,12 @@ required_source = (
     "boundary_edges",
     "loose_vertices",
     "zero_or_near_zero_area_faces",
+    "uv_diagnostics",
+    "loops_outside_0_1_tile",
+    "zero_or_near_zero_area_faces",
+    "armature_modifier_names",
+    "vertex_group_count",
+    "scale_is_applied_identity",
     "Thornmaw_Sculpt_{label}.png",
     '"front": Vector(',
     '"side": Vector(',
@@ -36,6 +42,8 @@ for token in required_source:
     assert token in source, f"Missing geometry review contract: {token}"
 
 assert "bpy.ops.wm.save_as_mainfile" not in source, "Review audit must not save over the authoring .blend"
-assert "UV, texture, PBR, rig" in source, "Limitations must remain explicit"
+assert '"limitations": [' in source, "Limitations must remain explicit"
+assert "UV presence, UV tile bounds" in source, "UV diagnostics must be explicitly limited to diagnostic evidence"
+assert "No texture, PBR, animation, licence, Unity import, or Android runtime validation is performed." in source, "Production validation limits must remain explicit"
 print("PASS: Thornmaw geometry audit, three-view render, and non-destructive staging contracts.")
 print("LIMIT: static source checks only; actual geometry metrics and renders require the Blender CI run.")
