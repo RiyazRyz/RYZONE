@@ -1,7 +1,7 @@
 # MYSTERY WORLDS Level 1 — Missing Asset Remediation Tracker
 
 **Branch:** `mw-level1-ai-20261231`  
-**Baseline:** Production gate run #446 (2027-01-01)  
+**Baseline:** Production gate run #447 (2027-01-01)  
 **Purpose:** Track real production deliverables. This document is not an asset, licence, or production approval.
 
 ## Rules
@@ -80,4 +80,26 @@ Record these facts from the actual creator or rights holder; never guess:
 
 ## Current status
 
-Run #446 confirmed staging GLBs and generator sources exist, but production packages and provenance evidence are still missing. Thornmaw has a sculpt starter and isolated UV preflight only; these are explicitly non-production. No Unity Editor or Blender execution has been performed in this working environment. Therefore every item above remains pending until the real deliverables are supplied and verified.
+Run #447 confirms staging GLBs and generator sources exist, but production packages and provenance evidence are still missing. Thornmaw has a sculpt starter and isolated UV preflight only; these are explicitly non-production. No Unity Editor or Blender execution has been performed in this working environment. Therefore every item above remains pending until the real deliverables are supplied and verified.
+
+## Run #447 evidence-based failure detail
+
+Workflow run: [#447 — Update production gate actions to Node 24](https://github.com/RiyazRyz/RYZONE/actions/runs/53151182744)  
+Commit tested: `1c5571a2d5a25f5c935f8f2ff77954aab7a500d7`  
+Inventory artifact: `mystery-worlds-level1-production-asset-inventory` (4.6 MB; artifact ID `18407060162`).
+
+- **Workflow maintenance:** the Node.js 20 deprecation warning seen in the previous run is no longer reported in this run. This is a workflow-maintenance improvement, not a production-asset pass.
+- **Source contracts:** C# grammar/syntax, creature ID/source contracts, and provenance-validator unit tests passed. C# parsing does not establish Unity compilation or runtime correctness.
+- **Provenance:** the validator checked 15 assets and found **0/15 manifests passing**; all 15 required `asset-provenance.json` files are absent. Do not create fabricated manifests to clear this gate.
+- **Unity asset census:** 129 files were inventoried, including 15 model sources and 3 textures; the census found **0 scenes, 0 prefabs, 0 materials, 0 animation clips, 0 Animator Controllers, 0 terrain data, and 0 audio files** in the scanned Unity Assets tree.
+- **Gate result:** three failing annotations point to provenance intake, production asset census, and the final aggregate blocking gate. They are related consequences of missing deliverables, not three separate C# syntax defects.
+
+### Correct remediation order
+
+1. Receive genuine source files and rights evidence for the first asset, Thornmaw Boar.
+2. Validate its editable source, production mesh/UVs/LODs, authored PBR maps, rig, ten required clips, Unity material and prefab.
+3. Calculate hashes from delivered files and complete the manifest using verified creator/licence facts.
+4. Import and review in Unity, then perform Android target-device checks.
+5. Repeat for the remaining 13 creatures and Golden Egg; rerun the unchanged production gate.
+
+Do not mark any asset production-ready based on a staging GLB, blockout, generated inventory, or passing source-only tests.
