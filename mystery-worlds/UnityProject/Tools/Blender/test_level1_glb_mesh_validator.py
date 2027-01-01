@@ -1,0 +1,70 @@
+"""Unit tests for the standalone Level 1 GLB mesh validator."""
+
+import json
+from pathlib import Path
+import struct
+import tempfile
+import unittest
+
+from Level1_GLB_Mesh_Validator import validate_glb
+
+
+def make_glb(positions):
+    binary = b"".join(struct.pack("<3f", *point) for point in positions)
+    binary += b"\0" * ((4 - len(binary) % 4) % 4)
+    document = {
+        "asset": {"version": "2.0"},
+        "buffers": [{"byteLength": len(binary)}],
+        "bufferViews": [{"buffer": 0, "byteOffset": 0,
+                         "byteLength": len(positions) * 12}],
+        "accessors": [{"bufferView": 0, "byteOffset": 0,
+                       "componentType": 5126, "count": len(positions),
+                       "type": "VEC3"}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
+    }
+    json_bytes = json.dumps(document, separators=(",", ":")).encode("utf-8")
+    json_bytes += b" " * ((4 - len(json_bytes) % 4) % 4)
+    total = 12 + 8 + len(json_bytes) + 8 + len(binary)
+    return (struct.pack("<4sII", b"glTF", 2, total)
+            + struct.pack("<II", len(json_bytes), 0x4E4F534A) + json_bytes
+            + struct.pack("<II", len(binary), 0x004E4942) + binary)
+
+
+class GLBMeshValidatorTests(unittest.TestCase):
+    def validate_bytes(self, data):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sample.glb"
+            path.write_bytes(data)
+            return validate_glb(path)
+
+    def test_accepts_valid_triangle_and_reports_bounds(self):
+        valid, message = self.validate_bytes(make_glb([
+            (0.0, 0.0, 0.0), (2.0, 0.0, 0.0), (0.0, 3.0, 4.0)
+        ]))
+        self.assertTrue(valid, message)
+        self.assertIn("1 meshes", message)
+        self.assertIn("3 vertices", message)
+        self.assertIn("2.000 x 3.000 x 4.000", message)
+
+    def test_rejects_non_finite_vertex(self):
+        valid, message = self.validate_bytes(make_glb([
+            (0.0, 0.0, 0.0), (float("nan"), 1.0, 0.0), (0.0, 1.0, 1.0)
+        ]))
+        self.assertFalse(valid)
+        self.assertIn("non-finite vertex position", message)
+
+    def test_rejects_zero_extent_mesh(self):
+        valid, message = self.validate_bytes(make_glb([
+            (1.0, 1.0, 1.0), (1.0, 1.0, 1.0), (1.0, 1.0, 1.0)
+        ]))
+        self.assertFalse(valid)
+        self.assertIn("bounds are empty", message)
+
+    def test_rejects_truncated_file(self):
+        valid, message = self.validate_bytes(b"glTF")
+        self.assertFalse(valid)
+        self.assertIn("too small", message)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
