@@ -36,6 +36,19 @@ class MobileCameraControlsContractTests(unittest.TestCase):
         self.assertIn('FindProperty("cameraTransform").objectReferenceValue = cameraObject.transform', self.integration)
         self.assertIn('FindProperty("orbitCamera")', self.integration)
 
+    def test_runtime_scripts_import_player_lives_namespace(self):
+        self.assertIn("using MysteryWorlds.Runtime;", self.surface if False else self.controls)
+        movement = (ASSETS / "Scripts/Runtime/MysteryWorldsThirdPersonController.cs").read_text(encoding="utf-8")
+        spectator = (ASSETS / "Scripts/Runtime/MysteryWorldsSpectatorCamera.cs").read_text(encoding="utf-8")
+        self.assertIn("using MysteryWorlds.Runtime;", movement)
+        self.assertIn("using MysteryWorlds.Runtime;", spectator)
+
+    def test_mobile_lives_hud_uses_available_compatibility_property(self):
+        lives = (ASSETS / "Scripts/Runtime/MysteryWorldsPlayerLives.cs").read_text(encoding="utf-8")
+        self.assertIn("playerLives.CurrentLives", self.controls)
+        self.assertIn("public int CurrentLives => livesRemaining;", lives)
+        self.assertIn("public bool CanContinue => !eliminated && livesRemaining > 0;", lives)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
