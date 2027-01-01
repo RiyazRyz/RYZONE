@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using MysteryWorlds.Runtime;
 
 /// <summary>
 /// Applies one validated gameplay hit per Avatar per cooldown while the creature's
@@ -12,6 +13,7 @@ using UnityEngine.Events;
 public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
 {
     [SerializeField, Min(0.1f)] private float hitCooldownSeconds = 1.25f;
+    [SerializeField, Min(0.1f)] private float hitDamage = 25f;
     [SerializeField] private UnityEvent onValidPlayerHit = new UnityEvent();
 
     private readonly Dictionary<int, HashSet<int>> activeCollidersByPlayer = new Dictionary<int, HashSet<int>>();
@@ -38,7 +40,7 @@ public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
     private void OnTriggerExit(Collider other)
     {
         if (other == null) return;
-        MysteryWorldsPlayerLives lives = other.GetComponentInParent<MysteryWorldsPlayerLives>();
+        MysteryWorlds.Runtime.MysteryWorldsPlayerLives lives = other.GetComponentInParent<MysteryWorlds.Runtime.MysteryWorldsPlayerLives>();
         if (lives == null) return;
 
         int playerId = lives.GetInstanceID();
@@ -73,7 +75,7 @@ public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
         if (nextHitTimeByPlayer.TryGetValue(playerId, out float nextTime) && now < nextTime)
             return;
 
-        if (lives.RegisterAcceptedHit())
+        if (lives.TryApplyAcceptedHit(hitDamage))
         {
             nextHitTimeByPlayer[playerId] = now + hitCooldownSeconds;
             onValidPlayerHit.Invoke();
@@ -109,6 +111,9 @@ public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
 #if UNITY_EDITOR
     private void OnValidate()
     {
+        hitDamage = float.IsNaN(hitDamage) || float.IsInfinity(hitDamage)
+            ? 25f
+            : Mathf.Max(0.1f, hitDamage);
         hitCooldownSeconds = float.IsNaN(hitCooldownSeconds) || float.IsInfinity(hitCooldownSeconds)
             ? 1.25f
             : Mathf.Max(0.1f, hitCooldownSeconds);
