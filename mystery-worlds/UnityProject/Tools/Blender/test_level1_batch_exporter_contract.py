@@ -63,7 +63,7 @@ class BatchExporterContractTests(unittest.TestCase):
 
     def test_staging_output_is_separate_from_production_and_validated(self):
         self.assertIn('"BlockoutImports"', self.batch_source)
-        self.assertIn("validate_glb(output_path)", self.batch_source)
+        self.assertIn("validate_glb(pending_output_path)", self.batch_source)
         self.assertIn("NOT PRODUCTION ASSETS", self.batch_source)
         self.assertIn("never writes into the production Characters", self.batch_source)
 
