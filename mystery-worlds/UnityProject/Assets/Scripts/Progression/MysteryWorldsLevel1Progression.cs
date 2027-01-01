@@ -60,6 +60,8 @@ public sealed class MysteryWorldsLevel1Progression : MonoBehaviour
     public bool IsLevel1Complete => IsGoldenEggUnlocked && IsGoldenEggRewardClaimed;
     public bool IsEncounterInProgress => encounterInProgress;
     public CreatureStepEvent OnCreatureVictoryConfirmed => onCreatureVictoryConfirmed;
+    public UnityEvent OnGoldenEggUnlocked => onGoldenEggUnlocked;
+    public UnityEvent OnGoldenEggRewardClaimed => onGoldenEggRewardClaimed;
 
     private string SaveKey => "MW_LEVEL1_PROGRESS_V1_" + SafeSlot(saveSlotId);
 
