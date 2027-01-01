@@ -37,3 +37,8 @@
 - Run Unity compilation, Play Mode testing, and physical Android device testing.
 
 No Unity compilation or runtime test has been run for these changes.
+
+
+## Direct runtime integration update — 2027-01-01
+
+`MysteryWorldsPlayerDodgeAction` now resolves the same-root `MysteryWorldsPlayerLives` and `MysteryWorldsThirdPersonController` components, rejects the action if either is absent, grants and verifies invulnerability, and directly calls `RequestDodge()` on the movement controller. The movement controller also rejects dodge requests without a valid continuing life state or positive dodge speed/duration. This removes reliance on an Inspector UnityEvent to start the movement burst. Static source-contract tests were added and source files were fetched back from the feature branch. Unity compile, scene/prefab wiring, Play Mode, and Android device testing remain unverified.
