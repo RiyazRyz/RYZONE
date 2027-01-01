@@ -94,10 +94,12 @@ def main():
     camera_data.type = "ORTHO"
     camera_data.ortho_scale = max(dimensions.x, dimensions.y, dimensions.z) * 1.55
 
+    # Thornmaw faces +X: front must look from +X; side profile from -Y.
+    # Keep the three-quarter view from +X/-Y for a useful silhouette overview.
     views = {
         "front_3quarter": (center.x + radius, center.y - radius, center.z + dimensions.z * 0.22),
-        "side": (center.x + radius, center.y, center.z + dimensions.z * 0.10),
-        "front": (center.x, center.y - radius, center.z + dimensions.z * 0.10),
+        "side": (center.x, center.y - radius, center.z + dimensions.z * 0.10),
+        "front": (center.x + radius, center.y, center.z + dimensions.z * 0.10),
     }
     for name, location in views.items():
         camera.location = location
