@@ -87,7 +87,7 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
     /// <summary>Begin a short directional dodge burst; wire from the accepted dodge event.</summary>
     public void RequestDodge()
     {
-        if (playerLives != null && !playerLives.CanContinue) return;
+        if (playerLives == null || !playerLives.CanContinue || dodgeDuration <= 0f || dodgeSpeed <= 0f) return;
         Vector3 forward = cameraTransform != null ? cameraTransform.forward : transform.forward;
         Vector3 right = cameraTransform != null ? cameraTransform.right : transform.right;
         forward.y = 0f;
