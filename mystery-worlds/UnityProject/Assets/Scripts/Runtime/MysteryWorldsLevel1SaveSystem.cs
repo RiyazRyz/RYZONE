@@ -119,13 +119,15 @@ public sealed class MysteryWorldsLevel1SaveSystem : MonoBehaviour
 
         if (data == null || data.version != SaveVersion ||
             data.completedCreatureIds == null ||
-            data.livesRemaining < 0 ||
-            data.livesRemaining > MysteryWorldsPlayerLives.StartingLives)
+            !playerLives.CanRestoreLives(data.livesRemaining))
         {
             Debug.LogWarning("Level 1 save has an unsupported or invalid format; it was not applied.", this);
             return;
         }
 
+        // Validate both halves before mutating either component. This prevents
+        // progression from loading when the saved life count is invalid for
+        // this player's configured starting-life limit.
         if (!levelDirector.RestoreProgress(data.completedCreatureIds, data.goldenEggCollected))
         {
             Debug.LogWarning("Level 1 save progression failed validation and was not applied.", this);
