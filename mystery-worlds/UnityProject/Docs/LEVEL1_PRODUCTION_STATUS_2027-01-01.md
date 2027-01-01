@@ -11,7 +11,7 @@ Status: source-code and production-specification progress only; Unity integratio
 - Updated `Assets/Scripts/Combat/MysteryWorldsCreatureAiController.cs`: accepts an assigned AI profile only when its stable creature ID matches the controller ID; applies validated movement/range timings to the NavMeshAgent/controller.
 - Added `Assets/Editor/MysteryWorldsLevel1CreatureAiProfileBuilder.cs`: Unity Editor menu to create 14 distinct tuning profile assets and a second menu to audit all 14 IDs/values. Existing profile assets are preserved rather than overwritten.
 - Added `Docs/LEVEL1_15_SCENE_ENVIRONMENT_BLUEPRINT.md`: 15 separate scene names and distinct environment briefs, including Step 15 Golden Egg.
-- Added `Docs/HD_3D_GRAPHICS_AND_VFX_ACCEPTANCE_STANDARD.md`: HD asset, URP, VFX, Android quality tier, and device acceptance contract.\n- Resolved a definite duplicate global C# type name by moving the legacy respawn/lives component into namespace `MysteryWorlds.Runtime`; added `Docs/UNITY_SOURCE_COMPATIBILITY_NOTES.md` to clarify which lives component belongs to which Avatar controller.
+- Added `Docs/HD_3D_GRAPHICS_AND_VFX_ACCEPTANCE_STANDARD.md`: HD asset, URP, VFX, Android quality tier, and device acceptance contract.\n- Reviewed both `MysteryWorldsPlayerLives` implementations: one is in the global namespace and the other is in `MysteryWorlds.Runtime`. They are different fully-qualified C# types, so the earlier duplicate-type warning was incorrect; no compile error is confirmed from their names alone.
 
 ## Verification performed
 
