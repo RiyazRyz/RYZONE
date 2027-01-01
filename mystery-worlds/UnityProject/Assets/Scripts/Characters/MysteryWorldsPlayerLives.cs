@@ -25,6 +25,16 @@ public sealed class MysteryWorldsPlayerLives : MonoBehaviour
 
     public int CurrentLives => currentLives;
     public bool CanContinue => currentLives > 0;
+    public bool IsInvulnerable => Time.time < invulnerableUntil;
+
+    private float invulnerableUntil;
+
+    /// <summary>Grants a short, timed dodge window after a valid player dodge action.</summary>
+    public void GrantInvulnerability(float durationSeconds)
+    {
+        if (currentLives <= 0 || durationSeconds <= 0f) return;
+        invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + durationSeconds);
+    }
 
     /// <summary>Consumes one life after a combat system has validated an incoming hit.</summary>
     public bool RegisterAcceptedHit()
