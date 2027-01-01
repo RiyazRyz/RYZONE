@@ -44,7 +44,7 @@ def validate(path: Path) -> list[str]:
     if json_end > len(data):
         return errors + [f"{path.name}: JSON chunk extends beyond file"]
     try:
-        document = json.loads(data[20:json_end].decode("utf-8").rstrip(" \\t\\r\\n\\x00"))
+        document = json.loads(data[20:json_end].decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         return errors + [f"{path.name}: invalid JSON chunk: {exc}"]
 
