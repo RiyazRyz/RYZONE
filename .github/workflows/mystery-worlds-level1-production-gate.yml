@@ -355,6 +355,12 @@ jobs:
           print("LIMIT: this does not import bpy, run Blender operators, export GLB files, or validate geometry.")
           PY
 
+      - name: Test Level 1 production GLB structure validator
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_glb_production_validator.py
+          echo "LIMIT: synthetic GLB fixtures test structural rules only; no production art file is approved."
+
       - name: Run standalone GLB mesh validator unit tests
         shell: bash
         run: |
