@@ -393,3 +393,8 @@ The read-only inventory artifact from GitHub Actions run #313 (commit `866406491
 - Production Gate run: https://github.com/RiyazRyz/RYZONE/actions/runs/53137230834. Both new tests and all source/grammar checks passed. The final production intake gate correctly remains blocked because all 14 creature production packages and the Golden Egg production package are still missing required real art files.
 - Unity 6.3.0f1 package resolution, native GLB Editor import, visual inspection, prefab generation, and Android profiling have not been performed here. The committed package declaration is not evidence that Unity has imported the assets.
 - The blockout export workflow trigger was narrowed to actual generator/export/validator source files so unrelated tests and documentation changes do not start another Blender export.
+
+
+### Read-only GLB import acceptance audit
+
+Added `Assets/Editor/Level1ImportedGlbAcceptanceAudit.cs`. After staging GLBs are imported, run **MYSTERY WORLDS → Level 1 → Audit Imported GLB Assets**. It checks imported GameObject assets for mesh/renderer presence, vertex counts, finite bounds, root scale, and missing material slots; it logs PASS/WARN/FAIL and optionally saves a CSV. The tool does not modify assets. A source-contract test is included in the production-gate workflow. Neither the CI contract test nor this source addition means Unity has run: actual UPM resolution, GLB import, Editor audit, visual review, and Android profiling remain pending.
