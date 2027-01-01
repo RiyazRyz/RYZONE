@@ -35,6 +35,21 @@ class ForestSceneAuthoringContractTests(unittest.TestCase):
         self.assertIn("placements skipped", self.source)
         self.assertIn("Review all placements manually.", self.source)
 
+    def test_scene_path_rejects_traversal_and_requires_unity_extension(self):
+        self.assertIn("IsSafeSceneAssetPath(scenePath)", self.source)
+        self.assertIn('segment == ".."', self.source)
+        self.assertIn('segment == "."', self.source)
+        self.assertIn('EndsWith(".unity"', self.source)
+        self.assertIn('StartsWith("Assets/"', self.source)
+
+    def test_scene_path_is_canonicalized_inside_project_assets(self):
+        self.assertIn("System.IO.Path.GetFullPath", self.source)
+        self.assertIn("Application.dataPath", self.source)
+        self.assertIn("fullPath.StartsWith(prefix", self.source)
+
+    def test_scene_path_is_rechecked_before_scene_creation(self):
+        self.assertIn("if (!ValidateAssets(true) || !IsSafeSceneAssetPath(scenePath)) return;", self.source)
+
 
 if __name__ == "__main__":
     unittest.main()
