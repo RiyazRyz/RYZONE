@@ -178,3 +178,8 @@ Added `Tools/Blender/StonehideBear_Blockout_Generator.py` (commit `08959eb8d9cb7
 ## Step 6 Webveil Spider Blender blockout generator
 
 Added `Tools/Blender/WebveilSpider_Blockout_Generator.py` (commit `b1c6179466620e39e6d8da816e9291fb24949e65`). The original silhouette blockout encodes the compact shield-like carapace, separate abdomen, eight articulated-looking limb assemblies with shorter forward sensory pair and staggered six support limbs, faceted joint guards, layered abdomen silk fins, clustered small eyes, and restrained broken-chevron mint markings. The script is source-authored only and has not been executed in Blender; no GLB export is claimed. It is not a finished production sculpt, UV/PBR set, articulated rig, ten imported clips, Unity prefab, or Unity-tested creature. Step 6 remains **Not asset-verified**.
+
+
+## Step 7 Emberclaw Scorpion concept image reference
+
+Added `ArtReferences/EmberclawScorpion_ConceptSheet.svg` as an original visual reference (commit `8d6e191e01ab1ff9b0350d412bfd6c3b7a23823f`; follow-up alignment commit `0429fb921cb1bc1d0b20cafa4a4668abfdc886ac`). The sheet illustrates the basalt-and-copper shell language, segmented fantasy tail, differentiated front claws, and eight-leg direction. This is a 2D concept reference only—not a 3D model, production texture set, rig, animation, prefab, or Unity-tested asset. Step 7 remains **Not asset-verified**.
