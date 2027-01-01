@@ -291,6 +291,9 @@ jobs:
               for token in ("json.loads", "0x4E4F534A", "GLB contains no mesh definitions", "asset.get(\"version\") != \"2.0\""):
                   if token not in text:
                       failures.append(f"batch exporter missing GLB structural check: {token}")
+              for token in ("math.isfinite(value)", "POSITION accessor", "mesh contains a non-finite vertex position", "combined mesh bounds are empty or non-finite", "vertex_count"):
+                  if token not in text:
+                      failures.append(f"batch exporter missing mesh quality check: {token}")
           if failures:
               for failure in failures:
                   print("FAIL:", failure)
