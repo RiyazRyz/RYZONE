@@ -38,7 +38,7 @@ class ThornmawPbrTextureContractTests(unittest.TestCase):
         self.assertIn("Metallic in R", self.standard)
         self.assertIn("smoothness in A", self.standard)
         self.assertIn("sRGB off", self.standard)
-        self.assertIn("manual visual review", self.standard.lower())
+        self.assertIn("human visual review", self.standard.lower())
 
 if __name__ == "__main__":
     unittest.main()
