@@ -79,3 +79,10 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Expanded `Assets/Editor/MysteryWorldsLevel1CreatureArtAudit.cs` for all 14 creature prefabs: now reports Animator components/controllers, distinct animation-clip evidence, LODGroup presence, Collider presence, and root-bone/bone-array checks on prefab skinned renderers as well as imported model assets.
 - Animator Controller presence and at least five distinct clip references contribute to the structural evidence flag. Missing LODGroup and Collider are surfaced as review flags, not unconditional failures, because final setup depends on creature and gameplay design.
 - The updated file was fetched back and verified for all 14 IDs and the new checks. This has not been compiled or run in Unity; imported art and runtime visual checks remain outstanding.
+
+
+## Dedicated 14-creature animation intake audit
+
+- Added `Assets/Editor/MysteryWorldsLevel1CreatureAnimationAudit.cs` with the Unity Editor menu `MYSTERY WORLDS > Creatures > Run All 14 Creature Animation Audits`.
+- Checks each creature's imported model animation type (Generic), imported clip count and durations, looping metadata, prefab Animator presence, assigned RuntimeAnimatorController, and controller clip references. Root-motion use is reported for creature-specific review rather than treated as a universal requirement.
+- The audit covers all 14 named creature IDs and was fetched back from the feature branch to verify its contents. It has not been compiled or executed in Unity. Clip counts are only structural evidence; animation quality and gameplay feel still require manual scene/play testing.
