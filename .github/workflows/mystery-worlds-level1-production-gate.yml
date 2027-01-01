@@ -150,6 +150,34 @@ jobs:
           print("LIMIT: this validates audit source only; the Unity Editor audit has not been run and does not prove real assets exist.")
           PY
 
+      - name: Validate Golden Egg Unity art intake audit contract
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          audit = Path("mystery-worlds/UnityProject/Assets/Editor/MysteryWorldsGoldenEggArtIntakeAudit.cs")
+          if not audit.is_file():
+              print(f"FAIL: missing Golden Egg art intake audit: {audit}")
+              sys.exit(1)
+          source = audit.read_text(encoding="utf-8")
+          required = [
+              'Assets/MysteryWorlds/Art/Rewards/GoldenEgg',
+              'PF_GoldenEgg', 'AC_GoldenEgg', 'GE_Reveal',
+              'VFX_GoldenEggReveal', 'GE_Albedo', 'GE_Normal',
+              'GE_MetallicSmoothness', 'GE_AO',
+              'GetComponentsInChildren<Renderer>', 'GetComponentsInChildren<Collider>',
+              'Do not mark the Golden Egg production-ready from this report alone.'
+          ]
+          missing = [token for token in required if token not in source]
+          if missing:
+              print("FAIL: Golden Egg art audit contract missing: " + ", ".join(missing))
+              sys.exit(1)
+          print(f"OK: Golden Egg art intake audit declares all {len(required)} expected checks.")
+          print("LIMIT: source contract only; Unity Editor audit has not been run.")
+          PY
+
       - name: Set up Python 3.11 for C# grammar parser
         uses: actions/setup-python@v5
         with:
