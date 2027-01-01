@@ -32,7 +32,7 @@ Steps 1–14 each require a distinct original creature encounter, a real product
 | 2 | Mirefang Crocodile | `mirefang-crocodile` | Original crocodilian model + PBR + rig + ten clips + prefab + combat/AI + water/VFX + scene test (see `Docs/ART_BRIEF_MIREfang_CROCODILE.md`) | Not asset-verified |
 | 3 | Canopy Prowler | `canopy-prowler` | Original arboreal quadruped model + PBR + climbing rig + ten clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_CANOPY_PROWLER.md`) | Not asset-verified |
 | 4 | Venomcrest Serpent | `venomcrest-serpent` | Original serpent model + PBR + continuous spine rig + ten clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_VENOMCREST_SERPENT.md`) | Not asset-verified |
-| 5 | Stonehide Bear | `stonehide-bear` | Same acceptance gate | Not asset-verified |
+| 5 | Stonehide Bear | `stonehide-bear` | Original plated-hide quadruped model + PBR + rig + ten clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_STONEHIDE_BEAR.md`) | Not asset-verified |
 | 6 | Webveil Spider | `webveil-spider` | Same acceptance gate | Not asset-verified |
 | 7 | Emberclaw Scorpion | `emberclaw-scorpion` | Same acceptance gate | Not asset-verified |
 | 8 | Mistfang Wolf | `mistfang-wolf` | Same acceptance gate | Not asset-verified |
@@ -91,3 +91,8 @@ The Step 3 original production handoff is `Docs/ART_BRIEF_CANOPY_PROWLER.md`. It
 ## Fourth reference creature handoff
 
 The Step 4 original production handoff is `Docs/ART_BRIEF_VENOMCREST_SERPENT.md`. It defines the serpent's original silhouette, PBR/LOD requirements, continuous spine rig, ten exact animation clip names, long-body navigation considerations, encounter integration, restrained fantasy VFX and required validation evidence. This is a design specification only; no model, prefab, animation or VFX asset is claimed to exist. Step 4 remains **Not asset-verified**.
+
+
+## Fifth reference creature handoff
+
+The Step 5 original production handoff is `Docs/ART_BRIEF_STONEHIDE_BEAR.md`. It defines the bear's plated-hide silhouette, PBR/LOD requirements, quadruped rig, ten exact animation clip names, heavy locomotion and attack integration, VFX and required validation evidence. This is a design specification only; no model, prefab, animation or VFX asset is claimed to exist. Step 5 remains **Not asset-verified**.
