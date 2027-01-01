@@ -34,6 +34,7 @@ namespace MysteryWorlds.Characters
         private Vector3 planarVelocity;
         private float verticalVelocity;
         private bool wasMoving;
+        private int lastTurnSign;
 
         public bool IsGrounded { get { return characterController != null && characterController.isGrounded; } }
         public float CurrentSpeed { get { return planarVelocity.magnitude; } }
@@ -88,6 +89,10 @@ namespace MysteryWorlds.Characters
             float rate = inputMagnitude > 0.01f ? acceleration : deceleration;
             planarVelocity = Vector3.MoveTowards(planarVelocity, desiredPlanarVelocity, rate * dt);
 
+            float turnAngle = desiredDirection.sqrMagnitude > 0.0001f
+                ? Vector3.SignedAngle(transform.forward, desiredDirection, Vector3.up)
+                : 0f;
+
             if (desiredDirection.sqrMagnitude > 0.0001f)
             {
                 Quaternion targetRotation = Quaternion.LookRotation(desiredDirection, Vector3.up);
@@ -131,12 +136,16 @@ namespace MysteryWorlds.Characters
                 else if (!movingNow && wasMoving)
                     animatorDriver.NotifyMoveStopped();
 
-                float turn = Vector3.SignedAngle(transform.forward, desiredDirection, Vector3.up);
-                if (movingNow && desiredDirection.sqrMagnitude > 0.01f)
+                int turnSign = movingNow && Mathf.Abs(turnAngle) > 35f
+                    ? (turnAngle > 0f ? 1 : -1)
+                    : 0;
+
+                if (turnSign != 0 && turnSign != lastTurnSign)
                 {
-                    if (turn > 35f) animatorDriver.NotifyTurnRight();
-                    else if (turn < -35f) animatorDriver.NotifyTurnLeft();
+                    if (turnSign > 0) animatorDriver.NotifyTurnRight();
+                    else animatorDriver.NotifyTurnLeft();
                 }
+                lastTurnSign = turnSign;
             }
 
             wasMoving = movingNow;
