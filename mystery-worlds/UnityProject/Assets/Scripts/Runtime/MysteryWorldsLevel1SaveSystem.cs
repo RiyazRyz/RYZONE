@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using MysteryWorlds.Runtime;
 
 /// <summary>
 /// Local-device checkpoint persistence for Level 1. This is not cloud sync,
