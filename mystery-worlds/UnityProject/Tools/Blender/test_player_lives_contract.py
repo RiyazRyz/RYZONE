@@ -47,6 +47,10 @@ class PlayerLivesContractTests(unittest.TestCase):
         self.assertIn("if (point != null)", self.source)
         self.assertIn("respawnPoint = point;", self.source)
 
+    def test_compatibility_properties_match_existing_runtime_consumers(self):
+        self.assertIn("public int CurrentLives => livesRemaining;", self.source)
+        self.assertIn("public bool CanContinue => !eliminated && livesRemaining > 0;", self.source)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
