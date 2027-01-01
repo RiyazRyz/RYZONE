@@ -39,7 +39,7 @@ Steps 1–14 each require a distinct original creature encounter, a real product
 | 9 | Cliffstorm Eagle | `cliffstorm-eagle` | Original aerial creature model + PBR + articulated wing/feather rig + ten clips + prefab + combat/AI + air-current VFX + scene test (see `Docs/ART_BRIEF_CLIFFSTORM_EAGLE.md`) | Not asset-verified |
 | 10 | Rootbreaker Ram | `rootbreaker-ram` | Original horned quadruped model + PBR + rig + ten RR_* clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_ROOTBREAKER_RAM.md`) | Not asset-verified |
 | 11 | Deepwater Guardian | `deepwater-guardian` | Original amphibious guardian model + PBR + amphibious rig + ten DG_* clips + prefab + combat/AI + water/VFX + scene test (see `Docs/ART_BRIEF_DEEPWATER_GUARDIAN.md`) | Not asset-verified |
-| 12 | Nightglass Panther | `nightglass-panther` | Same acceptance gate | Not asset-verified |
+| 12 | Nightglass Panther | `nightglass-panther` | Original nocturnal quadruped model + PBR + quadruped/fin rig + ten NP_* clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_NIGHTGLASS_PANTHER.md`) | Not asset-verified |
 | 13 | Ironback Monitor | `ironback-monitor` | Same acceptance gate | Not asset-verified |
 | 14 | Rock Titan | `rock-titan` | Same acceptance gate | Not asset-verified |
 | 15 | Golden Egg | `golden-egg` | Unlock only after all 14 confirmed victories; reward can be claimed once; reveal/reward VFX; end-to-end test | Logic authored; Unity run not verified |
@@ -130,3 +130,8 @@ The Step 10 original production handoff is `Docs/ART_BRIEF_ROOTBREAKER_RAM.md`. 
 ## Eleventh reference creature handoff
 
 The Step 11 original production handoff is `Docs/ART_BRIEF_DEEPWATER_GUARDIAN.md`. It defines an original amphibious silhouette with four fin-limbs and mineral dorsal fins, PBR/LOD requirements, a ground-and-swim rig, ten exact DG_* animation clip names, shared encounter integration, water interaction, restrained fantasy VFX, and required validation evidence. This is a design specification only; no model, prefab, animation, material, texture, or VFX asset is claimed to exist. Step 11 remains **Not asset-verified**.
+
+
+## Twelfth reference creature handoff
+
+The Step 12 original production handoff is `Docs/ART_BRIEF_NIGHTGLASS_PANTHER.md`. It defines a distinct low-stalking quadruped silhouette, smoky-glass shoulder fins, split stabilizer tail, PBR/LOD requirements, quadruped rig, ten exact NP_* animation clip names, shared encounter integration, restrained fantasy VFX, and required validation evidence. This is a design specification only; no model, prefab, animation, material, texture, or VFX asset is claimed to exist. Step 12 remains **Not asset-verified**.
