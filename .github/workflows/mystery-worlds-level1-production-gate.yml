@@ -195,6 +195,12 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Test Level 1 scene readiness audit source contract
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_scene_readiness_audit_contract.py
+          echo "LIMIT: static contract tests only; the Unity Editor audit has not been executed against an authored scene."
+
       - name: Parse all Unity C# source files
         shell: bash
         run: |
