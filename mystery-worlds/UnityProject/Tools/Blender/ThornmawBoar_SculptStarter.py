@@ -36,6 +36,23 @@ missing = [name for name, obj in zip(core_names, source_objects) if obj is None]
 if missing:
     raise RuntimeError("Required blockout anatomy parts missing: " + ", ".join(missing))
 
+# Bring the major organic silhouette forms into the editable sculpt base too.
+# Eyes and hooves intentionally remain separate detail objects.
+organic_prefixes = (
+    "Nose |",
+    "Ear",
+    "Tusks |",
+    "Leg |",
+    "Tail",
+    "Keratin ridge thorn",
+    "Bristle tuft",
+)
+organic_details = [
+    obj for obj in bpy.context.scene.objects
+    if obj.type == "MESH" and obj.name.startswith(organic_prefixes)
+]
+source_objects.extend(organic_details)
+
 collection_name = "ThornmawBoar_SculptStarter"
 collection = bpy.data.collections.get(collection_name)
 if collection is None:
