@@ -78,8 +78,8 @@ public static class ThornmawBoarTextureImportAudit
             if ((mapName == "TB_MetallicSmoothness" || mapName == "TB_AO") && importer.sRGBTexture)
                 issues.Add(mapName + " is a data map and should use linear (sRGB off) sampling.");
 
-            if (mapName == "TB_MetallicSmoothness" && !importer.alphaIsTransparency)
-                report.Add("  Note: verify the source alpha channel contains smoothness before material assignment.");
+            if (mapName == "TB_MetallicSmoothness")
+                report.Add("  Manual channel review required: confirm metallic is authored in RGB and smoothness is authored in alpha for the active URP/Lit material convention. Importer transparency settings do not prove smoothness-channel content.");
         }
 
         report.Add("");
