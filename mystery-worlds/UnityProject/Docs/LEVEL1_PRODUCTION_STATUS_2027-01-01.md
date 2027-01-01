@@ -119,3 +119,10 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Updated the Level 1 tracker to link the art brief and distinguish the art-file intake gate from actual Unity/runtime validation.
 - All changed files were fetched back from the feature branch and checked for the expected contract text.
 - This work adds production specifications and an automated missing-file blocker only. It does **not** create the actual egg model, textures, animation, controller, or VFX. No Unity Editor run or workflow result for this latest change has been observed.
+
+
+## CI parser runtime correction
+
+- The push-triggered production-gate run for the Golden Egg asset-gate change reached the C# grammar parser step but failed while installing the pinned `tree-sitter-languages` dependency under the runner's default Python runtime; the C# source parse itself did not execute.
+- Added an explicit Python 3.11 setup step before the parser dependency installation in the workflow.
+- This is a CI environment compatibility correction, not a source-code fix. The subsequent workflow run must be inspected before reporting the parser step as passing.
