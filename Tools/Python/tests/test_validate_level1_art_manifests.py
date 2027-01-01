@@ -105,7 +105,7 @@ class ManifestValidatorTests(unittest.TestCase):
         self.manifest["evidence_files"][0]["sha256"] = "0" * 64
         self.write_manifest()
         errors = VALIDATOR.validate_asset(self.asset, "thornmaw-boar")
-        self.assertTrue(any("evidence_files[0] SHA-256 mismatch" in error for error in errors))
+        self.assertTrue(any("evidence_files[0]: SHA-256 mismatch" in error for error in errors))
 
     def test_invalid_restrictions_type_is_rejected(self):
         self.manifest["restrictions"] = "none"
