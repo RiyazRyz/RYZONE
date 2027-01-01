@@ -3,10 +3,11 @@ Run in Blender 4.x. Exports IronbackMonitor_Blockout.glb beside this script.
 Silhouette blockout only; not production topology, UV/PBR, rig, clips, VFX, prefab or Unity QA.
 """
 import bpy
+from pathlib import Path
 from mathutils import Vector
 CREATURE="IronbackMonitor"
 COLLECTION_NAME="MW_IronbackMonitor_Blockout"
-EXPORT_PATH=bpy.path.abspath("//IronbackMonitor_Blockout.glb")
+EXPORT_PATH = str(Path(__file__).resolve().parents[2] / "Assets" / "MysteryWorlds" / "Art" / "BlockoutImports" / "IronbackMonitor_Blockout.glb")
 for obj in list(bpy.data.objects):
     if obj.get("mw_generator")==CREATURE:
         bpy.data.objects.remove(obj,do_unlink=True)
@@ -98,6 +99,7 @@ for obj in list(collection.objects):
 bpy.ops.object.select_all(action="DESELECT")
 for obj in collection.objects:obj.select_set(True)
 bpy.context.view_layer.objects.active=next(iter(collection.objects),None)
+Path(EXPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=EXPORT_PATH,export_format="GLB",use_selection=True)
 print("Ironback Monitor blockout exported:",EXPORT_PATH)
 print("BLOCKOUT ONLY: final topology, UV/PBR, quadruped/tail rig, ten IM_* clips, VFX, prefab and Unity/device QA pending.")
