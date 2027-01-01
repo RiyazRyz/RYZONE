@@ -144,6 +144,77 @@ jobs:
           print("LIMIT: parsing does not resolve Unity APIs, assemblies, types, or semantic compiler errors.")
           PY
 
+      - name: Validate player lives, dodge, and mobile-control source contract
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          root = Path("mystery-worlds/UnityProject/Assets/Scripts")
+          files = {
+              "lives": root / "Characters/MysteryWorldsPlayerLives.cs",
+              "dodge": root / "Characters/MysteryWorldsPlayerDodgeAction.cs",
+              "movement": root / "Runtime/MysteryWorldsThirdPersonController.cs",
+              "mobile": root / "Runtime/MysteryWorldsMobileTouchControls.cs",
+              "integration": Path("mystery-worlds/UnityProject/Assets/Editor/MysteryWorldsPlayerSceneIntegrationTool.cs"),
+          }
+          failed = False
+          source = {}
+          for label, path in files.items():
+              if not path.is_file():
+                  print(f"FAIL: missing {label} source: {path}")
+                  failed = True
+                  continue
+              source[label] = path.read_text(encoding="utf-8")
+
+          contracts = {
+              "lives": [
+                  "public const int MaximumLives = 3;",
+                  "public int CurrentLives => currentLives;",
+                  "public bool CanContinue => currentLives > 0;",
+                  "OnPlayerNeedsRecovery",
+                  "OnPlayerAllLivesUsed",
+              ],
+              "dodge": [
+                  "OnDodgeAccepted",
+                  "TryDodge()",
+                  "playerLives.CanContinue",
+              ],
+              "movement": [
+                  "RequestDodge()",
+                  "playerLives.CanContinue",
+                  "private void OnDisable()",
+                  "mobileMoveInput = Vector2.zero;",
+              ],
+              "mobile": [
+                  'CreateButton("DODGE"',
+                  "playerLives.CurrentLives",
+                  "dodgeAction",
+              ],
+              "integration": [
+                  "EnsurePersistentListener(playerLives, playerLives.OnPlayerNeedsRecovery",
+                  "EnsurePersistentListener(playerLives, playerLives.OnPlayerAllLivesUsed",
+                  "EnsurePersistentListener(dodgeAction, dodgeAction.OnDodgeAccepted",
+                  "movement.RequestDodge",
+              ],
+          }
+
+          for label, required in contracts.items():
+              if label not in source:
+                  continue
+              missing = [token for token in required if token not in source[label]]
+              if missing:
+                  print(f"FAIL: {label} contract missing: {', '.join(missing)}")
+                  failed = True
+              else:
+                  print(f"OK: {label} source contract ({len(required)} checks)")
+
+          print("\nLIMIT: these are source-contract checks only. They do not prove Unity compilation, serialized scene wiring, runtime controls, or device behaviour.")
+          if failed:
+              sys.exit(1)
+          PY
+
       - name: Publish gate result
         if: always()
         run: |
