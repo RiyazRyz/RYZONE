@@ -174,3 +174,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Updated `.github/workflows/mystery-worlds-level1-production-gate.yml` in commit `b3d96f0749e49079d85ad9fa14b9ca0f5c152596`: creature failures are now accumulated, Golden Egg checks continue, and the step exits non-zero once all package checks have been reported.
 - Workflow source was fetched back and the deferred-failure and final-exit logic were verified. No push-triggered run was returned yet for this commit, so execution of the correction remains pending.
 - This change improves failure reporting only; it does not add or create any production assets.
+
+## Production-gate run #122 — 2027-01-01
+
+- Push-triggered workflow run `53121382936` for commit `b3d96f0749e49079d85ad9fa14b9ca0f5c152596` completed with the expected **failure** at the final production asset gate.
+- The reporting correction worked: all 14 creature packages were reported as missing model, prefab, material, and texture files, and the Golden Egg package was also checked in the same run.
+- Golden Egg blockers reported: missing model, material, texture, animation clip, Animator controller, exact `PF_GoldenEgg.prefab`, and exact `VFX/VFX_GoldenEggReveal.prefab`.
+- Earlier checks passed: creature ID/source contracts, creature and Golden Egg art-intake audit source contracts, C# grammar parsing, and player lives/dodge/mobile/recovery source contracts.
+- This is a source/file-presence gate result only. It does not establish Unity import, semantic compilation, visual quality, runtime behaviour, Android build, or device QA.
