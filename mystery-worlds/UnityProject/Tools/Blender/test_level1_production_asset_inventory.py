@@ -37,10 +37,7 @@ class ProductionAssetInventoryTests(unittest.TestCase):
     def test_golden_egg_is_step_fifteen_and_not_a_creature(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            with patch.object(INVENTORY, "CHARACTER_ROOT", root / "Characters"), \\
-                 patch.object(INVENTORY, "EGG_ROOT", root / "Rewards" / "GoldenEgg"), \\
-                 patch.object(INVENTORY, "STAGING_ROOT", root / "BlockoutImports"), \\
-                 patch.object(INVENTORY, "SCRIPT_DIR", root / "Blender"):
+            with patch.object(INVENTORY, "CHARACTER_ROOT", root / "Characters"), patch.object(INVENTORY, "EGG_ROOT", root / "Rewards" / "GoldenEgg"), patch.object(INVENTORY, "STAGING_ROOT", root / "BlockoutImports"), patch.object(INVENTORY, "SCRIPT_DIR", root / "Blender"):
                 rows = INVENTORY.inventory()
         self.assertEqual(len(rows), 15)
         self.assertEqual([row["step"] for row in rows], list(range(1, 16)))
