@@ -80,6 +80,20 @@ def validate_asset(asset_dir: Path, expected_id: str) -> list[str]:
         "original", "commissioned", "third_party_licensed"
     }:
         errors.append(f"{expected_id}: invalid creation_method")
+    for field in (
+        "asset_name", "delivery_version", "creator_or_rights_holder",
+        "source_or_contract_reference", "license_name_and_version",
+        "submitted_by", "submission_date_utc",
+    ):
+        if not isinstance(data.get(field), str) or not data[field].strip():
+            errors.append(f"{expected_id}: {field} must be a verified non-empty string")
+    date_value = data.get("submission_date_utc", "")
+    if isinstance(date_value, str) and date_value.strip():
+        try:
+            from datetime import datetime
+            datetime.fromisoformat(date_value.replace("Z", "+00:00"))
+        except ValueError:
+            errors.append(f"{expected_id}: submission_date_utc must be ISO-8601")
     for field in BOOL_FIELDS:
         if not isinstance(data.get(field), bool):
             errors.append(f"{expected_id}: {field} must be true or false")
@@ -93,17 +107,29 @@ def validate_asset(asset_dir: Path, expected_id: str) -> list[str]:
                 continue
             file_path = safe_file(asset_dir, item.get("path"), label, errors)
             recorded = item.get("sha256", "")
+            if not isinstance(item.get("role"), str) or not item["role"].strip():
+                errors.append(f"{label}: role must be a non-empty string")
             if not isinstance(recorded, str) or not HEX_SHA256.fullmatch(recorded):
                 errors.append(f"{label}: sha256 must contain 64 hexadecimal characters")
             elif file_path and sha256(file_path).lower() != recorded.lower():
                 errors.append(f"{label}: SHA-256 mismatch")
     evidence = data.get("evidence_files")
-    if not isinstance(evidence, list):
-        errors.append(f"{expected_id}: evidence_files must be an array")
+    if not isinstance(evidence, list) or not evidence:
+        errors.append(f"{expected_id}: evidence_files must list actual rights/provenance evidence")
     else:
         for index, entry in enumerate(evidence):
             relative = entry.get("path") if isinstance(entry, dict) else entry
-            safe_file(asset_dir, relative, f"{expected_id}: evidence_files[{index}]", errors)
+            evidence_path = safe_file(
+                asset_dir, relative, f"{expected_id}: evidence_files[{index}]", errors
+            )
+            if isinstance(entry, dict):
+                recorded = entry.get("sha256", "")
+                if not isinstance(recorded, str) or not HEX_SHA256.fullmatch(recorded):
+                    errors.append(
+                        f"{expected_id}: evidence_files[{index}] sha256 must contain 64 hexadecimal characters"
+                    )
+                elif evidence_path and sha256(evidence_path).lower() != recorded.lower():
+                    errors.append(f"{expected_id}: evidence_files[{index}] SHA-256 mismatch")
 
     # Rights declarations must not silently pass as verified based on booleans alone.
     rights_evidence = bool(evidence)
