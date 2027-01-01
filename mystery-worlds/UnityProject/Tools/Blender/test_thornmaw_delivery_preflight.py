@@ -26,7 +26,9 @@ with tempfile.TemporaryDirectory() as temp:
     assert "editable_source: 1" in result.stdout
     assert "unity_model_export: 1" in result.stdout
     assert "texture: 1" in result.stdout
-    assert "SculptStarter" not in result.stdout
+    assert "staging_reference_or_blockout: 1" in result.stdout
+    assert "ThornmawBoar_SculptStarter.blend" in result.stdout
+    assert "not counted as production deliverables" in result.stdout
     assert not (root / "manifest.json").exists()
     print("PASS: read-only inventory hashes real handoff files and excludes staging starter names.")
 
