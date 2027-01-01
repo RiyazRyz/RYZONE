@@ -265,3 +265,10 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Both files were fetched back from mw-level1-ai-20261231 and verified to contain the test definitions and workflow invocation.
 - A push-triggered workflow run was not returned for the workflow update commit at the time of this status entry. Do not mark the new test as CI-passed until a run is observed.
 - These are static source-contract tests. They do not create the 14 ScriptableObject profile assets, compile Unity, verify NavMesh/Animator wiring, or prove creature behavior in Play Mode. Run the Unity Editor profile builder and audit after Unity project import is available.
+## Creature attack-contact wiring audit — 2027-01-01
+
+- Extended `MysteryWorldsLevel1CreatureAnimationAudit` to check that every assigned AI attack collider is a trigger and has `MysteryWorldsCreatureAttackContact` on that exact collider GameObject, matching the runtime AI lookup used when the attack window closes.
+- Added `test_level1_creature_attack_contact_audit_contract.py` for collider assignment, trigger flag, contact-component placement, animation-event OPEN/CLOSE pairing, runtime state guards, overlap reset, invulnerability, and accepted-hit cooldown source contracts.
+- Added the test to the Level 1 production workflow. The audit, test, and workflow files were fetched back from the feature branch and verified.
+- Workflow run #278 (ID `53132435923`) was observed queued for workflow commit `4de8dd93d8bb7ce9d3ba1ea8d7264ea983e9e13b`; it has not yet completed, so no CI pass is claimed.
+- Static checks do not inspect actual imported clips or execute Unity collision callbacks. Unity Editor prefab audit and Play Mode testing remain required.
