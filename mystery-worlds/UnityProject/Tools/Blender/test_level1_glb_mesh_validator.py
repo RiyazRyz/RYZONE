@@ -82,6 +82,45 @@ class GLBMeshValidatorTests(unittest.TestCase):
         self.assertFalse(valid)
         self.assertIn("no mesh definitions", message)
 
+    def test_rejects_non_object_primitive_without_exception(self):
+        document = {
+            "asset": {"version": "2.0"},
+            "buffers": [{"byteLength": 0}],
+            "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": 0}],
+            "accessors": [{"bufferView": 0, "componentType": 5126,
+                           "count": 1, "type": "VEC3"}],
+            "meshes": [{"primitives": ["invalid"]}],
+        }
+        valid, message = self.validate_bytes(make_glb([], document_override=document))
+        self.assertFalse(valid)
+        self.assertIn("primitive definition is invalid", message)
+
+    def test_rejects_non_object_primitive_attributes(self):
+        document = {
+            "asset": {"version": "2.0"},
+            "buffers": [{"byteLength": 0}],
+            "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": 0}],
+            "accessors": [{"bufferView": 0, "componentType": 5126,
+                           "count": 1, "type": "VEC3"}],
+            "meshes": [{"primitives": [{"attributes": ["invalid"]}]}],
+        }
+        valid, message = self.validate_bytes(make_glb([], document_override=document))
+        self.assertFalse(valid)
+        self.assertIn("primitive attributes are invalid", message)
+
+    def test_rejects_invalid_buffer_view_byte_length(self):
+        document = {
+            "asset": {"version": "2.0"},
+            "buffers": [{"byteLength": 0}],
+            "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": "zero"}],
+            "accessors": [{"bufferView": 0, "componentType": 5126,
+                           "count": 1, "type": "VEC3"}],
+            "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
+        }
+        valid, message = self.validate_bytes(make_glb([], document_override=document))
+        self.assertFalse(valid)
+        self.assertIn("invalid byteLength", message)
+
     def test_rejects_truncated_file(self):
         valid, message = self.validate_bytes(b"glTF")
         self.assertFalse(valid)
