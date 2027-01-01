@@ -49,6 +49,27 @@ class MobileCameraControlsContractTests(unittest.TestCase):
         self.assertIn("public int CurrentLives => livesRemaining;", lives)
         self.assertIn("public bool CanContinue => !eliminated && livesRemaining > 0;", lives)
 
+    def test_spectator_camera_subscribes_and_unsubscribes_lifecycle_events(self):
+        spectator = (ASSETS / "Scripts/Runtime/MysteryWorldsSpectatorCamera.cs").read_text(encoding="utf-8")
+        self.assertIn("onPlayerEliminated.AddListener(BeginSpectating)", spectator)
+        self.assertIn("onPlayerRespawned.AddListener(EndSpectating)", spectator)
+        self.assertIn("onPlayerEliminated.RemoveListener(BeginSpectating)", spectator)
+        self.assertIn("onPlayerRespawned.RemoveListener(EndSpectating)", spectator)
+
+    def test_spectator_selects_only_living_player_or_ally_targets(self):
+        spectator = (ASSETS / "Scripts/Runtime/MysteryWorldsSpectatorCamera.cs").read_text(encoding="utf-8")
+        self.assertIn("FindObjectsByType<MysteryWorldsCombatant>", spectator)
+        self.assertIn("combatant.Team == MysteryWorldsTeam.Player || combatant.Team == MysteryWorldsTeam.Ally", spectator)
+        self.assertIn("candidate.transform == transform", spectator)
+        self.assertIn("currentSpectatorTarget = nearest != null ? nearest.transform : transform;", spectator)
+
+    def test_spectator_reacquires_target_when_current_teammate_is_unavailable(self):
+        spectator = (ASSETS / "Scripts/Runtime/MysteryWorldsSpectatorCamera.cs").read_text(encoding="utf-8")
+        self.assertIn("currentSpectatorTarget == null ||", spectator)
+        self.assertIn("!IsLivingPlayerSide(currentSpectatorTarget)", spectator)
+        self.assertIn("cameraRig.SetTarget(currentSpectatorTarget)", spectator)
+        self.assertIn("cameraRig.SetTarget(transform)", spectator)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
