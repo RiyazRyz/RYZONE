@@ -14,7 +14,7 @@ public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
     [SerializeField, Min(0.1f)] private float hitCooldownSeconds = 1.25f;
     [SerializeField] private UnityEvent onValidPlayerHit = new UnityEvent();
 
-    private readonly Dictionary<int, float> nextHitTimeByPlayer = new Dictionary<int, float>();
+    private readonly Dictionary<int, HashSet<int>> activeCollidersByPlayer = new Dictionary<int, HashSet<int>>();
 
     private void Reset()
     {
@@ -24,35 +24,61 @@ public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        TryApplyHit(other);
+        TryRegisterContact(other);
     }
 
     private void OnTriggerStay(Collider other)
     {
-        TryApplyHit(other);
+        // Stay also handles colliders enabled while already overlapping.
+        TryRegisterContact(other);
     }
 
-    private void TryApplyHit(Collider other)
+    private void OnTriggerExit(Collider other)
     {
         if (other == null) return;
-
         MysteryWorldsPlayerLives lives = other.GetComponentInParent<MysteryWorldsPlayerLives>();
-        if (lives == null || !lives.CanContinue || lives.IsInvulnerable) return;
+        if (lives == null) return;
 
         int playerId = lives.GetInstanceID();
-        float now = Time.time;
-        if (nextHitTimeByPlayer.TryGetValue(playerId, out float nextTime) && now < nextTime)
-            return;
+        if (!activeCollidersByPlayer.TryGetValue(playerId, out HashSet<int> colliders)) return;
+        colliders.Remove(other.GetInstanceID());
+        if (colliders.Count == 0)
+            activeCollidersByPlayer.Remove(playerId);
+    }
 
-        if (!lives.RegisterAcceptedHit()) return;
+    private void TryRegisterContact(Collider other)
+    {
+        if (other == null) return;
+        MysteryWorldsPlayerLives lives = other.GetComponentInParent<MysteryWorldsPlayerLives>();
+        if (lives == null) return;
 
-        nextHitTimeByPlayer[playerId] = now + hitCooldownSeconds;
-        onValidPlayerHit.Invoke();
+        int playerId = lives.GetInstanceID();
+        int colliderId = other.GetInstanceID();
+        if (!activeCollidersByPlayer.TryGetValue(playerId, out HashSet<int> colliders))
+        {
+            colliders = new HashSet<int>();
+            activeCollidersByPlayer.Add(playerId, colliders);
+        }
+
+        // A dodge that avoids the first contact is protected for this entire
+        // overlap episode, even if its invulnerability timer ends before exit.
+        bool firstContact = colliders.Count == 0;
+        colliders.Add(colliderId);
+        if (!firstContact || !lives.CanContinue || lives.IsInvulnerable) return;
+
+        if (lives.RegisterAcceptedHit())
+            onValidPlayerHit.Invoke();
+    }
+
+    /// <summary>Called by the owning creature AI when its attack window closes.</summary>
+    public void ResetActiveContacts()
+    {
+        activeCollidersByPlayer.Clear();
     }
 
     private void OnDisable()
     {
-        nextHitTimeByPlayer.Clear();
+        ResetActiveContacts();
     }
 
 #if UNITY_EDITOR
