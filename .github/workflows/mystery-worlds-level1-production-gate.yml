@@ -52,6 +52,29 @@ jobs:
         run: |
           python3 mystery-worlds/UnityProject/Tools/Blender/validate_level1_glb_batch.py
 
+      - name: Build editable Blender authoring starters for all 14 creatures
+        id: creature_authoring_starters
+        if: steps.blender_setup.outcome == 'success' && steps.staging_blockout_export.outcome == 'success'
+        continue-on-error: true
+        working-directory: mystery-worlds/UnityProject/Tools/Blender
+        run: |
+          blender --background --python Level1_Authoring_Starter_Builder.py
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("../../Assets/MysteryWorlds/Art/BlockoutImports")
+          names = [
+              "ThornmawBoar", "MirefangCrocodile", "CanopyProwler",
+              "VenomcrestSerpent", "StonehideBear", "WebveilSpider",
+              "EmberclawScorpion", "MistfangWolf", "CliffstormEagle",
+              "RootbreakerRam", "DeepwaterGuardian", "NightglassPanther",
+              "IronbackMonitor", "RockTitan"
+          ]
+          missing = [name for name in names if not (root / f"{name}_AuthoringStarter.blend").is_file()]
+          print(f"Editable authoring starter scenes: {len(names)-len(missing)}/{len(names)}")
+          if missing:
+              raise SystemExit("Missing authoring starter scenes: " + ", ".join(missing))
+          PY
+
       - name: Generate Thornmaw editable sculpt starter in staging
         id: thornmaw_sculpt_starter
         if: steps.blender_setup.outcome == 'success'
