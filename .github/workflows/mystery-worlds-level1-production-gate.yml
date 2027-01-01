@@ -252,6 +252,12 @@ jobs:
           print("LIMIT: this does not import bpy, run Blender operators, export GLB files, or validate geometry.")
           PY
 
+      - name: Run standalone GLB mesh validator unit tests
+        shell: bash
+        run: |
+          python3 -m unittest -v mystery-worlds/UnityProject/Tools/Blender/test_level1_glb_mesh_validator.py
+          echo "LIMIT: synthetic fixtures exercise validator logic; no production GLB exports or Blender session are tested."
+
       - name: Validate all 15 Blender generator output-path contracts
         shell: bash
         run: |
