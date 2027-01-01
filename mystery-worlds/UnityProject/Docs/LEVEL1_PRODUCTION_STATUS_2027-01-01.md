@@ -223,3 +223,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - The audit calculates combined mesh bounds and reports mesh, primitive, and vertex counts with approximate dimensions. This is a structural sanity check, not a visual quality or anatomy assessment, and the reported dimensions are not yet a final scale approval.
 - Added GitHub Actions source-contract checks requiring the vertex and bounds validation logic to remain present. Exporter and workflow source were fetched back and inspected after commit.
 - No actual Blender export or GLB file was available to exercise these checks. Runtime validation, artist review, rigging, PBR materials, animations, Unity import and Android device QA remain pending.
+
+
+## Standalone GLB validator tests — 2027-01-01
+
+- Extracted GLB v2 mesh validation into `Tools/Blender/Level1_GLB_Mesh_Validator.py`, which has no Blender API dependency and can be exercised with standard Python.
+- Added synthetic fixture tests for a valid triangle with expected bounds, non-finite vertex coordinates, a zero-extent mesh, and a truncated file.
+- Added a GitHub Actions step to execute these unit tests, alongside the existing Blender-tool Python syntax check.
+- The test fixtures are synthetic and validate the validator's logic only. They do not prove that the 15 generators execute successfully, that real GLB exports exist, or that any creature has approved production scale or visual quality. No Blender runtime or Unity import was performed here.
