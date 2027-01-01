@@ -5,10 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Builds a forest scene only from user-assigned, authored assets.
-/// It intentionally refuses to generate primitive placeholder trees or rocks.
-/// </summary>
+// Authored forest scene builder; never generates primitive placeholder geometry.
 public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
 {
     [SerializeField] private TerrainData terrainData;
@@ -27,24 +24,17 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
     [SerializeField] private string scenePath = "Assets/MysteryWorlds/Scenes/MysteryForestWorld.unity";
 
     [MenuItem("MYSTERY WORLDS/World Building/Forest Scene Authoring")]
-    private static void Open()
-    {
-        GetWindow<MysteryWorldsForestSceneAuthoringTool>("Forest Authoring");
-    }
+    private static void Open() { GetWindow<MysteryWorldsForestSceneAuthoringTool>("Forest Authoring"); }
 
     private void OnGUI()
     {
         EditorGUILayout.LabelField("Authored Forest Scene", EditorStyles.boldLabel);
-        EditorGUILayout.HelpBox(
-            "Assign real, licensed TerrainData and authored prefabs. This tool does not create placeholder meshes, materials, or trees.",
-            MessageType.Info);
-
+        EditorGUILayout.HelpBox("Assign real, licensed TerrainData and authored prefabs. This tool does not create placeholder meshes, materials, or trees.", MessageType.Info);
         terrainData = (TerrainData)EditorGUILayout.ObjectField("Terrain Data", terrainData, typeof(TerrainData), false);
         skyboxMaterial = (Material)EditorGUILayout.ObjectField("Skybox Material", skyboxMaterial, typeof(Material), false);
         treePrefabs = DrawPrefabList("Tree Prefabs", treePrefabs);
         rockPrefabs = DrawPrefabList("Rock Prefabs", rockPrefabs);
         landmarkPrefabs = DrawPrefabList("Landmark Prefabs", landmarkPrefabs);
-
         EditorGUILayout.Space();
         treeCount = EditorGUILayout.IntSlider("Tree Count", treeCount, 0, 1200);
         rockCount = EditorGUILayout.IntSlider("Rock Count", rockCount, 0, 500);
@@ -55,18 +45,13 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
         maxPlacementSlope = EditorGUILayout.Slider("Maximum Placement Slope", maxPlacementSlope, 0f, 60f);
         placementAttemptsPerObject = EditorGUILayout.IntSlider("Placement Attempts / Object", placementAttemptsPerObject, 5, 120);
         scenePath = EditorGUILayout.TextField("Scene Save Path", scenePath);
-
         EditorGUILayout.Space();
         using (new EditorGUI.DisabledScope(!CanBuild()))
         {
-            if (GUILayout.Button("Validate Assigned Assets"))
-                ValidateAssets(true);
-            if (GUILayout.Button("Create Forest Scene"))
-                BuildScene();
+            if (GUILayout.Button("Validate Assigned Assets")) ValidateAssets(true);
+            if (GUILayout.Button("Create Forest Scene")) BuildScene();
         }
-
-        if (!CanBuild())
-            EditorGUILayout.HelpBox("Assign TerrainData and at least one valid prefab for every category with a count above zero.", MessageType.Warning);
+        if (!CanBuild()) EditorGUILayout.HelpBox("Assign TerrainData, valid prefabs for requested categories, and a safe .unity path inside Assets/.", MessageType.Warning);
     }
 
     private static GameObject[] DrawPrefabList(string label, GameObject[] current)
@@ -87,7 +72,30 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
                (treeCount == 0 || HasPrefab(treePrefabs)) &&
                (rockCount == 0 || HasPrefab(rockPrefabs)) &&
                (landmarkCount == 0 || HasPrefab(landmarkPrefabs)) &&
-               !string.IsNullOrWhiteSpace(scenePath) && scenePath.StartsWith("Assets/");
+               IsSafeSceneAssetPath(scenePath);
+    }
+
+    // Reject traversal, rooted paths, non-scene extensions, and paths outside this Unity project.
+    private static bool IsSafeSceneAssetPath(string candidate)
+    {
+        if (string.IsNullOrWhiteSpace(candidate)) return false;
+        string normalized = candidate.Replace('\\', '/');
+        if (!normalized.StartsWith("Assets/", System.StringComparison.Ordinal) ||
+            !normalized.EndsWith(".unity", System.StringComparison.OrdinalIgnoreCase)) return false;
+        string[] segments = normalized.Split('/');
+        foreach (string segment in segments)
+            if (string.IsNullOrWhiteSpace(segment) || segment == "." || segment == "..") return false;
+        if (normalized.IndexOfAny(System.IO.Path.GetInvalidPathChars()) >= 0) return false;
+        try
+        {
+            string projectRoot = System.IO.Directory.GetParent(Application.dataPath).FullName;
+            string fullPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(projectRoot, normalized));
+            string assetsRoot = System.IO.Path.GetFullPath(Application.dataPath);
+            string prefix = assetsRoot.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar)
+                + System.IO.Path.DirectorySeparatorChar;
+            return fullPath.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase);
+        }
+        catch (System.Exception) { return false; }
     }
 
     private static bool HasPrefab(GameObject[] prefabs)
@@ -108,17 +116,14 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
         ValidatePrefabList("Tree", treePrefabs, treeCount, errors, warnings, true);
         ValidatePrefabList("Rock", rockPrefabs, rockCount, errors, warnings, false);
         ValidatePrefabList("Landmark", landmarkPrefabs, landmarkCount, errors, warnings, false);
-        if (!scenePath.StartsWith("Assets/")) errors.Add("Scene path must be inside Assets/.");
+        if (!IsSafeSceneAssetPath(scenePath)) errors.Add("Scene path must be a valid .unity path strictly inside Assets/; traversal and rooted paths are not allowed.");
         if (minTreeScale <= 0f || maxTreeScale < minTreeScale) errors.Add("Tree scale range is invalid.");
         if (maxPlacementSlope < 0f || maxPlacementSlope > 60f) errors.Add("Maximum placement slope must be between 0 and 60 degrees.");
         if (placementAttemptsPerObject < 5 || placementAttemptsPerObject > 120) errors.Add("Placement attempts must be between 5 and 120.");
-
         if (errors.Count == 0)
             Debug.Log("MYSTERY WORLDS forest asset validation passed. This validates references only, not visual quality.\n" +
                 (warnings.Count == 0 ? "No structural warnings." : "Warnings:\n- " + string.Join("\n- ", warnings)));
-        else
-            Debug.LogError("MYSTERY WORLDS forest asset validation failed:\n- " + string.Join("\n- ", errors));
-
+        else Debug.LogError("MYSTERY WORLDS forest asset validation failed:\n- " + string.Join("\n- ", errors));
         if (showDialog)
         {
             string message = errors.Count == 0 ? "Assigned assets passed structural validation." : string.Join("\n", errors);
@@ -132,20 +137,11 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
     private static void ValidatePrefabList(string label, GameObject[] prefabs, int count, List<string> errors, List<string> warnings, bool requireLodReview)
     {
         if (count == 0) return;
-        if (!HasPrefab(prefabs))
-        {
-            errors.Add(label + " count is above zero but no prefab asset is assigned.");
-            return;
-        }
+        if (!HasPrefab(prefabs)) { errors.Add(label + " count is above zero but no prefab asset is assigned."); return; }
         foreach (GameObject prefab in prefabs)
         {
             if (prefab == null) continue;
-            if (!PrefabUtility.IsPartOfPrefabAsset(prefab))
-            {
-                errors.Add(label + " reference '" + prefab.name + "' is not a prefab asset.");
-                continue;
-            }
-
+            if (!PrefabUtility.IsPartOfPrefabAsset(prefab)) { errors.Add(label + " reference '" + prefab.name + "' is not a prefab asset."); continue; }
             if (prefab.GetComponentsInChildren<Renderer>(true).Length == 0)
                 errors.Add(label + " prefab '" + prefab.name + "' has no Renderer and will not be visible.");
             if (requireLodReview && prefab.GetComponentsInChildren<LODGroup>(true).Length == 0)
@@ -157,29 +153,23 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
 
     private void BuildScene()
     {
-        if (!ValidateAssets(true)) return;
+        if (!ValidateAssets(true) || !IsSafeSceneAssetPath(scenePath)) return;
         if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) != null &&
-            !EditorUtility.DisplayDialog("Replace scene?", "A scene already exists at this path. Replace it?", "Replace", "Cancel"))
-            return;
-
+            !EditorUtility.DisplayDialog("Replace scene?", "A scene already exists at this path. Replace it?", "Replace", "Cancel")) return;
         string folder = System.IO.Path.GetDirectoryName(scenePath).Replace("\\", "/");
         EnsureFolder(folder);
-
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var terrainObject = Terrain.CreateTerrainGameObject(terrainData);
         terrainObject.name = "Authored Forest Terrain";
         terrainObject.transform.position = Vector3.zero;
         Undo.RegisterCreatedObjectUndo(terrainObject, "Create forest terrain");
-
         var root = new GameObject("Authored Forest Dressing");
         Undo.RegisterCreatedObjectUndo(root, "Create forest dressing root");
-
         var random = new System.Random(randomSeed);
         int placedTrees = Scatter(treePrefabs, treeCount, terrainObject.GetComponent<Terrain>(), root.transform, random, true, minTreeScale, maxTreeScale, maxPlacementSlope, placementAttemptsPerObject);
         int placedRocks = Scatter(rockPrefabs, rockCount, terrainObject.GetComponent<Terrain>(), root.transform, random, false, 1f, 1f, Mathf.Min(50f, maxPlacementSlope + 10f), placementAttemptsPerObject);
         int placedLandmarks = Scatter(landmarkPrefabs, landmarkCount, terrainObject.GetComponent<Terrain>(), root.transform, random, false, 1f, 1f, Mathf.Min(45f, maxPlacementSlope), placementAttemptsPerObject);
         Debug.Log("MYSTERY WORLDS forest placement: trees " + placedTrees + "/" + treeCount + ", rocks " + placedRocks + "/" + rockCount + ", landmarks " + placedLandmarks + "/" + landmarkCount + ". Review all placements manually.");
-
         var sunObject = new GameObject("Forest Sun");
         var sun = sunObject.AddComponent<Light>();
         sun.type = LightType.Directional;
@@ -190,12 +180,10 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
         if (skyboxMaterial != null) RenderSettings.skybox = skyboxMaterial;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
         RenderSettings.ambientIntensity = 1f;
-
         EditorSceneManager.SaveScene(scene, scenePath);
         AssetDatabase.SaveAssets();
         EditorUtility.DisplayDialog("Forest Scene Created",
-            "Created " + scenePath + "\nOnly assigned prefabs were used. Review placements, lighting, collisions, LODs, and mobile performance in Unity.",
-            "OK");
+            "Created " + scenePath + "\nOnly assigned prefabs were used. Review placements, lighting, collisions, LODs, and mobile performance in Unity.", "OK");
     }
 
     private static int Scatter(GameObject[] prefabs, int count, Terrain terrain, Transform parent, System.Random random,
@@ -205,13 +193,10 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
         var validPrefabs = new List<GameObject>();
         foreach (GameObject candidate in prefabs)
             if (candidate != null && PrefabUtility.IsPartOfPrefabAsset(candidate)) validPrefabs.Add(candidate);
-        if (validPrefabs.Count == 0)
-            throw new System.InvalidOperationException("No valid prefab assets were available for a requested scatter category.");
-
+        if (validPrefabs.Count == 0) throw new System.InvalidOperationException("No valid prefab assets were available for a requested scatter category.");
         TerrainData data = terrain.terrainData;
         Vector3 origin = terrain.transform.position;
-        int placed = 0;
-        int rejected = 0;
+        int placed = 0, rejected = 0;
         for (int i = 0; i < count; i++)
         {
             bool foundPosition = false;
@@ -220,12 +205,10 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
             {
                 float x = (float)random.NextDouble() * data.size.x;
                 float z = (float)random.NextDouble() * data.size.z;
-                float nx = x / data.size.x;
-                float nz = z / data.size.z;
+                float nx = x / data.size.x, nz = z / data.size.z;
                 Vector3 normal = data.GetInterpolatedNormal(nx, nz);
                 if (Vector3.Angle(normal, Vector3.up) > maxSlopeAngle) continue;
-                float y = data.GetInterpolatedHeight(nx, nz);
-                position = origin + new Vector3(x, y, z);
+                position = origin + new Vector3(x, data.GetInterpolatedHeight(nx, nz), z);
                 foundPosition = true;
                 break;
             }
@@ -234,8 +217,7 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             instance.transform.position = position;
             instance.transform.rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
-            if (randomizeScale)
-                instance.transform.localScale *= Mathf.Lerp(scaleMin, scaleMax, (float)random.NextDouble());
+            if (randomizeScale) instance.transform.localScale *= Mathf.Lerp(scaleMin, scaleMax, (float)random.NextDouble());
             placed++;
         }
         if (rejected > 0)
@@ -250,8 +232,7 @@ public sealed class MysteryWorldsForestSceneAuthoringTool : EditorWindow
         for (int i = 1; i < parts.Length; i++)
         {
             string next = current + "/" + parts[i];
-            if (!AssetDatabase.IsValidFolder(next))
-                AssetDatabase.CreateFolder(current, parts[i]);
+            if (!AssetDatabase.IsValidFolder(next)) AssetDatabase.CreateFolder(current, parts[i]);
             current = next;
         }
     }
