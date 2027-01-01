@@ -121,6 +121,20 @@ class GLBMeshValidatorTests(unittest.TestCase):
         self.assertFalse(valid)
         self.assertIn("invalid byteLength", message)
 
+    def test_rejects_buffer_view_beyond_declared_buffer_length(self):
+        positions = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)]
+        document = {
+            "asset": {"version": "2.0"},
+            "buffers": [{"byteLength": 36}],
+            "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": 40}],
+            "accessors": [{"bufferView": 0, "componentType": 5126,
+                           "count": 3, "type": "VEC3"}],
+            "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
+        }
+        valid, message = self.validate_bytes(make_glb(positions, document_override=document))
+        self.assertFalse(valid)
+        self.assertIn("exceeds the declared buffer length", message)
+
     def test_rejects_truncated_file(self):
         valid, message = self.validate_bytes(b"glTF")
         self.assertFalse(valid)
