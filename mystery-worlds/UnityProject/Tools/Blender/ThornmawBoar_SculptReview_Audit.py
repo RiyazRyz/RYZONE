@@ -45,6 +45,39 @@ dimensions = [maxs[i] - mins[i] for i in range(3)]
 center = Vector([(mins[i] + maxs[i]) * 0.5 for i in range(3)])
 radius = max(max(dimensions) * 1.9, 2.0)
 
+uv_layers = list(mesh.uv_layers)
+uv_diagnostics = []
+for layer in uv_layers:
+    zero_area_uv_faces = 0
+    outside_unit_square_loops = 0
+    for polygon in mesh.polygons:
+        coords = [layer.data[index].uv for index in polygon.loop_indices]
+        if len(coords) >= 3:
+            twice_area = sum(
+                coords[i].x * coords[(i + 1) % len(coords)].y
+                - coords[(i + 1) % len(coords)].x * coords[i].y
+                for i in range(len(coords))
+            )
+            if abs(twice_area) <= 1e-12:
+                zero_area_uv_faces += 1
+        outside_unit_square_loops += sum(
+            1 for uv in coords
+            if uv.x < 0.0 or uv.x > 1.0 or uv.y < 0.0 or uv.y > 1.0
+        )
+    uv_diagnostics.append({
+        "name": layer.name,
+        "zero_or_near_zero_area_faces": zero_area_uv_faces,
+        "loops_outside_0_1_tile": outside_unit_square_loops,
+    })
+
+normal_diagnostics = {
+    "zero_length_vertex_normals": sum(1 for vertex in mesh.vertices if vertex.normal.length <= 1e-12),
+    "negative_scale_axes": [axis for axis, value in zip("XYZ", target.scale) if value < 0.0],
+}
+armature_modifiers = [
+    modifier.name for modifier in target.modifiers if modifier.type == "ARMATURE"
+]
+
 report = {
     "scope": "read-only geometry diagnostics; not production approval",
     "asset_id": target.get("asset_id", ""),
@@ -56,6 +89,22 @@ report = {
     "edges": len(mesh.edges),
     "polygons": len(mesh.polygons),
     "materials_assigned": sum(1 for slot in target.material_slots if slot.material),
+    "uv_diagnostics": {
+        "uv_layer_count": len(uv_layers),
+        "layers": uv_diagnostics,
+        "has_uv0": bool(uv_layers),
+    },
+    "normal_diagnostics": normal_diagnostics,
+    "rig_diagnostics": {
+        "armature_modifier_names": armature_modifiers,
+        "vertex_group_count": len(target.vertex_groups),
+    },
+    "transform_diagnostics": {
+        "location": list(target.location),
+        "rotation_euler_radians": list(target.rotation_euler),
+        "scale": list(target.scale),
+        "scale_is_applied_identity": all(abs(value - 1.0) <= 1e-6 for value in target.scale),
+    },
     "modifiers": [{"name": m.name, "type": m.type, "show_viewport": m.show_viewport} for m in target.modifiers],
     "bounds_world_units": {"min": mins, "max": maxs, "dimensions": dimensions},
     "topology_diagnostics": {
@@ -66,7 +115,8 @@ report = {
     },
     "limitations": [
         "Topology counts are diagnostics, not a retopology or deformation acceptance test.",
-        "No UV, texture, PBR, rig, skin weights, animation, licence, Unity import, or Android runtime validation is performed.",
+        "UV presence, UV tile bounds, approximate zero-area UV faces, armature modifier presence, vertex-group count, and transforms are reported as diagnostics only; UV overlap, deformation, weights, animation, and production quality are not certified.",
+        "No texture, PBR, animation, licence, Unity import, or Android runtime validation is performed.",
         "Three rendered views are visual-review aids only and do not establish production quality.",
     ],
 }
