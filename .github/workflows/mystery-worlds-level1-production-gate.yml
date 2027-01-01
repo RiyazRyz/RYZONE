@@ -103,6 +103,53 @@ jobs:
               sys.exit(1)
           PY
 
+      - name: Validate the real 14-creature art intake audit contract
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          audit = Path("mystery-worlds/UnityProject/Assets/Editor/MysteryWorldsLevel1CreatureArtAudit.cs")
+          if not audit.is_file():
+              print(f"FAIL: missing creature art intake audit: {audit}")
+              sys.exit(1)
+
+          source = audit.read_text(encoding="utf-8")
+          expected = [
+              "thornmaw-boar", "mirefang-crocodile", "canopy-prowler",
+              "venomcrest-serpent", "stonehide-bear", "webveil-spider",
+              "emberclaw-scorpion", "mistfang-wolf", "cliffstorm-eagle",
+              "rootbreaker-ram", "deepwater-guardian", "nightglass-panther",
+              "ironback-monitor", "rock-titan"
+          ]
+          missing = [creature for creature in expected if f'"{creature}"' not in source]
+          required_tokens = [
+              'private const string ArtRoot = "Assets/MysteryWorlds/Art/Characters";',
+              'AssetDatabase.FindAssets("t:Model"',
+              'AssetDatabase.FindAssets("t:Prefab"',
+              'AssetDatabase.FindAssets("t:Material"',
+              'AssetDatabase.FindAssets("t:Texture2D"',
+              'GetComponentsInChildren<SkinnedMeshRenderer>',
+              'GetComponentsInChildren<Animator>',
+              'GetComponentsInChildren<LODGroup>',
+              'GetComponentsInChildren<Collider>',
+              '[STRUCTURAL EVIDENCE COMPLETE]',
+              'Do not mark any creature production-ready from this report alone.'
+          ]
+          missing_tokens = [token for token in required_tokens if token not in source]
+          if missing or missing_tokens:
+              if missing:
+                  print("FAIL: creature art audit is missing IDs: " + ", ".join(missing))
+              if missing_tokens:
+                  print("FAIL: creature art audit contract missing: " + ", ".join(missing_tokens))
+              sys.exit(1)
+
+          print(f"OK: art intake audit declares all {len(expected)} exact creature IDs.")
+          print(f"OK: {len(required_tokens)} structural-evidence and non-approval checks are present.")
+          print("LIMIT: this validates audit source only; the Unity Editor audit has not been run and does not prove real assets exist.")
+          PY
+
       - name: Parse all Unity C# source files
         shell: bash
         run: |
