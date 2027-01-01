@@ -51,6 +51,14 @@ class CreatureAttackContactAuditContractTests(unittest.TestCase):
         self.assertIn("public void ResetActiveContacts()", self.contact)
         self.assertIn("activeCollidersByPlayer.Clear()", self.contact)
 
+    def test_state_transition_out_of_attack_window_closes_contact(self):
+        state_method = self.ai.split("private void SetState(AiState next)", 1)[1].split(
+            "private void OnDisable()", 1
+        )[0]
+        self.assertIn("next != AiState.AttackWindow && attackContactIsOpen", state_method)
+        self.assertIn("CloseAttackContact();", state_method)
+        self.assertIn("onAttackWindowClosed.Invoke();", state_method)
+
     def test_contact_cooldown_and_player_life_validation_remain_required(self):
         self.assertIn("nextHitTimeByPlayer.TryGetValue", self.contact)
         self.assertIn("lives.CanContinue", self.contact)
