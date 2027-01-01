@@ -433,3 +433,7 @@ The detailed artist handoff is `Docs/THORNMAW_RIG_AND_ANIMATION_HANDOFF.md`. It 
 - Hardened `ThornmawBoarMaterialSetup` so it refuses material creation when required maps have incorrect texture types/colour-space settings, mipmaps are disabled, or the metallic/smoothness alpha channel is absent. It remains non-destructive and never fabricates textures or overwrites an existing material.
 - Added `test_thornmaw_pbr_texture_contract.py` and wired it into the production-gate workflow.
 - These are source/static contract checks only. No authored texture files exist in the package, no Unity Editor audit has run, and no material appearance or Android performance is certified. Thornmaw remains **Not asset-verified**.
+
+## Thornmaw studio review camera correction
+
+The Blender studio review renderer now follows the Thornmaw generator's documented +X-forward convention: the front view looks from +X, the side profile looks from -Y, and the three-quarter view looks from +X/-Y. A static source-contract test is included in the Level 1 workflow. This verifies camera-coordinate intent only; Blender renders, silhouette review, Unity import, and production-art acceptance remain pending.
