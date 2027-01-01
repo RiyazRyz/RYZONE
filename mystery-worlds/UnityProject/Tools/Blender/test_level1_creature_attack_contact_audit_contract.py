@@ -87,7 +87,10 @@ class CreatureAttackContactAuditContractTests(unittest.TestCase):
     def test_contact_cooldown_and_player_life_validation_remain_required(self):
         self.assertIn("nextHitTimeByPlayer.TryGetValue", self.contact)
         self.assertIn("lives.CanContinue", self.contact)
-        self.assertIn("lives.RegisterAcceptedHit()", self.contact)
+        self.assertIn("lives.TryApplyAcceptedHit(hitDamage)", self.contact)
+        self.assertIn("MysteryWorlds.Runtime.MysteryWorldsPlayerLives", self.contact)
+        self.assertIn("MysteryWorlds.Runtime.MysteryWorldsPlayerLives", (ROOT / "Assets/Scripts/Characters/MysteryWorldsPlayerDodgeAction.cs").read_text(encoding="utf-8"))
+        self.assertIn("public bool TryApplyAcceptedHit(float damage)", (ROOT / "Assets/Scripts/Runtime/MysteryWorldsPlayerLives.cs").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
