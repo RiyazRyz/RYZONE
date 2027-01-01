@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using MysteryWorlds.Runtime;
 
 /// <summary>
 /// Follows a living Player/Ally teammate after the local player loses all three lives.
