@@ -183,3 +183,8 @@ Added `Tools/Blender/WebveilSpider_Blockout_Generator.py` (commit `b1c6179466620
 ## Step 7 Emberclaw Scorpion concept image reference
 
 Added `ArtReferences/EmberclawScorpion_ConceptSheet.svg` as an original visual reference (commit `8d6e191e01ab1ff9b0350d412bfd6c3b7a23823f`; follow-up alignment commit `0429fb921cb1bc1d0b20cafa4a4668abfdc886ac`). The sheet illustrates the basalt-and-copper shell language, segmented fantasy tail, differentiated front claws, and eight-leg direction. This is a 2D concept reference only—not a 3D model, production texture set, rig, animation, prefab, or Unity-tested asset. Step 7 remains **Not asset-verified**.
+
+
+## Step 7 Emberclaw Scorpion Blender blockout source
+
+Added `Tools/Blender/EmberclawScorpion_Blockout_Generator.py` (commit `ff4a28925fd3c416cfefc1d6bad3672e5e906360`). The source defines a low basalt-plated body, eight walking-leg assemblies, asymmetric crusher/precision claws, copper plate accents, and an offset segmented S-curve tail with a blunt amber crystal lantern. It exports a GLB when run in Blender 4.x. **The script has not been executed in Blender in this workflow, so no GLB export or visual result is verified.** It is a blockout generator, not final topology, UV/PBR maps, rig, the ten required clips, VFX, prefab, or Unity-tested art. Step 7 remains **Not asset-verified**.
