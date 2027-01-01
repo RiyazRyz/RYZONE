@@ -31,9 +31,9 @@ Steps 1–14 each require a distinct original creature encounter, a real product
 | 1 | Thornmaw Boar | `thornmaw-boar` | Model + rig + clips + prefab + combat/AI + VFX + scene test | Not asset-verified |
 | 2 | Mirefang Crocodile | `mirefang-crocodile` | Original crocodilian model + PBR + rig + ten clips + prefab + combat/AI + water/VFX + scene test (see `Docs/ART_BRIEF_MIREfang_CROCODILE.md`) | Not asset-verified |
 | 3 | Canopy Prowler | `canopy-prowler` | Original arboreal quadruped model + PBR + climbing rig + ten clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_CANOPY_PROWLER.md`) | Not asset-verified |
-| 4 | Venomcrest Serpent | `venomcrest-serpent` | Original serpent model + PBR + continuous spine rig + ten clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_VENOMCREST_SERPENT.md`) | Not asset-verified |
+| 4 | Venomcrest Serpent | `venomcrest-serpent` | Original serpent model + PBR + continuous spine rig + ten clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_VENOMCREST_SERPENT.md`); visual distinctiveness review pending after user noted it feels familiar | Not asset-verified |
 | 5 | Stonehide Bear | `stonehide-bear` | Original plated-hide quadruped model + PBR + rig + ten clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_STONEHIDE_BEAR.md`) | Not asset-verified |
-| 6 | Webveil Spider | `webveil-spider` | Same acceptance gate | Not asset-verified |
+| 6 | Webveil Spider | `webveil-spider` | Original spider model + PBR + eight-leg rig + ten clips + prefab + combat/AI + silk VFX + scene test (see `Docs/ART_BRIEF_WEBVEIL_SPIDER.md`) | Not asset-verified |
 | 7 | Emberclaw Scorpion | `emberclaw-scorpion` | Same acceptance gate | Not asset-verified |
 | 8 | Mistfang Wolf | `mistfang-wolf` | Same acceptance gate | Not asset-verified |
 | 9 | Cliffstorm Eagle | `cliffstorm-eagle` | Same acceptance gate | Not asset-verified |
@@ -96,3 +96,12 @@ The Step 4 original production handoff is `Docs/ART_BRIEF_VENOMCREST_SERPENT.md`
 ## Fifth reference creature handoff
 
 The Step 5 original production handoff is `Docs/ART_BRIEF_STONEHIDE_BEAR.md`. It defines the bear's plated-hide silhouette, PBR/LOD requirements, quadruped rig, ten exact animation clip names, heavy locomotion and attack integration, VFX and required validation evidence. This is a design specification only; no model, prefab, animation or VFX asset is claimed to exist. Step 5 remains **Not asset-verified**.
+
+
+## Sixth reference creature handoff
+
+The Step 6 original production handoff is `Docs/ART_BRIEF_WEBVEIL_SPIDER.md`. It defines a distinctive eight-leg silhouette, mineral-teal/pearl material identity, PBR/LOD requirements, articulated rig, ten exact animation clip names, encounter integration, static silk props, restrained fantasy VFX, and required validation evidence. This is a design specification only; no model, prefab, animation, material, texture, or VFX asset is claimed to exist. Step 6 remains **Not asset-verified**.
+
+## Serpent visual-distinctiveness review
+
+The user noted that the current Venomcrest Serpent brief feels familiar. Keep Step 4 **Not asset-verified** and review its silhouette, anatomy, crest, markings, and movement for a more original identity before treating that design as final. Do not claim a redesign is complete until the revised brief is authored and verified.
