@@ -12,6 +12,42 @@ SPEC.loader.exec_module(INVENTORY)
 
 
 class ProductionAssetInventoryTests(unittest.TestCase):
+    def test_level_one_creature_order_and_ids_are_stable(self):
+        expected = [
+            ("Thornmaw Boar", "thornmaw-boar", "ThornmawBoar"),
+            ("Mirefang Crocodile", "mirefang-crocodile", "MirefangCrocodile"),
+            ("Canopy Prowler", "canopy-prowler", "CanopyProwler"),
+            ("Venomcrest Serpent", "venomcrest-serpent", "VenomcrestSerpent"),
+            ("Stonehide Bear", "stonehide-bear", "StonehideBear"),
+            ("Webveil Spider", "webveil-spider", "WebveilSpider"),
+            ("Emberclaw Scorpion", "emberclaw-scorpion", "EmberclawScorpion"),
+            ("Mistfang Wolf", "mistfang-wolf", "MistfangWolf"),
+            ("Cliffstorm Eagle", "cliffstorm-eagle", "CliffstormEagle"),
+            ("Rootbreaker Ram", "rootbreaker-ram", "RootbreakerRam"),
+            ("Deepwater Guardian", "deepwater-guardian", "DeepwaterGuardian"),
+            ("Nightglass Panther", "nightglass-panther", "NightglassPanther"),
+            ("Ironback Monitor", "ironback-monitor", "IronbackMonitor"),
+            ("Rock Titan", "rock-titan", "RockTitan"),
+        ]
+        self.assertEqual(list(INVENTORY.CREATURES), expected)
+        ids = [row[1] for row in INVENTORY.CREATURES]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(len(ids), 14)
+
+    def test_golden_egg_is_step_fifteen_and_not_a_creature(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with patch.object(INVENTORY, "CHARACTER_ROOT", root / "Characters"), \\
+                 patch.object(INVENTORY, "EGG_ROOT", root / "Rewards" / "GoldenEgg"), \\
+                 patch.object(INVENTORY, "STAGING_ROOT", root / "BlockoutImports"), \\
+                 patch.object(INVENTORY, "SCRIPT_DIR", root / "Blender"):
+                rows = INVENTORY.inventory()
+        self.assertEqual(len(rows), 15)
+        self.assertEqual([row["step"] for row in rows], list(range(1, 16)))
+        self.assertEqual(rows[-1]["asset_id"], "golden-egg")
+        self.assertEqual(rows[-1]["step"], 15)
+        self.assertNotIn("golden-egg", [row[1] for row in INVENTORY.CREATURES])
+
     def test_reports_missing_production_categories_and_present_staging_glb(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
