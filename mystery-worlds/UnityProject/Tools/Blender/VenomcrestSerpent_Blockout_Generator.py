@@ -149,6 +149,7 @@ for obj in collection.objects:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = next(iter(collection.objects))
 Path(EXPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
+Path(EXPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=EXPORT_PATH, export_format="GLB", use_selection=True)
 print("Exported original Venomcrest Serpent blockout:", EXPORT_PATH)
 print("LIMITATION: segmented silhouette blockout only; final continuous mesh, rig, clips, PBR and Unity QA remain.")
