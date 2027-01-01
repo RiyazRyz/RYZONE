@@ -27,11 +27,11 @@
 <!-- eyes -->
 <circle cx="725" cy="555" r="18" fill="#ff8b2e"/><circle cx="725" cy="555" r="7" fill="#fff2b0"/>
 <!-- legs -->
-<g fill="none" stroke="#121a1d" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
+<g fill="none" stroke="#121a1d" stroke-width="38" stroke-linecap="round" stroke-linejoin="round">\n <path d="M350 610 L245 660 L175 735"/><path d="M420 665 L345 745 L305 820"/>\n <path d="M600 665 L700 745 L750 820"/><path d="M700 610 L820 660 L900 735"/>
  <path d="M390 630 L290 700 L230 790"/><path d="M480 675 L420 760 L385 830"/>
  <path d="M580 675 L625 765 L680 830"/><path d="M680 625 L790 690 L850 775"/>
 </g>
-<g fill="none" stroke="#58605e" stroke-width="29" stroke-linecap="round" stroke-linejoin="round">
+<g fill="none" stroke="#58605e" stroke-width="25" stroke-linecap="round" stroke-linejoin="round">\n <path d="M350 610 L245 660 L175 735"/><path d="M420 665 L345 745 L305 820"/>\n <path d="M600 665 L700 745 L750 820"/><path d="M700 610 L820 660 L900 735"/>
  <path d="M390 630 L290 700 L230 790"/><path d="M480 675 L420 760 L385 830"/>
  <path d="M580 675 L625 765 L680 830"/><path d="M680 625 L790 690 L850 775"/>
 </g>
@@ -52,7 +52,7 @@
 <rect x="1040" y="650" width="480" height="250" rx="22" fill="#0c151c" stroke="#53636a" stroke-width="3"/>
 <text x="1080" y="705" fill="#f4c56d" font-family="Georgia,serif" font-size="30">DESIGN NOTES</text>
 <g fill="#e3e9e5" font-family="Arial,sans-serif" font-size="22">
- <text x="1080" y="755">• Original four-leg silhouette in this</text><text x="1105" y="785">stylized reference; final brief governs</text>
+ <text x="1080" y="755">• Eight articulated walking legs and</text><text x="1105" y="785">two differentiated front claws</text>
  <text x="1080" y="825">• Segmented tail and oversized pincers</text><text x="1080" y="865">• Warm glow is a visual accent only</text>
 </g>
 <text x="65" y="945" fill="#9daeb0" font-family="Arial,sans-serif" font-size="18">REFERENCE ILLUSTRATION — NOT A FINAL 3D MODEL, TEXTURE MAP, RIG OR GAMEPLAY ASSET</text>
