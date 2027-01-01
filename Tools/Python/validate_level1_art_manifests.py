@@ -118,23 +118,30 @@ def validate_asset(asset_dir: Path, expected_id: str) -> list[str]:
         errors.append(f"{expected_id}: evidence_files must list actual rights/provenance evidence")
     else:
         for index, entry in enumerate(evidence):
-            relative = entry.get("path") if isinstance(entry, dict) else entry
-            evidence_path = safe_file(
-                asset_dir, relative, f"{expected_id}: evidence_files[{index}]", errors
-            )
-            if isinstance(entry, dict):
-                recorded = entry.get("sha256", "")
-                if not isinstance(recorded, str) or not HEX_SHA256.fullmatch(recorded):
-                    errors.append(
-                        f"{expected_id}: evidence_files[{index}] sha256 must contain 64 hexadecimal characters"
-                    )
-                elif evidence_path and sha256(evidence_path).lower() != recorded.lower():
-                    errors.append(f"{expected_id}: evidence_files[{index}] SHA-256 mismatch")
+            label = f"{expected_id}: evidence_files[{index}]"
+            if not isinstance(entry, dict):
+                errors.append(f"{label} must be an object containing path and sha256")
+                continue
+            evidence_path = safe_file(asset_dir, entry.get("path"), label, errors)
+            recorded = entry.get("sha256", "")
+            if not isinstance(recorded, str) or not HEX_SHA256.fullmatch(recorded):
+                errors.append(
+                    f"{label}: sha256 must contain 64 hexadecimal characters"
+                )
+            elif evidence_path and sha256(evidence_path).lower() != recorded.lower():
+                errors.append(f"{label}: SHA-256 mismatch")
 
-    # Rights declarations must not silently pass as verified based on booleans alone.
-    rights_evidence = bool(evidence)
-    if any(data.get(field) is True for field in BOOL_FIELDS) and not rights_evidence:
-        errors.append(f"{expected_id}: rights are claimed but no evidence_files are listed")
+    if not isinstance(data.get("attribution_required"), bool):
+        errors.append(f"{expected_id}: attribution_required must be true or false")
+    if not isinstance(data.get("attribution_text"), str):
+        errors.append(f"{expected_id}: attribution_text must be a string")
+    if not isinstance(data.get("restrictions"), list) or not all(
+        isinstance(item, str) for item in data.get("restrictions", [])
+    ):
+        errors.append(f"{expected_id}: restrictions must be an array of strings")
+
+    # Evidence integrity is checked here; legal sufficiency still requires human review.
+    # A valid checksum proves file integrity, not that the evidence grants the declared rights.
     return errors
 
 
