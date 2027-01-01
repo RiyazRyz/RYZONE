@@ -272,3 +272,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Added the test to the Level 1 production workflow. The audit, test, and workflow files were fetched back from the feature branch and verified.
 - Workflow run #278 (ID `53132435923`) was observed queued for workflow commit `4de8dd93d8bb7ce9d3ba1ea8d7264ea983e9e13b`; it has not yet completed, so no CI pass is claimed.
 - Static checks do not inspect actual imported clips or execute Unity collision callbacks. Unity Editor prefab audit and Play Mode testing remain required.
+
+## Production-gate run #278 and attack-event timing audit — 2027-01-01
+
+- Workflow run #278 (ID `53132435923`) completed with failure at the final real-art intake blocker. The creature attack-contact audit contract test passed, along with the other source-contract, C# grammar, Blender syntax, and standalone validator steps listed in the run. The production asset gate still failed because required real creature and Golden Egg packages are missing.
+- Extended `MysteryWorldsLevel1CreatureAnimationAudit` to inspect each imported clip containing attack-contact events. Such a clip must have exactly one OPEN event and one CLOSE event; both event times must be finite and within the clip, and OPEN must precede CLOSE.
+- Added a summary count for invalid attack-contact event pairs and a static contract test for exact event count, order, and clip-duration bounds.
+- Updated audit and test files were fetched back from the feature branch and their content hashes verified. A new push workflow run for the latest test commit has not yet appeared.
+- This audit validates imported animation-event metadata only when run inside Unity Editor. Static CI source tests do not inspect real clips, compile Unity, execute collision callbacks, or certify animation quality. Unity Editor and Play Mode checks remain required.
