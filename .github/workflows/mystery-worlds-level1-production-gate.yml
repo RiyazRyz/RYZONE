@@ -150,6 +150,11 @@ jobs:
           print("LIMIT: this validates audit source only; the Unity Editor audit has not been run and does not prove real assets exist.")
           PY
 
+      - name: Set up Python 3.11 for C# grammar parser
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Parse all Unity C# source files
         shell: bash
         run: |
