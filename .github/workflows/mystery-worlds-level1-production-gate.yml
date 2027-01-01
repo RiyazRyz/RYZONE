@@ -439,6 +439,11 @@ jobs:
         shell: bash
         run: |
           python3 mystery-worlds/UnityProject/Tools/Blender/test_thornmaw_sculpt_starter_contract.py
+
+      - name: Test Thornmaw sculpt geometry review audit contract
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_thornmaw_sculpt_review_audit_contract.py
           echo "LIMIT: static contract only; Blender execution and sculpt/production quality are not verified."
 
       - name: Test Level 1 production GLB structure validator
