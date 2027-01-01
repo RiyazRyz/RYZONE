@@ -134,3 +134,12 @@ Do not mark any asset production-ready based on a staging GLB, blockout, generat
 - Separate validator test history: run #4 failed only `test_evidence_checksum_mismatch_is_rejected` because the test expected a different assertion message; the subsequent test adjustment was verified by runs #5 and #3 succeeding. This isolated test defect is already corrected.
 - Workflow improvement: the push path filter now excludes only `mystery-worlds/UnityProject/Docs/LEVEL1_PRODUCTION_STATUS_2027-01-01.md`, so status-only updates do not repeatedly launch the full production gate. Changes to Unity source/assets and the workflow itself still trigger validation.
 - Do not interpret a green source/test run as production acceptance. The gate remains fail-closed until genuine original/licensed assets, accurate creator/licence evidence, Unity Editor validation and Android device acceptance are supplied.
+
+## Run #457 verification — 2027-01-01
+
+- Run: https://github.com/RiyazRyz/RYZONE/actions/runs/53156657571
+- Tested workflow change commit: `49a3797c656addec75ad4156f3c5e42be4038394`.
+- The run was expected because the commit changed the workflow file itself, and the workflow file intentionally remains in the push path filter. The status-only production document exclusion is therefore not evidence of a failed filter.
+- Successful steps include Blender installation, all 15 staging GLB generation and validation, Thornmaw editable staging sculpt, UV preflight, geometry review, all source/ID contracts, provenance validator unit tests, C# grammar parsing, Blender Python syntax, GLB validator tests, inventory and acceptance report tests, report generation/upload, and player control source checks.
+- Final production blockers remain: 0/15 genuine provenance manifests; 14/14 creature packages missing model, prefab, material, texture, animation clip and Animator Controller; Golden Egg missing production model/material/texture/animation/controller and exact reward/reveal prefabs.
+- The gate correctly remains failed. No production gate was weakened. The status-only path exclusion applies to later pushes that modify only the named status document; changes to the workflow itself still run the gate.
