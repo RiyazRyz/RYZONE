@@ -42,6 +42,13 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     private float attackWindowEndsAt;
     private float nextAttackAt;
     private bool victoryStopped;
+    private bool hasIsMovingParameter;
+    private bool hasSpeedParameter;
+    private bool hasAttackParameter;
+
+    private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
+    private static readonly int SpeedHash = Animator.StringToHash("Speed");
+    private static readonly int AttackHash = Animator.StringToHash("Attack");
 
     public AiState CurrentState => state;
     public bool IsVictoryStopped => victoryStopped;
@@ -49,6 +56,7 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        CacheAnimatorParameters();
         ApplyAssignedProfile();
         homePosition = transform.position;
         if (attackContactTrigger != null)
@@ -161,6 +169,8 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
         if (!agent.isOnNavMesh) return;
         agent.isStopped = true;
         SetMoveAnimation(false);
+        if (animator != null && hasAttackParameter)
+            animator.SetTrigger(AttackHash);
         FaceTarget();
         SetState(AiState.AttackWindow);
         attackWindowEndsAt = Time.time + attackWindowSeconds;
@@ -208,10 +218,39 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 8f);
     }
 
+    private void CacheAnimatorParameters()
+    {
+        hasIsMovingParameter = false;
+        hasSpeedParameter = false;
+        hasAttackParameter = false;
+        if (animator == null || animator.runtimeAnimatorController == null)
+            return;
+
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.name == "IsMoving" && parameter.type == AnimatorControllerParameterType.Bool)
+                hasIsMovingParameter = true;
+            else if (parameter.name == "Speed" && parameter.type == AnimatorControllerParameterType.Float)
+                hasSpeedParameter = true;
+            else if (parameter.name == "Attack" && parameter.type == AnimatorControllerParameterType.Trigger)
+                hasAttackParameter = true;
+        }
+    }
+
     private void SetMoveAnimation(bool moving)
     {
-        if (animator != null)
-            animator.SetBool("IsMoving", moving);
+        if (animator == null) return;
+
+        if (hasIsMovingParameter)
+            animator.SetBool(IsMovingHash, moving);
+
+        if (hasSpeedParameter)
+        {
+            float normalizedSpeed = moving && agent != null && agent.speed > 0.01f
+                ? Mathf.Clamp01(agent.velocity.magnitude / agent.speed)
+                : 0f;
+            animator.SetFloat(SpeedHash, normalizedSpeed);
+        }
     }
 
     private void SetState(AiState next)
