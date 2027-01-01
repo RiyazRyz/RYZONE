@@ -51,6 +51,10 @@ public static class MysteryWorldsLevel1CreatureArtAudit
         int missingSkinnedRigs = 0;
         int missingMaterials = 0;
         int meshIssues = 0;
+        int missingAnimatorControllers = 0;
+        int lowClipEvidence = 0;
+        int missingLodEvidence = 0;
+        int missingColliderEvidence = 0;
 
         sb.AppendLine("MYSTERY WORLDS — LEVEL 1 / 14 CREATURE ART INTAKE");
         sb.AppendLine("Root: " + ArtRoot);
@@ -87,6 +91,11 @@ public static class MysteryWorldsLevel1CreatureArtAudit
             int missingUvCount = 0;
             int missingNormalCount = 0;
             int invalidBoundsCount = 0;
+            int animatorCount = 0;
+            int animatorControllers = 0;
+            int animationClipCount = 0;
+            int lodGroupCount = 0;
+            int colliderCount = 0;
             long triangleCount = 0;
             var seenMeshes = new HashSet<Mesh>();
 
@@ -119,25 +128,42 @@ public static class MysteryWorldsLevel1CreatureArtAudit
                 if (prefab == null) continue;
                 foreach (SkinnedMeshRenderer skin in prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 {
+                    if (skin.rootBone == null) missingRootBoneCount++;
+                    if (skin.bones == null || skin.bones.Length == 0) missingBoneCount++;
                     if (skin.sharedMesh == null) continue;
-                    if (!seenMeshes.Add(skin.sharedMesh)) continue;
-                    meshCount++;
-                    triangleCount += CountTriangles(skin.sharedMesh);
-                    if (skin.sharedMesh.uv == null || skin.sharedMesh.uv.Length != skin.sharedMesh.vertexCount) missingUvCount++;
-                    if (skin.sharedMesh.normals == null || skin.sharedMesh.normals.Length != skin.sharedMesh.vertexCount) missingNormalCount++;
-                    if (skin.sharedMesh.bounds.size.sqrMagnitude < 0.000001f) invalidBoundsCount++;
+                    InspectMesh(skin.sharedMesh, seenMeshes, ref meshCount, ref triangleCount,
+                        ref missingUvCount, ref missingNormalCount, ref invalidBoundsCount);
                 }
+
+                Animator[] animators = prefab.GetComponentsInChildren<Animator>(true);
+                animatorCount += animators.Length;
+                foreach (Animator animator in animators)
+                {
+                    if (animator.runtimeAnimatorController == null) continue;
+                    animatorControllers++;
+                    if (animator.runtimeAnimatorController.animationClips != null)
+                        animationClipCount += animator.runtimeAnimatorController.animationClips
+                            .Where(clip => clip != null).Select(clip => clip.name).Distinct().Count();
+                }
+
+                lodGroupCount += prefab.GetComponentsInChildren<LODGroup>(true).Length;
+                colliderCount += prefab.GetComponentsInChildren<Collider>(true).Length;
             }
 
             if (skinnedCount == 0) missingSkinnedRigs++;
             if (missingUvCount + missingNormalCount + invalidBoundsCount > 0)
                 meshIssues += missingUvCount + missingNormalCount + invalidBoundsCount;
+            if (animatorControllers == 0) missingAnimatorControllers++;
+            if (animationClipCount < 5) lowClipEvidence++;
+            if (lodGroupCount == 0) missingLodEvidence++;
+            if (colliderCount == 0) missingColliderEvidence++;
 
             bool evidence = modelGuids.Length > 0 && prefabGuids.Length > 0 &&
                             meshCount > 0 && skinnedCount > 0 && materialGuids.Length > 0 &&
                             textureGuids.Length > 0 && missingRootBoneCount == 0 &&
                             missingBoneCount == 0 && missingUvCount == 0 &&
-                            missingNormalCount == 0 && invalidBoundsCount == 0;
+                            missingNormalCount == 0 && invalidBoundsCount == 0 &&
+                            animatorControllers > 0 && animationClipCount >= 5;
             if (evidence) completeEvidence++;
 
             sb.AppendLine("Models: " + modelGuids.Length + " | Prefabs: " + prefabGuids.Length);
@@ -146,6 +172,11 @@ public static class MysteryWorldsLevel1CreatureArtAudit
                           " | Missing root bones: " + missingRootBoneCount +
                           " | Missing bone arrays: " + missingBoneCount);
             sb.AppendLine("Materials: " + materialGuids.Length + " | Textures: " + textureGuids.Length);
+            sb.AppendLine("Animators: " + animatorCount + " | Controllers: " + animatorControllers +
+                          " | Distinct animation clips: " + animationClipCount);
+            sb.AppendLine("LOD groups: " + lodGroupCount + " | Colliders: " + colliderCount);
+            if (lodGroupCount == 0) sb.AppendLine("[REVIEW] No LODGroup evidence; check mobile distance LOD plan.");
+            if (colliderCount == 0) sb.AppendLine("[REVIEW] No Collider evidence; check creature combat hitbox setup.");
             sb.AppendLine("Meshes missing complete UV0: " + missingUvCount +
                           " | Missing complete normals: " + missingNormalCount +
                           " | Near-zero bounds: " + invalidBoundsCount);
@@ -164,7 +195,11 @@ public static class MysteryWorldsLevel1CreatureArtAudit
         sb.AppendLine("Missing skinned-rig evidence: " + missingSkinnedRigs);
         sb.AppendLine("Missing material sets: " + missingMaterials);
         sb.AppendLine("Mesh structural findings: " + meshIssues);
-        sb.AppendLine("Not checked: artistic realism, topology quality, UV distortion, weight-paint quality, gait, animation polish, texture channel correctness, licence rights, scene integration, Android frame time, memory, or thermals.");
+        sb.AppendLine("Prefab sets without Animator Controller: " + missingAnimatorControllers);
+        sb.AppendLine("Prefab sets with fewer than five distinct animation clips: " + lowClipEvidence);
+        sb.AppendLine("Prefab sets without LODGroup review evidence: " + missingLodEvidence);
+        sb.AppendLine("Prefab sets without Collider review evidence: " + missingColliderEvidence);
+        sb.AppendLine("Not checked: artistic realism, topology quality, UV distortion, weight-paint quality, gait, animation polish, texture channel correctness, collider shape suitability, LOD transition quality, licence rights, scene integration, Android frame time, memory, or thermals.");
         sb.AppendLine("Do not mark any creature production-ready from this report alone.");
 
         string report = sb.ToString();
