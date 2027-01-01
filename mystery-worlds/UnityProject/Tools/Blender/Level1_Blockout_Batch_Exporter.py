@@ -95,7 +95,10 @@ def main():
             continue
 
         try:
-            namespace = {"__name__": "__mw_blockout_generator__"}
+            namespace = {
+                "__name__": "__mw_blockout_generator__",
+                "__file__": str(source_path),
+            }
             exec(compile(source, str(source_path), "exec"), namespace, namespace)
             valid, message = validate_glb(output_path)
             results.append((creature, valid, message))
