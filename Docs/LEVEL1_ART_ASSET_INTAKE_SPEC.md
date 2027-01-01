@@ -25,7 +25,7 @@ Level1_Art_Delivery/
     textures/
     animation/
     evidence/
-    artist-delivery-manifest.json
+    manifest.json
   mirefang-crocodile/
     source/
     unity/
@@ -67,7 +67,7 @@ Use the exact asset IDs in the production tracker. Do not rename required Unity 
 
 ## 4. Required manifest fields
 
-The artist handoff uses `artist-delivery-manifest.json` and the root-level Python preflight validator. The production gate separately checks a canonical rights record at this exact path inside each imported Unity asset folder:
+The artist handoff uses `manifest.json` and the root-level Python preflight validator. The production gate separately checks a canonical rights record at this exact path inside each imported Unity asset folder:
 
 ```text
 Assets/MysteryWorlds/Art/Characters/ThornmawBoar/Licences/asset-provenance.json
