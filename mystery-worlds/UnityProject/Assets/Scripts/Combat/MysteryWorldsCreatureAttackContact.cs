@@ -37,7 +37,7 @@ public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
         if (other == null) return;
 
         MysteryWorldsPlayerLives lives = other.GetComponentInParent<MysteryWorldsPlayerLives>();
-        if (lives == null || !lives.CanContinue) return;
+        if (lives == null || !lives.CanContinue || lives.IsInvulnerable) return;
 
         int playerId = lives.GetInstanceID();
         float now = Time.time;
