@@ -346,3 +346,12 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Export/setup/validation are diagnostic steps with `continue-on-error`; the inventory still runs so missing outputs are reported, and the existing provenance and production-asset aggregate blockers remain enforced.
 - Added `Tools/Blender/test_level1_staging_inventory_workflow_contract.py` to check workflow ordering, shared staging path declarations, report artifact wiring, and the rule that staging blockouts do not satisfy production-model acceptance.
 - This is a workflow correction only. It does not create production models, authoring scenes, Unity prefabs, PBR materials/textures, rigs, animation clips, Animator Controllers, Golden Egg reward/VFX prefabs, or provenance records. The next Actions run must confirm whether all 15 staging GLBs actually export and validate; Unity import and visual review remain separate.
+
+
+## Thornmaw editable sculpt starter — CI execution added
+
+- The Level 1 production workflow now runs `ThornmawBoar_SculptStarter.py` with the installed Blender executable after the 15 staging GLB exports.
+- The generated `ThornmawBoar_SculptStarter.blend` is required to be non-empty before it is reported as present and is included in the existing `mystery-worlds-level1-production-asset-inventory` artifact.
+- Output remains isolated in `Assets/MysteryWorlds/Art/BlockoutImports/`; it is not copied into the production character intake folder and cannot clear the production gate.
+- Added a static workflow-contract test for the Blender execution and artifact inclusion.
+- Acceptance boundary: a successful CI run will prove that Blender generated a native editable staging file, not that its anatomy, topology, sculpt quality, UVs, PBR, rig, animation, licence, Unity import, or gameplay are production-ready. The production gate remains fail-closed until actual production packages and provenance are supplied.
