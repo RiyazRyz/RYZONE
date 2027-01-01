@@ -65,3 +65,10 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 
 - Expanded `Assets/Editor/ThornmawBoarPrefabValidationAudit.cs` to inspect each distinct imported mesh once and report missing triangle data, incomplete UV0 data, incomplete normals for review, and near-zero mesh bounds. The checks are structural evidence only; they do not judge topology quality, UV layout quality, skin deformation, or visual realism.
 - The updated audit source was fetched back and the new checks were verified in GitHub. It has not been run in Unity because no Unity Editor execution or imported Thornmaw model/prefab is available in this work session.
+
+
+## Level 1 all-creature art intake audit added
+
+- Added `Assets/Editor/MysteryWorldsLevel1CreatureArtAudit.cs` with a single Unity Editor menu to inspect the 14 exact Level 1 creature IDs and their named art folders. It reports model/prefab/material/texture presence, skinned-renderer/root-bone/bone-array evidence, unique mesh counts, approximate triangle counts, UV0/normals completeness, and near-zero mesh bounds.
+- The new source file was fetched back from the feature branch and verified to contain all 14 required creature IDs and the audit menu. This is an authoring-time structural audit only; it does not generate creature art or certify realism, animation quality, licences, or Android performance.
+- No Unity Editor execution was available, and the repository Assets tree previously contained no imported creature art folders/assets. Run the new menu after the real artist-authored assets are imported.
