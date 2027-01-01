@@ -525,10 +525,12 @@ jobs:
                   "dodgeAction",
               ],
               "integration": [
-                  "EnsurePersistentListener(playerLives, playerLives.OnPlayerNeedsRecovery",
-                  "EnsurePersistentListener(playerLives, playerLives.OnPlayerAllLivesUsed",
-                  "EnsurePersistentListener(dodgeAction, dodgeAction.OnDodgeAccepted",
-                  "movement.RequestDodge",
+                  "playerLives.SetRespawnPoint(checkpointObject.transform);",
+                  'movementSettings.FindProperty("playerLives")',
+                  'touchSettings.FindProperty("movement")',
+                  'touchSettings.FindProperty("orbitCamera")',
+                  "movementProperty.objectReferenceValue = movement;",
+                  "cameraProperty.objectReferenceValue = followCamera;",
               ],
           }
 
