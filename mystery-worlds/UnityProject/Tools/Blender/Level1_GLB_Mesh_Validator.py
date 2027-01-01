@@ -60,21 +60,34 @@ def validate_glb(path: Path) -> tuple[bool, str]:
 
                 chunk_index += 1
 
-            if json_document is None:
-                return False, "GLB JSON document is missing"
+            if not isinstance(json_document, dict):
+                return False, "GLB JSON document must be an object"
             asset = json_document.get("asset", {})
+            if not isinstance(asset, dict):
+                return False, "GLB asset metadata is invalid"
             if asset.get("version") != "2.0":
                 return False, "GLB JSON asset version is not 2.0"
 
             meshes = json_document.get("meshes", [])
-            if not meshes:
-                return False, "GLB contains no mesh definitions"
             accessors = json_document.get("accessors", [])
             buffer_views = json_document.get("bufferViews", [])
             buffers = json_document.get("buffers", [])
-            if not accessors or not buffer_views or not buffers or binary_chunk is None:
+            if not isinstance(meshes, list) or not meshes:
+                return False, "GLB contains no mesh definitions"
+            if not all(isinstance(item, dict) for item in meshes):
+                return False, "GLB mesh definition is invalid"
+            if not isinstance(accessors, list) or not all(isinstance(item, dict) for item in accessors):
+                return False, "GLB accessor definitions are invalid"
+            if not isinstance(buffer_views, list) or not all(isinstance(item, dict) for item in buffer_views):
+                return False, "GLB bufferView definitions are invalid"
+            if not isinstance(buffers, list) or not buffers or not all(isinstance(item, dict) for item in buffers):
+                return False, "GLB buffer definitions are invalid"
+            if not accessors or not buffer_views or binary_chunk is None:
                 return False, "GLB mesh buffer or accessor data is missing"
-            if buffers[0].get("byteLength", -1) > len(binary_chunk):
+            declared_buffer_length = buffers[0].get("byteLength", -1)
+            if not isinstance(declared_buffer_length, int) or declared_buffer_length < 0:
+                return False, "GLB declared buffer length is invalid"
+            if declared_buffer_length > len(binary_chunk):
                 return False, "GLB binary chunk is shorter than declared buffer length"
 
             mesh_count = 0
