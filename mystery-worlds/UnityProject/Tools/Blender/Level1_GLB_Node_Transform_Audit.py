@@ -54,9 +54,9 @@ def _node_matrix(node):
         if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in values):
             raise ValueError("node matrix must contain 16 finite values")
         return tuple(tuple(float(values[c * 4 + r]) for c in range(4)) for r in range(4))
-    t = node.get("translation", (0.0, 0.0, 0.0))
-    s = node.get("scale", (1.0, 1.0, 1.0))
-    q = node.get("rotation", (0.0, 0.0, 0.0, 1.0))
+    t = node.get("translation", [0.0, 0.0, 0.0])
+    s = node.get("scale", [1.0, 1.0, 1.0])
+    q = node.get("rotation", [0.0, 0.0, 0.0, 1.0])
     if not all(isinstance(v, list) for v in (t, s, q)):
         raise ValueError("node TRS has an invalid component type")
     if len(t) != 3 or len(s) != 3 or len(q) != 4:
