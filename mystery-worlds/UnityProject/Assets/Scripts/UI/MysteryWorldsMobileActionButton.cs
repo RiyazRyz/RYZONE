@@ -6,7 +6,8 @@ namespace MysteryWorlds.Characters
     public enum MysteryWorldsMobileAction
     {
         Jump,
-        Run
+        Run,
+        Dodge
     }
 
     /// <summary>
@@ -52,6 +53,8 @@ namespace MysteryWorlds.Characters
 
             if (action == MysteryWorldsMobileAction.Jump)
                 characterMotor.RequestJump();
+            else if (action == MysteryWorldsMobileAction.Dodge)
+                characterMotor.RequestDodge();
         }
 
         public void OnPointerUp(PointerEventData eventData)
