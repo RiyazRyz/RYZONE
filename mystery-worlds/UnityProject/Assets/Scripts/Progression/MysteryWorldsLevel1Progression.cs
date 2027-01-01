@@ -87,6 +87,21 @@ public sealed class MysteryWorldsLevel1Progression : MonoBehaviour
     }
 
     /// <summary>
+    /// Cancels a started encounter when its creature could not be spawned. Only the matching
+    /// active creature can release the encounter lock; completed progress is never changed.
+    /// </summary>
+    public bool CancelCurrentEncounter(string creatureId)
+    {
+        if (!encounterInProgress || string.IsNullOrEmpty(activeCreatureId) ||
+            !string.Equals(activeCreatureId, creatureId, StringComparison.Ordinal))
+            return false;
+
+        encounterInProgress = false;
+        activeCreatureId = string.Empty;
+        return true;
+    }
+
+    /// <summary>
     /// Call only after the combat system has authoritatively confirmed the current creature's victory.
     /// A wrong creature ID, out-of-order victory, or duplicate callback is rejected.
     /// </summary>
