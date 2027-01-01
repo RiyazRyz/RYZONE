@@ -355,3 +355,12 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Output remains isolated in `Assets/MysteryWorlds/Art/BlockoutImports/`; it is not copied into the production character intake folder and cannot clear the production gate.
 - Added a static workflow-contract test for the Blender execution and artifact inclusion.
 - Acceptance boundary: a successful CI run will prove that Blender generated a native editable staging file, not that its anatomy, topology, sculpt quality, UVs, PBR, rig, animation, licence, Unity import, or gameplay are production-ready. The production gate remains fail-closed until actual production packages and provenance are supplied.
+
+
+## Thornmaw sculpt geometry review automation — 2027-01-01
+
+- Added `Tools/Blender/ThornmawBoar_SculptReview_Audit.py`. It opens the generated staging `.blend`, records mesh vertex/edge/face counts, world-space bounds, assigned materials, modifier declarations, and basic topology diagnostics (non-manifold/boundary edges, loose vertices, near-zero-area faces).
+- The audit renders front, side, and three-quarter PNG review views with temporary camera/light objects in memory. It does not save or overwrite the source `.blend`.
+- The JSON report and PNGs are added to the existing per-run inventory artifact when generated.
+- Added a static contract test for the geometry report, three review views, and non-destructive behaviour.
+- Acceptance boundary: these are diagnostics and review aids only. They do not prove anatomical quality, retopology, UVs, PBR, rigging, animation, provenance/licensing, Unity import, Play Mode, or Android performance. The production gate remains unchanged and fail-closed.
