@@ -13,6 +13,10 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
 {
     public enum AiState { Idle, Pursue, AttackWindow, ReturnHome }
 
+    [Header("Identity and Creature-Specific Tuning")]
+    [SerializeField] private string creatureId;
+    [SerializeField] private MysteryWorldsCreatureAiProfile aiProfile;
+
     [Header("Target")]
     [SerializeField] private Transform avatarTarget;
 
@@ -45,6 +49,7 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        ApplyAssignedProfile();
         homePosition = transform.position;
         if (attackContactTrigger != null)
             attackContactTrigger.enabled = false;
@@ -109,6 +114,37 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
         if (agent != null && agent.isOnNavMesh) agent.isStopped = true;
         SetMoveAnimation(false);
         SetState(AiState.Idle);
+    }
+
+
+    /// <summary>Applies a validated profile only when its stable creature ID matches this controller.</summary>
+    public bool ApplyProfile(MysteryWorldsCreatureAiProfile profile)
+    {
+        if (profile == null || !profile.IsValidFor(creatureId))
+        {
+            Debug.LogError("MYSTERY WORLDS: AI profile is missing or its creature ID does not match '" + creatureId + "'.", this);
+            return false;
+        }
+        aiProfile = profile;
+        detectionRange = Mathf.Max(0.5f, profile.detectionRange);
+        attackRange = Mathf.Max(0.5f, profile.attackRange);
+        attackWindowSeconds = Mathf.Max(0.1f, profile.attackWindowSeconds);
+        attackCooldownSeconds = Mathf.Max(0.1f, profile.attackCooldownSeconds);
+        returnDistance = Mathf.Max(0.1f, profile.returnDistance);
+        if (agent != null)
+        {
+            agent.speed = Mathf.Max(0.1f, profile.moveSpeed);
+            agent.acceleration = Mathf.Max(0.1f, profile.acceleration);
+            agent.angularSpeed = Mathf.Max(1f, profile.angularSpeed);
+            agent.stoppingDistance = Mathf.Max(0f, profile.stoppingDistance);
+        }
+        return true;
+    }
+
+    private void ApplyAssignedProfile()
+    {
+        if (aiProfile != null && !ApplyProfile(aiProfile))
+            Debug.LogWarning("MYSTERY WORLDS: Falling back to controller Inspector values for " + creatureId + ".", this);
     }
 
     private void TickPursue()
