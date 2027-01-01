@@ -130,7 +130,25 @@ class ProductionAssetInventoryTests(unittest.TestCase):
                 ]
                 # Export paths may be literal strings or pathlib expressions.
                 # Validate the expected filename in the assigned expression source.
-                declared_text = "\n".join(ast.unparse(value) for value in declarations)
+                declared_nodes = list(declarations)
+                # Follow simple aliases such as out_path = EXPORT_PATH.
+                for _ in range(4):
+                    aliases = {
+                        node.id for value in declared_nodes
+                        if isinstance(value, ast.Name)
+                        for node in [value]
+                    }
+                    if not aliases:
+                        break
+                    extra = [
+                        node.value for node in ast.walk(tree)
+                        if isinstance(node, ast.Assign)
+                        and any(isinstance(target, ast.Name) and target.id in aliases for target in node.targets)
+                    ]
+                    if not extra:
+                        break
+                    declared_nodes.extend(extra)
+                declared_text = "\n".join(ast.unparse(value) for value in declared_nodes)
                 self.assertIn(expected_name, declared_text)
 
     def test_writes_csv_and_json_without_claiming_approval(self):
