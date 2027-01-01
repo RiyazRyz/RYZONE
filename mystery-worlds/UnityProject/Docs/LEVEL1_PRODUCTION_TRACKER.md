@@ -355,3 +355,11 @@ The read-only inventory artifact from GitHub Actions run #313 (commit `866406491
 - The report checked 15 packages: all 15 remain blocked by missing production categories; 15/15 generator scripts are present; staging GLBs present: 0/15.
 - Thornmaw Boar specifically has no production model source, authoring scene, prefab, material, texture, animation clip, or Animator Controller in the checked repository workspace.
 - This artifact is a CI checkout snapshot. It cannot inspect the user's separate local machine or external asset storage. No production-ready or playable status is inferred.
+
+### Manual Blender CI export path added — 2027-01-01
+
+- Added `.github/workflows/mystery-worlds-level1-blockout-export.yml` on the feature branch.
+- The manually dispatched workflow installs the Ubuntu Blender package, runs the existing 15-entry batch exporter, checks that all 15 staging GLBs exist, and uploads them as a 14-day Actions artifact.
+- Outputs remain isolated under `Assets/MysteryWorlds/Art/BlockoutImports`; this workflow does not write to production character/reward folders or change production readiness.
+- The workflow file was fetched back from the branch and verified after commit `3f331514bd4a3cca793c418787462060858fb40e`.
+- **Not yet executed.** No GLB export is claimed until a manual workflow run completes and its artifact is inspected. Blender package availability/version, exporter compatibility, GLB validation, and all visual/Unity/device checks remain pending.
