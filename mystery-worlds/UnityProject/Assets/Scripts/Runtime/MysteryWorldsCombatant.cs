@@ -28,14 +28,20 @@ public sealed class MysteryWorldsCombatant : MonoBehaviour
     public float ShieldPoints => shieldPoints;
     public bool IsAlive => currentHealth > 0f;
 
+    private static bool IsFinite(float value)
+    {
+        return !float.IsNaN(value) && !float.IsInfinity(value);
+    }
+
     private void Awake()
     {
-        currentHealth = Mathf.Clamp(startingHealth, 0f, maximumHealth);
+        maximumHealth = IsFinite(maximumHealth) ? Mathf.Max(1f, maximumHealth) : 100f;
+        currentHealth = IsFinite(startingHealth) ? Mathf.Clamp(startingHealth, 0f, maximumHealth) : maximumHealth;
     }
 
     public float ApplyDamage(float amount)
     {
-        if (!IsAlive || amount <= 0f) return 0f;
+        if (!IsAlive || !IsFinite(amount) || amount <= 0f) return 0f;
         float remaining = amount;
         float absorbed = Mathf.Min(shieldPoints, remaining);
         shieldPoints -= absorbed;
@@ -62,6 +68,6 @@ public sealed class MysteryWorldsCombatant : MonoBehaviour
 
     public void AddShield(float amount)
     {
-        if (IsAlive && amount > 0f) shieldPoints += amount;
+        if (IsAlive && IsFinite(amount) && amount > 0f) shieldPoints += amount;
     }
 }
