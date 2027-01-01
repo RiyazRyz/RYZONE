@@ -75,7 +75,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
                 + (playerCombatant.ShieldPoints > 0f ? "   SHIELD  " + Mathf.CeilToInt(playerCombatant.ShieldPoints) : "");
         if (livesStatus != null && playerLives != null)
             livesStatus.text = spectatorCamera != null && spectatorCamera.IsSpectating
-                ? "SPECTATING" : "LIVES  " + playerLives.LivesRemaining + " / 3";
+                ? "SPECTATING" : "LIVES  " + playerLives.CurrentLives + " / 3";
     }
 
     private void UpdatePowerStatus(Text label, int slotIndex)
