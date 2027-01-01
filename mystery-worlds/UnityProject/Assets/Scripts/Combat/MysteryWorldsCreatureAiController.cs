@@ -30,6 +30,7 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     [Header("Scene References")]
     [SerializeField] private Collider attackContactTrigger;
     [SerializeField] private Animator animator;
+    [SerializeField] private bool useAnimationEventsForAttackContact;
 
     [Header("Events")]
     [SerializeField] private UnityEvent onAttackWindowOpened = new UnityEvent();
@@ -43,6 +44,7 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     private float attackWindowEndsAt;
     private float nextAttackAt;
     private bool victoryStopped;
+    private bool attackContactIsOpen;
     private bool hasIsMovingParameter;
     private bool hasSpeedParameter;
     private bool hasAttackParameter;
@@ -135,7 +137,7 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     {
         if (victoryStopped) return;
         victoryStopped = true;
-        if (attackContactTrigger != null) attackContactTrigger.enabled = false;
+        CloseAttackContact();
         if (agent != null && agent.isOnNavMesh) agent.isStopped = true;
         SetMoveAnimation(false);
         SetState(AiState.Idle);
@@ -191,8 +193,8 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
         SetState(AiState.AttackWindow);
         attackWindowEndsAt = Time.time + attackWindowSeconds;
         nextAttackAt = Time.time + attackCooldownSeconds;
-        if (attackContactTrigger != null)
-            attackContactTrigger.enabled = true;
+        if (!useAnimationEventsForAttackContact)
+            OpenAttackContact();
         onAttackWindowOpened.Invoke();
     }
 
@@ -201,13 +203,45 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
         FaceTarget();
         if (Time.time < attackWindowEndsAt) return;
 
-        if (attackContactTrigger != null)
-            attackContactTrigger.enabled = false;
+        CloseAttackContact();
         onAttackWindowClosed.Invoke();
 
         if (agent.isOnNavMesh)
             agent.isStopped = false;
         SetState(AiState.Pursue);
+    }
+
+    /// <summary>
+    /// Animation Event: place this at the exact frame the creature's attack should become active.
+    /// Used only when Use Animation Events For Attack Contact is enabled.
+    /// </summary>
+    public void OpenAttackContactFromAnimation()
+    {
+        if (state != AiState.AttackWindow || victoryStopped || !useAnimationEventsForAttackContact)
+            return;
+        OpenAttackContact();
+    }
+
+    /// <summary>Animation Event: place this at the frame the attack's active motion ends.</summary>
+    public void CloseAttackContactFromAnimation()
+    {
+        if (state != AiState.AttackWindow || !useAnimationEventsForAttackContact)
+            return;
+        CloseAttackContact();
+    }
+
+    private void OpenAttackContact()
+    {
+        if (attackContactTrigger == null || attackContactIsOpen || victoryStopped) return;
+        attackContactTrigger.enabled = true;
+        attackContactIsOpen = true;
+    }
+
+    private void CloseAttackContact()
+    {
+        if (attackContactTrigger != null)
+            attackContactTrigger.enabled = false;
+        attackContactIsOpen = false;
     }
 
     private void TickReturnHome()
@@ -278,8 +312,7 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
 
     private void OnDisable()
     {
-        if (attackContactTrigger != null)
-            attackContactTrigger.enabled = false;
+        CloseAttackContact();
     }
 
     private void OnDestroy()
