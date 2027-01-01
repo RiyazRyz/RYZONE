@@ -15,6 +15,7 @@ public sealed class MysteryWorldsLevel1CreatureVictoryRuntime : MonoBehaviour
 
     [Header("Level 1 Progression")]
     [SerializeField] private MysteryWorldsLevel1EncounterBridge encounterBridge;
+    [SerializeField] private MysteryWorldsLevel1CreatureSpawner creatureSpawner;
 
     private MysteryWorldsCreatureCombatant combatant;
 
@@ -49,7 +50,17 @@ public sealed class MysteryWorldsLevel1CreatureVictoryRuntime : MonoBehaviour
         if (encounterBridge != null)
         {
             if (!encounterBridge.NotifyCombatVictory(creatureId))
+            {
                 Debug.LogWarning("MYSTERY WORLDS: Combat victory was real, but Level 1 progression rejected the creature ID/order.", this);
+                return;
+            }
+
+            // A step-complete listener may already have spawned the next creature.
+            // The spawner checks the ID, so this cannot despawn a newer encounter.
+            if (creatureSpawner != null)
+                creatureSpawner.DespawnAfterAcceptedVictory(creatureId);
+            else
+                Debug.LogWarning("MYSTERY WORLDS: Victory accepted, but the creature spawner reference is missing; the defeated instance may remain in the scene.", this);
         }
         else
         {
