@@ -281,6 +281,12 @@ jobs:
           print("LIMIT: source contract only; Unity Editor audit has not been run.")
           PY
 
+      - name: Test safe Thornmaw artist delivery preflight
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_thornmaw_delivery_preflight.py
+          echo "LIMIT: fixture tests only; no artist model, licence, Unity import, or production approval is asserted."
+
       - name: Test 14-creature AI profile builder and runtime contract
         shell: bash
         run: |
