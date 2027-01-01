@@ -4,26 +4,35 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Applies conservative import defaults to assets placed in the MYSTERY WORLDS
-/// art folders. It does not create assets or change files outside those folders.
-/// Review imported materials and animation clips in Unity before use.
+/// Applies conservative mobile import defaults to approved MYSTERY WORLDS
+/// character and texture source folders. Human rigs are selected only for
+/// explicit Player/Hero paths; creatures and other non-human models use Generic.
+/// This processor does not create assets or certify import/visual quality.
 /// </summary>
 public sealed class MysteryWorldsMobileAssetImportProcessor : AssetPostprocessor
 {
-    private const string CharacterSourceRoot = "Assets/MysteryWorlds/Art/Characters/Source/";
+    private const string CharacterRoot = "Assets/MysteryWorlds/Art/Characters/";
     private const string TextureRoot = "Assets/MysteryWorlds/Art/Textures/";
 
-    // Bump this when import rules change so Unity can re-evaluate imported assets.
-    public override uint GetVersion() => 2;
+    // Bump when import rules change so Unity can re-evaluate imported assets.
+    public override uint GetVersion() => 3;
 
     private void OnPreprocessModel()
     {
-        if (!assetPath.StartsWith(CharacterSourceRoot, StringComparison.OrdinalIgnoreCase))
+        if (!assetPath.StartsWith(CharacterRoot, StringComparison.OrdinalIgnoreCase))
             return;
 
         var importer = (ModelImporter)assetImporter;
-        importer.animationType = ModelImporterAnimationType.Human;
-        importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+        bool isHumanoid = IsHumanoidCharacterPath(assetPath);
+
+        // Creatures (quadrupeds, serpents, spiders, etc.) must not be forced
+        // through Unity's Humanoid avatar mapper.
+        importer.animationType = isHumanoid
+            ? ModelImporterAnimationType.Human
+            : ModelImporterAnimationType.Generic;
+        importer.avatarSetup = isHumanoid
+            ? ModelImporterAvatarSetup.CreateFromThisModel
+            : ModelImporterAvatarSetup.NoAvatar;
         importer.importAnimation = true;
         importer.resampleCurves = true;
         importer.meshCompression = ModelImporterMeshCompression.Medium;
@@ -31,6 +40,23 @@ public sealed class MysteryWorldsMobileAssetImportProcessor : AssetPostprocessor
         importer.isReadable = false;
         importer.importCameras = false;
         importer.importLights = false;
+    }
+
+    private static bool IsHumanoidCharacterPath(string path)
+    {
+        return HasPathSegment(path, "Player") || HasPathSegment(path, "Hero");
+    }
+
+    private static bool HasPathSegment(string path, string segment)
+    {
+        string normalized = path.Replace('\\', '/');
+        string[] parts = normalized.Split('/');
+        foreach (string part in parts)
+        {
+            if (string.Equals(part, segment, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
     }
 
     private void OnPreprocessTexture()
