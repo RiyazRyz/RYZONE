@@ -25,7 +25,23 @@ public sealed class MysteryWorldsCreatureAiProfile : ScriptableObject
 
     public bool IsValidFor(string expectedCreatureId)
     {
-        return !string.IsNullOrWhiteSpace(creatureId) &&
-               string.Equals(creatureId, expectedCreatureId, System.StringComparison.Ordinal);
+        return !string.IsNullOrWhiteSpace(expectedCreatureId) &&
+               !string.IsNullOrWhiteSpace(creatureId) &&
+               string.Equals(creatureId, expectedCreatureId, System.StringComparison.Ordinal) &&
+               IsFinite(moveSpeed) && moveSpeed >= 0.1f &&
+               IsFinite(acceleration) && acceleration >= 0.1f &&
+               IsFinite(angularSpeed) && angularSpeed >= 1f &&
+               IsFinite(stoppingDistance) && stoppingDistance >= 0f &&
+               IsFinite(detectionRange) && detectionRange >= 0.5f &&
+               IsFinite(attackRange) && attackRange >= 0.5f &&
+               attackRange <= detectionRange &&
+               IsFinite(attackWindowSeconds) && attackWindowSeconds >= 0.1f &&
+               IsFinite(attackCooldownSeconds) && attackCooldownSeconds >= 0.1f &&
+               IsFinite(returnDistance) && returnDistance >= 0.1f;
+    }
+
+    private static bool IsFinite(float value)
+    {
+        return !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }
