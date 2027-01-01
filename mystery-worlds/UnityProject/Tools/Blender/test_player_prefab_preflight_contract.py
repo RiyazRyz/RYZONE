@@ -34,6 +34,13 @@ class PlayerPrefabPreflightContractTests(unittest.TestCase):
         self.assertIn("It never creates a dummy player or placeholder mesh.", self.source)
         self.assertIn("ValidatePlayerPrefab(playerPrefab, true)", self.source)
 
+    def test_camera_integration_does_not_add_a_duplicate_audio_listener(self):
+        self.assertIn("Object.FindObjectsByType<AudioListener>", self.source)
+        self.assertIn("FindObjectsInactive.Exclude", self.source)
+        self.assertIn("if (!hasActiveListener)", self.source)
+        self.assertIn("Undo.AddComponent<AudioListener>(cameraObject)", self.source)
+        self.assertIn("without a second listener", self.source)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
