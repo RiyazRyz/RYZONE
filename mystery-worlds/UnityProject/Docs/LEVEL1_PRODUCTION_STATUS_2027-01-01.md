@@ -207,3 +207,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Added a GitHub Actions static contract check for all 15 generator scripts, requiring exactly one supported output-path declaration per generator and checking that the batch runner contains both strategies.
 - Workflow and exporter source changes were fetched back from the feature branch. The next Actions run must confirm the new check executes successfully.
 - No Blender session was run and no GLB files were generated in this session. These remain blockout exports only; they are not production models, rigs, PBR textures, animations, prefabs, VFX, or Unity/device-verified assets.
+
+
+## GLB batch-export structural validation strengthened — 2027-01-01
+
+- Expanded the batch exporter beyond checking only the 12-byte GLB header and declared file length. It now walks the GLB v2 chunk sequence, requires the first chunk to be JSON, parses the JSON document, checks glTF asset version 2.0, and requires at least one mesh definition.
+- Added matching source-contract tokens to the GitHub Actions Blender pipeline check so the structural validation cannot be silently removed without the source gate reporting it.
+- Exporter and workflow changes were fetched back from the feature branch and their new checks were confirmed in source. The 15 generator output-path declarations were also independently inspected: 14 use EXPORT_PATH and Thornmaw uses the supported legacy out_path form.
+- These are static/source-level checks only. No GLB has been generated or parsed from a real Blender export in this session; Blender execution, geometry quality, rigging, materials, Unity import, and device QA remain pending.
