@@ -50,10 +50,17 @@ public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
         onValidPlayerHit.Invoke();
     }
 
+    private void OnDisable()
+    {
+        nextHitTimeByPlayer.Clear();
+    }
+
 #if UNITY_EDITOR
     private void OnValidate()
     {
-        hitCooldownSeconds = Mathf.Max(0.1f, hitCooldownSeconds);
+        hitCooldownSeconds = float.IsNaN(hitCooldownSeconds) || float.IsInfinity(hitCooldownSeconds)
+            ? 1.25f
+            : Mathf.Max(0.1f, hitCooldownSeconds);
         Collider trigger = GetComponent<Collider>();
         if (trigger != null && !trigger.isTrigger)
             Debug.LogWarning("MYSTERY WORLDS: Creature attack contact requires a trigger collider.", this);
