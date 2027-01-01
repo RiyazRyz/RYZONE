@@ -42,7 +42,7 @@ Steps 1–14 each require a distinct original creature encounter, a real product
 | 12 | Nightglass Panther | `nightglass-panther` | Original nocturnal quadruped model + PBR + quadruped/fin rig + ten NP_* clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_NIGHTGLASS_PANTHER.md`) | Not asset-verified |
 | 13 | Ironback Monitor | `ironback-monitor` | Original armored monitor creature model + PBR + quadruped/tail rig + ten IM_* clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_IRONBACK_MONITOR.md`) | Not asset-verified |
 | 14 | Rock Titan | `rock-titan` | Original monolith silhouette + PBR + articulated stone rig + ten RT_* clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_ROCK_TITAN.md`) | Not asset-verified |
-| 15 | Golden Egg | `golden-egg` | Unlock only after all 14 exact accepted victories; one-time confirmed grant with safe retry; original egg asset + reveal animation/VFX + UI states + end-to-end test (see `Docs/GOLDEN_EGG_REWARD_ACCEPTANCE.md`) | Logic authored; Unity run not verified |
+| 15 | Golden Egg | `golden-egg` | Unlock only after all 14 exact accepted victories; one-time confirmed grant with safe retry; original egg mesh/PBR/LOD + reveal animation/controller/VFX + UI states + end-to-end test (see `Docs/GOLDEN_EGG_REWARD_ACCEPTANCE.md` and `Docs/ART_BRIEF_GOLDEN_EGG.md`) | Logic authored; Unity run not verified |
 
 ## Global content and art-direction rules
 
@@ -150,3 +150,8 @@ The Step 14 original production handoff is `Docs/ART_BRIEF_ROCK_TITAN.md`. It de
 ## Fifteenth and final Level 1 reward handoff
 
 The Step 15 reward acceptance specification is `Docs/GOLDEN_EGG_REWARD_ACCEPTANCE.md`. It defines the exact 14-creature unlock gate, one-time grant confirmation, safe retry and duplicate-callback handling, original egg asset and reveal requirements, UI states, failure cases, and Unity/Android evidence required. The Golden Egg remains an in-game Level 1 reward only; no monthly cash reward or paid chance is introduced. Existing reward logic was authored previously, but Unity execution, actual production egg art, end-to-end testing, Android build, and device QA remain unverified.
+
+
+## Golden Egg production asset intake
+
+The Step 15 art handoff is `Docs/ART_BRIEF_GOLDEN_EGG.md`. The production gate now checks for a Golden Egg model, prefab, material, texture, animation clip, Animator controller, and VFX prefab under `Assets/MysteryWorlds/Art/Rewards/GoldenEgg`. This is a file-presence gate only; it cannot establish mesh quality, correct Unity import, actual VFX appearance, or runtime reward behavior. The expected files have not been supplied or verified, so Step 15 remains **Logic authored; Unity run not verified**.
