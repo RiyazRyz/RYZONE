@@ -140,6 +140,8 @@ def validate_glb(path: Path) -> tuple[bool, str]:
                     first = view_offset + accessor_offset
                     last_end = first + (count - 1) * stride + 12
                     view_end = view_offset + view_length
+                    if view_end > declared_buffer_length:
+                        return False, "POSITION bufferView exceeds the declared buffer length"
                     if last_end > len(binary_chunk) or last_end > view_end:
                         return False, "POSITION accessor exceeds its binary bufferView"
 
