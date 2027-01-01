@@ -1,0 +1,54 @@
+name: MYSTERY WORLDS Level 1 Blockout Export
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-blockouts:
+    name: Generate and validate staging GLB blockouts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender
+          blender --version
+
+      - name: Export all Level 1 staging blockouts
+        working-directory: mystery-worlds/UnityProject/Tools/Blender
+        run: |
+          blender --background --python Level1_Blockout_Batch_Exporter.py
+
+      - name: Confirm all 15 staging GLBs exist
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("mystery-worlds/UnityProject/Assets/MysteryWorlds/Art/BlockoutImports")
+          expected = [
+              "ThornmawBoar", "MirefangCrocodile", "CanopyProwler",
+              "VenomcrestSerpent", "StonehideBear", "WebveilSpider",
+              "EmberclawScorpion", "MistfangWolf", "CliffstormEagle",
+              "RootbreakerRam", "DeepwaterGuardian", "NightglassPanther",
+              "IronbackMonitor", "RockTitan", "GoldenEgg",
+          ]
+          missing = [name for name in expected if not (root / f"{name}_Blockout.glb").is_file()]
+          if missing:
+              raise SystemExit("Missing staging GLB exports: " + ", ".join(missing))
+          print(f"Verified {len(expected)}/15 staging GLB files.")
+          print("BLOCKOUT ONLY: these are not production-ready character or reward assets.")
+          PY
+
+      - name: Upload staging blockout GLBs
+        uses: actions/upload-artifact@v4
+        with:
+          name: mystery-worlds-level1-staging-blockout-glbs
+          path: mystery-worlds/UnityProject/Assets/MysteryWorlds/Art/BlockoutImports/*.glb
+          if-no-files-found: error
+          retention-days: 14
