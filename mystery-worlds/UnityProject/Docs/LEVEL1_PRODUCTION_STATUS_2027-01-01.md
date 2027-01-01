@@ -257,3 +257,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Added three static source-contract tests for traversal/extension rejection, canonical in-Assets containment, and revalidation before scene creation. Workflow run #271 passed the forest scene authoring contract step and the C# grammar parser step.
 - These tests are static source-contract checks, not direct execution tests of the C# path helper. Unity Editor compilation, authoring-tool execution, scene creation, Play Mode, Android build, and device QA remain unverified.
 - No production art was fabricated and no production asset blocker was bypassed. Level 1 remains NOT production-ready until real authored assets and Unity/runtime evidence are supplied.
+
+## Creature-specific AI profile source contracts — 2027-01-01
+
+- Added Tools/Blender/test_level1_creature_ai_profile_contract.py with static checks for all 14 exact creature IDs, unique profile declarations, preservation of existing ScriptableObject assets, finite/range validation, controller identity matching, and builder audit failure reporting.
+- Added the new test to .github/workflows/mystery-worlds-level1-production-gate.yml so future feature-branch runs execute it.
+- Both files were fetched back from mw-level1-ai-20261231 and verified to contain the test definitions and workflow invocation.
+- A push-triggered workflow run was not returned for the workflow update commit at the time of this status entry. Do not mark the new test as CI-passed until a run is observed.
+- These are static source-contract tests. They do not create the 14 ScriptableObject profile assets, compile Unity, verify NavMesh/Animator wiring, or prove creature behavior in Play Mode. Run the Unity Editor profile builder and audit after Unity project import is available.
