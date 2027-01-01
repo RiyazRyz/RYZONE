@@ -133,3 +133,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - The C# grammar step then identified malformed report-output statements in `Assets/Editor/MysteryWorldsLevel1NavMeshCombatAudit.cs` at the reported line 166. This was a real source formatting/syntax issue, not a Python installation failure.
 - The three report statements were split into separate C# statements in commit `29825b40c4ee8284f242d38aebe3fcb08bfc820d` and the updated file was fetched again to verify the corrected lines.
 - No workflow run was returned for the fix commit at the time of this update, so the corrected parser result is **not yet verified**. Unity compilation, Editor audit execution, Play Mode, and Android device testing remain unperformed.
+
+## Latest production-gate run — 2027-01-01 (run #112)
+
+- Workflow run `53119691432` completed with the expected **failure** at the real-art intake blocker.
+- Passed: 14 creature ID/source contract; creature art-intake audit contract; Golden Egg art-intake audit contract; Python 3.11 setup; C# grammar parsing of all Unity C# source files; player lives/dodge/mobile-control source contract.
+- Failed intentionally: all 14 creature packages are missing the required model, prefab, material, and texture files; Golden Egg package is missing its required production asset files. The gate correctly blocks production readiness.
+- This confirms the NavMesh audit source syntax fix: the C# grammar parser step now passes. It does **not** establish Unity compilation, semantic type correctness, Editor audit execution, Play Mode, Android build/device testing, or production visual quality.
+- Next blocking work is importing/creating the actual licensed 3D creature and Golden Egg packages, then running the Unity Editor intake audits and runtime tests.
