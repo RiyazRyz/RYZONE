@@ -215,3 +215,12 @@ Added `ArtReferences/RootbreakerRam_ConceptSheet.svg` as an original 2D visual r
 ## Step 10 Rootbreaker Ram Blender blockout source
 
 Added `Tools/Blender/RootbreakerRam_Blockout_Generator.py`. The source defines a broad deep-chested quadruped, four strong leg assemblies with split-hoof blockouts, overlapping bark-ceramic shoulder/back plates, two asymmetrical swept-back crown horns with broad roots, subtle mineral vein accents, and a short tail. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final topology, UV/PBR maps, deformation-ready rig, the ten required RR_* clips, VFX, prefab, or Unity-tested art. Step 10 remains **Not asset-verified**.
+
+
+## Step 11 Deepwater Guardian concept reference
+
+Added `ArtReferences/DeepwaterGuardian_ConceptSheet.svg` as an original 2D visual reference. It illustrates the compact broad amphibious body, four fin-limbs, three offset mineral dorsal fins, shielded brow, filter-like muzzle, layered flexible underside plates, and deep-teal/ocean-slate palette. This is a concept sheet only, not a production 3D model or texture set. Step 11 remains **Not asset-verified**.
+
+## Step 11 Deepwater Guardian Blender blockout source
+
+Added `Tools/Blender/DeepwaterGuardian_Blockout_Generator.py`. The source defines a compact central body, shielded brow and filter-like muzzle, four fin-limb/paddle assemblies with trailing fin-ray blockouts, three offset mineral dorsal fins, a short armored tail with terminal fin, flexible underside plate blockouts, and overlapping flank scales. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final topology, UV/PBR maps, deformation-ready ground/swim rig, the ten required DG_* clips, water navigation implementation, VFX, prefab, or Unity-tested art. Step 11 remains **Not asset-verified**.
