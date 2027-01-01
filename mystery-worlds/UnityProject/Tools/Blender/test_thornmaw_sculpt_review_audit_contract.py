@@ -23,9 +23,10 @@ required_source = (
     "boundary_edges",
     "loose_vertices",
     "zero_or_near_zero_area_faces",
-    "Thornmaw_Sculpt_front.png",
-    "Thornmaw_Sculpt_side.png",
-    "Thornmaw_Sculpt_three_quarter.png",
+    "Thornmaw_Sculpt_{label}.png",
+    '"front": Vector(',
+    '"side": Vector(',
+    '"three_quarter": Vector(',
     "read-only geometry diagnostics; not production approval",
 )
 for token in required_source:
