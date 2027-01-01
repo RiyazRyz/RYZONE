@@ -270,6 +270,12 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_glb_mesh_validator.py
           echo "LIMIT: synthetic fixtures exercise validator logic; no production GLB exports or Blender session are tested."
 
+      - name: Run GLB world-space node transform audit tests
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_glb_node_transform_audit.py
+          echo "LIMIT: synthetic GLB fixtures test node transform mathematics; real Blender exports still require separate audit."
+
       - name: Run Level 1 blockout audit report unit tests
         shell: bash
         run: |
