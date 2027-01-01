@@ -75,7 +75,18 @@ report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
 # Temporary studio setup: no save operation is performed.
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE_NEXT"
+available_engines = {
+    item.identifier
+    for item in scene.render.bl_rna.properties["engine"].enum_items
+}
+if "BLENDER_EEVEE_NEXT" in available_engines:
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+elif "BLENDER_EEVEE" in available_engines:
+    scene.render.engine = "BLENDER_EEVEE"
+elif "BLENDER_WORKBENCH" in available_engines:
+    scene.render.engine = "BLENDER_WORKBENCH"
+else:
+    raise RuntimeError(f"No supported render engine available: {sorted(available_engines)}")
 scene.render.resolution_x = 1024
 scene.render.resolution_y = 1024
 scene.render.resolution_percentage = 75
