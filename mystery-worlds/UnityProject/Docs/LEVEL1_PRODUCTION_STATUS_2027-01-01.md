@@ -167,3 +167,10 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Passed: all 14 creature ID/source checks; creature and Golden Egg art-intake audit source contracts; Python 3.11 setup; C# grammar parsing of all Unity C# source files; player lives/dodge/mobile-control source contract.
 - Failed: the final production asset-intake step, because the required real creature model/prefab/material/texture packages are still absent. The exact Golden Egg prefab/VFX path correction is now exercised by this run's workflow source, but the overall gate still blocks until the required production assets exist.
 - This run confirms source-contract and C# grammar checks only. It is not a Unity compile, semantic type check, Editor audit, Play Mode test, Android build, or device QA result.
+
+## Production-gate reporting correction — 2027-01-01
+
+- Review of run `53120808211` logs found that the creature asset check exited immediately when creature packages were missing, so the Golden Egg asset checks later in the same step never executed. This hid an independent blocker from the run output.
+- Updated `.github/workflows/mystery-worlds-level1-production-gate.yml` in commit `b3d96f0749e49079d85ad9fa14b9ca0f5c152596`: creature failures are now accumulated, Golden Egg checks continue, and the step exits non-zero once all package checks have been reported.
+- Workflow source was fetched back and the deferred-failure and final-exit logic were verified. No push-triggered run was returned yet for this commit, so execution of the correction remains pending.
+- This change improves failure reporting only; it does not add or create any production assets.
