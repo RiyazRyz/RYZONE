@@ -1,7 +1,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-WORKFLOW = ROOT.parents[2] / ".github/workflows/mystery-worlds-level1-production-gate.yml"
+WORKFLOW = ROOT.parents[1] / ".github/workflows/mystery-worlds-level1-production-gate.yml"
 source = WORKFLOW.read_text(encoding="utf-8")
 
 required = (
