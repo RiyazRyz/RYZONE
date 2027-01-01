@@ -413,3 +413,8 @@ Added `Tools/Blender/Level1_GLB_Production_Validator.py` and synthetic-fixture t
 ### Thornmaw studio review render helper
 
 Added `Tools/Blender/ThornmawBoar_StudioReview_Render.py`. Once a real artist GLB exists, this imports it into a fresh Blender scene and writes front, side, and three-quarter studio PNGs for visual review. It does not edit the source GLB and does not claim production approval. The script has not yet been executed against a real Thornmaw GLB because no production model is present.
+
+
+## Thornmaw rig and animation handoff
+
+The detailed artist handoff is `Docs/THORNMAW_RIG_AND_ANIMATION_HANDOFF.md`. It defines the proposed TB-prefixed deform-bone hierarchy, Y-up/+Z-forward export convention, four-influence skin-weight target, deformation checks, and the ten exact imported clip names already required by the prefab audit. This is a technical specification only; no rig or animation assets are present or verified. Thornmaw remains **Not asset-verified** until actual source, rig, clips, Unity import, prefab audits, Play Mode, and device evidence are reviewed.
