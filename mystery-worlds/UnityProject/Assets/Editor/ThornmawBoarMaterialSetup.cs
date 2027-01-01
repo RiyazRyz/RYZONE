@@ -49,7 +49,23 @@ public static class ThornmawBoarMaterialSetup
                 (metallicSmoothness == null ? MetallicSmoothnessName + " " : "") +
                 (ao == null ? AoName + " " : "") +
                 ". Expected maps: Albedo (sRGB), Normal (import as Normal Map), " +
-                "Metallic/Smoothness (Metallic in RGB as authored by the pipeline; confirm the URP mask channel convention), and AO. The separate AO map is assigned to Occlusion.");
+                "Metallic/Smoothness (Metallic in RED, Smoothness in ALPHA), and AO. The separate AO map is assigned to Occlusion.");
+            return;
+        }
+
+        if (!HasExpectedImportSettings(albedo, TextureImporterType.Default, true) ||
+            !HasExpectedImportSettings(normal, TextureImporterType.NormalMap, false) ||
+            !HasExpectedImportSettings(metallicSmoothness, TextureImporterType.Default, false) ||
+            !HasExpectedImportSettings(ao, TextureImporterType.Default, false))
+        {
+            Debug.LogWarning("Thornmaw material not created. Run Validate Thornmaw Boar Texture Imports and correct sRGB/texture-type settings first.");
+            return;
+        }
+
+        var metallicImporter = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(metallicSmoothness)) as TextureImporter;
+        if (metallicImporter == null || metallicImporter.alphaSource == TextureImporterAlphaSource.None)
+        {
+            Debug.LogWarning("Thornmaw material not created. TB_MetallicSmoothness must preserve its alpha channel for smoothness.");
             return;
         }
 
@@ -85,6 +101,16 @@ public static class ThornmawBoarMaterialSetup
 
         Debug.Log("Created Thornmaw Boar URP material: " + MaterialPath +
                   ". Review the imported map channels and assign this material to the creature prefab.");
+    }
+
+    private static bool HasExpectedImportSettings(Texture2D texture, TextureImporterType expectedType, bool expectedSrgb)
+    {
+        if (texture == null) return false;
+        var importer = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(texture)) as TextureImporter;
+        return importer != null &&
+               importer.textureType == expectedType &&
+               importer.sRGBTexture == expectedSrgb &&
+               importer.mipmapEnabled;
     }
 
     private static Texture2D FindTexture(string exactName)
