@@ -197,3 +197,12 @@ Added `ArtReferences/MistfangWolf_ConceptSheet.svg` as an original 2D visual ref
 ## Step 8 Mistfang Wolf Blender blockout source
 
 Added `Tools/Blender/MistfangWolf_Blockout_Generator.py`. The source defines a compact deep-chested quadruped, four articulated-looking limb assemblies, overlapping crescent shoulder fins, swept-back ear fins, restrained cyan brow accent, and split leaf-like tail. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final topology, UV/PBR maps, rig, the ten required MW_* clips, VFX, prefab, or Unity-tested art. Step 8 remains **Not asset-verified**.
+
+
+## Step 9 Cliffstorm Eagle concept reference
+
+Added `ArtReferences/CliffstormEagle_ConceptSheet.svg` as an original 2D visual reference. It illustrates the kite-shaped chest, storm-charcoal and silver-grey plumage, four primary wing-finger spars, short swept crown crest, hooked beak, and three asymmetrical tail rudder feathers. This is a concept sheet only, not a production 3D model or texture set. Step 9 remains **Not asset-verified**.
+
+## Step 9 Cliffstorm Eagle Blender blockout source
+
+Added `Tools/Blender/CliffstormEagle_Blockout_Generator.py`. The source defines a streamlined kite-chested body, paired wing-finger spars with layered feather blockout, three asymmetrical tail rudders, short crown crest, hooked beak, and rounded gripping talons. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final topology, UV/PBR maps, articulated wing rig, the ten required CE_* clips, VFX, prefab, or Unity-tested art. Step 9 remains **Not asset-verified**.
