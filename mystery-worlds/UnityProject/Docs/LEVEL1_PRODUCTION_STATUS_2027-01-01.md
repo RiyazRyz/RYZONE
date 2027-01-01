@@ -15,7 +15,7 @@ Status: source-code and production-specification progress only; Unity integratio
 
 ## Verification performed
 
-- GitHub writes were made to the requested feature branch and each newly written or modified source file was fetched back successfully.
+- Fixed a definite C# compile-time identifier error in `Assets/Editor/ThornmawBoarMaterialSetup.cs`: the missing-texture warning referenced undefined `mask`/`MaskName` identifiers; it now references the declared `metallicSmoothness`/`MetallicSmoothnessName` values. The file was fetched back and the corrected identifiers were verified. Unity compilation has not been run.\n- GitHub writes were made to the requested feature branch and each newly written or modified source file was fetched back successfully.
 - Current recursive Git tree for `mystery-worlds/UnityProject/Assets/` contains 91 files: 90 C# source files and 1 shader.
 - The same tree contains zero `.unity`, `.fbx`, `.prefab`, `.anim`, `.controller`, `.mat`, texture image, or ScriptableObject `.asset` files.
 - Therefore, there are currently no verified production Unity scenes, creature models, rigged animation assets, creature prefabs, authored VFX prefabs, or generated AI profile assets in this Unity Assets tree.
