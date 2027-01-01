@@ -301,3 +301,11 @@ The creature AI now closes and resets an open attack-contact trigger whenever it
 - Source and test files were fetched back after their feature-branch commits. The latest test commit has no workflow run returned yet, so these checks are not marked CI-passed.
 - This is source-level hardening only. Imported attack clips, prefab trigger wiring, Unity compilation, and Play Mode behavior remain unverified.
 - Expired per-player hit-cooldown entries are now pruned on subsequent contacts; active cooldowns remain in force. A static contract check covers the pruning path. This source-level change has not yet been CI- or Unity-tested.
+
+
+### Unified Avatar life, dodge, and creature-hit integration — 2027-01-01
+
+- Bound `MysteryWorldsPlayerDodgeAction` and `MysteryWorldsCreatureAttackContact` to the same `MysteryWorlds.Runtime.MysteryWorldsPlayerLives` component used by the runtime third-person controller and respawn flow.
+- Added bounded dodge invulnerability and a validated hit method to the runtime life component. Creature contact now applies configured damage to the same runtime combatant health/shield state; health depletion continues to drive the existing three-life respawn/elimination flow.
+- Added static source-contract assertions for the shared fully-qualified life type and accepted-hit path. All four changed source/test files were fetched back from the feature branch and their expected contents verified.
+- No CI run was returned for the latest test commit. Unity compilation, prefab component wiring, Play Mode hit/dodge/respawn tests, and Android device QA remain unverified.
