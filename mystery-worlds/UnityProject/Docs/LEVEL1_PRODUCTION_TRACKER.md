@@ -425,3 +425,11 @@ The detailed artist handoff is `Docs/THORNMAW_RIG_AND_ANIMATION_HANDOFF.md`. It 
 - Added `Docs/HD_PBR_TEXTURE_PRODUCTION_STANDARD.md` covering original-source provenance, map naming/channel packing, resolution tiers, physically based material separation, Unity URP colour-space/import rules, mobile compression/mipmaps, visual acceptance, and Android performance evidence.
 - This is a production authoring/acceptance standard only. It does not create texture maps or mark any creature/reward/environment asset HD-ready.
 - Keep every package Not asset-verified until real authored maps, source/licence evidence, Unity import, channel-content inspection, visual review, and Android profiling are complete.
+
+
+## Thornmaw PBR import contract hardening — 2027-01-01
+
+- Strengthened `ThornmawBoarTextureImportAudit` to report power-of-two dimensions, matching map dimensions, mipmap state, and whether the metallic/smoothness texture retains an alpha channel. It explicitly documents the URP/Lit channel contract: metallic in RED and smoothness in ALPHA.
+- Hardened `ThornmawBoarMaterialSetup` so it refuses material creation when required maps have incorrect texture types/colour-space settings, mipmaps are disabled, or the metallic/smoothness alpha channel is absent. It remains non-destructive and never fabricates textures or overwrites an existing material.
+- Added `test_thornmaw_pbr_texture_contract.py` and wired it into the production-gate workflow.
+- These are source/static contract checks only. No authored texture files exist in the package, no Unity Editor audit has run, and no material appearance or Android performance is certified. Thornmaw remains **Not asset-verified**.
