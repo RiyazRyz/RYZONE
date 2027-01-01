@@ -366,23 +366,33 @@ jobs:
           egg = root.parent / "Rewards/GoldenEgg"
           egg_requirements = {
               "model": {".fbx", ".obj", ".dae"},
-              "prefab": {".prefab"},
               "material": {".mat"},
               "texture": {".png", ".tga", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".exr"},
               "animation clip": {".anim"},
               "Animator controller": {".controller"},
-              "VFX prefab": {".prefab"},
           }
           egg_missing = []
           for label, extensions in egg_requirements.items():
               matches = [p for p in egg.rglob("*") if p.is_file() and p.suffix.lower() in extensions] if egg.is_dir() else []
               if not matches:
                   egg_missing.append(label)
+          main_prefab = egg / "PF_GoldenEgg.prefab"
+          vfx_prefab = egg / "VFX" / "VFX_GoldenEggReveal.prefab"
+          if not main_prefab.is_file():
+              egg_missing.append("exact PF_GoldenEgg.prefab")
+              print("BLOCKED: missing exact reward prefab: " + str(main_prefab))
+          else:
+              print("FOUND: exact reward prefab: " + str(main_prefab))
+          if not vfx_prefab.is_file():
+              egg_missing.append("exact VFX/VFX_GoldenEggReveal.prefab")
+              print("BLOCKED: missing exact reveal VFX prefab: " + str(vfx_prefab))
+          else:
+              print("FOUND: exact reveal VFX prefab: " + str(vfx_prefab))
           if egg_missing:
               print("BLOCKED: golden-egg: missing " + ", ".join(egg_missing))
               failures.append(("golden-egg", egg_missing))
           else:
-              print("FOUND: golden-egg: model, prefab, material, texture, animation, controller, and VFX prefab")
+              print("FOUND: golden-egg: model, exact reward prefab, material, texture, animation, controller, and exact reveal VFX prefab")
           
           print(f"\nTotal reward package checked: 1")
           if egg_missing:
