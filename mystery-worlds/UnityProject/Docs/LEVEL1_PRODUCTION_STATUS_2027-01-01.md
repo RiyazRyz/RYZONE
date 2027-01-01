@@ -190,3 +190,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - This is an intake-detection correction only. A GLB/GLTF file is not automatically a Unity-imported Model asset: the project still needs a compatible importer, successful import, mesh/rig inspection, production-quality topology and materials, and prefab integration. The workflow remains intentionally blocked until complete production packages exist.
 - The Unity Editor art audits still inspect imported Unity Model/Prefab assets; they do not treat a raw GLB file as proof of a rigged or playable creature.
 - The workflow and this status note are source changes only. The subsequent GitHub Actions result must be inspected before reporting the updated workflow run.
+
+
+## Level 1 blockout batch export handoff
+
+- Added `Tools/Blender/Level1_Blockout_Batch_Exporter.py` to run the existing 14 creature and Golden Egg blockout generator scripts in one Blender 4.x session.
+- The batch runner directs output to `Assets/MysteryWorlds/Art/BlockoutImports/`, separate from all production creature/reward folders, and validates each output's GLB v2 header and declared file length.
+- It deliberately does not claim production readiness or create rigs, animation, final UV/PBR maps, LODs, colliders, Unity prefabs, VFX, or device QA. The batch runner has been committed and read back from GitHub; it has **not** been executed in Blender in this environment, so no GLB export is claimed.
+- Once executed in Blender, its staging outputs must be visually reviewed and upgraded to production assets before the existing production gate can pass.
