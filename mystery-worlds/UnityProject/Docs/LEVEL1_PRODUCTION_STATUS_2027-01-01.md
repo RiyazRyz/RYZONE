@@ -94,3 +94,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - The read-only audit scans prefab-contained shared VFX pools, validates registered effect prefabs contain ParticleSystems, detects duplicate/invalid pool keys, checks all 14 creature profiles, and verifies each profile's charge/attack/impact/victory keys resolve to registered effects.
 - It does not fabricate effects or certify scene-instance wiring, anchor placement, visual quality, frame-time, or device behavior. No Unity Editor execution was performed.
 - Added on feature branch in commit `5780c17e04d4e63bd42d69d1e5dc62c01ea8a066`; source fetch-back confirmed the menu and key-registration checks.
+
+
+## Automated Level 1 production gate
+
+- Added `.github/workflows/mystery-worlds-level1-production-gate.yml` on feature branch. It runs on relevant UnityProject pushes to `mw-level1-ai-20261231`, manual dispatch, and weekly schedule (Monday 03:30 UTC).
+- It checks required source/spec files and confirms all 14 creature IDs appear in progression, animation audit, and VFX wiring audit; it also prints a Unity Assets file-type inventory in the Actions log.
+- This is a source/asset-intake gate only. It does not compile Unity, generate art, build the Unity Android APK, run Play Mode, or test a physical device. The existing Android APK workflow targets the separate PlayableDemo, not the Unity production project.
+- Workflow added in commit `0c986ecab35b0d6668a84a11612c6e75bc7e311a`; source was fetched back successfully. No workflow run result has yet been observed.
