@@ -103,3 +103,14 @@ Inventory artifact: `mystery-worlds-level1-production-asset-inventory` (4.6 MB; 
 5. Repeat for the remaining 13 creatures and Golden Egg; rerun the unchanged production gate.
 
 Do not mark any asset production-ready based on a staging GLB, blockout, generated inventory, or passing source-only tests.
+
+
+## Run #451 verification — 2027-01-01
+
+- Run: https://github.com/RiyazRyz/RYZONE/actions/runs/53152697643
+- Tested commit: `6c38b81968f2cee4bcb8cfb68c5feda25dd7a9d9` on `mw-level1-ai-20261231`.
+- Passed: staging export/inventory workflow contract; Blender installation; all 15 staging GLB exports and validation; Thornmaw sculpt starter, UV preflight and geometry review; creature ID/source contracts; provenance validator unit tests; provenance gate non-skipping contract; C# parsing; Blender Python syntax; GLB validators and their tests; inventory and per-asset acceptance report tests.
+- Fixed: validator now rejects `license.mobile_distribution: false`; Run #451 confirms the provenance validator test step passes.
+- Still blocked: provenance gate reports incomplete/missing evidence packages; production inventory reports all 14 creature packages missing model, prefab, material and texture; Golden Egg is missing model, material, texture, animation clip, Animator Controller, `PF_GoldenEgg.prefab`, and `VFX/VFX_GoldenEggReveal.prefab`.
+- Important: the 15 generated staging GLBs are temporary blockout outputs and do not satisfy production model requirements. No licence/ownership evidence or production art is fabricated or marked complete.
+- Status: automated tooling/test defect fixed; Level 1 is not production-ready. Real art, creator/licence evidence, Unity import/rig/runtime acceptance and Android device review remain open.
