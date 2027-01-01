@@ -206,3 +206,12 @@ Added `ArtReferences/CliffstormEagle_ConceptSheet.svg` as an original 2D visual 
 ## Step 9 Cliffstorm Eagle Blender blockout source
 
 Added `Tools/Blender/CliffstormEagle_Blockout_Generator.py`. The source defines a streamlined kite-chested body, paired wing-finger spars with layered feather blockout, three asymmetrical tail rudders, short crown crest, hooked beak, and rounded gripping talons. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final topology, UV/PBR maps, articulated wing rig, the ten required CE_* clips, VFX, prefab, or Unity-tested art. Step 9 remains **Not asset-verified**.
+
+
+## Step 10 Rootbreaker Ram concept reference
+
+Added `ArtReferences/RootbreakerRam_ConceptSheet.svg` as an original 2D visual reference. It illustrates the low forward-weighted quadruped, asymmetric swept-back layered crown horns, overlapping bark-ceramic shoulder mantle, dark umber hide, muted fern-green mineral vein accents, and four split hooves. This is a concept sheet only, not a production 3D model or texture set. Step 10 remains **Not asset-verified**.
+
+## Step 10 Rootbreaker Ram Blender blockout source
+
+Added `Tools/Blender/RootbreakerRam_Blockout_Generator.py`. The source defines a broad deep-chested quadruped, four strong leg assemblies with split-hoof blockouts, overlapping bark-ceramic shoulder/back plates, two asymmetrical swept-back crown horns with broad roots, subtle mineral vein accents, and a short tail. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final topology, UV/PBR maps, deformation-ready rig, the ten required RR_* clips, VFX, prefab, or Unity-tested art. Step 10 remains **Not asset-verified**.
