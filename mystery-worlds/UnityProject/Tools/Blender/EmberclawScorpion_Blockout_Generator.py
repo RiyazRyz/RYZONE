@@ -5,12 +5,13 @@ This is a proportion/silhouette blockout only, not production topology, UV/PBR
 textures, a skinned rig, animation clips, VFX, or a Unity-ready prefab.
 """
 import bpy
+from pathlib import Path
 import math
 from mathutils import Vector
 
 CREATURE = "EmberclawScorpion"
 COLLECTION_NAME = "MW_EmberclawScorpion_Blockout"
-EXPORT_PATH = bpy.path.abspath("//EmberclawScorpion_Blockout.glb")
+EXPORT_PATH = str(Path(__file__).resolve().parents[2] / "Assets" / "MysteryWorlds" / "Art" / "BlockoutImports" / "EmberclawScorpion_Blockout.glb")
 
 # Remove only objects owned by this generator; leave the user's scene intact.
 for obj in list(bpy.data.objects):
@@ -159,6 +160,7 @@ bpy.ops.object.select_all(action="DESELECT")
 for obj in collection.objects:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = next(iter(collection.objects), None)
+Path(EXPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=EXPORT_PATH, export_format="GLB", use_selection=True)
 print("Emberclaw Scorpion blockout exported to:", EXPORT_PATH)
 print("BLOCKOUT ONLY: no production sculpt, UV/PBR maps, rig, clips, VFX, prefab, or Unity validation.")
