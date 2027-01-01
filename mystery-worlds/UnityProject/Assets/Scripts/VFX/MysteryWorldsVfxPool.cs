@@ -17,6 +17,7 @@ public sealed class MysteryWorldsVfxPool : MonoBehaviour
         public string key;
         public GameObject prefab;
         [Min(1)] public int maxInstances = 2;
+        [Min(1f)] public float maxPlaybackSeconds = 12f;
         public Vector3 localOffset;
         public Vector3 localEuler;
     }
@@ -26,6 +27,7 @@ public sealed class MysteryWorldsVfxPool : MonoBehaviour
         public GameObject instance;
         public ParticleSystem[] systems;
         public bool inUse;
+        public float expiresAt;
     }
 
     [SerializeField] private EffectDefinition[] effects = Array.Empty<EffectDefinition>();
@@ -89,6 +91,11 @@ public sealed class MysteryWorldsVfxPool : MonoBehaviour
             {
                 PoolSlot slot = slots[i];
                 if (!slot.inUse) continue;
+                if (Time.time >= slot.expiresAt)
+                {
+                    Recycle(slot);
+                    continue;
+                }
 
                 bool alive = false;
                 for (int p = 0; p < slot.systems.Length; p++)
@@ -136,6 +143,7 @@ public sealed class MysteryWorldsVfxPool : MonoBehaviour
             if (!slots[i].inUse)
             {
                 slots[i].inUse = true;
+                slots[i].expiresAt = Time.time + Mathf.Max(1f, definition.maxPlaybackSeconds);
                 activeCount++;
                 return slots[i];
             }
@@ -152,7 +160,8 @@ public sealed class MysteryWorldsVfxPool : MonoBehaviour
         {
             instance = instance,
             systems = instance.GetComponentsInChildren<ParticleSystem>(true),
-            inUse = true
+            inUse = true,
+            expiresAt = Time.time + Mathf.Max(1f, definition.maxPlaybackSeconds)
         };
 
         if (created.systems.Length == 0)
