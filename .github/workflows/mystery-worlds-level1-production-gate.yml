@@ -144,6 +144,20 @@ jobs:
               else:
                   print(f"OK: {label} contains all {len(expected)} creature IDs")
 
+          animation_audit = required["animation_audit"]
+          if animation_audit.is_file():
+              animation_text = animation_audit.read_text(encoding="utf-8")
+              required_clips = (
+                  "Idle", "Walk", "Run", "Charge", "Attack",
+                  "Hit", "Retreat", "Turn_L", "Turn_R", "Stagger"
+              )
+              missing_clips = [clip for clip in required_clips if '"' + clip + '"' not in animation_text]
+              if missing_clips:
+                  print("FAIL: animation audit omits required clip names: " + ", ".join(missing_clips))
+                  failed = True
+              else:
+                  print("OK: animation audit declares all ten required named clips.")
+
           scale_standard = required["scale_standard"]
           if scale_standard.is_file():
               scale_text = scale_standard.read_text(encoding="utf-8")
