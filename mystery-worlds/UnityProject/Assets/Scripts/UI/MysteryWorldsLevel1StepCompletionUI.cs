@@ -34,13 +34,13 @@ public sealed class MysteryWorldsLevel1StepCompletionUI : MonoBehaviour
     {
         RegisterListeners();
         if (progression != null)
-            progression.onCreatureVictoryConfirmed.AddListener(HandleCreatureVictory);
+            progression.OnCreatureVictoryConfirmed.AddListener(HandleCreatureVictory);
     }
 
     private void OnDisable()
     {
         if (progression != null)
-            progression.onCreatureVictoryConfirmed.RemoveListener(HandleCreatureVictory);
+            progression.OnCreatureVictoryConfirmed.RemoveListener(HandleCreatureVictory);
         UnregisterListeners();
     }
 
