@@ -75,6 +75,16 @@ jobs:
             fi
           fi
 
+      - name: Audit Thornmaw sculpt geometry and render review views
+        id: thornmaw_sculpt_review
+        if: steps.blender_setup.outcome == 'success' && steps.thornmaw_sculpt_starter.outcome == 'success'
+        continue-on-error: true
+        working-directory: mystery-worlds/UnityProject/Tools/Blender
+        run: |
+          blender --background ../../Assets/MysteryWorlds/Art/BlockoutImports/ThornmawBoar_SculptStarter.blend --python ThornmawBoar_SculptReview_Audit.py -- --output-dir ../../Assets/MysteryWorlds/Art/BlockoutImports/Thornmaw_SculptReview
+          test -s ../../Assets/MysteryWorlds/Art/BlockoutImports/Thornmaw_SculptReview/Thornmaw_SculptGeometry_Audit.json
+          ls -lh ../../Assets/MysteryWorlds/Art/BlockoutImports/Thornmaw_SculptReview/
+
       - name: Validate the 14 creature IDs and production gates
         shell: bash
         run: |
@@ -506,6 +516,7 @@ jobs:
           path: |
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Art/BlockoutImports/*.glb
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Art/BlockoutImports/*.blend
+            mystery-worlds/UnityProject/Assets/MysteryWorlds/Art/BlockoutImports/Thornmaw_SculptReview/*
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.csv
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.json
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Acceptance_Gate_Report.json
