@@ -101,6 +101,7 @@ def main():
             )
 
         if replacements != 1:
+            pending_output_path.unlink(missing_ok=True)
             results.append((creature, False, "generator has no supported unique output-path declaration"))
             print("FAIL: expected one EXPORT_PATH or legacy out_path declaration")
             continue
