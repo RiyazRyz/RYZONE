@@ -51,6 +51,30 @@ jobs:
         run: |
           python3 mystery-worlds/UnityProject/Tools/Blender/validate_level1_glb_batch.py
 
+      - name: Generate Thornmaw editable sculpt starter in staging
+        id: thornmaw_sculpt_starter
+        if: steps.blender_setup.outcome == 'success'
+        continue-on-error: true
+        working-directory: mystery-worlds/UnityProject/Tools/Blender
+        run: |
+          blender --background --python ThornmawBoar_SculptStarter.py
+          test -s ../../Assets/MysteryWorlds/Art/BlockoutImports/ThornmawBoar_SculptStarter.blend
+          ls -lh ../../Assets/MysteryWorlds/Art/BlockoutImports/ThornmawBoar_SculptStarter.blend
+
+      - name: Verify Thornmaw sculpt starter output file
+        if: always()
+        shell: bash
+        run: |
+          output="mystery-worlds/UnityProject/Assets/MysteryWorlds/Art/BlockoutImports/ThornmawBoar_SculptStarter.blend"
+          if [ -s "$output" ]; then
+            echo "PASS: editable Blender staging file exists ($(stat -c%s "$output") bytes)."
+          else
+            echo "NOT VERIFIED: Blender did not produce the editable staging file."
+            if [ "${{ steps.thornmaw_sculpt_starter.outcome }}" = "failure" ]; then
+              echo "Inspect the Generate Thornmaw editable sculpt starter step logs."
+            fi
+          fi
+
       - name: Validate the 14 creature IDs and production gates
         shell: bash
         run: |
@@ -481,6 +505,7 @@ jobs:
           name: mystery-worlds-level1-production-asset-inventory
           path: |
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Art/BlockoutImports/*.glb
+            mystery-worlds/UnityProject/Assets/MysteryWorlds/Art/BlockoutImports/*.blend
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.csv
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.json
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Acceptance_Gate_Report.json
