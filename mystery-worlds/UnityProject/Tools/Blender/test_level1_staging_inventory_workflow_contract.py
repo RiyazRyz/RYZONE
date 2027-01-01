@@ -16,11 +16,12 @@ class StagingInventoryWorkflowContractTests(unittest.TestCase):
         self.assertIn("Install Blender for deterministic staging blockout export", workflow)
         self.assertIn("Generate all 15 staging blockout GLBs in this gate workspace", workflow)
         self.assertIn("Validate generated staging blockout GLBs", workflow)
-        self.assertIn("Run truthful Level 1 production and staging inventory", workflow)
+        self.assertIn("Generate repository production asset inventory", workflow)
         self.assertLess(workflow.index(exporter), workflow.index(validator))
         self.assertLess(workflow.index(validator), workflow.index(inventory))
         self.assertIn("continue-on-error: true", workflow)
-        self.assertIn("mystery-worlds-level1-staging-and-inventory", workflow)
+        self.assertIn("mystery-worlds-level1-production-asset-inventory", workflow)
+        self.assertIn("Art/BlockoutImports/*.glb", workflow)
         self.assertIn("if: always()", workflow)
 
     def test_exporter_and_inventory_use_the_same_staging_directory(self):
