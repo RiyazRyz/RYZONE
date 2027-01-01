@@ -87,7 +87,9 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
         bool validScene = !string.IsNullOrEmpty(SceneManager.GetActiveScene().path);
         bool capsuleSettingsValid = capsuleHeight > 0f && capsuleRadius > 0f &&
             capsuleRadius * 2f <= capsuleHeight && capsuleStepOffset >= 0f &&
-            capsuleSkinWidth >= 0f && capsuleCenter.y >= 0f && capsuleCenter.y <= capsuleHeight;
+            capsuleStepOffset <= capsuleHeight && capsuleSkinWidth >= 0f &&
+            capsuleSkinWidth <= capsuleRadius && capsuleCenter.y >= 0f &&
+            capsuleCenter.y <= capsuleHeight;
         bool preflightPassed = validPrefabAsset && capsuleSettingsValid &&
             ValidatePlayerPrefab(playerPrefab, false);
 
@@ -159,6 +161,22 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
         return found && result.size.y > 0.01f;
     }
 
+    private static void ValidateAnimatorParameter(Animator animator, string parameterName,
+        AnimatorControllerParameterType expectedType, List<string> errors)
+    {
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.name != parameterName) continue;
+            if (parameter.type != expectedType)
+                errors.Add("Animator parameter '" + parameterName + "' must be " +
+                    expectedType + " but is " + parameter.type + ".");
+            return;
+        }
+
+        errors.Add("Animator Controller is missing required parameter: " + parameterName +
+            " (" + expectedType + ").");
+    }
+
     private static bool ValidatePlayerPrefab(GameObject prefab, bool showDialog)
     {
         var errors = new List<string>();
@@ -178,21 +196,12 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
 
                 if (animator.runtimeAnimatorController != null)
                 {
-                    string[] required = { "Speed", "IsGrounded", "Jump" };
-                    foreach (string parameterName in required)
-                    {
-                        bool found = false;
-                        foreach (AnimatorControllerParameter parameter in animator.parameters)
-                        {
-                            if (parameter.name == parameterName)
-                            {
-                                found = true;
-                                break;
-                            }
-                        }
-                        if (!found)
-                            errors.Add("Animator Controller is missing required parameter: " + parameterName);
-                    }
+                    ValidateAnimatorParameter(animator, "Speed",
+                        AnimatorControllerParameterType.Float, errors);
+                    ValidateAnimatorParameter(animator, "IsGrounded",
+                        AnimatorControllerParameterType.Bool, errors);
+                    ValidateAnimatorParameter(animator, "Jump",
+                        AnimatorControllerParameterType.Trigger, errors);
                 }
             }
 
