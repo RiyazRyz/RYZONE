@@ -86,3 +86,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Added `Assets/Editor/MysteryWorldsLevel1CreatureAnimationAudit.cs` with the Unity Editor menu `MYSTERY WORLDS > Creatures > Run All 14 Creature Animation Audits`.
 - Checks each creature's imported model animation type (Generic), imported clip count and durations, looping metadata, prefab Animator presence, assigned RuntimeAnimatorController, and controller clip references. Root-motion use is reported for creature-specific review rather than treated as a universal requirement.
 - The audit covers all 14 named creature IDs and was fetched back from the feature branch to verify its contents. It has not been compiled or executed in Unity. Clip counts are only structural evidence; animation quality and gameplay feel still require manual scene/play testing.
+
+
+## Level 1 VFX runtime wiring audit added
+
+- Added `Assets/Editor/MysteryWorldsLevel1VfxRuntimeWiringAudit.cs` with the Unity Editor menu `MYSTERY WORLDS > VFX > Run Level 1 Runtime Wiring Audit`.
+- The read-only audit scans prefab-contained shared VFX pools, validates registered effect prefabs contain ParticleSystems, detects duplicate/invalid pool keys, checks all 14 creature profiles, and verifies each profile's charge/attack/impact/victory keys resolve to registered effects.
+- It does not fabricate effects or certify scene-instance wiring, anchor placement, visual quality, frame-time, or device behavior. No Unity Editor execution was performed.
+- Added on feature branch in commit `5780c17e04d4e63bd42d69d1e5dc62c01ea8a066`; source fetch-back confirmed the menu and key-registration checks.
