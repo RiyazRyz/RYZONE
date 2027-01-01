@@ -150,6 +150,7 @@ for obj in collection.objects:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = next(iter(collection.objects))
 Path(EXPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
+Path(EXPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=EXPORT_PATH, export_format="GLB", use_selection=True)
 print("Exported original Webveil Spider blockout:", EXPORT_PATH)
 print("LIMITATION: silhouette blockout only; final sculpt, UV/PBR, articulated rig, ten clips, prefab and Unity QA remain.")
