@@ -59,6 +59,7 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
         int aiWithMatchingCombatant = 0;
         int aiWithMissingAttackTrigger = 0;
         int aiWithInvalidAttackTrigger = 0;
+        int aiWithMissingAttackContactComponent = 0;
         int aiWithMissingAnimatorReference = 0;
         int aiUsingAnimationEvents = 0;
         int animationEventModeWithoutCompletePair = 0;
@@ -143,6 +144,7 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
             int prefabAiMismatchCount = 0;
             int prefabMissingAttackTriggerCount = 0;
             int prefabInvalidAttackTriggerCount = 0;
+            int prefabMissingAttackContactComponentCount = 0;
             int prefabMissingAnimatorReferenceCount = 0;
             int prefabAnimationEventModeCount = 0;
             int prefabAnimationEventModeWithoutPairCount = 0;
@@ -190,11 +192,20 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
                         report.AppendLine("[ISSUE] " + prefab.name + "/" + ai.name +
                             " has no assigned attackContactTrigger.");
                     }
-                    else if (!attackTrigger.isTrigger)
+                    else
                     {
-                        prefabInvalidAttackTriggerCount++;
-                        report.AppendLine("[ISSUE] " + prefab.name + "/" + ai.name +
-                            " attackContactTrigger is not marked Is Trigger.");
+                        if (!attackTrigger.isTrigger)
+                        {
+                            prefabInvalidAttackTriggerCount++;
+                            report.AppendLine("[ISSUE] " + prefab.name + "/" + ai.name +
+                                " attackContactTrigger is not marked Is Trigger.");
+                        }
+                        if (attackTrigger.GetComponent<MysteryWorldsCreatureAttackContact>() == null)
+                        {
+                            prefabMissingAttackContactComponentCount++;
+                            report.AppendLine("[ISSUE] " + prefab.name + "/" + ai.name +
+                                " attackContactTrigger has no MysteryWorldsCreatureAttackContact component on the same GameObject.");
+                        }
                     }
 
                     SerializedProperty animatorProperty = serializedAi.FindProperty("animator");
@@ -263,6 +274,7 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
             aiWithoutMatchingCombatant += prefabAiMismatchCount;
             aiWithMissingAttackTrigger += prefabMissingAttackTriggerCount;
             aiWithInvalidAttackTrigger += prefabInvalidAttackTriggerCount;
+            aiWithMissingAttackContactComponent += prefabMissingAttackContactComponentCount;
             aiWithMissingAnimatorReference += prefabMissingAnimatorReferenceCount;
             aiUsingAnimationEvents += prefabAnimationEventModeCount;
             animationEventModeWithoutCompletePair += prefabAnimationEventModeWithoutPairCount;
@@ -322,6 +334,7 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
         report.AppendLine("AI controllers without matching same-GameObject combatant: " + aiWithoutMatchingCombatant);
         report.AppendLine("AI controllers without assigned attack trigger: " + aiWithMissingAttackTrigger);
         report.AppendLine("Assigned attack colliders not marked Trigger: " + aiWithInvalidAttackTrigger);
+        report.AppendLine("AI controllers whose attack collider lacks the required contact component: " + aiWithMissingAttackContactComponent);
         report.AppendLine("AI controllers without assigned Animator reference: " + aiWithMissingAnimatorReference);
         report.AppendLine("AI controllers using Animation Event contact mode: " + aiUsingAnimationEvents);
         report.AppendLine("Animation Event mode controllers without complete imported event pair: " + animationEventModeWithoutCompletePair);
