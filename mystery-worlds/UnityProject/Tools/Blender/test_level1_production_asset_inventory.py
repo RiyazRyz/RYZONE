@@ -128,7 +128,9 @@ class ProductionAssetInventoryTests(unittest.TestCase):
                     if isinstance(node, ast.Assign)
                     and any(isinstance(target, ast.Name) and target.id == filepath.id for target in node.targets)
                 ]
-                declared_text = ast.unparse(declarations)
+                # Export paths may be literal strings or pathlib expressions.
+                # Validate the expected filename in the assigned expression source.
+                declared_text = "\n".join(ast.unparse(value) for value in declarations)
                 self.assertIn(expected_name, declared_text)
 
     def test_writes_csv_and_json_without_claiming_approval(self):
