@@ -54,6 +54,9 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
         int missingAnimators = 0;
         int missingMovementParameters = 0;
         int missingAttackParameters = 0;
+        int prefabsWithoutAi = 0;
+        int aiWithoutMatchingCombatant = 0;
+        int aiWithMatchingCombatant = 0;
 
         report.AppendLine("MYSTERY WORLDS — LEVEL 1 / CREATURE ANIMATION INTAKE");
         report.AppendLine("Expected import type: Generic (creature-specific rigs; no Humanoid assumption).");
@@ -116,6 +119,9 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
             }
 
             int prefabAnimatorCount = 0;
+            int prefabAiCount = 0;
+            int prefabMatchingAiCombatantCount = 0;
+            int prefabAiMismatchCount = 0;
             int assignedControllerCount = 0;
             int controllerClipCount = 0;
             int rootMotionEnabledCount = 0;
@@ -126,6 +132,26 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
                 string prefabPath = AssetDatabase.GUIDToAssetPath(guid);
                 GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
                 if (prefab == null) continue;
+
+                MysteryWorldsCreatureCombatant[] combatants =
+                    prefab.GetComponentsInChildren<MysteryWorldsCreatureCombatant>(true);
+                MysteryWorldsCreatureAiController[] aiControllers =
+                    prefab.GetComponentsInChildren<MysteryWorldsCreatureAiController>(true);
+                prefabAiCount += aiControllers.Length;
+                foreach (MysteryWorldsCreatureAiController ai in aiControllers)
+                {
+                    bool matchingCombatant = combatants.Any(combatant =>
+                        combatant != null && combatant.CreatureId == creature.Id);
+                    if (matchingCombatant)
+                        prefabMatchingAiCombatantCount++;
+                    else
+                    {
+                        prefabAiMismatchCount++;
+                        report.AppendLine("[ISSUE] " + prefab.name +
+                            " has AI without a matching CreatureCombatant ID '" + creature.Id + "'.");
+                    }
+                }
+
                 foreach (Animator animator in prefab.GetComponentsInChildren<Animator>(true))
                 {
                     prefabAnimatorCount++;
@@ -161,6 +187,9 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
                 }
             }
 
+            if (prefabAiCount == 0) prefabsWithoutAi++;
+            aiWithMatchingCombatant += prefabMatchingAiCombatantCount;
+            aiWithoutMatchingCombatant += prefabAiMismatchCount;
             if (prefabAnimatorCount == 0) missingAnimators++;
             if (assignedControllerCount == 0) missingControllers++;
             if (prefabAnimatorCount > 0 && animatorsWithMovementParameters == 0)
@@ -179,6 +208,9 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
             report.AppendLine("Unique imported clips: " + clipCount +
                               " | Looping clips: " + loopingClips +
                               " | Invalid durations: " + invalidClipCount);
+            report.AppendLine("Creature AI controllers: " + prefabAiCount +
+                              " | AI with matching combatant: " + prefabMatchingAiCombatantCount +
+                              " | AI/combatant mismatches: " + prefabAiMismatchCount);
             report.AppendLine("Prefab Animators: " + prefabAnimatorCount +
                               " | Assigned controllers: " + assignedControllerCount +
                               " | Controller clip references: " + controllerClipCount);
@@ -205,6 +237,9 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
         report.AppendLine("Prefab sets without assigned controllers: " + missingControllers);
         report.AppendLine("Prefab sets without movement animation parameters: " + missingMovementParameters);
         report.AppendLine("Prefab sets without Attack trigger parameter: " + missingAttackParameters);
+        report.AppendLine("Prefab sets without Creature AI: " + prefabsWithoutAi);
+        report.AppendLine("AI controllers with matching combatant: " + aiWithMatchingCombatant);
+        report.AppendLine("AI controllers without matching combatant: " + aiWithoutMatchingCombatant);
         report.AppendLine("Sets below the suggested five-clip evidence threshold: " + insufficientClipSets);
         report.AppendLine("Invalid clip durations: " + invalidClips);
         report.AppendLine("Not verified: animation naming suitability, pose quality, deformation, foot/wing contact, timing, transitions, root-motion correctness, combat responsiveness, visual polish, or Android performance.");
