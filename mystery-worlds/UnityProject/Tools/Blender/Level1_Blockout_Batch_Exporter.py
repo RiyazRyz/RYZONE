@@ -86,15 +86,27 @@ def main():
         source = source_path.read_text(encoding="utf-8")
         replacement = "EXPORT_PATH = " + repr(str(output_path))
         source, replacements = re.subn(
-            r"^EXPORT_PATH\s*=.*$",
+            r"^\\s*EXPORT_PATH\\s*=.*$",
             replacement,
             source,
             count=1,
             flags=re.MULTILINE,
         )
+
+        # Thornmaw predates the shared EXPORT_PATH convention and writes via
+        # out_path = out_dir + "...". Redirect that one legacy declaration too.
+        if replacements == 0:
+            source, replacements = re.subn(
+                r"""^\\s*out_path\\s*=\\s*out_dir\\s*\\+\\s*['"]([^'"]+)['"]\\s*$""",
+                "out_path = " + repr(str(output_path)),
+                source,
+                count=1,
+                flags=re.MULTILINE,
+            )
+
         if replacements != 1:
-            results.append((creature, False, "generator has no unique EXPORT_PATH declaration"))
-            print("FAIL: expected one EXPORT_PATH declaration")
+            results.append((creature, False, "generator has no supported unique output-path declaration"))
+            print("FAIL: expected one EXPORT_PATH or legacy out_path declaration")
             continue
 
         try:
