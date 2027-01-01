@@ -70,6 +70,6 @@ After scripts compile, run:
 
 Tools > MYSTERY WORLDS > Setup Level 1 Progression Manager
 
-Then save the open scene. Assign the bridge's onSpawnRequested event to the real encounter spawner. Assign the trusted combat controller's validated victory event to NotifyCombatVictory. Never wire a VFX or animation-only event to the victory method.
+Then save the open scene. Assign the bridge's onSpawnRequested event to the real encounter spawner's SpawnCreature method. On the spawner, wire onSpawnFailed to the bridge's NotifySpawnFailed method; this releases only the matching active encounter lock when the spawn point/prefab/instantiation fails, so the same step can be retried without losing progress. Assign the trusted combat controller's validated victory event to NotifyCombatVictory. Never wire a VFX or animation-only event to the victory method.
 
 The current bridge is a local scene adapter, not a multiplayer anti-cheat boundary. For online play, the server must validate encounter completion and be the authoritative source of progression.
