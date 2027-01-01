@@ -59,3 +59,9 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Updated `Assets/Editor/ThornmawBoarTextureImportAudit.cs`: removed the misleading use of `TextureImporter.alphaIsTransparency` as an indirect smoothness-channel test. The audit now explicitly requires manual confirmation of metallic RGB and smoothness alpha content; importer transparency settings are not evidence of channel correctness.
 - Updated `Assets/Editor/ThornmawBoarMaterialSetup.cs`: the missing-map warning now lists the separate AO texture when it is absent, as well as the other required maps.
 - Both changes are source-reviewed only. Unity Editor compilation and audit execution remain unperformed; no imported texture assets are present in the verified Assets tree.
+
+
+## Thornmaw prefab mesh-validation enhancement
+
+- Expanded `Assets/Editor/ThornmawBoarPrefabValidationAudit.cs` to inspect each distinct imported mesh once and report missing triangle data, incomplete UV0 data, incomplete normals for review, and near-zero mesh bounds. The checks are structural evidence only; they do not judge topology quality, UV layout quality, skin deformation, or visual realism.
+- The updated audit source was fetched back and the new checks were verified in GitHub. It has not been run in Unity because no Unity Editor execution or imported Thornmaw model/prefab is available in this work session.
