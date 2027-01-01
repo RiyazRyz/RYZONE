@@ -75,6 +75,21 @@ jobs:
             fi
           fi
 
+      - name: Generate isolated Thornmaw UV layout preflight
+        id: thornmaw_uv_preflight
+        if: steps.blender_setup.outcome == 'success' && steps.thornmaw_sculpt_starter.outcome == 'success'
+        continue-on-error: true
+        working-directory: mystery-worlds/UnityProject/Tools/Blender
+        run: |
+          blender --background ../../Assets/MysteryWorlds/Art/BlockoutImports/ThornmawBoar_SculptStarter.blend --python ThornmawBoar_UV_Preflight.py
+          test -s ../../Assets/MysteryWorlds/Art/BlockoutImports/Thornmaw_UV_Preflight_NOT_PRODUCTION.blend
+
+      - name: Test Thornmaw UV preflight source contract
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_thornmaw_uv_preflight_contract.py
+          echo "LIMIT: static contract only; generated UV layout and artist acceptance remain unverified."
+
       - name: Audit Thornmaw sculpt geometry and render review views
         id: thornmaw_sculpt_review
         if: steps.blender_setup.outcome == 'success' && steps.thornmaw_sculpt_starter.outcome == 'success'
