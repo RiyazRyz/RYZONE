@@ -30,6 +30,15 @@ class CreatureAttackContactAuditContractTests(unittest.TestCase):
         self.assertIn("openContactAnimationEvents == 0 || closeContactAnimationEvents == 0", self.audit)
         self.assertIn("Animation Event mode controllers without complete imported event pair:", self.audit)
 
+
+    def test_audit_requires_exactly_one_ordered_open_close_pair_within_clip(self):
+        self.assertIn("AnimationEvent[] openEvents", self.audit)
+        self.assertIn("AnimationEvent[] closeEvents", self.audit)
+        self.assertIn("openEvents.Length == 1 && closeEvents.Length == 1", self.audit)
+        self.assertIn("openEvents[0].time < closeEvents[0].time", self.audit)
+        self.assertIn("closeEvents[0].time <= clip.length", self.audit)
+        self.assertIn("Invalid attack-contact OPEN/CLOSE clip pairs:", self.audit)
+
     def test_runtime_animation_events_are_guarded_by_attack_window_and_mode(self):
         self.assertIn("state != AiState.AttackWindow || victoryStopped || !useAnimationEventsForAttackContact", self.ai)
         self.assertIn("state != AiState.AttackWindow || !useAnimationEventsForAttackContact", self.ai)
