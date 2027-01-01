@@ -5,12 +5,13 @@ This is a silhouette/proportion blockout only, not a production sculpt,
 UV/PBR texture set, articulated rig, animation package, or Unity prefab.
 """
 import bpy
+from pathlib import Path
 import math
 from mathutils import Vector
 
 CREATURE = "WebveilSpider"
 COLLECTION_NAME = "MW_WebveilSpider_Blockout"
-EXPORT_PATH = bpy.path.abspath("//WebveilSpider_Blockout.glb")
+EXPORT_PATH = str(Path(__file__).resolve().parents[2] / "Assets" / "MysteryWorlds" / "Art" / "BlockoutImports" / "WebveilSpider_Blockout.glb")
 
 # Re-runs remove only objects carrying this generator's ownership marker.
 for obj in list(bpy.data.objects):
@@ -148,6 +149,7 @@ bpy.ops.object.select_all(action="DESELECT")
 for obj in collection.objects:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = next(iter(collection.objects))
+Path(EXPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=EXPORT_PATH, export_format="GLB", use_selection=True)
 print("Exported original Webveil Spider blockout:", EXPORT_PATH)
 print("LIMITATION: silhouette blockout only; final sculpt, UV/PBR, articulated rig, ten clips, prefab and Unity QA remain.")
