@@ -126,3 +126,10 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - The push-triggered production-gate run for the Golden Egg asset-gate change reached the C# grammar parser step but failed while installing the pinned `tree-sitter-languages` dependency under the runner's default Python runtime; the C# source parse itself did not execute.
 - Added an explicit Python 3.11 setup step before the parser dependency installation in the workflow.
 - This is a CI environment compatibility correction, not a source-code fix. The subsequent workflow run must be inspected before reporting the parser step as passing.
+
+## 2027-01-01 CI follow-up
+
+- The Python 3.11 parser setup succeeded in workflow run `53119344647`.
+- The C# grammar step then identified malformed report-output statements in `Assets/Editor/MysteryWorldsLevel1NavMeshCombatAudit.cs` at the reported line 166. This was a real source formatting/syntax issue, not a Python installation failure.
+- The three report statements were split into separate C# statements in commit `29825b40c4ee8284f242d38aebe3fcb08bfc820d` and the updated file was fetched again to verify the corrected lines.
+- No workflow run was returned for the fix commit at the time of this update, so the corrected parser result is **not yet verified**. Unity compilation, Editor audit execution, Play Mode, and Android device testing remain unperformed.
