@@ -276,3 +276,15 @@ Added `Tools/Blender/GoldenEgg_Blockout_Generator.py`. The source defines a smoo
 - The tool writes `Level1_Production_Asset_Inventory.csv` and `Level1_Production_Asset_Inventory.json` under `Assets/MysteryWorlds/Reports`. It is read-only with respect to source assets and never marks a package production-approved.
 - Added synthetic temporary-folder tests and a GitHub Actions step to execute them. The tests cover missing package categories, staging-file detection, exact Golden Egg prefab blockers, and non-approval reporting.
 - These source changes have been committed and must be fetched back for verification. No inventory run against real Unity assets, Blender export, Unity import, Play Mode, Android build, or device QA is implied. All creature and Golden Egg production statuses remain unchanged until real assets and test evidence are inspected.
+
+## Repository asset-intake snapshot — 2027-01-01
+
+A read-only Git tree inspection was performed against the feature-branch tree at commit `82f5f11fad329e517d2780b9105da1e96857b97c` before the inventory workflow integration.
+
+- The recursive tree contained 480 entries and was not truncated.
+- No files with the production model, prefab, material, texture, animation-clip, or Animator-controller extensions were present under `mystery-worlds/UnityProject/Assets/`.
+- The expected production intake root `Assets/MysteryWorlds/Art/` was absent from that tree.
+- This is repository-tree evidence only; it does not inspect untracked local files, external drives, cloud asset stores, or assets that may be added later.
+- The inventory script is now run by the production-gate workflow and its CSV/JSON outputs are uploaded as a 30-day Actions artifact when generated.
+
+**Current result:** production art intake remains blocked in the inspected repository snapshot. Generator scripts and concept briefs are source/specification work, not imported production assets. Do not mark any creature or the Golden Egg asset-verified from this snapshot.
