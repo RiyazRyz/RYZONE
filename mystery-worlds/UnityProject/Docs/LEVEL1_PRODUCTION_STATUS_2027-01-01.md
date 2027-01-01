@@ -231,3 +231,10 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Added synthetic fixture tests for a valid triangle with expected bounds, non-finite vertex coordinates, a zero-extent mesh, and a truncated file.
 - Added a GitHub Actions step to execute these unit tests, alongside the existing Blender-tool Python syntax check.
 - The test fixtures are synthetic and validate the validator's logic only. They do not prove that the 15 generators execute successfully, that real GLB exports exist, or that any creature has approved production scale or visual quality. No Blender runtime or Unity import was performed here.
+
+
+## CI follow-up — 2027-01-01
+
+- The first workflow run containing the standalone GLB unit tests completed with failure at the generator source-contract step. The four synthetic GLB validator unit tests themselves completed successfully.
+- The failure was traced to the workflow still searching the batch-exporter file for validation implementation tokens after that implementation had been extracted into `Level1_GLB_Mesh_Validator.py`.
+- Updated the workflow contract to check the standalone validator module and verify that the batch exporter imports it. The updated workflow file was fetched back and checked. A new workflow run for this correction has not yet been observed; do not treat the fix as CI-passed until that run completes.
