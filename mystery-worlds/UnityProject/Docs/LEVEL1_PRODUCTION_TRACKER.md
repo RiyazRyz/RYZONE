@@ -251,3 +251,12 @@ Added `ArtReferences/RockTitan_ConceptSheet.svg` as an original 2D visual refere
 ## Step 14 Rock Titan Blender blockout source
 
 Added `Tools/Blender/RockTitan_Blockout_Generator.py`. The source defines the non-humanoid tapered stone core with open chest gap, floating crown-stone and mineral neck column, three separated dorsal basalt fins, unequal articulated arms with broad three-pronged mineral hands, short pillar legs with offset slab feet, pale quartz seam accents, and muted amber mineral inclusions. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final production topology, UV/PBR maps, articulated stone rig, the ten required RT_* clips, VFX, prefab, or Unity-tested art. Step 14 remains **Not asset-verified**.
+
+
+## Step 15 Golden Egg concept reference
+
+Added `ArtReferences/GoldenEgg_ConceptSheet.svg` as an original 2D reward reference. It illustrates a slightly elongated, gently asymmetrical egg with a softly flattened stable base, warm metallic-gold finish, restrained lighter-gold edge variation, and three shallow irregular mineral-like bands. It contains no symbols, lettering, logos, faces, or franchise motifs. This is a concept sheet only, not a production 3D reward asset or texture set. Step 15 remains **Logic authored; Unity run not verified**.
+
+## Step 15 Golden Egg Blender blockout source
+
+Added `Tools/Blender/GoldenEgg_Blockout_Generator.py`. The source defines a smooth lathed egg-shaped shell with a softly flattened base and offset crown, warm-gold blockout material, lighter/darker gold variation, and three restrained irregular mineral-band curves. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final production topology, UVs, the four required GE_* texture maps, final URP material, LOD/collider, `GE_Reveal` animation, `AC_GoldenEgg` controller, reveal VFX, prefab, or Unity-tested reward art. Step 15 remains **Logic authored; Unity run not verified**.
