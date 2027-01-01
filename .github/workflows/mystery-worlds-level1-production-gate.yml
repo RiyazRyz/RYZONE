@@ -358,9 +358,9 @@ jobs:
           print(f"Packages missing one or more required asset types: {len(failures)}")
           print("This gate checks file presence only; Unity import, rigging, visual quality, licensing, and runtime tests remain separate.")
           if failures:
-              print("FAIL: Level 1 production assets are incomplete; do not report Level 1 as production-ready.")
-              sys.exit(1)
-          print("OK: all 14 creature folders contain model, prefab, material, and texture files.")
+              print("FAIL: one or more creature production packages are incomplete; continuing so the Golden Egg blocker is also reported.")
+          else:
+              print("OK: all 14 creature folders contain model, prefab, material, and texture files.")
           
           # Step 15 is also a production asset package, not a UI-only reward.
           egg = root.parent / "Rewards/GoldenEgg"
@@ -400,6 +400,10 @@ jobs:
           else:
               print("OK: Golden Egg production art package contains all required file types.")
 
+          if failures:
+              print("FAIL: Level 1 production assets are incomplete; do not report Level 1 as production-ready.")
+              sys.exit(1)
+          print("OK: all required creature and Golden Egg production asset packages are present.")
           PY
 
       - name: Publish gate result
