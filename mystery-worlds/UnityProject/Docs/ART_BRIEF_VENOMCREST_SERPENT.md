@@ -7,15 +7,16 @@
 
 ## 1. Original visual identity
 
-Create an original large forest-floor serpent with a clear, readable snake silhouette and a distinctive crest of flexible, leaf-shaped scales behind the skull. It should feel ancient and alert rather than monstrous or horror-themed. Its design must be original and must not copy a known game, film, comic, toy or mythology character.
+Create an original forest-floor serpent whose silhouette is deliberately unlike a conventional cobra, python, viper or familiar fantasy snake. It should feel ancient, alert and biologically coherent rather than monstrous or horror-themed. The design must be original and must not copy a known game, film, comic, toy or mythology character.
 
-- Long, continuous, muscular body with believable taper from the broad neck to the tail tip. The body must form smooth S-curves and grounded coils without sharp kinks.
-- Broad but naturally proportioned head, clearly separated from the neck by subtle scale transitions; readable jawline, nostrils and eyes.
-- Signature crest: a short row of overlapping, flexible keratin fins behind the head, swept backward and following the neck contour. These are organic scales, not horns, blades, a crown or a religious shape.
-- Distinctive cheek scale fans and alternating dorsal scale bands create a recognizable head/neck silhouette from the normal gameplay camera.
-- Palette: deep forest teal, muted jade, dark bark green and warm sand-coloured underside. Use restrained amber-gold eye detail and subtle pale markings. Avoid neon green body glow.
-- Fine scale pattern should be physically plausible and controlled at gameplay distance; use normal/roughness detail rather than excessive geometry.
-- Keep body thickness and head scale consistent with an agile but substantial animal. No humanoid features, armour, mechanical parts or oversized fangs.
+- Give the body a distinctive shallow, three-ridge cross-section: a broad central back plane with two lower lateral shoulder rails that taper gradually into the tail. The rails are continuous anatomical structures, not armour strips.
+- Shape the head as a wide, flattened, rounded-triangle glider profile with two swept-back cheek flanges. Keep the jaw compact and believable; avoid the familiar narrow snake head, hood, cobra flare or oversized fangs.
+- Replace the ordinary single crest with a pair of offset, flexible dorsal sail-fins behind the skull. One is shorter and set slightly to the left, the other longer and swept to the right; both follow the neck and fold close to the body at rest. They are soft keratin membranes, not horns, blades, a crown or a religious shape.
+- Add three small, paired sensory pits along each cheek flange and a subtle broken-line pattern across the shoulder rails. These details must remain readable at normal mobile gameplay distance without looking like eyes or facial markings from a known character.
+- The first third of the body carries broad, shallow overlapping scale plates; the middle and tail transition into fine diagonal scales with a narrow off-centre dorsal seam. This material transition is a core identity cue.
+- Palette: deep petrol-teal back, desaturated mineral-jade shoulder rails, charcoal-green underside and restrained warm sandstone around the jaw. Use tiny muted amber eye detail; no neon glow.
+- Make the silhouette readable in front, side and three-quarter views. Do not rely on colour alone for recognition; the paired offset sails, flattened glider head and three-ridge body must remain visible in neutral grey.
+- Keep body thickness and proportions consistent with an agile but substantial animal. No humanoid features, armour, mechanical parts, cobra hood, rattles, conventional horns or oversized fangs.
 - Defeat presentation is non-graphic: the serpent calmly withdraws into cover or settles into a crystal-rest/dissolve state. No blood, injury or realistic venom depiction.
 
 ## 2. Model, topology and material delivery
