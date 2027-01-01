@@ -12,9 +12,10 @@ No weapons, gore, religious imagery, or copied game designs.
 import bpy
 import math
 from mathutils import Vector
+from pathlib import Path
 
 CREATURE = "MirefangCrocodile"
-EXPORT_PATH = bpy.path.abspath("//MirefangCrocodile_Blockout.glb")
+EXPORT_PATH = str(Path(__file__).resolve().parents[2] / "Assets" / "MysteryWorlds" / "Art" / "BlockoutImports" / "MirefangCrocodile_Blockout.glb")
 
 # Clean only objects created by a previous run of this named generator.
 for obj in list(bpy.data.objects):
@@ -207,6 +208,7 @@ for obj in generated:
 bpy.context.view_layer.objects.active = generated[0] if generated else None
 
 # Export only this generator's collection objects; never export unrelated scene assets.
+Path(EXPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(
     filepath=EXPORT_PATH,
     export_format="GLB",
