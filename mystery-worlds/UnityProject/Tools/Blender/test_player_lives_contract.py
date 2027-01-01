@@ -51,6 +51,11 @@ class PlayerLivesContractTests(unittest.TestCase):
         self.assertIn("public int CurrentLives => livesRemaining;", self.source)
         self.assertIn("public bool CanContinue => !eliminated && livesRemaining > 0;", self.source)
 
+    def test_level_save_system_imports_player_lives_runtime_namespace(self):
+        save_system = (SOURCE.parent / "MysteryWorldsLevel1SaveSystem.cs").read_text(encoding="utf-8")
+        self.assertIn("using MysteryWorlds.Runtime;", save_system)
+        self.assertIn("playerLives.RestoreLives(data.livesRemaining)", save_system)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
