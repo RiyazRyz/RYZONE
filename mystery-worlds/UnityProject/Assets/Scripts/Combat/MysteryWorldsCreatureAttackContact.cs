@@ -14,7 +14,8 @@ public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
     [SerializeField, Min(0.1f)] private float hitCooldownSeconds = 1.25f;
     [SerializeField] private UnityEvent onValidPlayerHit = new UnityEvent();
 
-    private readonly Dictionary<int, HashSet<int>> activeCollidersByPlayer = new Dictionary<int, HashSet<int>>();\n    private readonly Dictionary<int, float> nextHitTimeByPlayer = new Dictionary<int, float>();
+    private readonly Dictionary<int, HashSet<int>> activeCollidersByPlayer = new Dictionary<int, HashSet<int>>();
+    private readonly Dictionary<int, float> nextHitTimeByPlayer = new Dictionary<int, float>();
 
     private void Reset()
     {
