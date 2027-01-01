@@ -41,7 +41,8 @@ namespace MysteryWorlds.Runtime
             combatant = GetComponent<MysteryWorldsCombatant>();
             characterController = GetComponent<CharacterController>();
             movementController = GetComponent<MysteryWorldsThirdPersonController>();
-            livesRemaining = Mathf.Clamp(startingLives, 1, StartingLives);
+            startingLives = Mathf.Clamp(startingLives, 1, StartingLives);
+            livesRemaining = startingLives;
         }
     
         private void Start()
@@ -99,7 +100,7 @@ namespace MysteryWorlds.Runtime
         /// <summary>Restores a validated local save value without consuming a life.</summary>
         public bool RestoreLives(int savedLives)
         {
-            if (savedLives < 0 || savedLives > Mathf.Max(1, startingLives))
+            if (savedLives < 0 || savedLives > Mathf.Clamp(startingLives, 1, StartingLives))
                 return false;
     
             StopAllCoroutines();
