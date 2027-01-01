@@ -224,6 +224,34 @@ jobs:
           print("LIMIT: parsing does not resolve Unity APIs, assemblies, types, or semantic compiler errors.")
           PY
 
+      - name: Parse Blender tool Python syntax without executing Blender APIs
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          root = Path("mystery-worlds/UnityProject/Tools/Blender")
+          files = sorted(root.glob("*.py"))
+          if not files:
+              print("FAIL: no Blender Python tools found")
+              sys.exit(1)
+
+          failures = []
+          for path in files:
+              try:
+                  compile(path.read_text(encoding="utf-8"), str(path), "exec")
+              except SyntaxError as exc:
+                  failures.append((path, exc))
+                  print(f"FAIL: Python syntax error in {path}:{exc.lineno}:{exc.offset}: {exc.msg}")
+
+          print(f"Parsed {len(files)} Blender Python tool files without executing them.")
+          if failures:
+              sys.exit(1)
+          print("OK: no Python grammar syntax errors detected.")
+          print("LIMIT: this does not import bpy, run Blender operators, export GLB files, or validate geometry.")
+          PY
+
       - name: Validate player lives, dodge, and mobile-control source contract
         shell: bash
         run: |
