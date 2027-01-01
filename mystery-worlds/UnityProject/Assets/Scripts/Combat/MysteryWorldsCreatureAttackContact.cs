@@ -16,6 +16,7 @@ public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
 
     private readonly Dictionary<int, HashSet<int>> activeCollidersByPlayer = new Dictionary<int, HashSet<int>>();
     private readonly Dictionary<int, float> nextHitTimeByPlayer = new Dictionary<int, float>();
+    private readonly List<int> expiredCooldownPlayers = new List<int>();
 
     private void Reset()
     {
@@ -68,6 +69,7 @@ public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
         if (!firstContact || !lives.CanContinue || lives.IsInvulnerable) return;
 
         float now = Time.time;
+        PruneExpiredCooldowns(now);
         if (nextHitTimeByPlayer.TryGetValue(playerId, out float nextTime) && now < nextTime)
             return;
 
@@ -76,6 +78,21 @@ public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
             nextHitTimeByPlayer[playerId] = now + hitCooldownSeconds;
             onValidPlayerHit.Invoke();
         }
+    }
+
+    // Expired per-player cooldowns must not accumulate for every Avatar that ever touched this trigger.
+    // Keep the cooldown while active, then prune it on subsequent contacts without mutating during enumeration.
+    private void PruneExpiredCooldowns(float now)
+    {
+        expiredCooldownPlayers.Clear();
+        foreach (KeyValuePair<int, float> entry in nextHitTimeByPlayer)
+        {
+            if (now >= entry.Value)
+                expiredCooldownPlayers.Add(entry.Key);
+        }
+
+        for (int i = 0; i < expiredCooldownPlayers.Count; i++)
+            nextHitTimeByPlayer.Remove(expiredCooldownPlayers[i]);
     }
 
     /// <summary>Called by the owning creature AI when its attack window closes.</summary>
