@@ -34,10 +34,31 @@ public sealed class MysteryWorldsThirdPersonCamera : MonoBehaviour
     // Reused buffer avoids per-frame allocations on mobile.
     private readonly RaycastHit[] collisionHits = new RaycastHit[16];
 
+    private void OnValidate()
+    {
+        distance = Mathf.Max(0.5f, distance);
+        minPitch = Mathf.Clamp(minPitch, -80f, 80f);
+        maxPitch = Mathf.Clamp(maxPitch, minPitch + 1f, 89f);
+        pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+        yawSensitivity = Mathf.Max(0f, yawSensitivity);
+        pitchSensitivity = Mathf.Max(0f, pitchSensitivity);
+        followSmoothTime = Mathf.Max(0.01f, followSmoothTime);
+        rotationSmooth = Mathf.Max(0.1f, rotationSmooth);
+        collisionRadius = Mathf.Max(0.05f, collisionRadius);
+        collisionPadding = Mathf.Max(0f, collisionPadding);
+    }
+
     /// <summary>Pass touch drag delta from the mobile look area.</summary>
     public void SetLookInput(Vector2 dragDelta)
     {
-        lookInput += dragDelta;
+        // Ignore invalid pointer data and cap a single-frame spike so a lost
+        // touch event cannot fling the camera to an unexpected angle.
+        if (float.IsNaN(dragDelta.x) || float.IsInfinity(dragDelta.x) ||
+            float.IsNaN(dragDelta.y) || float.IsInfinity(dragDelta.y))
+            return;
+        lookInput += new Vector2(
+            Mathf.Clamp(dragDelta.x, -200f, 200f),
+            Mathf.Clamp(dragDelta.y, -200f, 200f));
     }
 
     public void SetTarget(Transform newTarget)
