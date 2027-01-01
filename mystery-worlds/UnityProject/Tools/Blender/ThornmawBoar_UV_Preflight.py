@@ -9,6 +9,7 @@ and writes a separate staging .blend. This is NOT retopology, artist-approved
 UVs, a baked texture set, or a production model.
 """
 from pathlib import Path
+import json
 import bpy
 
 HERE = Path(__file__).resolve().parent
@@ -17,6 +18,7 @@ STAGING = UNITY_ROOT / "Assets" / "MysteryWorlds" / "Art" / "BlockoutImports"
 OUTPUT = STAGING / "Thornmaw_UV_Preflight_NOT_PRODUCTION.blend"
 SOURCE_NAME = "Thornmaw_SculptBase_NOT_PRODUCTION"
 OUTPUT_NAME = "Thornmaw_UV_Preflight_NOT_PRODUCTION"
+REPORT = STAGING / "Thornmaw_UV_Preflight_Report_NOT_PRODUCTION.json"
 
 source = bpy.data.objects.get(SOURCE_NAME)
 if source is None or source.type != "MESH":
@@ -56,6 +58,32 @@ uv_values = [item.uv for item in uv_layer.data]
 if any(not (0.0 <= uv.x <= 1.0 and 0.0 <= uv.y <= 1.0) for uv in uv_values):
     raise RuntimeError("UV preflight contains coordinates outside the 0-1 tile")
 
+# Basic integrity only; this does not assess overlap, distortion, or texel density.
+degenerate_uv_faces = 0
+for polygon in uv_mesh.data.polygons:
+    coords = [uv_layer.data[index].uv for index in polygon.loop_indices]
+    twice_area = 0.0
+    for index, point in enumerate(coords):
+        nxt = coords[(index + 1) % len(coords)]
+        twice_area += point.x * nxt.y - nxt.x * point.y
+    if abs(twice_area) <= 1e-10:
+        degenerate_uv_faces += 1
+if degenerate_uv_faces:
+    raise RuntimeError("UV preflight contains zero-area UV faces: " + str(degenerate_uv_faces))
+
+report = {
+    "asset_id": "thornmaw-boar",
+    "status": "UV_PREFLIGHT_NOT_PRODUCTION",
+    "source_object": SOURCE_NAME,
+    "vertex_count": len(uv_mesh.data.vertices),
+    "polygon_count": len(uv_mesh.data.polygons),
+    "uv_loop_count": len(uv_layer.data),
+    "degenerate_uv_faces": degenerate_uv_faces,
+    "checks": ["UV coordinates within 0-1 tile", "no zero-area UV polygons"],
+    "not_checked": ["island overlap", "distortion", "seam quality", "texel density", "bake quality"],
+    "production_approved": False,
+}
+
 uv_mesh["asset_id"] = "thornmaw-boar"
 uv_mesh["status"] = "UV_PREFLIGHT_NOT_PRODUCTION"
 uv_mesh["uv_method"] = "Blender Smart UV Project; requires artist seam/layout review"
@@ -63,7 +91,10 @@ uv_mesh["source_object"] = SOURCE_NAME
 uv_mesh["production_warning"] = "Not retopologized; not approved for baking or production use."
 
 STAGING.mkdir(parents=True, exist_ok=True)
+REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 bpy.ops.wm.save_as_mainfile(filepath=str(OUTPUT))
 print("CREATED UV PREFLIGHT:", OUTPUT)
 print("UV loops:", len(uv_layer.data))
+print("UV report:", REPORT)
+print("Degenerate UV faces:", degenerate_uv_faces)
 print("LIMIT: coarse sculpt base unwrap only; no retopology or production UV approval.")
