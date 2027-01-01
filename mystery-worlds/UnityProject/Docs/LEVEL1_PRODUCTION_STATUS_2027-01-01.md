@@ -102,3 +102,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - It checks required source/spec files and confirms all 14 creature IDs appear in progression, animation audit, and VFX wiring audit; it also prints a Unity Assets file-type inventory in the Actions log.
 - This is a source/asset-intake gate only. It does not compile Unity, generate art, build the Unity Android APK, run Play Mode, or test a physical device. The existing Android APK workflow targets the separate PlayableDemo, not the Unity production project.
 - Workflow added in commit `0c986ecab35b0d6668a84a11612c6e75bc7e311a`; source was fetched back successfully. No workflow run result has yet been observed.
+
+## GitHub Actions asset-gate result — 2027-01-01
+
+- Push-triggered run for commit `dd38facbf84ee1f65fba347c6077775286b45605` completed with **failure**, as intended by the newly added production asset blocker.
+- The first three source/ID/tracker checks and the 14-creature art-audit source contract passed.
+- The asset intake check found all 14 creature folders missing each required file category: model, prefab, material, and texture. No creature package was accepted.
+- Because the asset blocker was positioned before the C# grammar and player-control checks, those later checks were skipped in that run. The workflow was reordered in commit `9a30f488eeb27633189a0b0a4de583d6e866387c` so source checks run before the final asset blocker on subsequent runs.
+- This failure is an accurate production-readiness signal, not a Unity compile result. Unity Editor import/compile, scene assembly, Play Mode, Android build, and physical-device QA remain unverified.
