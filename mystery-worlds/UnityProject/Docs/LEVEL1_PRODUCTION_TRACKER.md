@@ -349,3 +349,9 @@ The read-only inventory artifact from GitHub Actions run #313 (commit `866406491
 - CI run #349 (run ID 53135029352, source commit e3b00d7e91a7e00070250f849a7521ef437a882c) passed the batch exporter staging contract, all 15 generator output-path contracts, Blender Python syntax checks, GLB validator tests, inventory tests, acceptance-gate tests, and player/mobile source contracts.
 - The production gate then failed at the explicit missing-production-assets blocker, as expected. This is not a green release gate.
 - These are source and automated static/unit-test results only. Blender has not been run here; no new GLB was exported, visually inspected, imported into Unity, or tested on Android. All creature and Golden Egg statuses remain Not asset-verified.
+### Run #349 uploaded inventory evidence
+
+- Downloaded and inspected the `mystery-worlds-level1-production-asset-inventory` artifact from run #349 (artifact ID 18400495008).
+- The report checked 15 packages: all 15 remain blocked by missing production categories; 15/15 generator scripts are present; staging GLBs present: 0/15.
+- Thornmaw Boar specifically has no production model source, authoring scene, prefab, material, texture, animation clip, or Animator Controller in the checked repository workspace.
+- This artifact is a CI checkout snapshot. It cannot inspect the user's separate local machine or external asset storage. No production-ready or playable status is inferred.
