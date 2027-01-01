@@ -201,7 +201,9 @@ jobs:
         run: |
           python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_provenance_gate_workflow_contract.py
 
-      - name: Enforce Level 1 art provenance and licence intake gate
+      - name: Evaluate Level 1 art provenance and licence intake gate
+        id: provenance_gate
+        continue-on-error: true
         shell: bash
         run: |
           python3 mystery-worlds/UnityProject/Tools/Blender/validate_level1_asset_provenance.py
@@ -622,7 +624,9 @@ jobs:
               sys.exit(1)
           PY
 
-      - name: Block production gate when real creature asset packages are missing
+      - name: Check production asset package completeness
+        id: production_assets
+        continue-on-error: true
         shell: bash
         run: |
           python3 - <<'PY'
@@ -720,6 +724,29 @@ jobs:
               sys.exit(1)
           print("OK: all required creature and Golden Egg production asset packages are present.")
           PY
+
+      - name: Enforce final Level 1 production blockers
+        if: always()
+        shell: bash
+        run: |
+          failed=0
+          if [ "${{ steps.provenance_gate.outcome }}" != "success" ]; then
+            echo "FAIL: provenance/licence intake is incomplete or invalid."
+            failed=1
+          else
+            echo "PASS: provenance manifests passed structural/hash checks; human legal review is still required."
+          fi
+          if [ "${{ steps.production_assets.outcome }}" != "success" ]; then
+            echo "FAIL: one or more creature or Golden Egg production asset packages are incomplete."
+            failed=1
+          else
+            echo "PASS: required production asset file types are present; visual/Unity acceptance remains separate."
+          fi
+          if [ "$failed" -ne 0 ]; then
+            echo "FAIL: Level 1 remains blocked. Earlier independent source and tooling checks were allowed to finish for complete diagnostics."
+            exit 1
+          fi
+          echo "PASS: file-intake blockers cleared; human licence review and Unity/device acceptance are still required."
 
       - name: Publish gate result
         if: always()
