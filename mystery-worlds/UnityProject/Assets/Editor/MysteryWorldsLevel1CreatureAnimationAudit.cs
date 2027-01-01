@@ -65,6 +65,7 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
         int animationEventModeWithoutCompletePair = 0;
         int creaturesWithOpenContactEvents = 0;
         int creaturesWithCloseContactEvents = 0;
+        int invalidAttackEventPairs = 0;
 
         report.AppendLine("MYSTERY WORLDS — LEVEL 1 / CREATURE ANIMATION INTAKE");
         report.AppendLine("Expected import type: Generic (creature-specific rigs; no Humanoid assumption).");
@@ -95,6 +96,7 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
             int invalidClipCount = 0;
             int openContactAnimationEvents = 0;
             int closeContactAnimationEvents = 0;
+            int invalidClipAttackEventPairs = 0;
 
             foreach (string guid in modelGuids)
             {
@@ -123,12 +125,28 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
                         report.AppendLine("[ISSUE] Invalid clip duration: " + clip.name);
                     }
                     if (clip.isLooping) loopingClips++;
-                    foreach (AnimationEvent animationEvent in AnimationUtility.GetAnimationEvents(clip))
+                    AnimationEvent[] clipEvents = AnimationUtility.GetAnimationEvents(clip);
+                    AnimationEvent[] openEvents = clipEvents
+                        .Where(animationEvent => animationEvent.functionName == "OpenAttackContactFromAnimation")
+                        .ToArray();
+                    AnimationEvent[] closeEvents = clipEvents
+                        .Where(animationEvent => animationEvent.functionName == "CloseAttackContactFromAnimation")
+                        .ToArray();
+                    openContactAnimationEvents += openEvents.Length;
+                    closeContactAnimationEvents += closeEvents.Length;
+                    if (openEvents.Length > 0 || closeEvents.Length > 0)
                     {
-                        if (animationEvent.functionName == "OpenAttackContactFromAnimation")
-                            openContactAnimationEvents++;
-                        else if (animationEvent.functionName == "CloseAttackContactFromAnimation")
-                            closeContactAnimationEvents++;
+                        bool validPair = openEvents.Length == 1 && closeEvents.Length == 1 &&
+                            !float.IsNaN(openEvents[0].time) && !float.IsInfinity(openEvents[0].time) &&
+                            !float.IsNaN(closeEvents[0].time) && !float.IsInfinity(closeEvents[0].time) &&
+                            openEvents[0].time >= 0f && closeEvents[0].time <= clip.length &&
+                            openEvents[0].time < closeEvents[0].time;
+                        if (!validPair)
+                        {
+                            invalidClipAttackEventPairs++;
+                            report.AppendLine("[ISSUE] " + clip.name +
+                                " must contain exactly one finite OPEN event before one finite CLOSE event, both within clip duration.");
+                        }
                     }
                     report.AppendLine("Clip: " + clip.name + " | seconds=" +
                                       clip.length.ToString("0.00") + " | looping=" + clip.isLooping);
@@ -137,6 +155,7 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
 
             if (openContactAnimationEvents > 0) creaturesWithOpenContactEvents++;
             if (closeContactAnimationEvents > 0) creaturesWithCloseContactEvents++;
+            invalidAttackEventPairs += invalidClipAttackEventPairs;
 
             int prefabAnimatorCount = 0;
             int prefabAiCount = 0;
@@ -297,7 +316,8 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
                               " | Looping clips: " + loopingClips +
                               " | Invalid durations: " + invalidClipCount);
             report.AppendLine("Attack contact animation events: open=" + openContactAnimationEvents +
-                              " | close=" + closeContactAnimationEvents);
+                              " | close=" + closeContactAnimationEvents +
+                              " | invalid clip pairs=" + invalidClipAttackEventPairs);
             if (openContactAnimationEvents == 0 || closeContactAnimationEvents == 0)
                 report.AppendLine("[REVIEW] No complete open/close attack-contact Animation Event pair found in imported clips.");
             report.AppendLine("Creature AI controllers: " + prefabAiCount +
