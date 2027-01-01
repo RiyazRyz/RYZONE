@@ -420,6 +420,12 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_blockout_audit_report.py
           echo "LIMIT: tests use synthetic fixture files and a mocked validator; they do not prove Blender exports or production geometry."
 
+      - name: Test safe Level 1 batch exporter staging contract
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_batch_exporter_contract.py
+          echo LIMIT: static contract tests only; Blender was not run and no GLB files were generated.
+
       - name: Validate all 15 Blender generator output-path contracts
         shell: bash
         run: |
