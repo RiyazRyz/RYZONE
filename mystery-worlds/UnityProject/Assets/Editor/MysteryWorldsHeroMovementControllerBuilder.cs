@@ -29,6 +29,7 @@ namespace MysteryWorlds.EditorTools
         [Header("Non-graphic Reactions")]
         [SerializeField] private AnimationClip hit;
         [SerializeField] private AnimationClip recovery;
+        [SerializeField] private AnimationClip dodge;
 
         [SerializeField] private string savePath = "Assets/MysteryWorlds/Animation/MW_Hero_Full.controller";
         [SerializeField, Min(0f)] private float transitionSeconds = 0.12f;
@@ -60,6 +61,7 @@ namespace MysteryWorlds.EditorTools
             EditorGUILayout.Space(6);
             DrawClip("Hit / Knockback", ref hit);
             DrawClip("Recovery", ref recovery);
+            DrawClip("Dodge (optional)", ref dodge);
 
             EditorGUILayout.Space(8);
             savePath = EditorGUILayout.TextField("Controller Save Path", savePath);
@@ -126,6 +128,7 @@ namespace MysteryWorlds.EditorTools
             AnimatorState landState = AddState(machine, "Land", land);
             AnimatorState hitState = AddState(machine, "Hit", hit);
             AnimatorState recoveryState = AddState(machine, "Recovery", recovery);
+            AnimatorState dodgeState = dodge != null ? AddState(machine, "Dodge", dodge) : null;
 
             AddAnyStateTrigger(machine, start, "MoveStart");
             AddAnyStateTrigger(machine, stop, "MoveStop");
@@ -133,6 +136,7 @@ namespace MysteryWorlds.EditorTools
             AddAnyStateTrigger(machine, right, "TurnRight");
             AddAnyStateTrigger(machine, jumpState, "Jump");
             AddAnyStateTrigger(machine, hitState, "Hit");
+            if (dodgeState != null) AddAnyStateTrigger(machine, dodgeState, "Dodge");
 
             AnimatorStateTransition toFall = machine.AddAnyStateTransition(fallState);
             toFall.hasExitTime = false;
@@ -159,6 +163,7 @@ namespace MysteryWorlds.EditorTools
             fallToLand.AddCondition(AnimatorConditionMode.If, 0f, "IsGrounded");
 
             AddExitToLocomotion(hitState, recoveryState);
+            if (dodgeState != null) AddExitToLocomotion(dodgeState, locomotion);
             AddExitToLocomotion(jumpState, locomotion);
 
             EditorUtility.SetDirty(controller);
@@ -182,6 +187,7 @@ namespace MysteryWorlds.EditorTools
             controller.AddParameter("TurnRight", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("Dodge", AnimatorControllerParameterType.Trigger);
         }
 
         private BlendTree CreateLocomotionBlendTree(AnimatorController controller)
