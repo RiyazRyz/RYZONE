@@ -208,6 +208,12 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/test_forest_scene_authoring_contract.py
           echo "LIMIT: static source checks only; forest scene generation has not run in Unity."
 
+      - name: Test Level 1 creature AI profile contracts
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_creature_ai_profile_contract.py
+          echo "LIMIT: static source checks only; AI profile assets have not been generated or audited in Unity, and creature behavior still requires Play Mode testing."
+
       - name: Test Level 1 scene readiness audit source contract
         shell: bash
         run: |
