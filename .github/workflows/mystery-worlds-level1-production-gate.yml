@@ -150,6 +150,62 @@ jobs:
           print("LIMIT: this validates audit source only; the Unity Editor audit has not been run and does not prove real assets exist.")
           PY
 
+      - name: Block production gate when real creature asset packages are missing
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          root = Path("mystery-worlds/UnityProject/Assets/MysteryWorlds/Art/Characters")
+          folders = {
+              "thornmaw-boar": "ThornmawBoar",
+              "mirefang-crocodile": "MirefangCrocodile",
+              "canopy-prowler": "CanopyProwler",
+              "venomcrest-serpent": "VenomcrestSerpent",
+              "stonehide-bear": "StonehideBear",
+              "webveil-spider": "WebveilSpider",
+              "emberclaw-scorpion": "EmberclawScorpion",
+              "mistfang-wolf": "MistfangWolf",
+              "cliffstorm-eagle": "CliffstormEagle",
+              "rootbreaker-ram": "RootbreakerRam",
+              "deepwater-guardian": "DeepwaterGuardian",
+              "nightglass-panther": "NightglassPanther",
+              "ironback-monitor": "IronbackMonitor",
+              "rock-titan": "RockTitan",
+          }
+          requirements = {
+              "model": {".fbx", ".obj", ".dae"},
+              "prefab": {".prefab"},
+              "material": {".mat"},
+              "texture": {".png", ".tga", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".exr"},
+          }
+          failures = []
+          for creature_id, folder in folders.items():
+              base = root / folder
+              found = {}
+              for label, extensions in requirements.items():
+                  found[label] = sorted(
+                      p for p in base.rglob("*")
+                      if p.is_file() and p.suffix.lower() in extensions
+                  ) if base.is_dir() else []
+              missing = [label for label, paths in found.items() if not paths]
+              if missing:
+                  failures.append((creature_id, missing))
+                  print(f"BLOCKED: {creature_id}: missing {', '.join(missing)}")
+              else:
+                  print(f"FOUND: {creature_id}: " +
+                        ", ".join(f"{label}={len(paths)}" for label, paths in found.items()))
+
+          print(f"\nCreature packages checked: {len(folders)}")
+          print(f"Packages missing one or more required asset types: {len(failures)}")
+          print("This gate checks file presence only; Unity import, rigging, visual quality, licensing, and runtime tests remain separate.")
+          if failures:
+              print("FAIL: Level 1 production assets are incomplete; do not report Level 1 as production-ready.")
+              sys.exit(1)
+          print("OK: all 14 creature folders contain model, prefab, material, and texture files.")
+          PY
+
       - name: Parse all Unity C# source files
         shell: bash
         run: |
