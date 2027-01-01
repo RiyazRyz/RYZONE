@@ -267,3 +267,12 @@ Added `Tools/Blender/GoldenEgg_Blockout_Generator.py`. The source defines a smoo
 - Added `Tools/Blender/Level1_Blockout_Batch_Exporter.py` to batch-run all 14 creature blockout generators and the Golden Egg generator.
 - Output is isolated to `Assets/MysteryWorlds/Art/BlockoutImports/`; the runner validates GLB v2 file headers and lengths and reports per-item failures.
 - **Source committed only; not executed in Blender.** No exported GLB, final 3D asset, rig, animation, production texture, prefab, VFX, or Unity/device validation is claimed.
+
+## Level 1 production asset inventory report
+
+- Added `Tools/Blender/Level1_Production_Asset_Inventory.py`, a read-only Python inventory for all 14 creature packages and the Step 15 Golden Egg package.
+- The inventory separately records production model-source, prefab, material, texture, animation-clip, and Animator-controller file counts; it checks the exact Golden Egg reward and reveal-VFX prefab paths.
+- It also reports whether each of the 15 blockout generator scripts and expected staging GLB files are present, including staging-file size and SHA-256 when a GLB exists.
+- The tool writes `Level1_Production_Asset_Inventory.csv` and `Level1_Production_Asset_Inventory.json` under `Assets/MysteryWorlds/Reports`. It is read-only with respect to source assets and never marks a package production-approved.
+- Added synthetic temporary-folder tests and a GitHub Actions step to execute them. The tests cover missing package categories, staging-file detection, exact Golden Egg prefab blockers, and non-approval reporting.
+- These source changes have been committed and must be fetched back for verification. No inventory run against real Unity assets, Blender export, Unity import, Play Mode, Android build, or device QA is implied. All creature and Golden Egg production statuses remain unchanged until real assets and test evidence are inspected.
