@@ -110,3 +110,18 @@ Do not label the game "production-ready" or "PUBG/Free Fire-level graphics" unti
 - Asset provenance and licence records are complete.
 
 The Visual Quality Audit script is only a presence check. Passing it does not replace art review, animation review, or device profiling.
+
+
+## Level 1 provenance and licence evidence gate
+
+Each of the 14 creature folders and the Golden Egg folder must contain:
+
+`Licences/asset-provenance.json`
+
+The manifest must state the exact asset ID, creator, source project, exact licence/original-work basis, and whether commercial use, in-game redistribution, and modification are permitted. It must include at least one source file and one provenance-evidence file, each with a relative path and SHA-256 digest. Referenced files must exist inside that asset's folder; absolute paths and parent-directory traversal are rejected.
+
+Run the automated audit from the Unity project root:
+
+`python3 Tools/Blender/validate_level1_asset_provenance.py`
+
+The production gate checks all 15 packages. Missing manifests, missing evidence, hash mismatches, or rights not covering the planned game use block the gate. A structurally valid manifest is not legal approval: a human must verify that the creator had authority to grant the stated rights, review the actual licence terms, and supply required attribution. Do not copy a template or invent a licence statement to make the gate green.
