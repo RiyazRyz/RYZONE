@@ -143,3 +143,16 @@ Do not mark any asset production-ready based on a staging GLB, blockout, generat
 - Successful steps include Blender installation, all 15 staging GLB generation and validation, Thornmaw editable staging sculpt, UV preflight, geometry review, all source/ID contracts, provenance validator unit tests, C# grammar parsing, Blender Python syntax, GLB validator tests, inventory and acceptance report tests, report generation/upload, and player control source checks.
 - Final production blockers remain: 0/15 genuine provenance manifests; 14/14 creature packages missing model, prefab, material, texture, animation clip and Animator Controller; Golden Egg missing production model/material/texture/animation/controller and exact reward/reveal prefabs.
 - The gate correctly remains failed. No production gate was weakened. The status-only path exclusion applies to later pushes that modify only the named status document; changes to the workflow itself still run the gate.
+
+
+## Run #479 verification — 2027-01-01
+
+- Run: https://github.com/RiyazRyz/RYZONE/actions/runs/53168195491
+- Tested commit: `de34ab4eab9bcda98c19ba7e3ca836fd5a0d44ab` on `mw-level1-ai-20261231`.
+- Result: failed at provenance intake and the final production asset gate. This is consistent with missing real production deliverables; it is not evidence that the source-generation or syntax steps failed.
+- The uploaded inventory artifact `mystery-worlds-level1-production-asset-inventory` (artifact ID `18413351466`, 8.43 MB) was inspected. It contains 15 staging GLBs and 14 creature files named `*_AuthoringStarter.blend`. Thornmaw also has a sculpt starter and a UV-preflight Blender file explicitly labelled non-production.
+- The 14 `*_AuthoringStarter.blend` files are editable blockout authoring starters. They do not constitute finished production meshes, exported production model sources, Unity prefabs, authored PBR materials/textures, rigs, animation clips, or Animator Controllers. They must not be counted as completed creature packages.
+- Current Thornmaw package destination remains `Assets/MysteryWorlds/Art/Characters/ThornmawBoar/`. The genuine artist source and rights evidence must be delivered before production acceptance. Then complete topology/UV/LODs, authored PBR maps, rig and required clips, Unity prefab/encounter wiring, import/Play Mode review, and Android device review.
+- The repository tree for this commit contains Thornmaw generator/audit scripts and production handoff documents, but does not contain a tracked `ThornmawBoar_AuthoringStarter` PNG image set. Any three PNG reference images mentioned separately should be treated as references only; their content has not been visually reviewed in this audit.
+- Next safe action: obtain the three PNG references through an existing GitHub artifact/repository link or wait until upload is available; continue to require the actual editable Blender source for geometry/scene inspection. Do not fabricate or infer creator, licence, checksums, or production status.
+- The existing production gate remains unchanged and correctly blocked. Main/default branch has not been modified or merged.
