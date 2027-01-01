@@ -226,6 +226,12 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/test_player_lives_contract.py
           echo "LIMIT: static source contract only; Unity coroutine timing, scene events, and respawn physics still require Play Mode testing."
 
+      - name: Test Level 1 save and restore contract
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_save_system_contract.py
+          echo "LIMIT: static source contract only; PlayerPrefs, scene initialization, and save/restore lifecycle still require Unity Play Mode testing."
+
       - name: Test mobile camera and touch-control contracts
         shell: bash
         run: |
