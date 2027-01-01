@@ -163,7 +163,9 @@ public static class MysteryWorldsLevel1NavMeshCombatAudit
         report.AppendLine("Missing same-object NavMeshAgent: " + missingAgent);
         report.AppendLine("Invalid NavMeshAgent values: " + badAgentValues);
         report.AppendLine("Missing attack trigger reference: " + missingAttackCollider);
-        report.AppendLine("Attack colliders not marked Is Trigger: " + nonTriggerCollider);\n        report.AppendLine("Attack triggers missing same-object contact handler: " + missingContactHandler);\n        report.AppendLine("Invalid attack contact cooldowns: " + invalidContactCooldown);
+        report.AppendLine("Attack colliders not marked Is Trigger: " + nonTriggerCollider);
+        report.AppendLine("Attack triggers missing same-object contact handler: " + missingContactHandler);
+        report.AppendLine("Invalid attack contact cooldowns: " + invalidContactCooldown);
         report.AppendLine("Missing Animator reference (review): " + missingAnimator);
         report.AppendLine("Missing creature folders: " + missingFolder);
         report.AppendLine("Prefabs with no AI controller: " + noAiPrefab);
