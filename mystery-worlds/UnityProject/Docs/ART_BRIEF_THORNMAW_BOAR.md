@@ -83,3 +83,27 @@ Only mark Thornmaw Boar verified after the real imported assets and all relevant
 ## 7. Global restrictions
 
 No worship buildings, religious symbols, or structures/shapes resembling places of worship anywhere in the game. No guns, gore, copied proprietary characters, copied silhouettes, or placeholder art as final content. Keep background scenery static; only Avatar, creatures, water, and authored VFX may move.
+
+## 8. Existing Unity integration contract (inspected source)
+
+The following interfaces already exist in the feature branch and must be used rather than replaced with guessed APIs:
+
+- `MysteryWorldsCreatureAiProfile`: set `creatureId` exactly to `thornmaw-boar`; validate movement, detection, attack, cooldown, and return values with `IsValidFor("thornmaw-boar")`.
+- `MysteryWorldsCreatureAiController`: assign the matching AI profile, Avatar target, Animator, and dedicated attack-contact trigger. The controller expects a `NavMeshAgent`, exposes `SetAvatarTarget(Transform)`, and can use the Animator parameters `IsMoving` (bool), `Speed` (float), and `Attack` (trigger). Its victory stop is connected only when its colocated combatant ID matches.
+- `MysteryWorldsCreatureCombatant`: set exact `creatureId = "thornmaw-boar"`; this is the health/victory authority and exposes `ApplyPowerHit(float)`. It raises `VictoryAccepted` once at accepted zero health.
+- `MysteryWorldsCreatureAttackContact`: place on a dedicated trigger collider; it calls the player's existing life system on valid contact and has a per-player cooldown. The AI must open/close this trigger only during the authored attack window.
+- The creature AI controller, combatant, and attack-contact component must be on the same root object unless their exact current source is intentionally revised and re-audited.
+
+### Exact clip-name compatibility
+
+The current `ThornmawBoarPrefabValidationAudit` expects these exact imported clip names:
+
+`TB_Idle`, `TB_Walk`, `TB_Run`, `TB_Charge`, `TB_Attack`, `TB_Hit`, `TB_Retreat`, `TB_Turn_L`, `TB_Turn_R`, `TB_Stagger`.
+
+The import audit also searches for the semantic evidence terms idle, walk, run, charge, attack, hit, and retreat. Use the exact TB-prefixed names above so the strict prefab audit can find all ten clips. The earlier six-clip list is a minimum concept brief, not the complete current validator contract.
+
+### Existing builder limitations — do not treat as finished integration
+
+The current `ThornmawBoarPrefabBuilder` creates a prefab only from exactly one imported FBX or GLB model, refuses to overwrite an existing prefab, and may add an Animator without a controller. It does not complete creature AI, combatant, NavMeshAgent, attack trigger, LOD, animation controller, or scene target wiring. After import, those references still require explicit setup and the dedicated audits. Do not run a builder against missing assets or report its source presence as a built prefab.
+
+The material setup expects artist-authored maps named `TB_Albedo`, `TB_Normal`, `TB_MetallicSmoothness`, and `TB_AO`; it does not generate those maps. The texture audit checks their import settings and still requires manual channel-content review.
