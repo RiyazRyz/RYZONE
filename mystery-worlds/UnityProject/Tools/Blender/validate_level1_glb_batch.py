@@ -73,13 +73,15 @@ def validate(path: Path) -> list[str]:
     if position_primitives == 0:
         errors.append(f"{path.name}: no usable POSITION primitives")
 
-    # Validate chunk boundaries and padding for any remaining GLB chunks.
+    # Validate the required binary chunk and all chunk boundaries.
     offset = json_end
+    chunk_types = []
     while offset < len(data):
         if offset + 8 > len(data):
             errors.append(f"{path.name}: truncated chunk header at byte {offset}")
             break
-        chunk_length, _ = struct.unpack_from("<I4s", data, offset)
+        chunk_length, chunk_type = struct.unpack_from("<I4s", data, offset)
+        chunk_types.append(chunk_type)
         offset += 8
         if chunk_length % 4:
             errors.append(f"{path.name}: chunk length {chunk_length} is not 4-byte aligned")
@@ -89,6 +91,13 @@ def validate(path: Path) -> list[str]:
             break
     if offset != len(data):
         errors.append(f"{path.name}: chunk boundaries do not end at file length")
+    if chunk_types != [BIN_CHUNK]:
+        errors.append(f"{path.name}: expected exactly one BIN chunk, found {chunk_types}")
+    buffer_views = document.get("bufferViews", [])
+    for accessor_index, accessor in enumerate(accessors):
+        view_index = accessor.get("bufferView")
+        if view_index is None or not isinstance(view_index, int) or not 0 <= view_index < len(buffer_views):
+            errors.append(f"{path.name}: accessor {accessor_index} has invalid bufferView")
     return errors
 
 
