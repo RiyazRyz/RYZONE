@@ -418,3 +418,10 @@ Added `Tools/Blender/ThornmawBoar_StudioReview_Render.py`. Once a real artist GL
 ## Thornmaw rig and animation handoff
 
 The detailed artist handoff is `Docs/THORNMAW_RIG_AND_ANIMATION_HANDOFF.md`. It defines the proposed TB-prefixed deform-bone hierarchy, Y-up/+Z-forward export convention, four-influence skin-weight target, deformation checks, and the ten exact imported clip names already required by the prefab audit. This is a technical specification only; no rig or animation assets are present or verified. Thornmaw remains **Not asset-verified** until actual source, rig, clips, Unity import, prefab audits, Play Mode, and device evidence are reviewed.
+
+
+## HD PBR texture production standard — 2027-01-01
+
+- Added `Docs/HD_PBR_TEXTURE_PRODUCTION_STANDARD.md` covering original-source provenance, map naming/channel packing, resolution tiers, physically based material separation, Unity URP colour-space/import rules, mobile compression/mipmaps, visual acceptance, and Android performance evidence.
+- This is a production authoring/acceptance standard only. It does not create texture maps or mark any creature/reward/environment asset HD-ready.
+- Keep every package Not asset-verified until real authored maps, source/licence evidence, Unity import, channel-content inspection, visual review, and Android profiling are complete.
