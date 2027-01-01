@@ -107,3 +107,12 @@ The import audit also searches for the semantic evidence terms idle, walk, run, 
 The current `ThornmawBoarPrefabBuilder` creates a prefab only from exactly one imported FBX or GLB model, refuses to overwrite an existing prefab, and may add an Animator without a controller. It does not complete creature AI, combatant, NavMeshAgent, attack trigger, LOD, animation controller, or scene target wiring. After import, those references still require explicit setup and the dedicated audits. Do not run a builder against missing assets or report its source presence as a built prefab.
 
 The material setup expects artist-authored maps named `TB_Albedo`, `TB_Normal`, `TB_MetallicSmoothness`, and `TB_AO`; it does not generate those maps. The texture audit checks their import settings and still requires manual channel-content review.
+
+
+### Encounter integration audit
+
+After the real prefab, profile, Animator Controller, and trigger wiring are imported and assigned, run the read-only Editor menu:
+
+`MYSTERY WORLDS → Creatures → Run Thornmaw Boar Encounter Integration Audit`
+
+The audit checks the exact creature ID, one AI controller/combatant/NavMeshAgent/contact component, matching root placement, valid matching AI profile, assigned Animator and its three expected parameters, all ten clip names, and attack-trigger references. It does not assign scene Avatar targets, bake a NavMesh, validate attack timing, or replace Play Mode/device testing. A missing prefab is reported as not available; no placeholder is created.
