@@ -106,5 +106,18 @@ class CreatureAttackContactAuditContractTests(unittest.TestCase):
         self.assertIn("private static bool IsFinite(float value)", combatant)
 
 
+    def test_dodge_action_requires_and_invokes_authoritative_movement_controller(self):
+        dodge = (ROOT / "Assets/Scripts/Characters/MysteryWorldsPlayerDodgeAction.cs").read_text(encoding="utf-8")
+        self.assertIn("private MysteryWorldsThirdPersonController movementController", dodge)
+        self.assertIn("movementController == null", dodge)
+        self.assertIn("movementController.RequestDodge();", dodge)
+        self.assertIn("if (!playerLives.IsInvulnerable)", dodge)
+
+    def test_movement_controller_rejects_dodge_without_valid_life_state(self):
+        movement = (ROOT / "Assets/Scripts/Runtime/MysteryWorldsThirdPersonController.cs").read_text(encoding="utf-8")
+        self.assertIn("playerLives == null || !playerLives.CanContinue", movement)
+        self.assertIn("dodgeDuration <= 0f || dodgeSpeed <= 0f", movement)
+
+
 if __name__ == "__main__":
     unittest.main()
