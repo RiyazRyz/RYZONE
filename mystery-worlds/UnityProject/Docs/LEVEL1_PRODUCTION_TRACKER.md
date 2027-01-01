@@ -38,7 +38,7 @@ Steps 1–14 each require a distinct original creature encounter, a real product
 | 8 | Mistfang Wolf | `mistfang-wolf` | Original fantasy quadruped model + PBR + quadruped/fin rig + ten clips + prefab + combat/AI + frost-mist VFX + scene test (see `Docs/ART_BRIEF_MISTFANG_WOLF.md`) | Not asset-verified |
 | 9 | Cliffstorm Eagle | `cliffstorm-eagle` | Original aerial creature model + PBR + articulated wing/feather rig + ten clips + prefab + combat/AI + air-current VFX + scene test (see `Docs/ART_BRIEF_CLIFFSTORM_EAGLE.md`) | Not asset-verified |
 | 10 | Rootbreaker Ram | `rootbreaker-ram` | Original horned quadruped model + PBR + rig + ten RR_* clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_ROOTBREAKER_RAM.md`) | Not asset-verified |
-| 11 | Deepwater Guardian | `deepwater-guardian` | Same acceptance gate | Not asset-verified |
+| 11 | Deepwater Guardian | `deepwater-guardian` | Original amphibious guardian model + PBR + amphibious rig + ten DG_* clips + prefab + combat/AI + water/VFX + scene test (see `Docs/ART_BRIEF_DEEPWATER_GUARDIAN.md`) | Not asset-verified |
 | 12 | Nightglass Panther | `nightglass-panther` | Same acceptance gate | Not asset-verified |
 | 13 | Ironback Monitor | `ironback-monitor` | Same acceptance gate | Not asset-verified |
 | 14 | Rock Titan | `rock-titan` | Same acceptance gate | Not asset-verified |
@@ -125,3 +125,8 @@ The Step 9 original production handoff is `Docs/ART_BRIEF_CLIFFSTORM_EAGLE.md`. 
 ## Tenth reference creature handoff
 
 The Step 10 original production handoff is `Docs/ART_BRIEF_ROOTBREAKER_RAM.md`. It defines an original horned quadruped silhouette, bark-ceramic shoulder mantle, PBR/LOD requirements, quadruped rig, ten exact RR_* animation clip names, shared encounter integration, restrained fantasy VFX, and required validation evidence. This is a design specification only; no model, prefab, animation, material, texture, or VFX asset is claimed to exist. Step 10 remains **Not asset-verified**.
+
+
+## Eleventh reference creature handoff
+
+The Step 11 original production handoff is `Docs/ART_BRIEF_DEEPWATER_GUARDIAN.md`. It defines an original amphibious silhouette with four fin-limbs and mineral dorsal fins, PBR/LOD requirements, a ground-and-swim rig, ten exact DG_* animation clip names, shared encounter integration, water interaction, restrained fantasy VFX, and required validation evidence. This is a design specification only; no model, prefab, animation, material, texture, or VFX asset is claimed to exist. Step 11 remains **Not asset-verified**.
