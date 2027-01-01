@@ -116,3 +116,13 @@ After the real prefab, profile, Animator Controller, and trigger wiring are impo
 `MYSTERY WORLDS → Creatures → Run Thornmaw Boar Encounter Integration Audit`
 
 The audit checks the exact creature ID, one AI controller/combatant/NavMeshAgent/contact component, matching root placement, valid matching AI profile, assigned Animator and its three expected parameters, all ten clip names, and attack-trigger references. It does not assign scene Avatar targets, bake a NavMesh, validate attack timing, or replace Play Mode/device testing. A missing prefab is reported as not available; no placeholder is created.
+
+
+## Non-destructive GLB studio review renders
+
+After an artist supplies an actual Thornmaw GLB, create three neutral studio review views without modifying the source file:
+
+- From the UnityProject folder, run: `blender --background --python Tools/Blender/ThornmawBoar_StudioReview_Render.py -- path/to/Thornmaw.glb path/to/review-output`
+- The tool imports the GLB into a fresh Blender scene and writes front, side, and front three-quarter PNG renders.
+- It prints approximate imported bounds and explicitly labels the output as review-only.
+- It does not create a rig, improve topology, bake maps, author animation, or certify the model. A character artist must still inspect silhouette, anatomy, surface quality, and deformation in the appropriate tools.
