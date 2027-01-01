@@ -293,3 +293,10 @@ A read-only Git tree inspection was performed against the feature-branch tree at
 ### Creature attack-contact state-transition hardening
 
 The creature AI now closes and resets an open attack-contact trigger whenever it leaves the `AttackWindow` state, including target-loss transitions. A source-contract test covers this path and is included in the existing production-gate test command. The change is source-reviewed only; Unity Editor and Play Mode verification are still required.
+
+### Creature attack-contact lifecycle checks
+
+- Runtime source now closes an active attack-contact trigger when the AI leaves `AttackWindow`, stops after an accepted victory, or is disabled.
+- Static contract tests cover each of those three close paths.
+- Source and test files were fetched back after their feature-branch commits. The latest test commit has no workflow run returned yet, so these checks are not marked CI-passed.
+- This is source-level hardening only. Imported attack clips, prefab trigger wiring, Unity compilation, and Play Mode behavior remain unverified.
