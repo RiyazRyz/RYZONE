@@ -67,6 +67,27 @@ class WorldBoundsTests(unittest.TestCase):
         self.assertAlmostEqual(result["extent"][1], 1.0, places=6)
         self.assertAlmostEqual(result["extent"][2], 1.0, places=6)
 
+    def test_rejects_non_object_node(self):
+        doc = self.base([None])
+        with self.assertRaisesRegex(ValueError, "node entry must be an object"):
+            self.inspect(doc, [(0, 0, 0), (1, 1, 1)])
+
+    def test_rejects_non_array_node_children(self):
+        doc = self.base([{"mesh": 0, "children": "not-an-array"}])
+        with self.assertRaisesRegex(ValueError, "children must be an array"):
+            self.inspect(doc, [(0, 0, 0), (1, 1, 1)])
+
+    def test_rejects_non_object_mesh_primitive(self):
+        doc = self.base([{"mesh": 0}])
+        doc["meshes"][0]["primitives"] = [None]
+        with self.assertRaisesRegex(ValueError, "primitive must be an object"):
+            self.inspect(doc, [(0, 0, 0), (1, 1, 1)])
+
+    def test_rejects_non_array_node_matrix(self):
+        doc = self.base([{"mesh": 0, "matrix": "bad"}])
+        with self.assertRaisesRegex(ValueError, "matrix must contain 16"):
+            self.inspect(doc, [(0, 0, 0), (1, 1, 1)])
+
     def test_rejects_zero_length_quaternion(self):
         doc = self.base([{"mesh": 0, "rotation": [0, 0, 0, 0]}])
         with self.assertRaisesRegex(ValueError, "zero length"):
