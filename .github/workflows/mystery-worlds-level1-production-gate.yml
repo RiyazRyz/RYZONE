@@ -45,6 +45,7 @@ jobs:
               "vfx_wiring_audit": root / "Assets/Editor/MysteryWorldsLevel1VfxRuntimeWiringAudit.cs",
               "status": root / "Docs/LEVEL1_PRODUCTION_STATUS_2027-01-01.md",
               "quality_standard": root / "Docs/HD_3D_GRAPHICS_AND_VFX_ACCEPTANCE_STANDARD.md",
+            "production_tracker": root / "Docs/LEVEL1_PRODUCTION_TRACKER.md",
           }
           failed = False
           for label, path in required.items():
@@ -66,6 +67,15 @@ jobs:
               else:
                   print(f"OK: {label} contains all {len(expected)} creature IDs")
 
+          tracker = required["production_tracker"]
+          if tracker.is_file():
+              tracker_text = tracker.read_text(encoding="utf-8")
+              if "golden-egg" not in tracker_text or "| 15 | Golden Egg |" not in tracker_text:
+                  print("FAIL: tracker must explicitly include Step 15 Golden Egg")
+                  failed = True
+              else:
+                  print("OK: tracker includes the Step 15 Golden Egg gate")
+
           assets = root / "Assets"
           extensions = {".unity": "scenes", ".fbx": "models", ".prefab": "prefabs",
                         ".anim": "animation clips", ".controller": "Animator controllers",
@@ -86,7 +96,7 @@ jobs:
           {
             echo "## MYSTERY WORLDS Level 1 Production Gate"
             echo "- Branch: mw-level1-ai-20261231"
-            echo "- This workflow validates source presence and the 14 creature ID contract."
+            echo "- This workflow validates source presence, the 14 creature ID contract, and the 15-step production tracker."
             echo "- A passing result is not a playable-game, Unity-compile, visual-quality, or Android-device certification."
             echo "- Review the production status document for remaining asset and editor dependencies."
           } >> "$GITHUB_STEP_SUMMARY"
