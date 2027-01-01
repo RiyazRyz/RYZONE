@@ -37,8 +37,10 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     private AiState state = AiState.Idle;
     private float attackWindowEndsAt;
     private float nextAttackAt;
+    private bool victoryStopped;
 
     public AiState CurrentState => state;
+    public bool IsVictoryStopped => victoryStopped;
 
     private void Awake()
     {
@@ -50,6 +52,8 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
 
     private void Update()
     {
+        if (victoryStopped) return;
+
         if (avatarTarget == null)
         {
             SetState(AiState.ReturnHome);
@@ -92,7 +96,19 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
 
     public void SetAvatarTarget(Transform target)
     {
+        if (victoryStopped) return;
         avatarTarget = target;
+    }
+
+    /// <summary>Stops movement and attack contacts after a validated encounter victory.</summary>
+    public void StopForVictory()
+    {
+        if (victoryStopped) return;
+        victoryStopped = true;
+        if (attackContactTrigger != null) attackContactTrigger.enabled = false;
+        if (agent != null && agent.isOnNavMesh) agent.isStopped = true;
+        SetMoveAnimation(false);
+        SetState(AiState.Idle);
     }
 
     private void TickPursue()
