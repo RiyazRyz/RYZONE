@@ -256,6 +256,12 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/test_third_person_camera_input_contract.py
           echo "LIMIT: static source contract only; no Unity Play Mode or physical-device test has run."
 
+      - name: Test Unity glTFast package and Editor import dependency
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_gltfast_package_contract.py
+          echo "LIMIT: package contract only; Unity Package Manager resolution and Editor GLB import have not run."
+
       - name: Test humanoid versus generic character asset import routing
         shell: bash
         run: |
