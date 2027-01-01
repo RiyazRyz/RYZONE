@@ -20,7 +20,7 @@ EXPECTED = (
     "IronbackMonitor", "RockTitan", "GoldenEgg",
 )
 JSON_CHUNK = b"JSON"
-BIN_CHUNK = b"BIN\\x00"
+BIN_CHUNK = bytes((0x42, 0x49, 0x4E, 0x00))
 
 
 def validate(path: Path) -> list[str]:
