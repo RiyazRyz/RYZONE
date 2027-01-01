@@ -360,6 +360,7 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
         report.AppendLine("Animation Event mode controllers without complete imported event pair: " + animationEventModeWithoutCompletePair);
         report.AppendLine("Creature sets with attack-contact OPEN animation events: " + creaturesWithOpenContactEvents);
         report.AppendLine("Creature sets with attack-contact CLOSE animation events: " + creaturesWithCloseContactEvents);
+        report.AppendLine("Invalid attack-contact OPEN/CLOSE clip pairs: " + invalidAttackEventPairs);
         report.AppendLine("Sets below the suggested five-clip evidence threshold: " + insufficientClipSets);
         report.AppendLine("Invalid clip durations: " + invalidClips);
         report.AppendLine("Not verified: animation naming suitability, pose quality, deformation, foot/wing contact, timing, transitions, root-motion correctness, combat responsiveness, visual polish, or Android performance.");
