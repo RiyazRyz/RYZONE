@@ -1,0 +1,52 @@
+"""Static source-contract checks for creature attack-contact prefab wiring audits."""
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+AUDIT = ROOT / "Assets/Editor/MysteryWorldsLevel1CreatureAnimationAudit.cs"
+AI = ROOT / "Assets/Scripts/Combat/MysteryWorldsCreatureAiController.cs"
+CONTACT = ROOT / "Assets/Scripts/Combat/MysteryWorldsCreatureAttackContact.cs"
+
+
+class CreatureAttackContactAuditContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.audit = AUDIT.read_text(encoding="utf-8")
+        cls.ai = AI.read_text(encoding="utf-8")
+        cls.contact = CONTACT.read_text(encoding="utf-8")
+
+    def test_audit_checks_assigned_attack_collider_and_trigger_flag(self):
+        self.assertIn('serializedAi.FindProperty("attackContactTrigger")', self.audit)
+        self.assertIn("attackTrigger.isTrigger", self.audit)
+        self.assertIn("Assigned attack colliders not marked Trigger:", self.audit)
+
+    def test_audit_requires_contact_component_on_exact_trigger_object(self):
+        self.assertIn("attackTrigger.GetComponent<MysteryWorldsCreatureAttackContact>()", self.audit)
+        self.assertIn("prefabMissingAttackContactComponentCount++", self.audit)
+        self.assertIn("AI controllers whose attack collider lacks the required contact component:", self.audit)
+
+    def test_animation_event_mode_requires_open_and_close_event_pair(self):
+        self.assertIn("useAnimationEventsForAttackContact", self.audit)
+        self.assertIn("openContactAnimationEvents == 0 || closeContactAnimationEvents == 0", self.audit)
+        self.assertIn("Animation Event mode controllers without complete imported event pair:", self.audit)
+
+    def test_runtime_animation_events_are_guarded_by_attack_window_and_mode(self):
+        self.assertIn("state != AiState.AttackWindow || victoryStopped || !useAnimationEventsForAttackContact", self.ai)
+        self.assertIn("state != AiState.AttackWindow || !useAnimationEventsForAttackContact", self.ai)
+        self.assertIn("attackContactTrigger.enabled = true", self.ai)
+        self.assertIn("attackContactTrigger.enabled = false", self.ai)
+
+    def test_contact_component_tracks_first_contact_and_resets_on_close(self):
+        self.assertIn("bool firstContact = colliders.Count == 0", self.contact)
+        self.assertIn("lives.IsInvulnerable", self.contact)
+        self.assertIn("public void ResetActiveContacts()", self.contact)
+        self.assertIn("activeCollidersByPlayer.Clear()", self.contact)
+
+    def test_contact_cooldown_and_player_life_validation_remain_required(self):
+        self.assertIn("nextHitTimeByPlayer.TryGetValue", self.contact)
+        self.assertIn("lives.CanContinue", self.contact)
+        self.assertIn("lives.RegisterAcceptedHit()", self.contact)
+
+
+if __name__ == "__main__":
+    unittest.main()
