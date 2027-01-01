@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEditor.Events;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
 /// <summary>
@@ -228,6 +230,24 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
         return false;
     }
 
+
+    private static void EnsurePersistentListener(Object eventOwner, UnityEvent unityEvent,
+        UnityAction action, string methodName)
+    {
+        if (eventOwner == null || unityEvent == null || action == null) return;
+
+        for (int i = 0; i < unityEvent.GetPersistentEventCount(); i++)
+        {
+            if (unityEvent.GetPersistentTarget(i) == action.Target &&
+                unityEvent.GetPersistentMethodName(i) == methodName)
+                return;
+        }
+
+        Undo.RecordObject(eventOwner, "Wire MYSTERY WORLDS gameplay event");
+        UnityEventTools.AddPersistentListener(unityEvent, action);
+        EditorUtility.SetDirty(eventOwner);
+    }
+
     private void Integrate()
     {
         if (!ValidatePlayerPrefab(playerPrefab, true))
@@ -286,6 +306,27 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
         if (movement == null)
             movement = Undo.AddComponent<MysteryWorldsThirdPersonController>(player);
 
+        // Add the three-life and dodge runtime components without replacing authored ones.
+        MysteryWorldsPlayerLives playerLives = player.GetComponent<MysteryWorldsPlayerLives>();
+        if (playerLives == null)
+            playerLives = Undo.AddComponent<MysteryWorldsPlayerLives>(player);
+
+        MysteryWorldsPlayerDodgeAction dodgeAction = player.GetComponent<MysteryWorldsPlayerDodgeAction>();
+        if (dodgeAction == null)
+            dodgeAction = Undo.AddComponent<MysteryWorldsPlayerDodgeAction>(player);
+
+        MysteryWorldsDirectHitRespawnController respawnBridge =
+            player.GetComponent<MysteryWorldsDirectHitRespawnController>();
+        if (respawnBridge == null)
+            respawnBridge = Undo.AddComponent<MysteryWorldsDirectHitRespawnController>(player);
+
+        EnsurePersistentListener(playerLives, playerLives.OnPlayerNeedsRecovery,
+            respawnBridge.HandleRecoveryRequested, nameof(MysteryWorldsDirectHitRespawnController.HandleRecoveryRequested));
+        EnsurePersistentListener(playerLives, playerLives.OnPlayerAllLivesUsed,
+            respawnBridge.HandleAllLivesUsed, nameof(MysteryWorldsDirectHitRespawnController.HandleAllLivesUsed));
+        EnsurePersistentListener(dodgeAction, dodgeAction.OnDodgeAccepted,
+            movement.RequestDodge, nameof(MysteryWorldsThirdPersonController.RequestDodge));
+
         GameObject cameraObject = new GameObject("MYSTERY WORLDS Gameplay Camera");
         Undo.RegisterCreatedObjectUndo(cameraObject, "Create MYSTERY WORLDS gameplay camera");
         cameraObject.tag = "MainCamera";
@@ -304,6 +345,8 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
 
         SerializedObject movementSettings = new SerializedObject(movement);
         movementSettings.FindProperty("cameraTransform").objectReferenceValue = cameraObject.transform;
+        SerializedProperty livesProperty = movementSettings.FindProperty("playerLives");
+        if (livesProperty != null) livesProperty.objectReferenceValue = playerLives;
         SerializedProperty animatorProperty = movementSettings.FindProperty("animator");
         if (animatorProperty != null)
             animatorProperty.objectReferenceValue = animator;
@@ -323,7 +366,7 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         EditorUtility.DisplayDialog("Player Integration Added",
-            "The preflight-approved prefab, movement controller, camera and touch-control references were added to:\n" +
+            "The preflight-approved prefab, movement controller, three-life system, dodge action, recovery bridge, camera and touch-control references were added to:\n" +
             scene.path +
             "\n\nThe CharacterController capsule uses the dimensions entered in the integration window. Confirm these match the model's scale and feet position. Unity Play Mode and a physical-device test are still required before calling this playable.",
             "OK");
