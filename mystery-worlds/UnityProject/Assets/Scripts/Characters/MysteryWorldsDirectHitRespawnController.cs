@@ -22,12 +22,17 @@ public sealed class MysteryWorldsDirectHitRespawnController : MonoBehaviour
     private CharacterController characterController;
     private Coroutine recoveryRoutine;
     private bool permanentlyDisabled;
+    private bool originalMovementEnabled;
+    private bool originalCharacterControllerEnabled;
 
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
         if (combatant == null) combatant = GetComponent<MysteryWorldsCombatant>();
         if (movementController == null) movementController = GetComponent<MysteryWorldsThirdPersonController>();
+
+        originalMovementEnabled = movementController != null && movementController.enabled;
+        originalCharacterControllerEnabled = characterController != null && characterController.enabled;
     }
 
     /// <summary>Connect to direct-hit PlayerLives.onPlayerNeedsRecovery in the Inspector.</summary>
@@ -52,8 +57,13 @@ public sealed class MysteryWorldsDirectHitRespawnController : MonoBehaviour
     private IEnumerator RecoverAtCheckpoint()
     {
         SetControlEnabled(false);
+
+        // Yield at least once so StartCoroutine's returned handle is assigned
+        // before this routine can clear it when the configured delay is zero.
         if (recoveryDelaySeconds > 0f)
             yield return new WaitForSeconds(recoveryDelaySeconds);
+        else
+            yield return null;
 
         if (permanentlyDisabled)
         {
@@ -65,13 +75,14 @@ public sealed class MysteryWorldsDirectHitRespawnController : MonoBehaviour
         {
             if (characterController != null) characterController.enabled = false;
             transform.SetPositionAndRotation(respawnPoint.position, respawnPoint.rotation);
-            if (characterController != null) characterController.enabled = true;
+            if (characterController != null)
+                characterController.enabled = originalCharacterControllerEnabled;
         }
 
         if (combatant != null)
             combatant.ResetForRespawn();
 
-        SetControlEnabled(true);
+        RestoreOriginalControlState();
         recoveryRoutine = null;
     }
 
@@ -83,13 +94,25 @@ public sealed class MysteryWorldsDirectHitRespawnController : MonoBehaviour
             characterController.enabled = enabledState;
     }
 
+    private void RestoreOriginalControlState()
+    {
+        if (movementController != null)
+            movementController.enabled = originalMovementEnabled;
+        else if (characterController != null)
+            characterController.enabled = originalCharacterControllerEnabled;
+    }
+
     private void OnDisable()
     {
-        if (recoveryRoutine != null)
-        {
-            StopCoroutine(recoveryRoutine);
-            recoveryRoutine = null;
-        }
+        if (recoveryRoutine == null) return;
+
+        StopCoroutine(recoveryRoutine);
+        recoveryRoutine = null;
+
+        // If recovery was interrupted (for example, this bridge was disabled),
+        // do not leave the Avatar permanently frozen. Exhausted lives remain locked.
+        if (!permanentlyDisabled)
+            RestoreOriginalControlState();
     }
 
 #if UNITY_EDITOR
