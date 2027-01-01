@@ -289,3 +289,12 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Added a static contract test, `test_state_transition_out_of_attack_window_closes_contact`, to the existing attack-contact audit test file. The production workflow already invokes this test file.
 - Both changed files were fetched back from the feature branch and the guard, close call, and test were verified.
 - This is source-level verification only. The test has not yet been observed in a new CI run; Unity compilation, imported animation-event execution, collider behavior, and Play Mode remain unverified.
+
+## Creature attack-contact lifecycle hardening
+
+- Updated `Assets/Scripts/Combat/MysteryWorldsCreatureAiController.cs` so leaving `AttackWindow` closes any active contact trigger and notifies listeners. Victory-stop and component-disable paths also close active contact and notify listeners exactly when contact was open.
+- Extended `Tools/Blender/test_level1_creature_attack_contact_audit_contract.py` with source-contract checks for state-transition, victory, and disable close paths.
+- Latest controller commit: `7ed214f4cf437a14cd93fc55e45fbee6d84f0b0e`; latest test commit: `a40e9ce73f6486014bff71a0376e9fb49a044b73`.
+- Both files were fetched back from the feature branch and their expected changes were confirmed.
+- No workflow run was returned for the latest test commit at the time of this update. The new checks are therefore authored and fetch-back verified, not CI-passed.
+- Unity compilation, prefab collider wiring, imported animation-event timing, Play Mode hit response, Android build, and physical-device testing remain unverified.
