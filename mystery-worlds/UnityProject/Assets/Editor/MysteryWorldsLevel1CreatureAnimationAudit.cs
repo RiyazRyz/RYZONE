@@ -1,0 +1,186 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// Animation-intake audit for the 14 Level 1 creatures.
+/// Does not create clips, change import settings, or certify motion quality.
+/// Creature rigs are expected to use Generic import, not Humanoid retargeting.
+/// </summary>
+public static class MysteryWorldsLevel1CreatureAnimationAudit
+{
+    private sealed class CreatureSpec
+    {
+        public readonly string Id;
+        public readonly string Folder;
+        public CreatureSpec(string id, string folder) { Id = id; Folder = folder; }
+    }
+
+    private static readonly CreatureSpec[] Creatures =
+    {
+        new CreatureSpec("thornmaw-boar", "ThornmawBoar"),
+        new CreatureSpec("mirefang-crocodile", "MirefangCrocodile"),
+        new CreatureSpec("canopy-prowler", "CanopyProwler"),
+        new CreatureSpec("venomcrest-serpent", "VenomcrestSerpent"),
+        new CreatureSpec("stonehide-bear", "StonehideBear"),
+        new CreatureSpec("webveil-spider", "WebveilSpider"),
+        new CreatureSpec("emberclaw-scorpion", "EmberclawScorpion"),
+        new CreatureSpec("mistfang-wolf", "MistfangWolf"),
+        new CreatureSpec("cliffstorm-eagle", "CliffstormEagle"),
+        new CreatureSpec("rootbreaker-ram", "RootbreakerRam"),
+        new CreatureSpec("deepwater-guardian", "DeepwaterGuardian"),
+        new CreatureSpec("nightglass-panther", "NightglassPanther"),
+        new CreatureSpec("ironback-monitor", "IronbackMonitor"),
+        new CreatureSpec("rock-titan", "RockTitan")
+    };
+
+    private const string ArtRoot = "Assets/MysteryWorlds/Art/Characters";
+    private const int SuggestedMinimumClipCount = 5;
+
+    [MenuItem("MYSTERY WORLDS/Creatures/Run All 14 Creature Animation Audits")]
+    public static void Run()
+    {
+        var report = new StringBuilder(10000);
+        int missingFolders = 0;
+        int missingModels = 0;
+        int nonGenericModels = 0;
+        int missingControllers = 0;
+        int insufficientClipSets = 0;
+        int invalidClips = 0;
+        int missingAnimators = 0;
+
+        report.AppendLine("MYSTERY WORLDS — LEVEL 1 / CREATURE ANIMATION INTAKE");
+        report.AppendLine("Expected import type: Generic (creature-specific rigs; no Humanoid assumption).");
+        report.AppendLine("Evidence-only report. No files or import settings are modified.");
+        report.AppendLine();
+
+        foreach (CreatureSpec creature in Creatures)
+        {
+            string root = ArtRoot + "/" + creature.Folder;
+            report.AppendLine("=== " + creature.Id + " ===");
+            if (!AssetDatabase.IsValidFolder(root))
+            {
+                missingFolders++;
+                report.AppendLine("[MISSING] " + root);
+                report.AppendLine();
+                continue;
+            }
+
+            string[] modelGuids = AssetDatabase.FindAssets("t:Model", new[] { root });
+            string[] prefabGuids = AssetDatabase.FindAssets("t:Prefab", new[] { root });
+            if (modelGuids.Length == 0) missingModels++;
+
+            int genericCount = 0;
+            int importedModelCount = 0;
+            var clipNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            int clipCount = 0;
+            int loopingClips = 0;
+            int invalidClipCount = 0;
+
+            foreach (string guid in modelGuids)
+            {
+                string modelPath = AssetDatabase.GUIDToAssetPath(guid);
+                ModelImporter importer = AssetImporter.GetAtPath(modelPath) as ModelImporter;
+                if (importer != null)
+                {
+                    importedModelCount++;
+                    if (importer.animationType == ModelImporterAnimationType.Generic)
+                        genericCount++;
+                    else
+                        report.AppendLine("[REVIEW] " + modelPath + " import type is " +
+                                          importer.animationType + "; creature rigs should be Generic.");
+                }
+
+                UnityEngine.Object[] assets = AssetDatabase.LoadAllAssetsAtPath(modelPath);
+                foreach (AnimationClip clip in assets.OfType<AnimationClip>())
+                {
+                    if (clip == null || clip.name.StartsWith("__preview__", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (!clipNames.Add(clip.name)) continue;
+                    clipCount++;
+                    if (clip.length <= 0f || float.IsNaN(clip.length) || float.IsInfinity(clip.length))
+                    {
+                        invalidClipCount++;
+                        report.AppendLine("[ISSUE] Invalid clip duration: " + clip.name);
+                    }
+                    if (clip.isLooping) loopingClips++;
+                    report.AppendLine("Clip: " + clip.name + " | seconds=" +
+                                      clip.length.ToString("0.00") + " | looping=" + clip.isLooping);
+                }
+            }
+
+            int prefabAnimatorCount = 0;
+            int assignedControllerCount = 0;
+            int controllerClipCount = 0;
+            int rootMotionEnabledCount = 0;
+            foreach (string guid in prefabGuids)
+            {
+                string prefabPath = AssetDatabase.GUIDToAssetPath(guid);
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+                if (prefab == null) continue;
+                foreach (Animator animator in prefab.GetComponentsInChildren<Animator>(true))
+                {
+                    prefabAnimatorCount++;
+                    if (animator.applyRootMotion) rootMotionEnabledCount++;
+                    RuntimeAnimatorController controller = animator.runtimeAnimatorController;
+                    if (controller == null) continue;
+                    assignedControllerCount++;
+                    if (controller.animationClips != null)
+                        controllerClipCount += controller.animationClips
+                            .Where(clip => clip != null)
+                            .Select(clip => clip.name)
+                            .Distinct(StringComparer.OrdinalIgnoreCase).Count();
+                }
+            }
+
+            if (prefabAnimatorCount == 0) missingAnimators++;
+            if (assignedControllerCount == 0) missingControllers++;
+            if (clipCount < SuggestedMinimumClipCount || controllerClipCount < SuggestedMinimumClipCount)
+                insufficientClipSets++;
+            invalidClips += invalidClipCount;
+            if (genericCount != importedModelCount || importedModelCount == 0)
+                nonGenericModels++;
+
+            report.AppendLine("Model files: " + modelGuids.Length +
+                              " | Imported model assets: " + importedModelCount +
+                              " | Generic imports: " + genericCount);
+            report.AppendLine("Unique imported clips: " + clipCount +
+                              " | Looping clips: " + loopingClips +
+                              " | Invalid durations: " + invalidClipCount);
+            report.AppendLine("Prefab Animators: " + prefabAnimatorCount +
+                              " | Assigned controllers: " + assignedControllerCount +
+                              " | Controller clip references: " + controllerClipCount);
+            report.AppendLine("Animators with Apply Root Motion: " + rootMotionEnabledCount +
+                              " (review per creature; not a universal pass/fail rule).");
+            report.AppendLine(clipCount >= SuggestedMinimumClipCount &&
+                              controllerClipCount >= SuggestedMinimumClipCount &&
+                              assignedControllerCount > 0 &&
+                              genericCount == importedModelCount && importedModelCount > 0 &&
+                              invalidClipCount == 0
+                ? "[STRUCTURAL ANIMATION EVIDENCE PRESENT] Manual motion review remains mandatory."
+                : "[INCOMPLETE] Review model import, clips, prefab Animator, and controller wiring.");
+            report.AppendLine();
+        }
+
+        report.AppendLine("=== SUMMARY ===");
+        report.AppendLine("Creature IDs checked: " + Creatures.Length);
+        report.AppendLine("Missing art folders: " + missingFolders);
+        report.AppendLine("Missing model sets: " + missingModels);
+        report.AppendLine("Model sets with missing/non-Generic imports: " + nonGenericModels);
+        report.AppendLine("Prefab sets without Animator components: " + missingAnimators);
+        report.AppendLine("Prefab sets without assigned controllers: " + missingControllers);
+        report.AppendLine("Sets below the suggested five-clip evidence threshold: " + insufficientClipSets);
+        report.AppendLine("Invalid clip durations: " + invalidClips);
+        report.AppendLine("Not verified: animation naming suitability, pose quality, deformation, foot/wing contact, timing, transitions, root-motion correctness, combat responsiveness, visual polish, or Android performance.");
+        report.AppendLine("Do not approve animation production quality from clip counts alone.");
+
+        string output = report.ToString();
+        Debug.Log(output);
+        EditorGUIUtility.systemCopyBuffer = output;
+    }
+}
+#endif
