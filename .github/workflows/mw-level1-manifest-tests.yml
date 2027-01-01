@@ -1,0 +1,38 @@
+name: MYSTERY WORLDS Level 1 Manifest Tests
+
+on:
+  push:
+    branches:
+      - mw-level1-ai-20261231
+    paths:
+      - "Tools/Python/validate_level1_art_manifests.py"
+      - "Tools/Python/tests/**"
+      - ".github/workflows/mw-level1-manifest-tests.yml"
+  pull_request:
+    paths:
+      - "Tools/Python/validate_level1_art_manifests.py"
+      - "Tools/Python/tests/**"
+      - ".github/workflows/mw-level1-manifest-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  manifest-validator-tests:
+    name: Manifest validator unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile validator and tests
+        run: python -m compileall -q Tools/Python/validate_level1_art_manifests.py Tools/Python/tests
+
+      - name: Run unit tests
+        run: python -m unittest discover -s Tools/Python/tests -v
