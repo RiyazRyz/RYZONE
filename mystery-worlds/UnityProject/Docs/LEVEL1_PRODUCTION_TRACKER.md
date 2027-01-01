@@ -60,7 +60,7 @@ The GitHub production-gate workflow checks source/spec presence, creature-ID cov
 
 ## Reference creature asset pipeline
 
-The first end-to-end reference creature is **Thornmaw Boar** (Step 1). Its artist/import handoff is defined in `Docs/ART_BRIEF_THORNMAW_BOAR.md`. This is a specification only; it does not create or verify art. The acceptance sequence is: original source model → UV/PBR materials → rig and skinning → six distinct imported clips → LOD/collision → Unity prefab and gameplay hooks → four localized VFX prefabs → Editor audit → Play Mode → Android device evidence. Keep Step 1 marked **Not asset-verified** until the complete evidence exists.
+The first end-to-end reference creature is **Thornmaw Boar** (Step 1). Its artist/import handoff is defined in `Docs/ART_BRIEF_THORNMAW_BOAR.md`. This is a specification only; it does not create or verify art. The acceptance sequence is: original source model → UV/PBR materials → rig and skinning → ten distinct imported clips with the exact TB-prefixed names in the art brief → LOD/collision → Unity prefab and gameplay hooks → four localized VFX prefabs → texture, rig, prefab, and encounter-integration Editor audits → Play Mode → Android device evidence. Keep Step 1 marked **Not asset-verified** until the complete evidence exists.
 
 ## Next blocking inputs
 
@@ -71,3 +71,8 @@ The first end-to-end reference creature is **Thornmaw Boar** (Step 1). Its artis
 ## Reporting rule
 
 Only change a status to **Verified** when the corresponding artifact or test result has actually been inspected. Keep **Authored**, **Present**, **Unity-tested**, **Build-tested**, and **Device-tested** distinct.
+
+
+### Thornmaw encounter integration audit
+
+A read-only Editor audit is now authored at `Assets/Editor/ThornmawBoarEncounterIntegrationAudit.cs`. Run it from `MYSTERY WORLDS → Creatures → Run Thornmaw Boar Encounter Integration Audit` only after the real prefab is imported and wired. It checks structural component counts, exact IDs, profile validity, Animator/controller references, the three expected Animator parameters, ten exact clip names, and attack-trigger wiring. It does not validate scene target assignment, NavMesh baking, animation quality, attack timing, Play Mode, or Android performance. The audit has not been run in Unity; Step 1 remains **Not asset-verified**.
