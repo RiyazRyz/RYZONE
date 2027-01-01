@@ -36,28 +36,35 @@ public sealed class MysteryWorldsAvatarPowerController : MonoBehaviour
     {
         if (currentTarget == null || currentTarget.IsDefeated ||
             Time.time < nextAllowedCastTime ||
-            powerStrength <= 0f || string.IsNullOrWhiteSpace(powerId))
+            !IsFinite(powerStrength) || powerStrength <= 0f ||
+            !IsFinite(cooldownSeconds) || cooldownSeconds < 0f ||
+            string.IsNullOrWhiteSpace(powerId))
         {
             onPowerRejected.Invoke();
             return false;
         }
 
-        nextAllowedCastTime = Time.time + cooldownSeconds;
         if (!currentTarget.ApplyPowerHit(powerStrength))
         {
             onPowerRejected.Invoke();
             return false;
         }
 
+        nextAllowedCastTime = Time.time + cooldownSeconds;
         onPowerCast.Invoke(powerId);
         return true;
+    }
+
+    private static bool IsFinite(float value)
+    {
+        return !float.IsNaN(value) && !float.IsInfinity(value);
     }
 
 #if UNITY_EDITOR
     private void OnValidate()
     {
-        powerStrength = Mathf.Max(0.1f, powerStrength);
-        cooldownSeconds = Mathf.Max(0f, cooldownSeconds);
+        powerStrength = IsFinite(powerStrength) ? Mathf.Max(0.1f, powerStrength) : 25f;
+        cooldownSeconds = IsFinite(cooldownSeconds) ? Mathf.Max(0f, cooldownSeconds) : 1.5f;
         if (string.IsNullOrWhiteSpace(powerId))
             powerId = "avatar-energy-pulse";
     }
