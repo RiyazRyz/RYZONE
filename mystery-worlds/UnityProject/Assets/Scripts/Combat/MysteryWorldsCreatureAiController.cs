@@ -1,0 +1,187 @@
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Events;
+
+/// <summary>
+/// Lightweight NavMesh-based creature encounter AI: idle, pursue, attack-window,
+/// and return-to-home states. Assign a real NavMeshAgent and authored attack
+/// trigger. This is a controller foundation, not a finished creature animation set.
+/// </summary>
+[DisallowMultipleComponent]
+[RequireComponent(typeof(NavMeshAgent))]
+public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
+{
+    public enum AiState { Idle, Pursue, AttackWindow, ReturnHome }
+
+    [Header("Target")]
+    [SerializeField] private Transform avatarTarget;
+
+    [Header("Ranges and Timing")]
+    [SerializeField, Min(0.5f)] private float detectionRange = 16f;
+    [SerializeField, Min(0.5f)] private float attackRange = 2.5f;
+    [SerializeField, Min(0.1f)] private float attackWindowSeconds = 0.8f;
+    [SerializeField, Min(0.1f)] private float attackCooldownSeconds = 2.2f;
+    [SerializeField, Min(0.1f)] private float returnDistance = 1.2f;
+
+    [Header("Scene References")]
+    [SerializeField] private Collider attackContactTrigger;
+    [SerializeField] private Animator animator;
+
+    [Header("Events")]
+    [SerializeField] private UnityEvent onAttackWindowOpened = new UnityEvent();
+    [SerializeField] private UnityEvent onAttackWindowClosed = new UnityEvent();
+    [SerializeField] private UnityEvent<AiState> onStateChanged = new UnityEvent<AiState>();
+
+    private NavMeshAgent agent;
+    private Vector3 homePosition;
+    private AiState state = AiState.Idle;
+    private float attackWindowEndsAt;
+    private float nextAttackAt;
+
+    public AiState CurrentState => state;
+
+    private void Awake()
+    {
+        agent = GetComponent<NavMeshAgent>();
+        homePosition = transform.position;
+        if (attackContactTrigger != null)
+            attackContactTrigger.enabled = false;
+    }
+
+    private void Update()
+    {
+        if (avatarTarget == null)
+        {
+            SetState(AiState.ReturnHome);
+            TickReturnHome();
+            return;
+        }
+
+        float distance = Vector3.Distance(transform.position, avatarTarget.position);
+        if (state == AiState.AttackWindow)
+        {
+            TickAttackWindow();
+            return;
+        }
+
+        if (distance <= attackRange && Time.time >= nextAttackAt)
+        {
+            BeginAttackWindow();
+            return;
+        }
+
+        if (distance <= detectionRange)
+        {
+            SetState(AiState.Pursue);
+            TickPursue();
+            return;
+        }
+
+        if (Vector3.Distance(transform.position, homePosition) > returnDistance)
+        {
+            SetState(AiState.ReturnHome);
+            TickReturnHome();
+        }
+        else
+        {
+            agent.isStopped = true;
+            SetState(AiState.Idle);
+            SetMoveAnimation(false);
+        }
+    }
+
+    public void SetAvatarTarget(Transform target)
+    {
+        avatarTarget = target;
+    }
+
+    private void TickPursue()
+    {
+        if (avatarTarget == null || !agent.isOnNavMesh) return;
+        agent.isStopped = false;
+        agent.SetDestination(avatarTarget.position);
+        SetMoveAnimation(agent.velocity.sqrMagnitude > 0.05f);
+    }
+
+    private void BeginAttackWindow()
+    {
+        if (!agent.isOnNavMesh) return;
+        agent.isStopped = true;
+        SetMoveAnimation(false);
+        FaceTarget();
+        SetState(AiState.AttackWindow);
+        attackWindowEndsAt = Time.time + attackWindowSeconds;
+        nextAttackAt = Time.time + attackCooldownSeconds;
+        if (attackContactTrigger != null)
+            attackContactTrigger.enabled = true;
+        onAttackWindowOpened.Invoke();
+    }
+
+    private void TickAttackWindow()
+    {
+        FaceTarget();
+        if (Time.time < attackWindowEndsAt) return;
+
+        if (attackContactTrigger != null)
+            attackContactTrigger.enabled = false;
+        onAttackWindowClosed.Invoke();
+
+        if (agent.isOnNavMesh)
+            agent.isStopped = false;
+        SetState(AiState.Pursue);
+    }
+
+    private void TickReturnHome()
+    {
+        if (!agent.isOnNavMesh) return;
+        agent.isStopped = false;
+        agent.SetDestination(homePosition);
+        SetMoveAnimation(agent.velocity.sqrMagnitude > 0.05f);
+        if (Vector3.Distance(transform.position, homePosition) <= returnDistance)
+        {
+            agent.isStopped = true;
+            SetMoveAnimation(false);
+            SetState(AiState.Idle);
+        }
+    }
+
+    private void FaceTarget()
+    {
+        if (avatarTarget == null) return;
+        Vector3 direction = avatarTarget.position - transform.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.001f) return;
+        Quaternion targetRotation = Quaternion.LookRotation(direction);
+        transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 8f);
+    }
+
+    private void SetMoveAnimation(bool moving)
+    {
+        if (animator != null)
+            animator.SetBool("IsMoving", moving);
+    }
+
+    private void SetState(AiState next)
+    {
+        if (state == next) return;
+        state = next;
+        onStateChanged.Invoke(state);
+    }
+
+    private void OnDisable()
+    {
+        if (attackContactTrigger != null)
+            attackContactTrigger.enabled = false;
+    }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        detectionRange = Mathf.Max(0.5f, detectionRange);
+        attackRange = Mathf.Max(0.5f, attackRange);
+        attackWindowSeconds = Mathf.Max(0.1f, attackWindowSeconds);
+        attackCooldownSeconds = Mathf.Max(0.1f, attackCooldownSeconds);
+        returnDistance = Mathf.Max(0.1f, returnDistance);
+    }
+#endif
+}
