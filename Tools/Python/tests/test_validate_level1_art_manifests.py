@@ -95,6 +95,24 @@ class ManifestValidatorTests(unittest.TestCase):
         self.assertTrue(any("creator_or_rights_holder" in error for error in errors))
         self.assertTrue(any("license_name_and_version" in error for error in errors))
 
+    def test_evidence_entry_without_object_and_hash_is_rejected(self):
+        self.manifest["evidence_files"] = ["evidence/permission.txt"]
+        self.write_manifest()
+        errors = VALIDATOR.validate_asset(self.asset, "thornmaw-boar")
+        self.assertTrue(any("must be an object containing path and sha256" in error for error in errors))
+
+    def test_evidence_checksum_mismatch_is_rejected(self):
+        self.manifest["evidence_files"][0]["sha256"] = "0" * 64
+        self.write_manifest()
+        errors = VALIDATOR.validate_asset(self.asset, "thornmaw-boar")
+        self.assertTrue(any("evidence_files[0] SHA-256 mismatch" in error for error in errors))
+
+    def test_invalid_restrictions_type_is_rejected(self):
+        self.manifest["restrictions"] = "none"
+        self.write_manifest()
+        errors = VALIDATOR.validate_asset(self.asset, "thornmaw-boar")
+        self.assertTrue(any("restrictions must be an array of strings" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
