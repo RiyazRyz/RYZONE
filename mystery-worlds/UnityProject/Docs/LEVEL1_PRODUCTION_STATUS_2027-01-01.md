@@ -37,7 +37,8 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 
 ## Blocking dependencies
 
-- Project settings identify Unity Editor target `6000.3.0f1` and URP package `17.3.0`; this establishes the declared project version, not a successful import.\n- No verified Unity Editor execution or Play Mode test has been performed in this session.
+- Project settings identify Unity Editor target `6000.3.0f1` and URP package `17.3.0`; this establishes the declared project version, not a successful import.
+- No verified Unity Editor execution or Play Mode test has been performed in this session.
 - No production 3D model, texture, rig, animation, prefab, material, scene, or particle prefab files are currently present in the Unity Assets tree.
 - A GitHub source edit cannot replace Unity import/compile/scene assembly or an Android device build. These gates require a working Unity project/editor and actual asset files.
 
