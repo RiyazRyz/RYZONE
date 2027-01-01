@@ -24,6 +24,7 @@ class ProductionAssetInventoryTests(unittest.TestCase):
             first_folder = character_root / "ThornmawBoar"
             first_folder.mkdir()
             (first_folder / "Boar.glb").write_bytes(b"model-candidate")
+            (first_folder / "Boar_Source.blend").write_bytes(b"blender-scene")
             (staging_root / "ThornmawBoar_Blockout.glb").write_bytes(b"staging")
             (scripts_root / "ThornmawBoar_Blockout_Generator.py").write_text("# generator", encoding="utf-8")
 
@@ -38,6 +39,7 @@ class ProductionAssetInventoryTests(unittest.TestCase):
             self.assertTrue(boar["generator_source_present"])
             self.assertTrue(boar["staging_glb_present"])
             self.assertEqual(boar["production_categories"]["model_source"]["count"], 1)
+            self.assertEqual(boar["production_categories"]["authoring_scene"]["count"], 1)
             self.assertIn("prefab", boar["missing_categories"])
             self.assertIn("material", boar["missing_categories"])
             self.assertIn("texture", boar["missing_categories"])
