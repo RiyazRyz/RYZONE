@@ -1,0 +1,58 @@
+using UnityEngine;
+using UnityEngine.Events;
+
+/// <summary>
+/// Validated local dodge action for Level 1. Wire TryDodge to the Avatar dodge UI/input
+/// and connect onDodgeAccepted to the existing movement/animation presentation.
+/// This grants a short invulnerability window; it does not move the Avatar by itself.
+/// Multiplayer dodge validation must be authoritative on the server.
+/// </summary>
+[DisallowMultipleComponent]
+public sealed class MysteryWorldsPlayerDodgeAction : MonoBehaviour
+{
+    [Header("Dodge Configuration")]
+    [SerializeField] private MysteryWorldsPlayerLives playerLives;
+    [SerializeField, Min(0.05f)] private float invulnerabilityDuration = 0.35f;
+    [SerializeField, Min(0f)] private float cooldownSeconds = 1.2f;
+
+    [Header("Events")]
+    [SerializeField] private UnityEvent onDodgeAccepted = new UnityEvent();
+    [SerializeField] private UnityEvent onDodgeRejected = new UnityEvent();
+
+    private float nextAllowedDodgeTime;
+
+    /// <summary>Call from the Avatar's dodge button or input action.</summary>
+    public bool TryDodge()
+    {
+        if (playerLives == null || !playerLives.CanContinue ||
+            Time.time < nextAllowedDodgeTime ||
+            !IsFinite(invulnerabilityDuration) || invulnerabilityDuration <= 0f ||
+            !IsFinite(cooldownSeconds) || cooldownSeconds < 0f)
+        {
+            onDodgeRejected.Invoke();
+            return false;
+        }
+
+        playerLives.GrantInvulnerability(invulnerabilityDuration);
+        nextAllowedDodgeTime = Time.time + cooldownSeconds;
+        onDodgeAccepted.Invoke();
+        return true;
+    }
+
+    private static bool IsFinite(float value)
+    {
+        return !float.IsNaN(value) && !float.IsInfinity(value);
+    }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        invulnerabilityDuration = IsFinite(invulnerabilityDuration)
+            ? Mathf.Max(0.05f, invulnerabilityDuration) : 0.35f;
+        cooldownSeconds = IsFinite(cooldownSeconds)
+            ? Mathf.Max(0f, cooldownSeconds) : 1.2f;
+        if (playerLives == null)
+            playerLives = GetComponent<MysteryWorldsPlayerLives>();
+    }
+#endif
+}
