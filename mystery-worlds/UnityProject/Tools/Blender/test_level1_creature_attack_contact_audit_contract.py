@@ -119,5 +119,15 @@ class CreatureAttackContactAuditContractTests(unittest.TestCase):
         self.assertIn("dodgeDuration <= 0f || dodgeSpeed <= 0f", movement)
 
 
+    def test_jump_and_dodge_inputs_cannot_queue_or_overlap(self):
+        movement = (ROOT / "Assets/Scripts/Runtime/MysteryWorldsThirdPersonController.cs").read_text(encoding="utf-8")
+        request_jump = movement.split("public void RequestJump()", 1)[1].split("public void RequestDodge()", 1)[0]
+        request_dodge = movement.split("public void RequestDodge()", 1)[1].split("public void SetRunInput", 1)[0]
+        self.assertIn("if (dodgeTimeRemaining > 0f) return;", request_jump)
+        self.assertIn("dodgeTimeRemaining > 0f)", request_dodge)
+        self.assertIn("jumpQueued = false;", request_dodge)
+        self.assertIn("jumpQueued && grounded && dodgeTimeRemaining <= 0f", movement)
+
+
 if __name__ == "__main__":
     unittest.main()
