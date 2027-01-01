@@ -59,6 +59,19 @@ class WorldBoundsTests(unittest.TestCase):
         self.assertEqual(result["minimum"], (4.0, 5.0, 6.0))
         self.assertEqual(result["extent"], (1.0, 1.0, 1.0))
 
+    def test_applies_quaternion_rotation(self):
+        # A 90-degree rotation around Z maps (1, 0, 0) to (0, 1, 0).
+        doc = self.base([{"mesh": 0, "rotation": [0, 0, 0.7071067811865476, 0.7071067811865476]}])
+        result = self.inspect(doc, [(0, 0, 0), (1, 0, 0), (0, 1, 0)])
+        self.assertAlmostEqual(result["extent"][0], 1.0, places=6)
+        self.assertAlmostEqual(result["extent"][1], 1.0, places=6)
+        self.assertAlmostEqual(result["extent"][2], 0.0, places=6)
+
+    def test_rejects_zero_length_quaternion(self):
+        doc = self.base([{"mesh": 0, "rotation": [0, 0, 0, 0]}])
+        with self.assertRaisesRegex(ValueError, "zero length"):
+            self.inspect(doc, [(0, 0, 0), (1, 1, 1)])
+
     def test_rejects_invalid_scene_node_reference(self):
         doc = self.base([{"mesh": 0}])
         doc["scenes"] = [{"nodes": [4]}]
