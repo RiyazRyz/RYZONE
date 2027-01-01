@@ -19,6 +19,7 @@ public sealed class MysteryWorldsLevel1CreatureSpawner : MonoBehaviour
 
     [Header("Spawn Configuration")]
     [SerializeField] private Transform spawnPoint;
+    [SerializeField] private MysteryWorldsAvatarPowerController avatarPowerController;
     [SerializeField] private List<CreaturePrefabEntry> creaturePrefabs = new List<CreaturePrefabEntry>();
     [SerializeField] private bool replacePreviousSpawn = true;
 
@@ -85,8 +86,19 @@ public sealed class MysteryWorldsLevel1CreatureSpawner : MonoBehaviour
             return false;
         }
 
+        MysteryWorldsCreatureCombatant combatant = instance.GetComponentInChildren<MysteryWorldsCreatureCombatant>(true);
+        if (combatant == null)
+        {
+            Debug.LogError("MYSTERY WORLDS: Spawned creature prefab has no CreatureCombatant component: '" + creatureId + "'.", this);
+            Destroy(instance);
+            onSpawnFailed.Invoke(creatureId);
+            return false;
+        }
+
         activeCreatureInstance = instance;
         activeCreatureId = creatureId;
+        if (avatarPowerController != null)
+            avatarPowerController.SetCurrentTarget(combatant);
         return true;
     }
 
@@ -103,6 +115,9 @@ public sealed class MysteryWorldsLevel1CreatureSpawner : MonoBehaviour
 
     public void DespawnActiveCreature()
     {
+        if (avatarPowerController != null)
+            avatarPowerController.SetCurrentTarget(null);
+
         if (activeCreatureInstance != null)
             Destroy(activeCreatureInstance);
 
