@@ -164,3 +164,7 @@ Added `Assets/Editor/MysteryWorldsGoldenEggArtIntakeAudit.cs`, available in Unit
 ## Step 3 Canopy Prowler Blender blockout generator
 
 Added `Tools/Blender/CanopyProwler_Blockout_Generator.py` (commit `f3c8b134abfd150268f09cd5cae7a9b5bc7a5940`). It generates an original primitive-based GLB blockout with the raised shoulder mantle, climbing digits, wedge head, and split stabilizer tail. The script is source-authored and re-fetched from GitHub; it has **not** been executed in Blender, and the exported GLB does not yet exist. This is not a finished HD creature, production rig, animation set, or Unity-ready prefab. Step 3 remains **Not asset-verified** pending Blender execution, artist refinement, UV/PBR work, rigging, animation, and Unity validation.
+
+## Step 4 Venomcrest Serpent Blender blockout generator
+
+Added `Tools/Blender/VenomcrestSerpent_Blockout_Generator.py` (commit `98f1d1af02a4cb63af095307a7c497f035bb24d4`). The original greybox silhouette encodes the three-ridge body section, flattened glider-profile head with swept cheek flanges, offset short-left/long-right dorsal sail membranes, cheek sensory pits, and shoulder-rail scale cues from the revised art brief. The file was re-fetched from the feature branch and its key structures verified. It has **not** been executed in Blender; no GLB export is claimed. The segmented primitive assembly is only for silhouette/proportion review and does not satisfy the final continuous-mesh, UV/PBR, rig, ten-clip, prefab, or Unity QA requirements. Step 4 remains **Not asset-verified**.
