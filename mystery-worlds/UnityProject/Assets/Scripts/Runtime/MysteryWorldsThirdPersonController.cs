@@ -12,6 +12,7 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
     [Header("References")]
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private Animator animator;
+    [SerializeField] private MysteryWorldsPlayerLives playerLives;
 
     [Header("Movement")]
     [SerializeField, Min(0f)] private float walkSpeed = 3.2f;
@@ -55,6 +56,8 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        if (playerLives == null)
+            playerLives = GetComponent<MysteryWorldsPlayerLives>();
         if (cameraTransform == null && Camera.main != null)
             cameraTransform = Camera.main.transform;
 
@@ -83,6 +86,7 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
     /// <summary>Begin a short directional dodge burst; wire from the accepted dodge event.</summary>
     public void RequestDodge()
     {
+        if (playerLives != null && !playerLives.CanContinue) return;
         Vector3 forward = cameraTransform != null ? cameraTransform.forward : transform.forward;
         Vector3 right = cameraTransform != null ? cameraTransform.right : transform.right;
         forward.y = 0f;
@@ -104,6 +108,23 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
 
     private void Update()
     {
+        // A zero-life player must remain inactive even if an Inspector UnityEvent
+        // was not wired. The recovery bridge may re-enable this component later.
+        if (playerLives != null && !playerLives.CanContinue)
+        {
+            mobileMoveInput = Vector2.zero;
+            mobileRunHeld = false;
+            jumpQueued = false;
+            dodgeTimeRemaining = 0f;
+            verticalVelocity = 0f;
+            if (animator != null)
+            {
+                animator.SetFloat(SpeedHash, 0f);
+                animator.SetBool(GroundedHash, true);
+            }
+            return;
+        }
+
         Vector2 input = mobileMoveInput;
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null)
@@ -165,5 +186,15 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
             animator.SetFloat(SpeedHash, normalizedSpeed, animationDampTime, Time.deltaTime);
             animator.SetBool(GroundedHash, characterController.isGrounded);
         }
+    }
+
+    private void OnDisable()
+    {
+        // Prevent stale touch input or a queued jump/dodge from firing after recovery.
+        mobileMoveInput = Vector2.zero;
+        mobileRunHeld = false;
+        jumpQueued = false;
+        dodgeTimeRemaining = 0f;
+        verticalVelocity = 0f;
     }
 }
