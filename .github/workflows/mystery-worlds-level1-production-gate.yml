@@ -24,6 +24,47 @@ jobs:
         with:
           ref: mw-level1-ai-20261231
 
+      - name: Install Blender for deterministic staging blockout export
+        id: blender_setup
+        continue-on-error: true
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender python3-numpy
+          blender --version
+          echo "PYTHONPATH=/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}" >> "$GITHUB_ENV"
+
+      - name: Generate all 15 staging blockout GLBs in this gate workspace
+        id: staging_blockout_export
+        continue-on-error: true
+        working-directory: mystery-worlds/UnityProject/Tools/Blender
+        run: |
+          blender --background --python Level1_Blockout_Batch_Exporter.py
+
+      - name: Validate generated staging blockout GLBs
+        id: staging_blockout_validation
+        if: always()
+        continue-on-error: true
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/validate_level1_glb_batch.py
+
+      - name: Run truthful Level 1 production and staging inventory
+        if: always()
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_production_asset_inventory.py
+          python3 mystery-worlds/UnityProject/Tools/Blender/Level1_Production_Asset_Inventory.py
+
+      - name: Upload per-run Level 1 staging GLBs and inventory report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mystery-worlds-level1-staging-and-inventory
+          path: |
+            mystery-worlds/UnityProject/Assets/MysteryWorlds/Art/BlockoutImports/*.glb
+            mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.csv
+            mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.json
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Validate the 14 creature IDs and production gates
         shell: bash
         run: |
