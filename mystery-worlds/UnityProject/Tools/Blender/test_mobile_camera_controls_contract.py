@@ -47,7 +47,7 @@ class MobileCameraControlsContractTests(unittest.TestCase):
         lives = (ASSETS / "Scripts/Runtime/MysteryWorldsPlayerLives.cs").read_text(encoding="utf-8")
         self.assertIn("playerLives.CurrentLives", self.controls)
         self.assertIn("public int CurrentLives => livesRemaining;", lives)
-        self.assertIn("public bool CanContinue => !eliminated && livesRemaining > 0;", lives)
+        self.assertIn("public bool CanContinue => !eliminated && !handlingDefeat && livesRemaining > 0;", lives)
 
     def test_spectator_camera_subscribes_and_unsubscribes_lifecycle_events(self):
         spectator = (ASSETS / "Scripts/Runtime/MysteryWorldsSpectatorCamera.cs").read_text(encoding="utf-8")
