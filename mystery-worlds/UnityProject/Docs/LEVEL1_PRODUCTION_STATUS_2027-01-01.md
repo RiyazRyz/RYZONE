@@ -238,3 +238,12 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - The first workflow run containing the standalone GLB unit tests completed with failure at the generator source-contract step. The four synthetic GLB validator unit tests themselves completed successfully.
 - The failure was traced to the workflow still searching the batch-exporter file for validation implementation tokens after that implementation had been extracted into `Level1_GLB_Mesh_Validator.py`.
 - Updated the workflow contract to check the standalone validator module and verify that the batch exporter imports it. The updated workflow file was fetched back and checked. A new workflow run for this correction has not yet been observed; do not treat the fix as CI-passed until that run completes.
+
+## Latest repository asset-tree census — 2027-01-01
+
+- Inspected the complete recursive Git tree at feature-branch HEAD `202a2120a2a6f911d231fdaa61ff39b9243cfa23`; the tree response was not truncated.
+- The `Assets/` tree contains 106 tracked files: 105 C# source files and 1 shader.
+- The current tree contains **0 Unity scene files** (`.unity`), **0 prefab files** (`.prefab`), **0 imported model files** (`.fbx/.obj/.dae/.glb/.gltf`), **0 materials** (`.mat`), and **0 texture image files** (PNG/TGA/JPG/JPEG/WebP/TIF/TIFF/EXR/HDR).
+- Therefore, the forest authoring tool and player integration tool are source-only authoring utilities at this point. They have no checked-in TerrainData, tree/rock/landmark prefabs, player prefab, or authored forest scene to consume.
+- This census describes files tracked in this repository branch only. It cannot rule out assets held locally outside Git, in Git LFS objects not represented by ordinary tree entries, or in an external asset store.
+- No files were deleted or replaced. This is an inventory finding, not a Unity build or visual-quality result.
