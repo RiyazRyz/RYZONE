@@ -43,6 +43,16 @@ public sealed class MysteryWorldsLevel1EncounterBridge : MonoBehaviour
         return true;
     }
 
+    /// <summary>Wire the spawner's spawn-failed event here to safely release a failed encounter.</summary>
+    public void NotifySpawnFailed(string creatureId)
+    {
+        if (progression != null && progression.CancelCurrentEncounter(creatureId))
+        {
+            onProgressionRejected.Invoke();
+            Debug.LogWarning("MYSTERY WORLDS: Creature spawn failed; encounter lock released for retry.", this);
+        }
+    }
+
     /// <summary>
     /// Wire this to a trusted combat-controller victory event, not to an animation/VFX event.
     /// </summary>
