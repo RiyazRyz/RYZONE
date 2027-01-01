@@ -57,6 +57,11 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
         int prefabsWithoutAi = 0;
         int aiWithoutMatchingCombatant = 0;
         int aiWithMatchingCombatant = 0;
+        int aiWithMissingAttackTrigger = 0;
+        int aiWithInvalidAttackTrigger = 0;
+        int aiWithMissingAnimatorReference = 0;
+        int aiUsingAnimationEvents = 0;
+        int animationEventModeWithoutCompletePair = 0;
         int creaturesWithOpenContactEvents = 0;
         int creaturesWithCloseContactEvents = 0;
 
@@ -136,6 +141,11 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
             int prefabAiCount = 0;
             int prefabMatchingAiCombatantCount = 0;
             int prefabAiMismatchCount = 0;
+            int prefabMissingAttackTriggerCount = 0;
+            int prefabInvalidAttackTriggerCount = 0;
+            int prefabMissingAnimatorReferenceCount = 0;
+            int prefabAnimationEventModeCount = 0;
+            int prefabAnimationEventModeWithoutPairCount = 0;
             int assignedControllerCount = 0;
             int controllerClipCount = 0;
             int rootMotionEnabledCount = 0;
@@ -154,15 +164,62 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
                 prefabAiCount += aiControllers.Length;
                 foreach (MysteryWorldsCreatureAiController ai in aiControllers)
                 {
-                    bool matchingCombatant = combatants.Any(combatant =>
-                        combatant != null && combatant.CreatureId == creature.Id);
+                    // Runtime AI uses GetComponent on its own GameObject, so a child-only
+                    // Combatant must not be counted as a valid wiring match.
+                    MysteryWorldsCreatureCombatant sameObjectCombatant =
+                        ai.GetComponent<MysteryWorldsCreatureCombatant>();
+                    bool matchingCombatant = sameObjectCombatant != null &&
+                        sameObjectCombatant.CreatureId == creature.Id;
                     if (matchingCombatant)
                         prefabMatchingAiCombatantCount++;
                     else
                     {
                         prefabAiMismatchCount++;
-                        report.AppendLine("[ISSUE] " + prefab.name +
-                            " has AI without a matching CreatureCombatant ID '" + creature.Id + "'.");
+                        report.AppendLine("[ISSUE] " + prefab.name + "/" + ai.name +
+                            " lacks a same-GameObject CreatureCombatant with ID '" + creature.Id + "'.");
+                    }
+
+                    SerializedObject serializedAi = new SerializedObject(ai);
+                    SerializedProperty triggerProperty = serializedAi.FindProperty("attackContactTrigger");
+                    Collider attackTrigger = triggerProperty != null
+                        ? triggerProperty.objectReferenceValue as Collider
+                        : null;
+                    if (attackTrigger == null)
+                    {
+                        prefabMissingAttackTriggerCount++;
+                        report.AppendLine("[ISSUE] " + prefab.name + "/" + ai.name +
+                            " has no assigned attackContactTrigger.");
+                    }
+                    else if (!attackTrigger.isTrigger)
+                    {
+                        prefabInvalidAttackTriggerCount++;
+                        report.AppendLine("[ISSUE] " + prefab.name + "/" + ai.name +
+                            " attackContactTrigger is not marked Is Trigger.");
+                    }
+
+                    SerializedProperty animatorProperty = serializedAi.FindProperty("animator");
+                    Animator assignedAnimator = animatorProperty != null
+                        ? animatorProperty.objectReferenceValue as Animator
+                        : null;
+                    if (assignedAnimator == null)
+                    {
+                        prefabMissingAnimatorReferenceCount++;
+                        report.AppendLine("[REVIEW] " + prefab.name + "/" + ai.name +
+                            " has no Animator reference assigned directly on its AI controller.");
+                    }
+
+                    SerializedProperty eventModeProperty =
+                        serializedAi.FindProperty("useAnimationEventsForAttackContact");
+                    bool usesAnimationEvents = eventModeProperty != null && eventModeProperty.boolValue;
+                    if (usesAnimationEvents)
+                    {
+                        prefabAnimationEventModeCount++;
+                        if (openContactAnimationEvents == 0 || closeContactAnimationEvents == 0)
+                        {
+                            prefabAnimationEventModeWithoutPairCount++;
+                            report.AppendLine("[ISSUE] " + prefab.name + "/" + ai.name +
+                                " enables animation-event attack contact, but this creature set has no complete imported OPEN/CLOSE event pair.");
+                        }
                     }
                 }
 
@@ -204,6 +261,11 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
             if (prefabAiCount == 0) prefabsWithoutAi++;
             aiWithMatchingCombatant += prefabMatchingAiCombatantCount;
             aiWithoutMatchingCombatant += prefabAiMismatchCount;
+            aiWithMissingAttackTrigger += prefabMissingAttackTriggerCount;
+            aiWithInvalidAttackTrigger += prefabInvalidAttackTriggerCount;
+            aiWithMissingAnimatorReference += prefabMissingAnimatorReferenceCount;
+            aiUsingAnimationEvents += prefabAnimationEventModeCount;
+            animationEventModeWithoutCompletePair += prefabAnimationEventModeWithoutPairCount;
             if (prefabAnimatorCount == 0) missingAnimators++;
             if (assignedControllerCount == 0) missingControllers++;
             if (prefabAnimatorCount > 0 && animatorsWithMovementParameters == 0)
@@ -257,7 +319,12 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
         report.AppendLine("Prefab sets without Attack trigger parameter: " + missingAttackParameters);
         report.AppendLine("Prefab sets without Creature AI: " + prefabsWithoutAi);
         report.AppendLine("AI controllers with matching combatant: " + aiWithMatchingCombatant);
-        report.AppendLine("AI controllers without matching combatant: " + aiWithoutMatchingCombatant);
+        report.AppendLine("AI controllers without matching same-GameObject combatant: " + aiWithoutMatchingCombatant);
+        report.AppendLine("AI controllers without assigned attack trigger: " + aiWithMissingAttackTrigger);
+        report.AppendLine("Assigned attack colliders not marked Trigger: " + aiWithInvalidAttackTrigger);
+        report.AppendLine("AI controllers without assigned Animator reference: " + aiWithMissingAnimatorReference);
+        report.AppendLine("AI controllers using Animation Event contact mode: " + aiUsingAnimationEvents);
+        report.AppendLine("Animation Event mode controllers without complete imported event pair: " + animationEventModeWithoutCompletePair);
         report.AppendLine("Creature sets with attack-contact OPEN animation events: " + creaturesWithOpenContactEvents);
         report.AppendLine("Creature sets with attack-contact CLOSE animation events: " + creaturesWithCloseContactEvents);
         report.AppendLine("Sets below the suggested five-clip evidence threshold: " + insufficientClipSets);
