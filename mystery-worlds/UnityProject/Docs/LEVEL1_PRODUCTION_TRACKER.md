@@ -37,7 +37,7 @@ Steps 1–14 each require a distinct original creature encounter, a real product
 | 7 | Emberclaw Scorpion | `emberclaw-scorpion` | Original basalt-and-copper scorpion model + PBR + eight-leg/claw/segmented-tail rig + ten clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_EMBERCLAW_SCORPION.md`) | Not asset-verified |
 | 8 | Mistfang Wolf | `mistfang-wolf` | Original fantasy quadruped model + PBR + quadruped/fin rig + ten clips + prefab + combat/AI + frost-mist VFX + scene test (see `Docs/ART_BRIEF_MISTFANG_WOLF.md`) | Not asset-verified |
 | 9 | Cliffstorm Eagle | `cliffstorm-eagle` | Original aerial creature model + PBR + articulated wing/feather rig + ten clips + prefab + combat/AI + air-current VFX + scene test (see `Docs/ART_BRIEF_CLIFFSTORM_EAGLE.md`) | Not asset-verified |
-| 10 | Rootbreaker Ram | `rootbreaker-ram` | Same acceptance gate | Not asset-verified |
+| 10 | Rootbreaker Ram | `rootbreaker-ram` | Original horned quadruped model + PBR + rig + ten RR_* clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_ROOTBREAKER_RAM.md`) | Not asset-verified |
 | 11 | Deepwater Guardian | `deepwater-guardian` | Same acceptance gate | Not asset-verified |
 | 12 | Nightglass Panther | `nightglass-panther` | Same acceptance gate | Not asset-verified |
 | 13 | Ironback Monitor | `ironback-monitor` | Same acceptance gate | Not asset-verified |
@@ -120,3 +120,8 @@ The Step 8 original production handoff is `Docs/ART_BRIEF_MISTFANG_WOLF.md`. It 
 ## Ninth reference creature handoff
 
 The Step 9 original production handoff is `Docs/ART_BRIEF_CLIFFSTORM_EAGLE.md`. It defines a distinct kite-chested aerial silhouette, layered storm-charcoal and silver-grey plumage, articulated wing and feather rig, ten exact animation clip names, shared encounter integration, restrained air-current VFX, and required validation evidence. This is a design specification only; no model, prefab, animation, material, texture, or VFX asset is claimed to exist. Step 9 remains **Not asset-verified**.
+
+
+## Tenth reference creature handoff
+
+The Step 10 original production handoff is `Docs/ART_BRIEF_ROOTBREAKER_RAM.md`. It defines an original horned quadruped silhouette, bark-ceramic shoulder mantle, PBR/LOD requirements, quadruped rig, ten exact RR_* animation clip names, shared encounter integration, restrained fantasy VFX, and required validation evidence. This is a design specification only; no model, prefab, animation, material, texture, or VFX asset is claimed to exist. Step 10 remains **Not asset-verified**.
