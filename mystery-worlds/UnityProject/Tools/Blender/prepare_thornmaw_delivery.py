@@ -106,7 +106,7 @@ def main():
         if manifest_path.exists():
             print("NOT WRITTEN: manifest.json already exists; existing artist data preserved.")
             return 3
-        manifest_path.write_text(json.dumps(make_template(files), indent=2) + "\\n",
+        manifest_path.write_text(json.dumps(make_template(files), indent=2) + chr(10),
                                  encoding="utf-8")
         print("CREATED INCOMPLETE manifest.json template; rights/evidence fields require truthful completion.")
     else:
