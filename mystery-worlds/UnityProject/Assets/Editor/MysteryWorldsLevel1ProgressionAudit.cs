@@ -66,6 +66,15 @@ public static class MysteryWorldsLevel1ProgressionAudit
                     "Duplicate victory must be rejected at encounter " + (i + 1) + ".");
                 Require(progression.CompletedCreatureCount == i + 1,
                     "Completed count mismatch after encounter " + (i + 1) + ".");
+
+                if (i == 6)
+                {
+                    load.Invoke(progression, null);
+                    Require(progression.CompletedCreatureCount == 7,
+                        "Saved progress must survive a reload after Step 7.");
+                    Require(!progression.IsEncounterInProgress,
+                        "An in-progress encounter must not remain active after reload.");
+                }
             }
 
             Require(progression.IsGoldenEggUnlocked, "Golden Egg must unlock after 14 wins.");
