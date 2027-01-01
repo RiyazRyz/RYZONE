@@ -240,7 +240,13 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     private void CloseAttackContact()
     {
         if (attackContactTrigger != null)
+        {
             attackContactTrigger.enabled = false;
+            MysteryWorldsCreatureAttackContact contact =
+                attackContactTrigger.GetComponent<MysteryWorldsCreatureAttackContact>();
+            if (contact != null)
+                contact.ResetActiveContacts();
+        }
         attackContactIsOpen = false;
     }
 
