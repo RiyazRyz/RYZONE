@@ -309,3 +309,25 @@ The creature AI now closes and resets an open attack-contact trigger whenever it
 - Added bounded dodge invulnerability and a validated hit method to the runtime life component. Creature contact now applies configured damage to the same runtime combatant health/shield state; health depletion continues to drive the existing three-life respawn/elimination flow.
 - Added static source-contract assertions for the shared fully-qualified life type and accepted-hit path. All four changed source/test files were fetched back from the feature branch and their expected contents verified.
 - No CI run was returned for the latest test commit. Unity compilation, prefab component wiring, Play Mode hit/dodge/respawn tests, and Android device QA remain unverified.
+
+
+## Latest automated production inventory snapshot — 2027-01-01
+
+The read-only inventory artifact from GitHub Actions run #313 (commit `866406491ad861cf5637bb5954b723ed913a1f74`) was downloaded and inspected. It reports:
+
+- Production packages checked: **15** (14 creatures plus Golden Egg).
+- Packages with one or more missing required categories: **15/15**.
+- Staging GLB exports present: **0/15**.
+- Generator source scripts present: **15/15**. These are source scripts only; they are not exported models.
+- For each of the 14 creatures, the inventory found no model source, authoring scene, Unity prefab, material, texture, animation clip, or Animator Controller in its production folder.
+- For Golden Egg, the inventory found no model source, prefab, material, texture, animation clip, Animator Controller, exact reward prefab, or exact reveal VFX prefab.
+
+### Required next production sequence
+
+1. Execute the existing Step 1 Thornmaw Boar generator in Blender 4.x in an isolated working copy; inspect the exported blockout and verify the output path. Do not overwrite or delete source assets.
+2. Treat that export as a silhouette blockout only. Complete original sculpt/refinement, retopology, UVs, PBR maps, rig/skinning, the ten named animation clips, LODs and collision.
+3. Import the reviewed package into Unity, create and wire the prefab, then run the existing Editor intake and encounter audits.
+4. Verify the encounter in Play Mode and on an Android device before changing Step 1 status.
+5. Re-run the inventory after each accepted package. Only then proceed to the next creature; do not count generator source or a primitive GLB as a production asset.
+
+**Status remains blocked.** This inventory is evidence of missing files, not evidence that the game is playable or visually production-ready. The CI workflow does not execute Blender or Unity Editor and cannot produce the missing art assets.
