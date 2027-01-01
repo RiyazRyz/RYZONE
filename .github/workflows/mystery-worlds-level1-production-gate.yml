@@ -71,10 +71,11 @@ jobs:
           scale_standard = required["scale_standard"]
           if scale_standard.is_file():
               scale_text = scale_standard.read_text(encoding="utf-8")
-              for token in ("metres", "Root transform must be reviewed", "PENDING", "Do not invent target heights"):
-                  if token not in scale_text:
-                      print(f"FAIL: scale acceptance standard missing: {token}")
-                      failed = True
+              scale_tokens = ("metres", "Root transform must be reviewed", "PENDING", "Do not invent target heights")
+              missing_scale_tokens = [token for token in scale_tokens if token not in scale_text]
+              if missing_scale_tokens:
+                  print("FAIL: scale acceptance standard missing: " + ", ".join(missing_scale_tokens))
+                  failed = True
               else:
                   print("OK: Level 1 model scale acceptance policy is present.")
 
