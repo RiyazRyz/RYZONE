@@ -175,3 +175,19 @@ def validate_production_glb(path, asset_kind="creature"):
         )
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError, TypeError, struct.error) as exc:
         return False, str(exc)
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("glb", type=Path, help="Path to the exported GLB file")
+    parser.add_argument("--kind", choices=("creature", "reward"), default="creature")
+    args = parser.parse_args()
+    ok, message = validate_production_glb(args.glb, args.kind)
+    print(("PASS: " if ok else "BLOCKED: ") + message)
+    print("LIMIT: structural GLB checks only; visual quality, deformation, licence, and device performance need separate review.")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
