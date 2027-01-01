@@ -125,3 +125,15 @@ Run the automated audit from the Unity project root:
 `python3 Tools/Blender/validate_level1_asset_provenance.py`
 
 The production gate checks all 15 packages. Missing manifests, missing evidence, hash mismatches, or rights not covering the planned game use block the gate. A structurally valid manifest is not legal approval: a human must verify that the creator had authority to grant the stated rights, review the actual licence terms, and supply required attribution. Do not copy a template or invent a licence statement to make the gate green.
+
+
+## Level 1 exported GLB production-structure gate
+
+Before importing a creature GLB into Unity, run both the strict geometry validator and the production-structure validator:
+
+`python3 Tools/Blender/Level1_GLB_Mesh_Validator.py` (via its unit-tested API) and
+`python3 Tools/Blender/Level1_GLB_Production_Validator.py path/to/creature.glb --kind creature`.
+
+The production validator requires triangle primitives, POSITION/NORMAL/TEXCOORD_0 attributes, indexed geometry, valid material references, PBR base-colour/metallic-roughness/normal texture slots, valid texture-image references, skinning attributes, a valid multi-joint skin, and at least five structurally populated animation entries for a creature. For a Golden Egg/reward GLB, use `--kind reward`; it requires the same mesh/PBR structure and at least one structurally populated animation, but does not require a skeleton.
+
+The automated tests use synthetic GLB fixtures. They validate validator behaviour only, not actual production art. A structurally passing file still needs manual review of mesh topology, UV quality, material appearance, rig deformation, animation quality, scale, legal provenance, Unity import, and Android performance. The animation count does not prove that the required idle/walk/run/attack/defeat clips are correctly authored.
