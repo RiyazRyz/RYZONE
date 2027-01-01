@@ -384,3 +384,12 @@ The read-only inventory artifact from GitHub Actions run #313 (commit `866406491
 - Workflow push trigger is now restricted to Blender tool changes, so documentation-only commits do not rerun the expensive export job.
 - This is still a staging structural gate only. Unity import, in-engine visual review, production materials/rigs/animations, Android profiling, and production-ready asset replacement remain pending.
 - Production intake gate on the same commit remains failed because required production art packages are not present; no production completion is claimed.
+
+## Unity model-import readiness — 2027-01-01
+
+- Added official Unity glTFast dependency `com.unity.cloud.gltfast` version `6.19.0` to `Packages/manifest.json`. Unity glTFast supports Editor import of GLB/glTF into native Unity assets; package documentation is recorded in `Docs/HD_ASSET_IMPORT_PIPELINE.md`.
+- Updated `MysteryWorldsMobileAssetImportProcessor`: only explicit `Player`/`Hero` path segments receive Humanoid import settings; creature and other character paths receive Generic settings with no Humanoid Avatar creation.
+- Added automated source-contract tests for the rig routing and glTFast package/version declaration.
+- Production Gate run: https://github.com/RiyazRyz/RYZONE/actions/runs/53137230834. Both new tests and all source/grammar checks passed. The final production intake gate correctly remains blocked because all 14 creature production packages and the Golden Egg production package are still missing required real art files.
+- Unity 6.3.0f1 package resolution, native GLB Editor import, visual inspection, prefab generation, and Android profiling have not been performed here. The committed package declaration is not evidence that Unity has imported the assets.
+- The blockout export workflow trigger was narrowed to actual generator/export/validator source files so unrelated tests and documentation changes do not start another Blender export.
