@@ -96,9 +96,9 @@ class CreatureAttackContactAuditContractTests(unittest.TestCase):
     def test_life_recovery_locks_actions_and_clears_old_invulnerability(self):
         lives = (ROOT / "Assets/Scripts/Runtime/MysteryWorldsPlayerLives.cs").read_text(encoding="utf-8")
         self.assertIn("!handlingDefeat && livesRemaining > 0", lives)
-        self.assertIn("handlingDefeat = true;\\n            invulnerableUntil = 0f;", lives)
-        self.assertIn("combatant.ResetForRespawn();\\n            invulnerableUntil = 0f;", lives)
-        self.assertIn("StopAllCoroutines();\\n            invulnerableUntil = 0f;", lives)
+        self.assertIn("handlingDefeat = true;\n            invulnerableUntil = 0f;", lives)
+        self.assertIn("combatant.ResetForRespawn();\n            invulnerableUntil = 0f;", lives)
+        self.assertIn("StopAllCoroutines();\n            invulnerableUntil = 0f;", lives)
 
     def test_combatant_rejects_non_finite_damage_and_shield_values(self):
         combatant = (ROOT / "Assets/Scripts/Runtime/MysteryWorldsCombatant.cs").read_text(encoding="utf-8")
