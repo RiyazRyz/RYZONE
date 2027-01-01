@@ -3,11 +3,12 @@ Run in Blender 4.x. Exports MistfangWolf_Blockout.glb beside this script.
 Silhouette blockout only: not final topology, UV/PBR, rig, clips, VFX, prefab or Unity validation.
 """
 import bpy, math
+from pathlib import Path
 from mathutils import Vector
 
 CREATURE = "MistfangWolf"
 COLLECTION_NAME = "MW_MistfangWolf_Blockout"
-EXPORT_PATH = bpy.path.abspath("//MistfangWolf_Blockout.glb")
+EXPORT_PATH = str(Path(__file__).resolve().parents[2] / "Assets" / "MysteryWorlds" / "Art" / "BlockoutImports" / "MistfangWolf_Blockout.glb")
 
 for obj in list(bpy.data.objects):
     if obj.get("mw_generator") == CREATURE:
@@ -115,6 +116,7 @@ for obj in list(collection.objects):
 bpy.ops.object.select_all(action="DESELECT")
 for obj in collection.objects: obj.select_set(True)
 bpy.context.view_layer.objects.active=next(iter(collection.objects),None)
+Path(EXPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=EXPORT_PATH,export_format="GLB",use_selection=True)
 print("Mistfang Wolf blockout exported:",EXPORT_PATH)
 print("BLOCKOUT ONLY: production sculpt, UV/PBR, rig, clips, VFX, prefab and Unity QA remain pending.")
