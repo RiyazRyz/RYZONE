@@ -774,7 +774,7 @@ jobs:
           # Step 15 is also a production asset package, not a UI-only reward.
           egg = root.parent / "Rewards/GoldenEgg"
           egg_requirements = {
-              "model": {".fbx", ".obj", ".dae"},
+              "model": {".fbx", ".obj", ".dae", ".glb", ".gltf"},
               "material": {".mat"},
               "texture": {".png", ".tga", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".exr"},
               "animation clip": {".anim"},
