@@ -72,3 +72,10 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Added `Assets/Editor/MysteryWorldsLevel1CreatureArtAudit.cs` with a single Unity Editor menu to inspect the 14 exact Level 1 creature IDs and their named art folders. It reports model/prefab/material/texture presence, skinned-renderer/root-bone/bone-array evidence, unique mesh counts, approximate triangle counts, UV0/normals completeness, and near-zero mesh bounds.
 - The new source file was fetched back from the feature branch and verified to contain all 14 required creature IDs and the audit menu. This is an authoring-time structural audit only; it does not generate creature art or certify realism, animation quality, licences, or Android performance.
 - No Unity Editor execution was available, and the repository Assets tree previously contained no imported creature art folders/assets. Run the new menu after the real artist-authored assets are imported.
+
+
+## Creature rig, animation, and mobile-readiness audit expansion
+
+- Expanded `Assets/Editor/MysteryWorldsLevel1CreatureArtAudit.cs` for all 14 creature prefabs: now reports Animator components/controllers, distinct animation-clip evidence, LODGroup presence, Collider presence, and root-bone/bone-array checks on prefab skinned renderers as well as imported model assets.
+- Animator Controller presence and at least five distinct clip references contribute to the structural evidence flag. Missing LODGroup and Collider are surfaced as review flags, not unconditional failures, because final setup depends on creature and gameplay design.
+- The updated file was fetched back and verified for all 14 IDs and the new checks. This has not been compiled or run in Unity; imported art and runtime visual checks remain outstanding.
