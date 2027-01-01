@@ -333,6 +333,7 @@ jobs:
           path: |
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.csv
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.json
+            mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Acceptance_Gate_Report.json
           if-no-files-found: warn
           retention-days: 30
 
@@ -341,6 +342,16 @@ jobs:
         run: |
           python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_production_asset_inventory.py
           echo "LIMIT: synthetic temporary folders test inventory logic only; repository production assets are inventoried separately by the production gate."
+
+      - name: Run per-asset acceptance gate report tests
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_acceptance_gate_report.py
+
+      - name: Generate per-asset acceptance gate report
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/Level1_Acceptance_Gate_Report.py
 
       - name: Run Level 1 blockout audit report unit tests
         shell: bash
