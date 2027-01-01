@@ -41,7 +41,7 @@ namespace MysteryWorlds.Runtime
             combatant = GetComponent<MysteryWorldsCombatant>();
             characterController = GetComponent<CharacterController>();
             movementController = GetComponent<MysteryWorldsThirdPersonController>();
-            livesRemaining = Mathf.Max(1, startingLives);
+            livesRemaining = Mathf.Clamp(startingLives, 1, StartingLives);
         }
     
         private void Start()
@@ -142,8 +142,10 @@ namespace MysteryWorlds.Runtime
     
         private void OnValidate()
         {
-            startingLives = Mathf.Max(1, startingLives);
-            respawnDelaySeconds = Mathf.Max(0f, respawnDelaySeconds);
+            startingLives = Mathf.Clamp(startingLives, 1, StartingLives);
+            respawnDelaySeconds = float.IsNaN(respawnDelaySeconds) || float.IsInfinity(respawnDelaySeconds)
+                ? 2f
+                : Mathf.Max(0f, respawnDelaySeconds);
         }
     }
     
