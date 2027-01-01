@@ -126,3 +126,11 @@ Do not mark any asset production-ready based on a staging GLB, blockout, generat
 - The staging export, source checks, C# grammar parser, inventory/acceptance tests, report generation and artifact upload completed. The final production gate failed correctly because required deliverables are absent.
 - Artifact: [production inventory report](https://github.com/RiyazRyz/RYZONE/actions/runs/53155247507/artifacts/18408156748), 4.58 MB.
 - Remediation remains real delivery and review of original/licensed assets and rights evidence. Do not add invented manifests, placeholder art, or weaken the gate.
+
+## GitHub Actions failure-history triage — 2027-01-01
+
+- Reviewed the recent Level 1 production-gate runs on `mw-level1-ai-20261231`, including #412, #428, #437, #446, #447, #451, #455 and #456. In the inspected production-gate runs, the only failing step was the final `Enforce final Level 1 production blockers` step. The preceding source, syntax, staging, audit and report checks completed; the final step correctly rejected missing production deliverables.
+- Runs #455 and #456 both report the same substantive blockers: 0/15 genuine provenance manifests, all 14 creature production packages missing required production files, and Golden Egg missing its production package and exact reward/reveal prefabs. These are outstanding asset and rights-evidence deliveries, not fixes that can be honestly completed by changing CI logic.
+- Separate validator test history: run #4 failed only `test_evidence_checksum_mismatch_is_rejected` because the test expected a different assertion message; the subsequent test adjustment was verified by runs #5 and #3 succeeding. This isolated test defect is already corrected.
+- Workflow improvement: the push path filter now excludes only `mystery-worlds/UnityProject/Docs/LEVEL1_PRODUCTION_STATUS_2027-01-01.md`, so status-only updates do not repeatedly launch the full production gate. Changes to Unity source/assets and the workflow itself still trigger validation.
+- Do not interpret a green source/test run as production acceptance. The gate remains fail-closed until genuine original/licensed assets, accurate creator/licence evidence, Unity Editor validation and Android device acceptance are supplied.
