@@ -26,6 +26,17 @@ public sealed class MysteryWorldsCreatureCombatant : MonoBehaviour
 
     private bool victoryRaised;
 
+    private void Awake()
+    {
+        maximumHealth = IsFinite(maximumHealth) ? Mathf.Max(1f, maximumHealth) : 100f;
+        currentHealth = IsFinite(currentHealth) ? Mathf.Clamp(currentHealth, 0f, maximumHealth) : maximumHealth;
+    }
+
+    private static bool IsFinite(float value)
+    {
+        return !float.IsNaN(value) && !float.IsInfinity(value);
+    }
+
     /// <summary>Raised once after this combatant accepts a genuine zero-health victory.</summary>
     public event Action<string> VictoryAccepted;
 
@@ -37,8 +48,9 @@ public sealed class MysteryWorldsCreatureCombatant : MonoBehaviour
     /// <summary>Applies a positive, validated fantasy-power hit.</summary>
     public bool ApplyPowerHit(float powerStrength)
     {
-        if (victoryRaised || powerStrength <= 0f || float.IsNaN(powerStrength) ||
-            float.IsInfinity(powerStrength))
+        if (victoryRaised || string.IsNullOrWhiteSpace(creatureId) ||
+            !IsFinite(powerStrength) || powerStrength <= 0f || !IsFinite(currentHealth) ||
+            !IsFinite(maximumHealth) || maximumHealth <= 0f)
             return false;
 
         currentHealth = Mathf.Max(0f, currentHealth - powerStrength);
@@ -57,8 +69,8 @@ public sealed class MysteryWorldsCreatureCombatant : MonoBehaviour
 #if UNITY_EDITOR
     private void OnValidate()
     {
-        maximumHealth = Mathf.Max(1f, maximumHealth);
-        currentHealth = Mathf.Clamp(currentHealth, 0f, maximumHealth);
+        maximumHealth = IsFinite(maximumHealth) ? Mathf.Max(1f, maximumHealth) : 100f;
+        currentHealth = IsFinite(currentHealth) ? Mathf.Clamp(currentHealth, 0f, maximumHealth) : maximumHealth;
         if (string.IsNullOrWhiteSpace(creatureId))
             Debug.LogWarning("MYSTERY WORLDS: Assign the exact Level 1 creature ID.", this);
     }
