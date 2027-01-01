@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
+using MysteryWorlds.Runtime;
 
 /// <summary>
 /// Runtime-generated landscape touch controls for MYSTERY WORLDS.
