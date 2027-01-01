@@ -190,6 +190,18 @@ jobs:
           print("LIMIT: source contract only; Unity Editor audit has not been run.")
           PY
 
+      - name: Test Level 1 art provenance and licence intake validator
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_asset_provenance.py
+          echo "LIMIT: fixture tests validate manifest structure and hashes only; no licence ownership or legal interpretation is certified."
+
+      - name: Enforce Level 1 art provenance and licence intake gate
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/validate_level1_asset_provenance.py
+          echo "LIMIT: all manifests require human review of creator authority, licence terms, attribution, and game distribution rights."
+
       - name: Set up Python 3.11 for C# grammar parser
         uses: actions/setup-python@v5
         with:
