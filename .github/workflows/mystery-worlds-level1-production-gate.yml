@@ -288,6 +288,9 @@ jobs:
               text = exporter.read_text(encoding="utf-8")
               if "legacy out_path declaration" not in text or "EXPORT_PATH" not in text:
                   failures.append("batch exporter does not declare both output-path strategies")
+              for token in ("json.loads", "0x4E4F534A", "GLB contains no mesh definitions", "asset.get(\"version\") != \"2.0\""):
+                  if token not in text:
+                      failures.append(f"batch exporter missing GLB structural check: {token}")
           if failures:
               for failure in failures:
                   print("FAIL:", failure)
