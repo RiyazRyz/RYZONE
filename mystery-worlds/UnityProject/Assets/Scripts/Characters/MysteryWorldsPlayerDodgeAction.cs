@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using MysteryWorlds.Runtime;
 
 /// <summary>
 /// Validated local dodge action for Level 1. Wire TryDodge to the Avatar dodge UI/input
@@ -11,7 +12,7 @@ using UnityEngine.Events;
 public sealed class MysteryWorldsPlayerDodgeAction : MonoBehaviour
 {
     [Header("Dodge Configuration")]
-    [SerializeField] private MysteryWorldsPlayerLives playerLives;
+    [SerializeField] private MysteryWorlds.Runtime.MysteryWorldsPlayerLives playerLives;
     [SerializeField, Min(0.05f)] private float invulnerabilityDuration = 0.35f;
     [SerializeField, Min(0f)] private float cooldownSeconds = 1.2f;
 
@@ -26,7 +27,7 @@ public sealed class MysteryWorldsPlayerDodgeAction : MonoBehaviour
     private void Awake()
     {
         // Keep this local action bound to the life component on the same Avatar.
-        MysteryWorldsPlayerLives localLives = GetComponent<MysteryWorldsPlayerLives>();
+        MysteryWorlds.Runtime.MysteryWorldsPlayerLives localLives = GetComponent<MysteryWorlds.Runtime.MysteryWorldsPlayerLives>();
         if (playerLives == null || playerLives != localLives)
             playerLives = localLives;
     }
