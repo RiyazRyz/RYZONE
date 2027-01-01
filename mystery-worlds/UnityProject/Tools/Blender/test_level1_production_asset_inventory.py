@@ -1,0 +1,66 @@
+"""Synthetic tests for the Level 1 production asset inventory."""
+import importlib.util
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+SCRIPT = Path(__file__).with_name("Level1_Production_Asset_Inventory.py")
+SPEC = importlib.util.spec_from_file_location("level1_production_asset_inventory", SCRIPT)
+INVENTORY = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(INVENTORY)
+
+
+class ProductionAssetInventoryTests(unittest.TestCase):
+    def test_reports_missing_production_categories_and_present_staging_glb(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            character_root = root / "Characters"
+            egg_root = root / "Rewards" / "GoldenEgg"
+            staging_root = root / "BlockoutImports"
+            scripts_root = root / "Blender"
+            for path in (character_root, egg_root, staging_root, scripts_root):
+                path.mkdir(parents=True, exist_ok=True)
+            first_folder = character_root / "ThornmawBoar"
+            first_folder.mkdir()
+            (first_folder / "Boar.glb").write_bytes(b"model-candidate")
+            (staging_root / "ThornmawBoar_Blockout.glb").write_bytes(b"staging")
+            (scripts_root / "ThornmawBoar_Blockout_Generator.py").write_text("# generator", encoding="utf-8")
+
+            with patch.object(INVENTORY, "CHARACTER_ROOT", character_root), \
+                 patch.object(INVENTORY, "EGG_ROOT", egg_root), \
+                 patch.object(INVENTORY, "STAGING_ROOT", staging_root), \
+                 patch.object(INVENTORY, "SCRIPT_DIR", scripts_root):
+                rows = INVENTORY.inventory()
+
+            self.assertEqual(len(rows), 15)
+            boar = rows[0]
+            self.assertTrue(boar["generator_source_present"])
+            self.assertTrue(boar["staging_glb_present"])
+            self.assertEqual(boar["production_categories"]["model_source"]["count"], 1)
+            self.assertIn("prefab", boar["missing_categories"])
+            self.assertIn("material", boar["missing_categories"])
+            self.assertIn("texture", boar["missing_categories"])
+            self.assertEqual(rows[-1]["asset_id"], "golden-egg")
+            self.assertIn("exact_reward_prefab", rows[-1]["missing_categories"])
+
+    def test_writes_csv_and_json_without_claiming_approval(self):
+        rows = [{
+            "step": 1, "asset": "Example", "asset_id": "example",
+            "status": "BLOCKED", "missing_categories": ["prefab"],
+            "generator_source_present": False, "staging_glb_present": False,
+            "staging_glb_bytes": 0, "staging_glb_sha256": "",
+            "production_folder": "fixture",
+            "production_categories": {},
+        }]
+        with tempfile.TemporaryDirectory() as folder:
+            csv_path, json_path = INVENTORY.write_reports(rows, Path(folder))
+            self.assertTrue(csv_path.is_file())
+            self.assertTrue(json_path.is_file())
+            payload = json_path.read_text(encoding="utf-8")
+            self.assertIn("not production approval", payload)
+            self.assertIn("physical-device QA", payload)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
