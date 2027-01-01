@@ -49,7 +49,7 @@ class PlayerLivesContractTests(unittest.TestCase):
 
     def test_compatibility_properties_match_existing_runtime_consumers(self):
         self.assertIn("public int CurrentLives => livesRemaining;", self.source)
-        self.assertIn("public bool CanContinue => !eliminated && livesRemaining > 0;", self.source)
+        self.assertIn("public bool CanContinue => !eliminated && !handlingDefeat && livesRemaining > 0;", self.source)
 
     def test_level_save_system_imports_player_lives_runtime_namespace(self):
         save_system = (SOURCE.parent / "MysteryWorldsLevel1SaveSystem.cs").read_text(encoding="utf-8")
