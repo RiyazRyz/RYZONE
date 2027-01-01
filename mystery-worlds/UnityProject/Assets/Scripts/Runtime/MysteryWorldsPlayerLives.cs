@@ -34,7 +34,10 @@ namespace MysteryWorlds.Runtime
         private bool eliminated;
     
         public int LivesRemaining => livesRemaining;
+        // Compatibility aliases used by the existing movement and mobile HUD scripts.
+        public int CurrentLives => livesRemaining;
         public bool IsEliminated => eliminated;
+        public bool CanContinue => !eliminated && livesRemaining > 0;
     
         private void Awake()
         {
