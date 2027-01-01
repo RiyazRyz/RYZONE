@@ -26,6 +26,9 @@ public sealed class MysteryWorldsCreatureCombatant : MonoBehaviour
 
     private bool victoryRaised;
 
+    /// <summary>Raised once after this combatant accepts a genuine zero-health victory.</summary>
+    public event Action<string> VictoryAccepted;
+
     public string CreatureId => creatureId;
     public float CurrentHealth => currentHealth;
     public float MaximumHealth => maximumHealth;
@@ -45,6 +48,7 @@ public sealed class MysteryWorldsCreatureCombatant : MonoBehaviour
         {
             victoryRaised = true;
             onVictory.Invoke(creatureId);
+            VictoryAccepted?.Invoke(creatureId);
         }
 
         return true;
