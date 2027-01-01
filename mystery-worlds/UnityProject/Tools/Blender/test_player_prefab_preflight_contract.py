@@ -49,6 +49,18 @@ class PlayerPrefabPreflightContractTests(unittest.TestCase):
         self.assertIn("terrain.transform.InverseTransformPoint(worldSpawnPosition)", self.source)
         self.assertIn("outside the Terrain or too close to its edge", self.source)
 
+    def test_player_lives_namespace_is_imported(self):
+        self.assertIn("using MysteryWorlds.Runtime;", self.source)
+
+    def test_respawn_uses_a_fixed_checkpoint_not_the_moving_player(self):
+        self.assertIn('new GameObject("MYSTERY WORLDS Player Respawn Point")', self.source)
+        self.assertIn("playerLives.SetRespawnPoint(checkpointObject.transform)", self.source)
+        self.assertNotIn("MysteryWorldsDirectHitRespawnController", self.source)
+
+    def test_player_prefab_requires_combatant_for_life_system(self):
+        self.assertIn("prefab.GetComponent<MysteryWorldsCombatant>() == null", self.source)
+        self.assertIn("MysteryWorldsCombatant for the three-life respawn system", self.source)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
