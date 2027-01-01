@@ -224,3 +224,12 @@ Added `ArtReferences/DeepwaterGuardian_ConceptSheet.svg` as an original 2D visua
 ## Step 11 Deepwater Guardian Blender blockout source
 
 Added `Tools/Blender/DeepwaterGuardian_Blockout_Generator.py`. The source defines a compact central body, shielded brow and filter-like muzzle, four fin-limb/paddle assemblies with trailing fin-ray blockouts, three offset mineral dorsal fins, a short armored tail with terminal fin, flexible underside plate blockouts, and overlapping flank scales. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final topology, UV/PBR maps, deformation-ready ground/swim rig, the ten required DG_* clips, water navigation implementation, VFX, prefab, or Unity-tested art. Step 11 remains **Not asset-verified**.
+
+
+## Step 12 Nightglass Panther concept reference
+
+Added `ArtReferences/NightglassPanther_ConceptSheet.svg` as an original 2D visual reference. It illustrates the long low-stalking quadruped, compact head with split ear tips and short whisker fans, broad rounded smoky-glass shoulder fins, broken moon-silver bands, and long split two-lobed tail stabilizer. The glass fins are opaque rounded armor forms, not wings or blades. This is a concept sheet only, not a production 3D model or texture set. Step 12 remains **Not asset-verified**.
+
+## Step 12 Nightglass Panther Blender blockout source
+
+Added `Tools/Blender/NightglassPanther_Blockout_Generator.py`. The source defines a low elongated quadruped, compact head, four limb/paw blockouts, broad swept smoky-glass shoulder armor fins with internal striation ridges, split ear tips, short whisker fans, broken moon-silver band accents, and a long tail with a flattened two-lobed stabilizer. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final topology, UV/PBR maps, deformation-ready rig, the ten required NP_* clips, VFX, prefab, or Unity-tested art. Step 12 remains **Not asset-verified**.
