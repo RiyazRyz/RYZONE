@@ -45,7 +45,7 @@ jobs:
               "vfx_wiring_audit": root / "Assets/Editor/MysteryWorldsLevel1VfxRuntimeWiringAudit.cs",
               "status": root / "Docs/LEVEL1_PRODUCTION_STATUS_2027-01-01.md",
               "quality_standard": root / "Docs/HD_3D_GRAPHICS_AND_VFX_ACCEPTANCE_STANDARD.md",
-            "production_tracker": root / "Docs/LEVEL1_PRODUCTION_TRACKER.md",
+              "production_tracker": root / "Docs/LEVEL1_PRODUCTION_TRACKER.md",
           }
           failed = False
           for label, path in required.items():
@@ -70,6 +70,15 @@ jobs:
           tracker = required["production_tracker"]
           if tracker.is_file():
               tracker_text = tracker.read_text(encoding="utf-8")
+              missing_steps = [
+                  step for step in range(1, 16)
+                  if f"| {step} |" not in tracker_text
+              ]
+              if missing_steps:
+                  print(f"FAIL: tracker is missing step rows: {missing_steps}")
+                  failed = True
+              else:
+                  print("OK: tracker includes all 15 numbered steps")
               if "golden-egg" not in tracker_text or "| 15 | Golden Egg |" not in tracker_text:
                   print("FAIL: tracker must explicitly include Step 15 Golden Egg")
                   failed = True
@@ -80,7 +89,11 @@ jobs:
           extensions = {".unity": "scenes", ".fbx": "models", ".prefab": "prefabs",
                         ".anim": "animation clips", ".controller": "Animator controllers",
                         ".mat": "materials", ".png": "PNG textures", ".tga": "TGA textures",
-                        ".jpg": "JPG textures", ".asset": "ScriptableObject assets"}
+                        ".jpg": "JPG textures", ".jpeg": "JPEG textures",
+                        ".webp": "WebP textures", ".tif": "TIF textures",
+                        ".tiff": "TIFF textures", ".exr": "EXR textures",
+                        ".hdr": "HDR textures", ".asset": "ScriptableObject assets",
+                        ".wav": "WAV audio", ".ogg": "OGG audio"}
           print("\nProduction asset inventory:")
           for ext, label in extensions.items():
               count = sum(1 for p in assets.rglob("*") if p.is_file() and p.suffix.lower() == ext)
