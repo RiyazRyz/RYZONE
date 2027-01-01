@@ -21,11 +21,17 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
     [SerializeField, Min(0f)] private float jumpHeight = 1.15f;
     [SerializeField] private float gravity = -22f;
 
+    [Header("Dodge Movement")]
+    [SerializeField, Min(0f)] private float dodgeSpeed = 7f;
+    [SerializeField, Min(0.05f)] private float dodgeDuration = 0.22f;
+
     private CharacterController characterController;
     private Vector2 mobileMoveInput;
     private bool mobileRunHeld;
     private bool jumpQueued;
     private float verticalVelocity;
+    private float dodgeTimeRemaining;
+    private Vector3 dodgeDirection;
 
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int GroundedHash = Animator.StringToHash("IsGrounded");
@@ -40,6 +46,8 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
         turnSpeed = Mathf.Max(0.1f, turnSpeed);
         animationDampTime = Mathf.Max(0f, animationDampTime);
         jumpHeight = Mathf.Max(0f, jumpHeight);
+        dodgeSpeed = Mathf.Max(0f, dodgeSpeed);
+        dodgeDuration = Mathf.Max(0.05f, dodgeDuration);
     }
 
     private void Awake()
@@ -63,6 +71,20 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
     public void RequestJump()
     {
         jumpQueued = true;
+    }
+
+    /// <summary>Begin a short directional dodge burst; wire from the accepted dodge event.</summary>
+    public void RequestDodge()
+    {
+        Vector3 forward = cameraTransform != null ? cameraTransform.forward : transform.forward;
+        Vector3 right = cameraTransform != null ? cameraTransform.right : transform.right;
+        forward.y = 0f;
+        right.y = 0f;
+        forward.Normalize();
+        right.Normalize();
+        Vector3 inputDirection = forward * mobileMoveInput.y + right * mobileMoveInput.x;
+        dodgeDirection = inputDirection.sqrMagnitude > 0.001f ? inputDirection.normalized : transform.forward;
+        dodgeTimeRemaining = dodgeDuration;
     }
 
     /// <summary>Hold to run from a mobile touch control.</summary>
@@ -112,6 +134,11 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
         bool keyboardRun = keyboard != null && keyboard.leftShiftKey.isPressed;
         float speed = keyboardRun || mobileRunHeld ? runSpeed : walkSpeed;
         Vector3 horizontalVelocity = desiredDirection * speed;
+        if (dodgeTimeRemaining > 0f)
+        {
+            horizontalVelocity = dodgeDirection * dodgeSpeed;
+            dodgeTimeRemaining = Mathf.Max(0f, dodgeTimeRemaining - Time.deltaTime);
+        }
 
         if (desiredDirection.sqrMagnitude > 0.001f)
         {
