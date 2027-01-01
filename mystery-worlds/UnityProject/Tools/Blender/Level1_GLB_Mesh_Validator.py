@@ -99,12 +99,17 @@ def validate_glb(path: Path) -> tuple[bool, str]:
             for mesh in meshes:
                 mesh_count += 1
                 primitives = mesh.get("primitives", [])
-                if not primitives:
-                    return False, "GLB mesh has no primitives"
+                if not isinstance(primitives, list) or not primitives:
+                    return False, "GLB mesh has no valid primitives"
+                if not all(isinstance(item, dict) for item in primitives):
+                    return False, "GLB mesh primitive definition is invalid"
 
                 for primitive in primitives:
                     primitive_count += 1
-                    position_index = primitive.get("attributes", {}).get("POSITION")
+                    attributes = primitive.get("attributes", {})
+                    if not isinstance(attributes, dict):
+                        return False, "mesh primitive attributes are invalid"
+                    position_index = attributes.get("POSITION")
                     if not isinstance(position_index, int) or position_index < 0 or position_index >= len(accessors):
                         return False, "mesh primitive has an invalid POSITION accessor"
 
@@ -122,15 +127,19 @@ def validate_glb(path: Path) -> tuple[bool, str]:
                     if view.get("buffer") != 0:
                         return False, "POSITION accessor references an unsupported buffer"
                     view_offset = view.get("byteOffset", 0)
+                    view_length = view.get("byteLength")
                     accessor_offset = accessor.get("byteOffset", 0)
                     stride = view.get("byteStride", 12)
-                    if not all(isinstance(v, int) and v >= 0 for v in (view_offset, accessor_offset, stride)):
+                    if not all(isinstance(v, int) and not isinstance(v, bool) and v >= 0
+                               for v in (view_offset, accessor_offset, stride)):
                         return False, "POSITION accessor has invalid byte offsets or stride"
+                    if not isinstance(view_length, int) or isinstance(view_length, bool) or view_length < 0:
+                        return False, "POSITION bufferView has an invalid byteLength"
                     if stride < 12:
                         return False, "POSITION accessor byteStride is smaller than one VEC3"
                     first = view_offset + accessor_offset
                     last_end = first + (count - 1) * stride + 12
-                    view_end = view_offset + view.get("byteLength", 0)
+                    view_end = view_offset + view_length
                     if last_end > len(binary_chunk) or last_end > view_end:
                         return False, "POSITION accessor exceeds its binary bufferView"
 
