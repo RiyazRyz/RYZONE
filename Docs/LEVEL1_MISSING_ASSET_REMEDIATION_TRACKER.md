@@ -80,7 +80,7 @@ Record these facts from the actual creator or rights holder; never guess:
 
 ## Current status
 
-Run #447 confirms staging GLBs and generator sources exist, but production packages and provenance evidence are still missing. Thornmaw has a sculpt starter and isolated UV preflight only; these are explicitly non-production. No Unity Editor or Blender execution has been performed in this working environment. Therefore every item above remains pending until the real deliverables are supplied and verified.
+Latest verified production-gate evidence is Run #451 (2027-01-01), documented below. The 15 generated staging GLBs and generator sources exist, but they do not satisfy production acceptance. All 14 creature packages still lack production model, prefab, material, and texture deliverables; Golden Egg still lacks its required production model, material, texture, reveal animation, Animator Controller, exact prefabs, and provenance evidence. Thornmaw has a sculpt starter and isolated UV preflight only; these are explicitly non-production. The automated source, syntax, staging-export, and validator-test checks passed, but the overall gate remains blocked. Unity Editor import/compile, Play Mode, and Android target-device review remain unverified. Therefore all production deliverables remain pending until genuine files and rights evidence are supplied and reviewed.
 
 ## Run #447 evidence-based failure detail
 
