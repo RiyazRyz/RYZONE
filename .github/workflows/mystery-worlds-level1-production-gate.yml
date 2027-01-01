@@ -275,8 +275,8 @@ jobs:
                   failures.append(f"{name}: generator missing")
                   continue
               source = path.read_text(encoding="utf-8")
-              shared = re.findall(r"^\\s*EXPORT_PATH\\s*=", source, re.MULTILINE)
-              legacy = re.findall(r"^\\s*out_path\\s*=\\s*out_dir\\s*\\+", source, re.MULTILINE)
+              shared = re.findall(r"^\s*EXPORT_PATH\s*=", source, re.MULTILINE)
+              legacy = re.findall(r"^\s*out_path\s*=\s*out_dir\s*\+", source, re.MULTILINE)
               if len(shared) + len(legacy) != 1:
                   failures.append(f"{name}: expected exactly one supported output-path declaration; found {len(shared)} shared and {len(legacy)} legacy")
               else:
