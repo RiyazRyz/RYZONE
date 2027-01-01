@@ -215,3 +215,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Added matching source-contract tokens to the GitHub Actions Blender pipeline check so the structural validation cannot be silently removed without the source gate reporting it.
 - Exporter and workflow changes were fetched back from the feature branch and their new checks were confirmed in source. The 15 generator output-path declarations were also independently inspected: 14 use EXPORT_PATH and Thornmaw uses the supported legacy out_path form.
 - These are static/source-level checks only. No GLB has been generated or parsed from a real Blender export in this session; Blender execution, geometry quality, rigging, materials, Unity import, and device QA remain pending.
+
+
+## GLB mesh geometry audit added — 2027-01-01
+
+- Strengthened the Blender batch export validator to read the GLB binary chunk and inspect each mesh primitive's POSITION accessor. It checks accessor type, bufferView reference and bounds, byte offsets/stride, vertex count, and every vertex coordinate for finite values.
+- The audit calculates combined mesh bounds and reports mesh, primitive, and vertex counts with approximate dimensions. This is a structural sanity check, not a visual quality or anatomy assessment, and the reported dimensions are not yet a final scale approval.
+- Added GitHub Actions source-contract checks requiring the vertex and bounds validation logic to remain present. Exporter and workflow source were fetched back and inspected after commit.
+- No actual Blender export or GLB file was available to exercise these checks. Runtime validation, artist review, rigging, PBR materials, animations, Unity import and Android device QA remain pending.
