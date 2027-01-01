@@ -49,6 +49,19 @@ public static class ThornmawBoarPrefabValidationAudit
         if (skinned.Length == 0)
             warnings.Add("No SkinnedMeshRenderer found; confirm this is intentional for the final creature.");
 
+        var inspectedMeshes = new HashSet<Mesh>();
+        foreach (SkinnedMeshRenderer renderer in skinned)
+        {
+            if (renderer.sharedMesh != null && inspectedMeshes.Add(renderer.sharedMesh))
+                ValidateMeshData(renderer.sharedMesh, renderer.name, errors, warnings);
+        }
+
+        foreach (MeshFilter filter in staticMeshes)
+        {
+            if (filter.sharedMesh != null && inspectedMeshes.Add(filter.sharedMesh))
+                ValidateMeshData(filter.sharedMesh, filter.name, errors, warnings);
+        }
+
         foreach (SkinnedMeshRenderer renderer in skinned)
         {
             if (renderer.sharedMesh == null)
@@ -131,6 +144,29 @@ public static class ThornmawBoarPrefabValidationAudit
         string report = "THORNMAW BOAR PREFAB VALIDATION\n" + string.Join("\n", summary);
         if (errors.Count == 0 && warnings.Count == 0) Debug.Log(report);
         else Debug.LogWarning(report);
+    }
+
+    private static void ValidateMeshData(
+        Mesh mesh, string ownerName, List<string> errors, List<string> warnings)
+    {
+        if (mesh.vertexCount <= 0)
+        {
+            errors.Add(ownerName + " mesh has no vertices: " + mesh.name);
+            return;
+        }
+
+        if (mesh.triangles == null || mesh.triangles.Length < 3)
+            errors.Add(ownerName + " mesh has no triangle data: " + mesh.name);
+
+        if (mesh.uv == null || mesh.uv.Length != mesh.vertexCount)
+            errors.Add(ownerName + " mesh is missing a complete UV0 channel: " + mesh.name);
+
+        if (mesh.normals == null || mesh.normals.Length != mesh.vertexCount)
+            warnings.Add(ownerName + " mesh has no complete imported normals; verify normal generation: " + mesh.name);
+
+        Vector3 size = mesh.bounds.size;
+        if (size.sqrMagnitude < 0.000001f)
+            errors.Add(ownerName + " mesh has near-zero bounds; check model import scale and geometry: " + mesh.name);
     }
 }
 #endif
