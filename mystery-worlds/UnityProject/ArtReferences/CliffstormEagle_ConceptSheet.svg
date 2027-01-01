@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#26313c"/><stop offset="1" stop-color="#090f16"/></linearGradient><linearGradient id="feather" x2="0" y2="1"><stop stop-color="#9aa9b4"/><stop offset="1" stop-color="#344552"/></linearGradient><filter id="soft"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<rect width="1200" height="820" fill="url(#bg)"/><g stroke="#8295a4" opacity=".18"><path d="M70 680H1130M120 720H1080M150 100V750M1050 100V750"/></g>
+<text x="70" y="70" fill="#dce7ed" font-family="sans-serif" font-size="32" letter-spacing="5">MYSTERY WORLDS / CREATURE 09</text><text x="70" y="126" fill="#fff" font-family="sans-serif" font-size="54" font-weight="700">CLIFFSTORM EAGLE</text><text x="72" y="164" fill="#a9bdca" font-family="sans-serif" font-size="20">ORIGINAL AERIAL CREATURE · FLIGHT SILHOUETTE</text>
+<!-- tail three rudder feathers -->
+<g fill="#536574" stroke="#aabac4" stroke-width="5"><path d="M660 440Q830 470 1015 360Q940 520 700 500Z"/><path d="M680 455Q890 530 1020 570Q850 590 690 505Z"/><path d="M670 445Q820 390 930 270Q900 420 690 485Z"/></g>
+<!-- wings spread -->
+<g fill="url(#feather)" stroke="#b4c2cb" stroke-width="5">
+<path d="M510 350Q390 250 190 180Q250 320 390 420L520 460Z"/>
+<path d="M520 350Q400 180 270 120Q330 300 430 430Z"/>
+<path d="M550 350Q510 170 450 105Q470 280 510 430Z"/>
+<path d="M610 350Q730 250 1010 170Q920 330 730 430L600 460Z"/>
+<path d="M620 350Q790 180 930 120Q850 300 700 430Z"/>
+<path d="M590 350Q680 170 750 105Q730 280 630 430Z"/>
+</g>
+<!-- body kite chest -->
+<path d="M480 310Q560 245 650 300Q710 355 690 470Q640 570 565 590Q475 535 445 430Z" fill="#3d4c59" stroke="#c0ccd3" stroke-width="7"/>
+<path d="M495 355Q560 300 640 350L620 485Q560 535 510 485Z" fill="#71818d" opacity=".7"/>
+<!-- neck head and hooked beak -->
+<path d="M520 300Q500 240 555 205Q620 180 660 235L640 325Z" fill="#657581" stroke="#c2cdd4" stroke-width="6"/>
+<path d="M565 205Q590 145 650 175L675 225L635 250Z" fill="#85949d" stroke="#d0d8de" stroke-width="5"/>
+<path d="M665 210Q740 205 720 260Q695 275 665 245Z" fill="#1b252d" stroke="#aebbc3" stroke-width="5"/>
+<path d="M555 190Q540 135 580 115Q605 160 595 195Z" fill="#9baab3" stroke="#c8d2d8" stroke-width="4"/>
+<path d="M590 190Q605 130 650 130Q640 180 620 205Z" fill="#778995" stroke="#c8d2d8" stroke-width="4"/>
+<circle cx="640" cy="218" r="8" fill="#d8bd77"/>
+<!-- legs and rounded talons -->
+<path d="M535 535L510 620L535 650M625 540L650 620L630 650" fill="none" stroke="#596773" stroke-width="22" stroke-linecap="round"/>
+<g fill="none" stroke="#a7b4bd" stroke-width="10" stroke-linecap="round"><path d="M535 650l-30 25M535 650l0 30M535 650l30 22M630 650l-28 25M630 650l0 30M630 650l30 22"/></g>
+<!-- split crown mark and feather details -->
+<path d="M600 180l-14 28 18 10 15-24" fill="none" stroke="#e1bd75" stroke-width="8"/>
+<g stroke="#d0d9df" stroke-width="3" opacity=".55"><path d="M260 220Q390 300 480 390M330 175Q420 285 500 375M930 215Q800 300 680 390M860 170Q760 280 660 375"/></g>
+<text x="75" y="760" fill="#bdcbd3" font-family="sans-serif" font-size="20">STORM-CHARCOAL PLUMAGE · KITE CHEST · FOUR WING-FINGER SPARS · THREE RUDDER FEATHERS</text></svg>
