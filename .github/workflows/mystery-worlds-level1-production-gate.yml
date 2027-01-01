@@ -226,6 +226,12 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/test_mobile_camera_controls_contract.py
           echo "LIMIT: static source contract only; no Unity Play Mode or physical-device test has run."
 
+      - name: Test third-person camera touch input safety
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_third_person_camera_input_contract.py
+          echo "LIMIT: static source contract only; no Unity Play Mode or physical-device test has run."
+
       - name: Parse all Unity C# source files
         shell: bash
         run: |
