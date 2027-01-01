@@ -141,3 +141,9 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Failed intentionally: all 14 creature packages are missing the required model, prefab, material, and texture files; Golden Egg package is missing its required production asset files. The gate correctly blocks production readiness.
 - This confirms the NavMesh audit source syntax fix: the C# grammar parser step now passes. It does **not** establish Unity compilation, semantic type correctness, Editor audit execution, Play Mode, Android build/device testing, or production visual quality.
 - Next blocking work is importing/creating the actual licensed 3D creature and Golden Egg packages, then running the Unity Editor intake audits and runtime tests.
+
+## Venomcrest Serpent visual-distinctiveness revision — 2027-01-01
+
+- Revised `Docs/ART_BRIEF_VENOMCREST_SERPENT.md` after the earlier concept was judged too familiar. The new identity uses a flattened glider-profile head, paired offset flexible dorsal sail-fins, and a three-ridge body cross-section, with distinct scale transitions and a silhouette that must read in neutral grey.
+- Updated the Step 4 tracker row to describe the new design and retain the pending neutral-grey silhouette and real-model reviews.
+- Both changed files were fetched back from `mw-level1-ai-20261231` and their expected content was verified. These are design-document changes only; no model, rig, texture, prefab, animation, or Unity visual review has been completed.
