@@ -242,3 +242,12 @@ Added `ArtReferences/IronbackMonitor_ConceptSheet.svg` as an original 2D visual 
 ## Step 13 Ironback Monitor Blender blockout source
 
 Added `Tools/Blender/IronbackMonitor_Blockout_Generator.py`. The source defines a low elongated quadruped, wedge head with blunt reinforced muzzle, four muscular splayed limbs with broad toes, three offset dorsal shield-scute ridges, layered flank plates with muted copper seam accents, sensory whisker frills, and a thick counterbalancing tail with a reinforced scute collar. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final topology, UV/PBR maps, deformation-ready quadruped/tail rig, the ten required IM_* clips, VFX, prefab, or Unity-tested art. Step 13 remains **Not asset-verified**.
+
+
+## Step 14 Rock Titan concept reference
+
+Added `ArtReferences/RockTitan_ConceptSheet.svg` as an original 2D visual reference. It illustrates a tall, narrow, asymmetrical walking monolith with a tapered suspended stone core, deep open chest negative-space gap, small floating crown-stone above a visible mineral neck column, unequal articulated stone spars with broad three-pronged mineral hands, short pillar legs with offset slab feet, and three separated upright basalt back fins. Charcoal basalt, pale quartz seams, and restrained muted amber inclusions define its material identity. This is a concept sheet only, not a production 3D model or texture set. Step 14 remains **Not asset-verified**.
+
+## Step 14 Rock Titan Blender blockout source
+
+Added `Tools/Blender/RockTitan_Blockout_Generator.py`. The source defines the non-humanoid tapered stone core with open chest gap, floating crown-stone and mineral neck column, three separated dorsal basalt fins, unequal articulated arms with broad three-pronged mineral hands, short pillar legs with offset slab feet, pale quartz seam accents, and muted amber mineral inclusions. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final production topology, UV/PBR maps, articulated stone rig, the ten required RT_* clips, VFX, prefab, or Unity-tested art. Step 14 remains **Not asset-verified**.
