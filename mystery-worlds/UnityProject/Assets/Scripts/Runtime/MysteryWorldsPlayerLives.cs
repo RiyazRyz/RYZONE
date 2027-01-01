@@ -100,10 +100,16 @@ namespace MysteryWorlds.Runtime
         }
     
     
+        /// <summary>Checks a saved life value without mutating player state.</summary>
+        public bool CanRestoreLives(int savedLives)
+        {
+            return savedLives >= 0 && savedLives <= Mathf.Clamp(startingLives, 1, StartingLives);
+        }
+
         /// <summary>Restores a validated local save value without consuming a life.</summary>
         public bool RestoreLives(int savedLives)
         {
-            if (savedLives < 0 || savedLives > Mathf.Clamp(startingLives, 1, StartingLives))
+            if (!CanRestoreLives(savedLives))
                 return false;
     
             StopAllCoroutines();
