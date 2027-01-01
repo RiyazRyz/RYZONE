@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using MysteryWorlds.Runtime;
 
 /// <summary>
 /// Camera-relative third-person movement for MYSTERY WORLDS.
