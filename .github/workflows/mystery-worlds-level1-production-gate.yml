@@ -270,6 +270,12 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_glb_mesh_validator.py
           echo "LIMIT: synthetic fixtures exercise validator logic; no production GLB exports or Blender session are tested."
 
+      - name: Run Level 1 blockout audit report unit tests
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_blockout_audit_report.py
+          echo "LIMIT: tests use synthetic fixture files and a mocked validator; they do not prove Blender exports or production geometry."
+
       - name: Validate all 15 Blender generator output-path contracts
         shell: bash
         run: |
