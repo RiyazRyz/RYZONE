@@ -29,7 +29,7 @@ Steps 1–14 each require a distinct original creature encounter, a real product
 | Step | Encounter | Creature ID | Required evidence | Status |
 |---:|---|---|---|---|
 | 1 | Thornmaw Boar | `thornmaw-boar` | Model + rig + clips + prefab + combat/AI + VFX + scene test | Not asset-verified |
-| 2 | Mirefang Crocodile | `mirefang-crocodile` | Same acceptance gate | Not asset-verified |
+| 2 | Mirefang Crocodile | `mirefang-crocodile` | Original crocodilian model + PBR + rig + ten clips + prefab + combat/AI + water/VFX + scene test (see `Docs/ART_BRIEF_MIREfang_CROCODILE.md`) | Not asset-verified |
 | 3 | Canopy Prowler | `canopy-prowler` | Same acceptance gate | Not asset-verified |
 | 4 | Venomcrest Serpent | `venomcrest-serpent` | Same acceptance gate | Not asset-verified |
 | 5 | Stonehide Bear | `stonehide-bear` | Same acceptance gate | Not asset-verified |
@@ -76,3 +76,8 @@ Only change a status to **Verified** when the corresponding artifact or test res
 ### Thornmaw encounter integration audit
 
 A read-only Editor audit is now authored at `Assets/Editor/ThornmawBoarEncounterIntegrationAudit.cs`. Run it from `MYSTERY WORLDS → Creatures → Run Thornmaw Boar Encounter Integration Audit` only after the real prefab is imported and wired. It checks structural component counts, exact IDs, profile validity, Animator/controller references, the three expected Animator parameters, ten exact clip names, and attack-trigger wiring. It does not validate scene target assignment, NavMesh baking, animation quality, attack timing, Play Mode, or Android performance. The audit has not been run in Unity; Step 1 remains **Not asset-verified**.
+
+
+## Second reference creature handoff
+
+The Step 2 original production handoff is `Docs/ART_BRIEF_MIREfang_CROCODILE.md`. It defines the crocodilian visual identity, PBR/LOD/rig requirements, ten exact animation clip names, encounter integration expectations, water interaction, VFX, and evidence required. This is a design specification only; no model, prefab, animation or VFX asset is claimed to exist. Step 2 remains **Not asset-verified**.
