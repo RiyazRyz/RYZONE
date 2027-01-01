@@ -93,7 +93,8 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
         }
         else
         {
-            agent.isStopped = true;
+            if (agent.isOnNavMesh)
+                agent.isStopped = true;
             SetState(AiState.Idle);
             SetMoveAnimation(false);
         }
@@ -226,14 +227,22 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
             attackContactTrigger.enabled = false;
     }
 
+    private static float Sanitize(float value, float fallback, float minimum)
+    {
+        return float.IsNaN(value) || float.IsInfinity(value)
+            ? fallback
+            : Mathf.Max(minimum, value);
+    }
+
 #if UNITY_EDITOR
     private void OnValidate()
     {
-        detectionRange = Mathf.Max(0.5f, detectionRange);
-        attackRange = Mathf.Max(0.5f, attackRange);
-        attackWindowSeconds = Mathf.Max(0.1f, attackWindowSeconds);
-        attackCooldownSeconds = Mathf.Max(0.1f, attackCooldownSeconds);
-        returnDistance = Mathf.Max(0.1f, returnDistance);
+        detectionRange = Sanitize(detectionRange, 16f, 0.5f);
+        attackRange = Sanitize(attackRange, 2.5f, 0.5f);
+        attackRange = Mathf.Min(attackRange, detectionRange);
+        attackWindowSeconds = Sanitize(attackWindowSeconds, 0.8f, 0.1f);
+        attackCooldownSeconds = Sanitize(attackCooldownSeconds, 2.2f, 0.1f);
+        returnDistance = Sanitize(returnDistance, 1.2f, 0.1f);
     }
 #endif
 }
