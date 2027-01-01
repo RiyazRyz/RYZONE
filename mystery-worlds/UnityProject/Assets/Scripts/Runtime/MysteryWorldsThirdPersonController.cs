@@ -36,6 +36,8 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int GroundedHash = Animator.StringToHash("IsGrounded");
     private static readonly int JumpHash = Animator.StringToHash("Jump");
+    private static readonly int DodgeHash = Animator.StringToHash("Dodge");
+    private bool hasDodgeParameter;
 
     private void OnValidate()
     {
@@ -58,7 +60,12 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
 
         // CharacterController owns translation; root motion would compete with it.
         if (animator != null)
+        {
             animator.applyRootMotion = false;
+            foreach (AnimatorControllerParameter parameter in animator.parameters)
+                if (parameter.name == "Dodge" && parameter.type == AnimatorControllerParameterType.Trigger)
+                    hasDodgeParameter = true;
+        }
     }
 
     /// <summary>Connect a virtual joystick; values should be in the -1..1 range.</summary>
@@ -85,6 +92,8 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
         Vector3 inputDirection = forward * mobileMoveInput.y + right * mobileMoveInput.x;
         dodgeDirection = inputDirection.sqrMagnitude > 0.001f ? inputDirection.normalized : transform.forward;
         dodgeTimeRemaining = dodgeDuration;
+        if (animator != null && hasDodgeParameter)
+            animator.SetTrigger(DodgeHash);
     }
 
     /// <summary>Hold to run from a mobile touch control.</summary>
