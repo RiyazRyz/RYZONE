@@ -1,4 +1,5 @@
 """Synthetic tests for the Level 1 production asset inventory."""
+import ast
 import importlib.util
 from pathlib import Path
 import tempfile
@@ -97,6 +98,38 @@ class ProductionAssetInventoryTests(unittest.TestCase):
             self.assertEqual(boar["production_categories"]["model_source"]["count"], 0)
             self.assertIn("model_source", boar["missing_categories"])
             self.assertTrue(boar["status"].startswith("BLOCKED_MISSING_"))
+
+    def test_all_level_one_generators_export_only_their_named_glb(self):
+        names = [folder for _, _, folder in INVENTORY.CREATURES] + ["GoldenEgg"]
+        for folder_name in names:
+            with self.subTest(generator=folder_name):
+                path = SCRIPT.parent / (folder_name + INVENTORY.GENERATOR_SUFFIX)
+                self.assertTrue(path.is_file(), f"missing generator source: {path.name}")
+                source = path.read_text(encoding="utf-8")
+                tree = ast.parse(source, filename=str(path))
+                calls = [
+                    node for node in ast.walk(tree)
+                    if isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and node.func.attr == "gltf"
+                    and isinstance(node.func.value, ast.Attribute)
+                    and node.func.value.attr == "export_scene"
+                ]
+                self.assertEqual(len(calls), 1, "expected exactly one GLB export call")
+                call = calls[0]
+                keywords = {item.arg: item.value for item in call.keywords}
+                self.assertEqual(ast.literal_eval(keywords["export_format"]), "GLB")
+                self.assertIs(keywords["use_selection"].value, True)
+                filepath = keywords["filepath"]
+                self.assertIsInstance(filepath, ast.Name)
+                expected_name = folder_name + "_Blockout.glb"
+                declarations = [
+                    node.value for node in ast.walk(tree)
+                    if isinstance(node, ast.Assign)
+                    and any(isinstance(target, ast.Name) and target.id == filepath.id for target in node.targets)
+                ]
+                declared_text = ast.unparse(declarations)
+                self.assertIn(expected_name, declared_text)
 
     def test_writes_csv_and_json_without_claiming_approval(self):
         rows = [{
