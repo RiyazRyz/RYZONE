@@ -288,3 +288,8 @@ A read-only Git tree inspection was performed against the feature-branch tree at
 - The inventory script is now run by the production-gate workflow and its CSV/JSON outputs are uploaded as a 30-day Actions artifact when generated.
 
 **Current result:** production art intake remains blocked in the inspected repository snapshot. Generator scripts and concept briefs are source/specification work, not imported production assets. Do not mark any creature or the Golden Egg asset-verified from this snapshot.
+
+
+### Creature attack-contact state-transition hardening
+
+The creature AI now closes and resets an open attack-contact trigger whenever it leaves the `AttackWindow` state, including target-loss transitions. A source-contract test covers this path and is included in the existing production-gate test command. The change is source-reviewed only; Unity Editor and Play Mode verification are still required.
