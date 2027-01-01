@@ -69,11 +69,13 @@ public static class MysteryWorldsLevel1ProgressionAudit
 
                 if (i == 6)
                 {
+                    Require(progression.TryBeginCurrentEncounter(),
+                        "Step 8 should be startable before the simulated reload.");
                     load.Invoke(progression, null);
                     Require(progression.CompletedCreatureCount == 7,
                         "Saved progress must survive a reload after Step 7.");
                     Require(!progression.IsEncounterInProgress,
-                        "An in-progress encounter must not remain active after reload.");
+                        "An in-progress encounter must reset after reload.");
                 }
             }
 
