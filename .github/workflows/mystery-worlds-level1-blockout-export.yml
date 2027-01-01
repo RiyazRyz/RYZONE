@@ -2,6 +2,9 @@ name: MYSTERY WORLDS Level 1 Blockout Export
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - mw-level1-ai-20261231
 
 permissions:
   contents: read
