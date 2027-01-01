@@ -28,7 +28,15 @@ class BlockoutAuditReportTests(unittest.TestCase):
                 return outcomes.get(name, (True, "GLB v2 mesh audit passed: 1 meshes, 1 primitives, 3 vertices; bounds 1.000 x 2.000 x 3.000 m"))
 
             fake_validator.validate_glb = validate
-            with patch.dict(sys.modules, {"Level1_GLB_Mesh_Validator": fake_validator}), \
+            fake_transform = types.ModuleType("Level1_GLB_Node_Transform_Audit")
+            fake_transform.inspect_world_bounds = lambda path: {
+                "extent": (1.0, 2.0, 3.0),
+                "space": "active-scene world space after node hierarchy transforms",
+            }
+            with patch.dict(sys.modules, {
+                "Level1_GLB_Mesh_Validator": fake_validator,
+                "Level1_GLB_Node_Transform_Audit": fake_transform,
+            }), \
                  patch.object(REPORT, "OUTPUT_DIR", output):
                 REPORT.main()
 
@@ -47,6 +55,7 @@ class BlockoutAuditReportTests(unittest.TestCase):
         self.assertEqual(len(data["assets"]), 15)
         self.assertTrue(all(len(row["sha256"]) == 64 for row in rows))
         self.assertTrue(all(row["status"] == "PASS" for row in rows))
+        self.assertTrue(all(row["world_space_audit"] == "PASS" for row in rows))
         self.assertIn("node transforms are not applied", data["bounds_note"])
 
     def test_records_failed_asset_without_marking_report_as_approved(self):
@@ -62,7 +71,12 @@ class BlockoutAuditReportTests(unittest.TestCase):
             output = Path(folder)
             fake_validator = types.ModuleType("Level1_GLB_Mesh_Validator")
             fake_validator.validate_glb = lambda path: (False, "export file was not created")
-            with patch.dict(sys.modules, {"Level1_GLB_Mesh_Validator": fake_validator}), \
+            fake_transform = types.ModuleType("Level1_GLB_Node_Transform_Audit")
+            fake_transform.inspect_world_bounds = lambda path: {"extent": (1.0, 1.0, 1.0), "space": "world"}
+            with patch.dict(sys.modules, {
+                "Level1_GLB_Mesh_Validator": fake_validator,
+                "Level1_GLB_Node_Transform_Audit": fake_transform,
+            }), \
                  patch.object(REPORT, "OUTPUT_DIR", output), \
                  patch.object(REPORT, "ASSETS", ("ThornmawBoar",)):
                 REPORT.main()
