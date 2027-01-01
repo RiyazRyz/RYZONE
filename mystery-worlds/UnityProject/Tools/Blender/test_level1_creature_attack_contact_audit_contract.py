@@ -77,6 +77,13 @@ class CreatureAttackContactAuditContractTests(unittest.TestCase):
         self.assertIn("if (attackContactWasOpen)", disable_method)
         self.assertIn("onAttackWindowClosed.Invoke();", disable_method)
 
+    def test_expired_player_cooldowns_are_pruned(self):
+        self.assertIn("PruneExpiredCooldowns(now);", self.contact)
+        self.assertIn("private void PruneExpiredCooldowns(float now)", self.contact)
+        self.assertIn("now >= entry.Value", self.contact)
+        self.assertIn("nextHitTimeByPlayer.Remove(expiredCooldownPlayers[i])", self.contact)
+        self.assertIn("expiredCooldownPlayers.Clear()", self.contact)
+
     def test_contact_cooldown_and_player_life_validation_remain_required(self):
         self.assertIn("nextHitTimeByPlayer.TryGetValue", self.contact)
         self.assertIn("lives.CanContinue", self.contact)
