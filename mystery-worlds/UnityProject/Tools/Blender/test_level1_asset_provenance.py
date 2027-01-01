@@ -28,6 +28,7 @@ def write_valid_package(root, asset_id="thornmaw-boar"):
             "commercial_use": True,
             "redistribution_in_game": True,
             "modification_allowed": True,
+            "mobile_distribution": True,
             "attribution_required": False,
             "attribution_text": ""
         },
@@ -80,5 +81,17 @@ with tempfile.TemporaryDirectory() as temp:
     result = run(root)
     assert "SHA-256 mismatch" in result.stdout, result.stdout
     print("PASS: changed source bytes are detected by SHA-256.")
+
+
+with tempfile.TemporaryDirectory() as temp:
+    root = Path(temp)
+    folder = write_valid_package(root)
+    manifest_path = folder / "Licences/asset-provenance.json"
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    data["license"]["mobile_distribution"] = False
+    manifest_path.write_text(json.dumps(data), encoding="utf-8")
+    result = run(root)
+    assert "license.mobile_distribution must be true" in result.stdout, result.stdout
+    print("PASS: mobile distribution rights must be explicitly granted.")
 
 print("LIMIT: fixture tests validate audit logic only; no actual Level 1 licence or ownership evidence is asserted.")
