@@ -363,3 +363,13 @@ The read-only inventory artifact from GitHub Actions run #313 (commit `866406491
 - Outputs remain isolated under `Assets/MysteryWorlds/Art/BlockoutImports`; this workflow does not write to production character/reward folders or change production readiness.
 - The workflow file was fetched back from the branch and verified after commit `3f331514bd4a3cca793c418787462060858fb40e`.
 - **Not yet executed.** No GLB export is claimed until a manual workflow run completes and its artifact is inspected. Blender package availability/version, exporter compatibility, GLB validation, and all visual/Unity/device checks remain pending.
+
+## Staging blockout export — Run #351
+
+- Workflow run: https://github.com/RiyazRyz/RYZONE/actions/runs/53135861194
+- Commit: `0e65d9ce1221d9ca14d1eae162763aca036e6a79`
+- Result: successful; Blender installation, batch export, 15-file presence check, and artifact upload all passed.
+- Artifact: `mystery-worlds-level1-staging-blockout-glbs` (15 GLB files; expires 2027-01-15).
+- Independent archive inspection: exactly 15 GLBs; each has GLB v2 magic/header with declared file length matching actual length. Each parsed JSON chunk has meshes with POSITION attributes; 14 creature blockouts and Golden Egg reward blockout are present.
+- Structural inventory observed: 4–110 nodes/meshes per file; materials/accessors present. This is a structural file check only, not a visual quality or Unity import acceptance.
+- Status remains BLOCKOUT ONLY. Do not mark production art complete. Unity import, in-engine visual review, scale/material/rig/animation checks, mobile performance checks, and production-ready asset replacement remain pending.
