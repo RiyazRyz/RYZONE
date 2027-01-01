@@ -25,7 +25,7 @@ Level1_Art_Delivery/
     textures/
     animation/
     evidence/
-    manifest.json
+    artist-delivery-manifest.json
   mirefang-crocodile/
     source/
     unity/
@@ -67,38 +67,45 @@ Use the exact asset IDs in the production tracker. Do not rename required Unity 
 
 ## 4. Required manifest fields
 
-Create `manifest.json` for each asset using this schema. Replace every example value with verified facts; do not leave invented sample data in a submitted manifest.
+The artist handoff uses `artist-delivery-manifest.json` and the root-level Python preflight validator. The production gate separately checks a canonical rights record at this exact path inside each imported Unity asset folder:
+
+```text
+Assets/MysteryWorlds/Art/Characters/ThornmawBoar/Licences/asset-provenance.json
+Assets/MysteryWorlds/Art/Rewards/GoldenEgg/Licences/asset-provenance.json
+```
+
+Use the same `Licences/asset-provenance.json` relative path for each of the 14 creature folders. Its production-gate schema is:
 
 ```json
 {
   "asset_id": "thornmaw-boar",
-  "asset_name": "Thornmaw Boar",
-  "delivery_version": "1.0.0",
-  "creator_or_rights_holder": "",
-  "creation_method": "original | commissioned | third_party_licensed",
-  "source_or_contract_reference": "",
-  "license_name_and_version": "",
-  "commercial_use_allowed": false,
-  "modification_allowed": false,
-  "redistribution_inside_game_allowed": false,
-  "mobile_distribution_allowed": false,
-  "attribution_required": null,
-  "attribution_text": "",
-  "restrictions": [],
-  "files": [
+  "creator": "VERIFIED CREATOR OR RIGHTS HOLDER",
+  "source_project": "VERIFIED EDITABLE SOURCE PROJECT",
+  "license": {
+    "name": "EXACT LICENCE OR ORIGINAL-WORK PERMISSION BASIS",
+    "commercial_use": true,
+    "redistribution_in_game": true,
+    "modification_allowed": true,
+    "mobile_distribution": true,
+    "attribution_required": false,
+    "attribution_text": ""
+  },
+  "source_files": [
     {
-      "path": "source/asset.blend",
-      "role": "editable_source",
-      "sha256": ""
+      "path": "ThornmawBoar.blend",
+      "sha256": "SHA256_OF_THE_REAL_FILE"
     }
   ],
-  "evidence_files": [],
-  "submitted_by": "",
-  "submission_date_utc": ""
+  "provenance_evidence": [
+    {
+      "path": "Licences/creator-permission-or-licence-proof.pdf",
+      "sha256": "SHA256_OF_THE_REAL_EVIDENCE_FILE"
+    }
+  ]
 }
 ```
 
-The schema is a blank intake template, not proof of permission. Attach the actual licence, receipt, commission agreement, or signed rights-holder permission in `evidence/`. A boolean set to true must be supported by that evidence.
+Replace every example with verified facts and actual relative file paths. All four use permissions must be explicitly true and supported by the evidence file. The validator rejects missing or false mobile-distribution permission, missing creator/source/licence details, path traversal, missing files, and checksum mismatches. Never copy example values into a real submission.
 
 ## 5. Integrity and review
 
