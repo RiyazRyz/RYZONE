@@ -207,6 +207,12 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/test_player_prefab_preflight_contract.py
           echo "LIMIT: static source contract only; no Unity prefab or Animator asset has been loaded or tested."
 
+      - name: Test mobile camera and touch-control contracts
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_mobile_camera_controls_contract.py
+          echo "LIMIT: static source contract only; no Unity Play Mode or physical-device test has run."
+
       - name: Parse all Unity C# source files
         shell: bash
         run: |
