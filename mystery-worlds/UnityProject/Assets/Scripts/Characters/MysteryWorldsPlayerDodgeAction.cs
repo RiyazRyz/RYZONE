@@ -19,6 +19,8 @@ public sealed class MysteryWorldsPlayerDodgeAction : MonoBehaviour
     [SerializeField] private UnityEvent onDodgeAccepted = new UnityEvent();
     [SerializeField] private UnityEvent onDodgeRejected = new UnityEvent();
 
+    public UnityEvent OnDodgeAccepted => onDodgeAccepted;
+
     private float nextAllowedDodgeTime;
 
     private void Awake()
