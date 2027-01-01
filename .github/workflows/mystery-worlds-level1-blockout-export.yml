@@ -6,7 +6,10 @@ on:
     branches:
       - mw-level1-ai-20261231
     paths:
-      - "mystery-worlds/UnityProject/Tools/Blender/**"
+      - "mystery-worlds/UnityProject/Tools/Blender/*_Blockout_Generator.py"
+      - "mystery-worlds/UnityProject/Tools/Blender/Level1_Blockout_Batch_Exporter.py"
+      - "mystery-worlds/UnityProject/Tools/Blender/Level1_GLB_Mesh_Validator.py"
+      - "mystery-worlds/UnityProject/Tools/Blender/validate_level1_glb_batch.py"
 
 permissions:
   contents: read
