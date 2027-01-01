@@ -2,7 +2,7 @@
 from pathlib import Path
 import unittest
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 WORKFLOW = ROOT / ".github" / "workflows" / "mystery-worlds-level1-production-gate.yml"
 BLENDER_DIR = Path(__file__).resolve().parent
 
@@ -28,7 +28,8 @@ class StagingInventoryWorkflowContractTests(unittest.TestCase):
         inventory = (BLENDER_DIR / "Level1_Production_Asset_Inventory.py").read_text(encoding="utf-8")
         expected = ' / "Assets" / "MysteryWorlds" / "Art" / "BlockoutImports"'
         self.assertIn(expected, exporter)
-        self.assertIn(expected, inventory)
+        self.assertIn('ART_ROOT = UNITY_ROOT / "Assets" / "MysteryWorlds" / "Art"', inventory)
+        self.assertIn('STAGING_ROOT = ART_ROOT / "BlockoutImports"', inventory)
         self.assertIn('"_Blockout.glb"', inventory)
 
     def test_staging_blockout_does_not_satisfy_production_model_gate(self):
