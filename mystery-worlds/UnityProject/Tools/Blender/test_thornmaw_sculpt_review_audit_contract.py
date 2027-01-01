@@ -28,6 +28,9 @@ required_source = (
     '"side": Vector(',
     '"three_quarter": Vector(',
     "read-only geometry diagnostics; not production approval",
+    "available_engines = {",
+    '"BLENDER_EEVEE" in available_engines',
+    '"BLENDER_WORKBENCH" in available_engines',
 )
 for token in required_source:
     assert token in source, f"Missing geometry review contract: {token}"
