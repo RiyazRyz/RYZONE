@@ -300,3 +300,4 @@ The creature AI now closes and resets an open attack-contact trigger whenever it
 - Static contract tests cover each of those three close paths.
 - Source and test files were fetched back after their feature-branch commits. The latest test commit has no workflow run returned yet, so these checks are not marked CI-passed.
 - This is source-level hardening only. Imported attack clips, prefab trigger wiring, Unity compilation, and Play Mode behavior remain unverified.
+- Expired per-player hit-cooldown entries are now pruned on subsequent contacts; active cooldowns remain in force. A static contract check covers the pruning path. This source-level change has not yet been CI- or Unity-tested.
