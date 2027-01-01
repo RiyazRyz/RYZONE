@@ -11,7 +11,7 @@ Status: source-code and production-specification progress only; Unity integratio
 - Updated `Assets/Scripts/Combat/MysteryWorldsCreatureAiController.cs`: accepts an assigned AI profile only when its stable creature ID matches the controller ID; applies validated movement/range timings to the NavMeshAgent/controller.
 - Added `Assets/Editor/MysteryWorldsLevel1CreatureAiProfileBuilder.cs`: Unity Editor menu to create 14 distinct tuning profile assets and a second menu to audit all 14 IDs/values. Existing profile assets are preserved rather than overwritten.
 - Added `Docs/LEVEL1_15_SCENE_ENVIRONMENT_BLUEPRINT.md`: 15 separate scene names and distinct environment briefs, including Step 15 Golden Egg.
-- Added `Docs/HD_3D_GRAPHICS_AND_VFX_ACCEPTANCE_STANDARD.md`: HD asset, URP, VFX, Android quality tier, and device acceptance contract.
+- Added `Docs/HD_3D_GRAPHICS_AND_VFX_ACCEPTANCE_STANDARD.md`: HD asset, URP, VFX, Android quality tier, and device acceptance contract.\n- Resolved a definite duplicate global C# type name by moving the legacy respawn/lives component into namespace `MysteryWorlds.Runtime`; added `Docs/UNITY_SOURCE_COMPATIBILITY_NOTES.md` to clarify which lives component belongs to which Avatar controller.
 
 ## Verification performed
 
@@ -37,7 +37,7 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 
 ## Blocking dependencies
 
-- No verified Unity Editor execution or Play Mode test has been performed in this session.
+- Project settings identify Unity Editor target `6000.3.0f1` and URP package `17.3.0`; this establishes the declared project version, not a successful import.\n- No verified Unity Editor execution or Play Mode test has been performed in this session.
 - No production 3D model, texture, rig, animation, prefab, material, scene, or particle prefab files are currently present in the Unity Assets tree.
 - A GitHub source edit cannot replace Unity import/compile/scene assembly or an Android device build. These gates require a working Unity project/editor and actual asset files.
 
