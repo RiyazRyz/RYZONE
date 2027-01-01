@@ -260,3 +260,10 @@ Added `ArtReferences/GoldenEgg_ConceptSheet.svg` as an original 2D reward refere
 ## Step 15 Golden Egg Blender blockout source
 
 Added `Tools/Blender/GoldenEgg_Blockout_Generator.py`. The source defines a smooth lathed egg-shaped shell with a softly flattened base and offset crown, warm-gold blockout material, lighter/darker gold variation, and three restrained irregular mineral-band curves. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final production topology, UVs, the four required GE_* texture maps, final URP material, LOD/collider, `GE_Reveal` animation, `AC_GoldenEgg` controller, reveal VFX, prefab, or Unity-tested reward art. Step 15 remains **Logic authored; Unity run not verified**.
+
+
+### Level 1 batch blockout export handoff
+
+- Added `Tools/Blender/Level1_Blockout_Batch_Exporter.py` to batch-run all 14 creature blockout generators and the Golden Egg generator.
+- Output is isolated to `Assets/MysteryWorlds/Art/BlockoutImports/`; the runner validates GLB v2 file headers and lengths and reports per-item failures.
+- **Source committed only; not executed in Blender.** No exported GLB, final 3D asset, rig, animation, production texture, prefab, VFX, or Unity/device validation is claimed.
