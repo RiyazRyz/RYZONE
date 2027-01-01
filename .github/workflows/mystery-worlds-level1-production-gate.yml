@@ -221,7 +221,7 @@ jobs:
           {
             echo "## MYSTERY WORLDS Level 1 Production Gate"
             echo "- Branch: mw-level1-ai-20261231"
-            echo "- This workflow validates source presence, C# grammar syntax, the 14 creature ID contract, and all 15 tracker steps."
+            echo "- This workflow validates source presence, C# grammar syntax, the 14 creature ID contract, all 15 tracker steps, and the player lives/dodge/mobile-control source contract."
             echo "- C# parsing is not Unity compilation or semantic type checking; a passing result is not playable-game, visual-quality, or Android-device certification."
             echo "- Review the production status document for remaining asset and editor dependencies."
           } >> "$GITHUB_STEP_SUMMARY"
