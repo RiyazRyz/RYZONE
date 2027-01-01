@@ -137,7 +137,10 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     {
         if (victoryStopped) return;
         victoryStopped = true;
+        bool attackContactWasOpen = attackContactIsOpen;
         CloseAttackContact();
+        if (attackContactWasOpen)
+            onAttackWindowClosed.Invoke();
         if (agent != null && agent.isOnNavMesh) agent.isStopped = true;
         SetMoveAnimation(false);
         SetState(AiState.Idle);
@@ -327,7 +330,10 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
 
     private void OnDisable()
     {
+        bool attackContactWasOpen = attackContactIsOpen;
         CloseAttackContact();
+        if (attackContactWasOpen)
+            onAttackWindowClosed.Invoke();
     }
 
     private void OnDestroy()
