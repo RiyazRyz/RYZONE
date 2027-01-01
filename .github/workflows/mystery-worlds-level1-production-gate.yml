@@ -319,6 +319,12 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_glb_node_transform_audit.py
           echo "LIMIT: synthetic GLB fixtures test node transform mathematics; real Blender exports still require separate audit."
 
+      - name: Run Level 1 production asset inventory unit tests
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_production_asset_inventory.py
+          echo "LIMIT: synthetic temporary folders test inventory logic only; repository production assets are inventoried separately by the production gate."
+
       - name: Run Level 1 blockout audit report unit tests
         shell: bash
         run: |
