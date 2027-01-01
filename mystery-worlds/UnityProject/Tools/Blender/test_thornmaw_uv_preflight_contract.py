@@ -17,6 +17,12 @@ required = (
     'uv_mesh["status"] = "UV_PREFLIGHT_NOT_PRODUCTION"',
     "requires artist seam/layout review",
     "not approved for baking or production use",
+    "degenerate_uv_faces",
+    "abs(twice_area) <= 1e-10",
+    "Thornmaw_UV_Preflight_Report_NOT_PRODUCTION.json",
+    '"production_approved": False',
+    "island overlap",
+    "texel density",
 )
 missing = [token for token in required if token not in source]
 assert not missing, "Missing UV preflight contract: " + ", ".join(missing)
