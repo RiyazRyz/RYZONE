@@ -25,7 +25,7 @@ class ThornmawPbrTextureContractTests(unittest.TestCase):
         self.assertIn("expectedHeight", self.audit)
         self.assertIn("mipmapEnabled", self.audit)
         self.assertIn("TextureImporterAlphaSource.None", self.audit)
-        self.assertIn("smoothness in ALPHA", self.audit)
+        self.assertIn("smoothness in ALPHA", self.audit.lower())
 
     def test_material_builder_refuses_bad_import_settings(self):
         self.assertIn("HasExpectedImportSettings", self.setup)
