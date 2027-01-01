@@ -298,3 +298,10 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Both files were fetched back from the feature branch and their expected changes were confirmed.
 - No workflow run was returned for the latest test commit at the time of this update. The new checks are therefore authored and fetch-back verified, not CI-passed.
 - Unity compilation, prefab collider wiring, imported animation-event timing, Play Mode hit response, Android build, and physical-device testing remain unverified.
+
+## Creature hit-cooldown cleanup
+
+- Updated `Assets/Scripts/Combat/MysteryWorldsCreatureAttackContact.cs` to prune expired per-player hit-cooldown entries on later contacts. Active cooldowns remain enforced; expired player-ID entries no longer accumulate indefinitely.
+- Added `test_expired_player_cooldowns_are_pruned` to the static attack-contact contract tests.
+- Both source and test changes were fetched back from the feature branch. No workflow run has been returned for the latest documentation commit, so this change is not marked CI-passed.
+- Unity compilation, collision callback behavior, and Play Mode remain unverified.
