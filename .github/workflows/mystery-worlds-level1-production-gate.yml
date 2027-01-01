@@ -293,6 +293,12 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/test_thornmaw_pbr_texture_contract.py
           echo "LIMIT: static source contract only; actual texture pixels, Unity import, material appearance, and Android performance still require human and device review."
 
+      - name: Test Thornmaw studio review camera directions
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_thornmaw_studio_review_camera_contract.py
+          echo "LIMIT: static source contract only; Blender rendering and visual review have not run."
+
       - name: Parse all Unity C# source files
         shell: bash
         run: |
