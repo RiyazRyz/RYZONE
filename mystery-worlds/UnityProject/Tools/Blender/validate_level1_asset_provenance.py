@@ -157,7 +157,7 @@ def audit(unity_root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--unity-root", type=Path,
-                        default=Path(__file__).resolve().parents[1],
+                        default=Path(__file__).resolve().parents[2],
                         help="Unity project root (contains Assets/)")
     args = parser.parse_args()
     packages, failures = audit(args.unity_root.resolve())
