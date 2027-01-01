@@ -331,3 +331,13 @@ The read-only inventory artifact from GitHub Actions run #313 (commit `866406491
 5. Re-run the inventory after each accepted package. Only then proceed to the next creature; do not count generator source or a primitive GLB as a production asset.
 
 **Status remains blocked.** This inventory is evidence of missing files, not evidence that the game is playable or visually production-ready. The CI workflow does not execute Blender or Unity Editor and cannot produce the missing art assets.
+
+
+## CI production-gate run #314 — 2027-01-01
+
+- Run ID: `53134159543`; source commit: `260553821a738622f7168bef591c95fe5e1fc0f5`.
+- Steps 3–29 completed successfully, including creature-ID and audit contracts, source parsing, Blender generator syntax checks, GLB validator tests, inventory generation/upload, acceptance-gate tests, and mobile/player source contracts.
+- Step 30, **Block production gate when real creature asset packages are missing**, failed as designed. Step 31 published the gate result successfully.
+- This is not a source-test regression: the required real production creature/reward asset packages are still absent. The inventory and earlier tracker evidence continue to show no staged GLB exports and no verified production models/prefabs/materials/textures/animation/controller packages.
+- No Blender execution, Unity Editor/Play Mode run, Android build, or physical-device QA is implied by this CI run.
+- Keep all creature and Golden Egg statuses unchanged until real asset files are imported and the required Unity/device evidence is inspected.
