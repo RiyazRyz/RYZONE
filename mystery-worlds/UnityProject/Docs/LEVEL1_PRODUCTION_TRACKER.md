@@ -42,7 +42,7 @@ Steps 1–14 each require a distinct original creature encounter, a real product
 | 12 | Nightglass Panther | `nightglass-panther` | Original nocturnal quadruped model + PBR + quadruped/fin rig + ten NP_* clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_NIGHTGLASS_PANTHER.md`) | Not asset-verified |
 | 13 | Ironback Monitor | `ironback-monitor` | Original armored monitor creature model + PBR + quadruped/tail rig + ten IM_* clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_IRONBACK_MONITOR.md`) | Not asset-verified |
 | 14 | Rock Titan | `rock-titan` | Original monolith silhouette + PBR + articulated stone rig + ten RT_* clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_ROCK_TITAN.md`) | Not asset-verified |
-| 15 | Golden Egg | `golden-egg` | Unlock only after all 14 confirmed victories; reward can be claimed once; reveal/reward VFX; end-to-end test | Logic authored; Unity run not verified |
+| 15 | Golden Egg | `golden-egg` | Unlock only after all 14 exact accepted victories; one-time confirmed grant with safe retry; original egg asset + reveal animation/VFX + UI states + end-to-end test (see `Docs/GOLDEN_EGG_REWARD_ACCEPTANCE.md`) | Logic authored; Unity run not verified |
 
 ## Global content and art-direction rules
 
@@ -145,3 +145,8 @@ The Step 13 original production handoff is `Docs/ART_BRIEF_IRONBACK_MONITOR.md`.
 ## Fourteenth reference creature handoff
 
 The Step 14 original production handoff is `Docs/ART_BRIEF_ROCK_TITAN.md`. It defines a tall, narrow, asymmetrical walking-monolith silhouette distinct from the quadruped creatures, basalt/quartz PBR identity, custom articulated stone rig, ten exact RT_* animation clip names, shared encounter integration, restrained URP VFX, and required validation evidence. This is a design specification only; no model, prefab, animation, material, texture, or VFX asset is claimed to exist. Step 14 remains **Not asset-verified**.
+
+
+## Fifteenth and final Level 1 reward handoff
+
+The Step 15 reward acceptance specification is `Docs/GOLDEN_EGG_REWARD_ACCEPTANCE.md`. It defines the exact 14-creature unlock gate, one-time grant confirmation, safe retry and duplicate-callback handling, original egg asset and reveal requirements, UI states, failure cases, and Unity/Android evidence required. The Golden Egg remains an in-game Level 1 reward only; no monthly cash reward or paid chance is introduced. Existing reward logic was authored previously, but Unity execution, actual production egg art, end-to-end testing, Android build, and device QA remain unverified.
