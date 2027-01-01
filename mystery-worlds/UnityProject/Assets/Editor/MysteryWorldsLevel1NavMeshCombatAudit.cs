@@ -25,7 +25,7 @@ public static class MysteryWorldsLevel1NavMeshCombatAudit
     {
         var report = new StringBuilder(12000);
         int prefabCount = 0, aiCount = 0, missingAgent = 0, badAgentValues = 0;
-        int missingAttackCollider = 0, nonTriggerCollider = 0, missingAnimator = 0;
+        int missingAttackCollider = 0, nonTriggerCollider = 0, missingContactHandler = 0, invalidContactCooldown = 0, missingAnimator = 0;
         int missingFolder = 0, noAiPrefab = 0;
 
         report.AppendLine("MYSTERY WORLDS — LEVEL 1 / NAVMESH + COMBAT WIRING");
@@ -104,10 +104,41 @@ public static class MysteryWorldsLevel1NavMeshCombatAudit
                         missingAttackCollider++;
                         report.AppendLine("[ISSUE] " + prefix + "attackContactTrigger is not assigned.");
                     }
-                    else if (!contact.isTrigger)
+                    else
                     {
-                        nonTriggerCollider++;
-                        report.AppendLine("[ISSUE] " + prefix + "attackContactTrigger must have Is Trigger enabled.");
+                        if (!contact.isTrigger)
+                        {
+                            nonTriggerCollider++;
+                            report.AppendLine("[ISSUE] " + prefix + "attackContactTrigger must have Is Trigger enabled.");
+                        }
+
+                        // The contact handler's documented setup is to live on the trigger object itself.
+                        MysteryWorldsCreatureAttackContact handler =
+                            contact.GetComponent<MysteryWorldsCreatureAttackContact>();
+                        if (handler == null)
+                        {
+                            missingContactHandler++;
+                            report.AppendLine("[ISSUE] " + prefix +
+                                "assigned attack trigger has no same-object MysteryWorldsCreatureAttackContact component.");
+                        }
+                        else
+                        {
+                            SerializedObject serializedHandler = new SerializedObject(handler);
+                            SerializedProperty cooldown = serializedHandler.FindProperty("hitCooldownSeconds");
+                            if (cooldown == null || !IsFinitePositive(cooldown.floatValue) ||
+                                cooldown.floatValue < 0.1f)
+                            {
+                                invalidContactCooldown++;
+                                report.AppendLine("[ISSUE] " + prefix +
+                                    "attack contact hit cooldown is missing or below its 0.1s safe minimum.");
+                            }
+                        }
+
+                        Vector3 boundsSize = contact.bounds.size;
+                        if (!IsFinitePositive(boundsSize.x) || !IsFinitePositive(boundsSize.y) ||
+                            !IsFinitePositive(boundsSize.z))
+                            report.AppendLine("[REVIEW] " + prefix +
+                                "attack trigger has zero/invalid world bounds; inspect collider geometry and prefab scale.");
                     }
 
                     SerializedProperty animatorProperty = serializedAi.FindProperty("animator");
@@ -132,7 +163,7 @@ public static class MysteryWorldsLevel1NavMeshCombatAudit
         report.AppendLine("Missing same-object NavMeshAgent: " + missingAgent);
         report.AppendLine("Invalid NavMeshAgent values: " + badAgentValues);
         report.AppendLine("Missing attack trigger reference: " + missingAttackCollider);
-        report.AppendLine("Attack colliders not marked Is Trigger: " + nonTriggerCollider);
+        report.AppendLine("Attack colliders not marked Is Trigger: " + nonTriggerCollider);\n        report.AppendLine("Attack triggers missing same-object contact handler: " + missingContactHandler);\n        report.AppendLine("Invalid attack contact cooldowns: " + invalidContactCooldown);
         report.AppendLine("Missing Animator reference (review): " + missingAnimator);
         report.AppendLine("Missing creature folders: " + missingFolder);
         report.AppendLine("Prefabs with no AI controller: " + noAiPrefab);
