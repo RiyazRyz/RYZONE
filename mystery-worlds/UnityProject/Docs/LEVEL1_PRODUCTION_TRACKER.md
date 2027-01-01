@@ -403,3 +403,8 @@ Added `Assets/Editor/Level1ImportedGlbAcceptanceAudit.cs`. After staging GLBs ar
 ### Level 1 asset provenance gate
 
 Added `Tools/Blender/validate_level1_asset_provenance.py` and fixture tests. All 14 creature packages and Golden Egg now require a `Licences/asset-provenance.json` manifest with exact asset ID, creator/source project, usage permissions, source-file SHA-256 hashes, and creator/licence evidence-file hashes. Paths are restricted to the package folder. CI tests the validator and runs the strict 15-package audit. Current assets remain blocked until real provenance evidence is supplied and human-reviewed; passing the structural validator alone is not legal approval.
+
+
+### Exported GLB production-structure validator
+
+Added `Tools/Blender/Level1_GLB_Production_Validator.py` and synthetic-fixture tests. It checks creature/reward GLBs for indexed triangle meshes, position/normal/UV attributes, valid PBR material and texture references, skin/joint/weight structure for creatures, and minimum animation entries. The CI tests exercise valid and invalid synthetic files only. Actual production GLBs still require this validator, the strict mesh validator, provenance review, Unity import, manual art/animation inspection, and Android profiling.
