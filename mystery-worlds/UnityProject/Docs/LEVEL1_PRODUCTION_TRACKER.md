@@ -233,3 +233,12 @@ Added `ArtReferences/NightglassPanther_ConceptSheet.svg` as an original 2D visua
 ## Step 12 Nightglass Panther Blender blockout source
 
 Added `Tools/Blender/NightglassPanther_Blockout_Generator.py`. The source defines a low elongated quadruped, compact head, four limb/paw blockouts, broad swept smoky-glass shoulder armor fins with internal striation ridges, split ear tips, short whisker fans, broken moon-silver band accents, and a long tail with a flattened two-lobed stabilizer. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final topology, UV/PBR maps, deformation-ready rig, the ten required NP_* clips, VFX, prefab, or Unity-tested art. Step 12 remains **Not asset-verified**.
+
+
+## Step 13 Ironback Monitor concept reference
+
+Added `ArtReferences/IronbackMonitor_ConceptSheet.svg` as an original 2D visual reference. It illustrates the long low powerful quadruped, wedge-shaped blunt muzzle, broad splayed feet, three large offset dorsal shield-scute ridges, layered flank plates, and thick tail with reinforced base collar. The warm iron-grey hide, basalt scutes, muted copper-brown seams, and restrained mineral-ochre accents keep it distinct from Stonehide Bear and Rock Titan. This is a concept sheet only, not a production 3D model or texture set. Step 13 remains **Not asset-verified**.
+
+## Step 13 Ironback Monitor Blender blockout source
+
+Added `Tools/Blender/IronbackMonitor_Blockout_Generator.py`. The source defines a low elongated quadruped, wedge head with blunt reinforced muzzle, four muscular splayed limbs with broad toes, three offset dorsal shield-scute ridges, layered flank plates with muted copper seam accents, sensory whisker frills, and a thick counterbalancing tail with a reinforced scute collar. It is source-authored only and has **not** been executed in Blender; no GLB export or visual result is verified. It is not final topology, UV/PBR maps, deformation-ready quadruped/tail rig, the ten required IM_* clips, VFX, prefab, or Unity-tested art. Step 13 remains **Not asset-verified**.
