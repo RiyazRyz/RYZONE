@@ -398,3 +398,8 @@ The read-only inventory artifact from GitHub Actions run #313 (commit `866406491
 ### Read-only GLB import acceptance audit
 
 Added `Assets/Editor/Level1ImportedGlbAcceptanceAudit.cs`. After staging GLBs are imported, run **MYSTERY WORLDS → Level 1 → Audit Imported GLB Assets**. It checks imported GameObject assets for mesh/renderer presence, vertex counts, finite bounds, root scale, and missing material slots; it logs PASS/WARN/FAIL and optionally saves a CSV. The tool does not modify assets. A source-contract test is included in the production-gate workflow. Neither the CI contract test nor this source addition means Unity has run: actual UPM resolution, GLB import, Editor audit, visual review, and Android profiling remain pending.
+
+
+### Level 1 asset provenance gate
+
+Added `Tools/Blender/validate_level1_asset_provenance.py` and fixture tests. All 14 creature packages and Golden Egg now require a `Licences/asset-provenance.json` manifest with exact asset ID, creator/source project, usage permissions, source-file SHA-256 hashes, and creator/licence evidence-file hashes. Paths are restricted to the package folder. CI tests the validator and runs the strict 15-package audit. Current assets remain blocked until real provenance evidence is supplied and human-reviewed; passing the structural validator alone is not legal approval.
