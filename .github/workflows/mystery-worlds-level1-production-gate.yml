@@ -328,6 +328,35 @@ jobs:
               print("FAIL: Level 1 production assets are incomplete; do not report Level 1 as production-ready.")
               sys.exit(1)
           print("OK: all 14 creature folders contain model, prefab, material, and texture files.")
+          
+          # Step 15 is also a production asset package, not a UI-only reward.
+          egg = root / "Assets/MysteryWorlds/Art/Rewards/GoldenEgg"
+          egg_requirements = {
+              "model": {".fbx", ".obj", ".dae"},
+              "prefab": {".prefab"},
+              "material": {".mat"},
+              "texture": {".png", ".tga", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".exr"},
+              "animation clip": {".anim"},
+              "Animator controller": {".controller"},
+              "VFX prefab": {".prefab"},
+          }
+          egg_missing = []
+          for label, extensions in egg_requirements.items():
+              matches = [p for p in egg.rglob("*") if p.is_file() and p.suffix.lower() in extensions] if egg.is_dir() else []
+              if not matches:
+                  egg_missing.append(label)
+          if egg_missing:
+              print("BLOCKED: golden-egg: missing " + ", ".join(egg_missing))
+              failures.append(("golden-egg", egg_missing))
+          else:
+              print("FOUND: golden-egg: model, prefab, material, texture, animation, controller, and VFX prefab")
+          
+          print(f"\nTotal reward package checked: 1")
+          if egg_missing:
+              print("FAIL: Golden Egg production art package is incomplete.")
+          else:
+              print("OK: Golden Egg production art package contains all required file types.")
+
           PY
 
       - name: Publish gate result
