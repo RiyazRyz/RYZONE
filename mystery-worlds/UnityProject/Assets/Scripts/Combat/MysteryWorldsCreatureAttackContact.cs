@@ -14,7 +14,7 @@ public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
     [SerializeField, Min(0.1f)] private float hitCooldownSeconds = 1.25f;
     [SerializeField] private UnityEvent onValidPlayerHit = new UnityEvent();
 
-    private readonly Dictionary<int, HashSet<int>> activeCollidersByPlayer = new Dictionary<int, HashSet<int>>();
+    private readonly Dictionary<int, HashSet<int>> activeCollidersByPlayer = new Dictionary<int, HashSet<int>>();\n    private readonly Dictionary<int, float> nextHitTimeByPlayer = new Dictionary<int, float>();
 
     private void Reset()
     {
@@ -66,8 +66,15 @@ public sealed class MysteryWorldsCreatureAttackContact : MonoBehaviour
         colliders.Add(colliderId);
         if (!firstContact || !lives.CanContinue || lives.IsInvulnerable) return;
 
+        float now = Time.time;
+        if (nextHitTimeByPlayer.TryGetValue(playerId, out float nextTime) && now < nextTime)
+            return;
+
         if (lives.RegisterAcceptedHit())
+        {
+            nextHitTimeByPlayer[playerId] = now + hitCooldownSeconds;
             onValidPlayerHit.Invoke();
+        }
     }
 
     /// <summary>Called by the owning creature AI when its attack window closes.</summary>
