@@ -37,6 +37,7 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     [SerializeField] private UnityEvent<AiState> onStateChanged = new UnityEvent<AiState>();
 
     private NavMeshAgent agent;
+    private MysteryWorldsCreatureCombatant combatant;
     private Vector3 homePosition;
     private AiState state = AiState.Idle;
     private float attackWindowEndsAt;
@@ -56,6 +57,14 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        combatant = GetComponent<MysteryWorldsCreatureCombatant>();
+        if (combatant != null)
+        {
+            if (combatant.CreatureId == creatureId)
+                combatant.VictoryAccepted += HandleVictoryAccepted;
+            else
+                Debug.LogError("MYSTERY WORLDS: AI and Combatant creature IDs do not match. Victory auto-stop was not connected.", this);
+        }
         CacheAnimatorParameters();
         ApplyAssignedProfile();
         homePosition = transform.position;
@@ -112,6 +121,13 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     {
         if (victoryStopped) return;
         avatarTarget = target;
+    }
+
+    /// <summary>Automatically stops this creature when its matching combatant accepts victory.</summary>
+    private void HandleVictoryAccepted(string defeatedCreatureId)
+    {
+        if (defeatedCreatureId == creatureId)
+            StopForVictory();
     }
 
     /// <summary>Stops movement and attack contacts after a validated encounter victory.</summary>
@@ -264,6 +280,12 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     {
         if (attackContactTrigger != null)
             attackContactTrigger.enabled = false;
+    }
+
+    private void OnDestroy()
+    {
+        if (combatant != null)
+            combatant.VictoryAccepted -= HandleVictoryAccepted;
     }
 
     private static float Sanitize(float value, float fallback, float minimum)
