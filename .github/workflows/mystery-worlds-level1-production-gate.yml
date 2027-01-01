@@ -24,6 +24,10 @@ jobs:
         with:
           ref: mw-level1-ai-20261231
 
+      - name: Test staging export and inventory workflow contract
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_staging_inventory_workflow_contract.py
+
       - name: Install Blender for deterministic staging blockout export
         id: blender_setup
         continue-on-error: true
