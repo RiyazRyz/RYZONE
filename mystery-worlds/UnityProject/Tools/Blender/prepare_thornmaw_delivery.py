@@ -39,16 +39,16 @@ def safe_files(root):
             continue
         rel = path.relative_to(root).as_posix()
         lowered = (rel + path.stem).lower()
-        if any(marker in lowered for marker in BLOCKED_MARKERS):
-            continue
-        yield path, rel
+        is_staging = any(marker in lowered for marker in BLOCKED_MARKERS)
+        yield path, rel, is_staging
 
 
 def inventory(root):
     files = []
-    for path, rel in safe_files(root):
+    for path, rel, is_staging in safe_files(root):
         suffix = path.suffix.lower()
-        category = ("editable_source" if suffix in SOURCE_EXTS else
+        category = ("staging_reference_or_blockout" if is_staging else
+                    "editable_source" if suffix in SOURCE_EXTS else
                     "unity_model_export" if suffix in MODEL_EXTS else
                     "texture" if suffix in IMAGE_EXTS else
                     "other")
@@ -96,7 +96,8 @@ def main():
         counts[item["category"]] = counts.get(item["category"], 0) + 1
     print(f"Asset: {ASSET_ID}")
     print(f"External delivery files inventoried: {len(files)}")
-    for category in ("editable_source", "unity_model_export", "texture", "other"):
+    for category in ("editable_source", "unity_model_export", "texture",
+                     "staging_reference_or_blockout", "other"):
         print(f"  {category}: {counts.get(category, 0)}")
     for item in files:
         print(f"FILE {item['category']} {item['path']} sha256={item['sha256']} bytes={item['bytes']}")
@@ -119,6 +120,9 @@ def main():
         missing.append("Unity model interchange export (FBX/GLB/glTF/OBJ)")
     if not any(x["category"] == "texture" for x in files):
         missing.append("authored texture maps")
+    staging_count = counts.get("staging_reference_or_blockout", 0)
+    if staging_count:
+        print(f"NOTE: {staging_count} staging/reference/blockout file(s) are listed separately and are not counted as production deliverables.")
     if missing:
         print("DELIVERY GAPS: " + "; ".join(missing))
     print("REQUIRED CLIPS: " + ", ".join(REQUIRED_CLIPS))
