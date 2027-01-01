@@ -153,3 +153,16 @@ An asset cannot move to `approved` without evidence for its source/licence, Unit
 - No Unity Editor compilation or import test has been performed.
 - No finished HD scene or Android performance result is claimed.
 - The next real production milestone is an approved character + forest asset set, followed by an isolated Unity import and on-device scene validation.
+
+## glTF staging import dependency
+
+The Unity project pins the official Unity glTFast package as `com.unity.cloud.gltfast` version `6.19.0` in `Packages/manifest.json`. Unity glTFast supports Editor import of `.glb`/`.gltf` files into native Unity assets; this is the intended route for reviewing the Level 1 staging exports inside the Editor.
+
+- Keep staging exports under `Assets/MysteryWorlds/Art/BlockoutImports/`; do not move them into production character folders.
+- Import one representative creature and the Golden Egg first, inspect mesh hierarchy, scale, material slots, textures, and imported prefab structure, then proceed with the remaining batch.
+- Creature rigs must be reviewed as non-humanoid/Generic. The mobile model import processor only chooses Humanoid for explicit `Player` or `Hero` path segments.
+- Check glTFast material/shader setup in the actual URP project and include any required shader variants in builds.
+- Do not treat successful GLB import as production approval: staging geometry remains blockout-only, and rigging, animation, PBR art quality, licensing, LODs, prefab wiring, and Android profiling remain separate gates.
+- The package dependency is committed, but Unity Package Manager resolution, Editor import, and visual inspection have not yet been run in this environment.
+
+Official package documentation: https://github.com/Unity-Technologies/com.unity.cloud.gltfast
