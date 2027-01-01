@@ -34,7 +34,7 @@ Steps 1–14 each require a distinct original creature encounter, a real product
 | 4 | Venomcrest Serpent | `venomcrest-serpent` | Original serpent model + PBR + continuous spine rig + ten clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_VENOMCREST_SERPENT.md`); visual distinctiveness review pending after user noted it feels familiar | Not asset-verified |
 | 5 | Stonehide Bear | `stonehide-bear` | Original plated-hide quadruped model + PBR + rig + ten clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_STONEHIDE_BEAR.md`) | Not asset-verified |
 | 6 | Webveil Spider | `webveil-spider` | Original spider model + PBR + eight-leg rig + ten clips + prefab + combat/AI + silk VFX + scene test (see `Docs/ART_BRIEF_WEBVEIL_SPIDER.md`) | Not asset-verified |
-| 7 | Emberclaw Scorpion | `emberclaw-scorpion` | Same acceptance gate | Not asset-verified |
+| 7 | Emberclaw Scorpion | `emberclaw-scorpion` | Original basalt-and-copper scorpion model + PBR + eight-leg/claw/segmented-tail rig + ten clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_EMBERCLAW_SCORPION.md`) | Not asset-verified |
 | 8 | Mistfang Wolf | `mistfang-wolf` | Same acceptance gate | Not asset-verified |
 | 9 | Cliffstorm Eagle | `cliffstorm-eagle` | Same acceptance gate | Not asset-verified |
 | 10 | Rootbreaker Ram | `rootbreaker-ram` | Same acceptance gate | Not asset-verified |
@@ -105,3 +105,8 @@ The Step 6 original production handoff is `Docs/ART_BRIEF_WEBVEIL_SPIDER.md`. It
 ## Serpent visual-distinctiveness review
 
 The user noted that the current Venomcrest Serpent brief feels familiar. Keep Step 4 **Not asset-verified** and review its silhouette, anatomy, crest, markings, and movement for a more original identity before treating that design as final. Do not claim a redesign is complete until the revised brief is authored and verified.
+
+
+## Seventh reference creature handoff
+
+The Step 7 original production handoff is `Docs/ART_BRIEF_EMBERCLAW_SCORPION.md`. It defines an original basalt-and-copper plated silhouette, differentiated claws, segmented fantasy crystal-tipped tail, PBR/LOD requirements, articulated rig, ten exact animation clip names, encounter integration, restrained fantasy VFX, and required validation evidence. This is a design specification only; no model, prefab, animation, material, texture, or VFX asset is claimed to exist. Step 7 remains **Not asset-verified**.
