@@ -374,6 +374,12 @@ jobs:
           print("LIMIT: this does not import bpy, run Blender operators, export GLB files, or validate geometry.")
           PY
 
+      - name: Test Thornmaw editable sculpt starter contract
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_thornmaw_sculpt_starter_contract.py
+          echo "LIMIT: static contract only; Blender execution and sculpt/production quality are not verified."
+
       - name: Test Level 1 production GLB structure validator
         shell: bash
         run: |
