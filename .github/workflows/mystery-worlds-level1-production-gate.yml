@@ -745,6 +745,8 @@ jobs:
               "prefab": {".prefab"},
               "material": {".mat"},
               "texture": {".png", ".tga", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".exr"},
+              "animation clip": {".anim"},
+              "Animator controller": {".controller"},
           }
           failures = []
           for creature_id, folder in folders.items():
