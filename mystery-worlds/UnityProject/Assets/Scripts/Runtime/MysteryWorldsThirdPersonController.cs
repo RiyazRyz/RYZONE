@@ -81,13 +81,20 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
     /// <summary>Connect the mobile jump button.</summary>
     public void RequestJump()
     {
+        // Do not queue a jump that fires unexpectedly after a dodge finishes.
+        if (dodgeTimeRemaining > 0f) return;
         jumpQueued = true;
     }
 
     /// <summary>Begin a short directional dodge burst; wire from the accepted dodge event.</summary>
     public void RequestDodge()
     {
-        if (playerLives == null || !playerLives.CanContinue || dodgeDuration <= 0f || dodgeSpeed <= 0f) return;
+        if (playerLives == null || !playerLives.CanContinue ||
+            dodgeDuration <= 0f || dodgeSpeed <= 0f || dodgeTimeRemaining > 0f)
+            return;
+
+        // Dodge takes temporary priority over jump; discard any pending jump edge.
+        jumpQueued = false;
         Vector3 forward = cameraTransform != null ? cameraTransform.forward : transform.forward;
         Vector3 right = cameraTransform != null ? cameraTransform.right : transform.right;
         forward.y = 0f;
@@ -154,7 +161,7 @@ public sealed class MysteryWorldsThirdPersonController : MonoBehaviour
         if (grounded && verticalVelocity < 0f)
             verticalVelocity = -2f;
 
-        if (jumpQueued && grounded)
+        if (jumpQueued && grounded && dodgeTimeRemaining <= 0f)
         {
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
             if (animator != null) animator.SetTrigger(JumpHash);
