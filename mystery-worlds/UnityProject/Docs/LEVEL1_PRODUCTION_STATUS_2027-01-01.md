@@ -198,3 +198,12 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - The batch runner directs output to `Assets/MysteryWorlds/Art/BlockoutImports/`, separate from all production creature/reward folders, and validates each output's GLB v2 header and declared file length.
 - It deliberately does not claim production readiness or create rigs, animation, final UV/PBR maps, LODs, colliders, Unity prefabs, VFX, or device QA. The batch runner has been committed and read back from GitHub; it has **not** been executed in Blender in this environment, so no GLB export is claimed.
 - Once executed in Blender, its staging outputs must be visually reviewed and upgraded to production assets before the existing production gate can pass.
+
+
+## Blender batch-exporter compatibility fix — 2027-01-01
+
+- Static review of all 15 generator scripts found one legacy output declaration in the Thornmaw Boar generator (out_path = out_dir + ...), while the batch runner initially redirected only the newer EXPORT_PATH convention. Without a fallback, the batch export would have stopped at Thornmaw before exporting the full set.
+- Updated Tools/Blender/Level1_Blockout_Batch_Exporter.py to support both the shared EXPORT_PATH declaration and the single legacy Thornmaw out_path declaration. The corrected regex patterns were fetched back and inspected.
+- Added a GitHub Actions static contract check for all 15 generator scripts, requiring exactly one supported output-path declaration per generator and checking that the batch runner contains both strategies.
+- Workflow and exporter source changes were fetched back from the feature branch. The next Actions run must confirm the new check executes successfully.
+- No Blender session was run and no GLB files were generated in this session. These remain blockout exports only; they are not production models, rigs, PBR textures, animations, prefabs, VFX, or Unity/device-verified assets.
