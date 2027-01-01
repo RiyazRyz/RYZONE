@@ -166,3 +166,13 @@ The Unity project pins the official Unity glTFast package as `com.unity.cloud.gl
 - The package dependency is committed, but Unity Package Manager resolution, Editor import, and visual inspection have not yet been run in this environment.
 
 Official package documentation: https://github.com/Unity-Technologies/com.unity.cloud.gltfast
+
+
+## Read-only Unity imported-GLB structural audit
+
+After the staging GLBs have been imported in Unity, run **MYSTERY WORLDS → Level 1 → Audit Imported GLB Assets**. The Editor tool scans GameObject assets under `Assets/MysteryWorlds/Art/BlockoutImports/` and reports mesh/renderer presence, mesh vertex count, finite/non-empty mesh and renderer bounds, root scale, and empty material slots. It logs per-asset PASS/WARN/FAIL results and optionally writes a CSV selected by the user.
+
+- The audit is read-only: it does not import, rename, move, modify, or create Unity assets.
+- Empty material slots and other partial issues are warnings; an asset with no mesh renderer/mesh is a failure.
+- This is structural intake only. It cannot judge visual quality, textures, UVs, rig deformation, animation, licensing, scene wiring, gameplay, or Android performance.
+- The source-contract test in GitHub CI does not execute Unity or prove that any GLB has been imported. Run the menu command in the actual Unity Editor after UPM resolution and import.
