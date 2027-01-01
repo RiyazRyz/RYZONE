@@ -11,11 +11,13 @@ Status: source-code and production-specification progress only; Unity integratio
 - Updated `Assets/Scripts/Combat/MysteryWorldsCreatureAiController.cs`: accepts an assigned AI profile only when its stable creature ID matches the controller ID; applies validated movement/range timings to the NavMeshAgent/controller.
 - Added `Assets/Editor/MysteryWorldsLevel1CreatureAiProfileBuilder.cs`: Unity Editor menu to create 14 distinct tuning profile assets and a second menu to audit all 14 IDs/values. Existing profile assets are preserved rather than overwritten.
 - Added `Docs/LEVEL1_15_SCENE_ENVIRONMENT_BLUEPRINT.md`: 15 separate scene names and distinct environment briefs, including Step 15 Golden Egg.
-- Added `Docs/HD_3D_GRAPHICS_AND_VFX_ACCEPTANCE_STANDARD.md`: HD asset, URP, VFX, Android quality tier, and device acceptance contract.\n- Reviewed both `MysteryWorldsPlayerLives` implementations: one is in the global namespace and the other is in `MysteryWorlds.Runtime`. They are different fully-qualified C# types, so the earlier duplicate-type warning was incorrect; no compile error is confirmed from their names alone.
+- Added `Docs/HD_3D_GRAPHICS_AND_VFX_ACCEPTANCE_STANDARD.md`: HD asset, URP, VFX, Android quality tier, and device acceptance contract.
+- Reviewed both `MysteryWorldsPlayerLives` implementations: one is in the global namespace and the other is in `MysteryWorlds.Runtime`. They are different fully-qualified C# types, so the earlier duplicate-type warning was incorrect; no compile error is confirmed from their names alone.
 
 ## Verification performed
 
-- Fixed a definite C# compile-time identifier error in `Assets/Editor/ThornmawBoarMaterialSetup.cs`: the missing-texture warning referenced undefined `mask`/`MaskName` identifiers; it now references the declared `metallicSmoothness`/`MetallicSmoothnessName` values. The file was fetched back and the corrected identifiers were verified. Unity compilation has not been run.\n- GitHub writes were made to the requested feature branch and each newly written or modified source file was fetched back successfully.
+- Fixed a definite C# compile-time identifier error in `Assets/Editor/ThornmawBoarMaterialSetup.cs`: the missing-texture warning referenced undefined `mask`/`MaskName` identifiers; it now references the declared `metallicSmoothness`/`MetallicSmoothnessName` values. The file was fetched back and the corrected identifiers were verified. Unity compilation has not been run.
+- GitHub writes were made to the requested feature branch and each newly written or modified source file was fetched back successfully.
 - Current recursive Git tree for `mystery-worlds/UnityProject/Assets/` contains 91 files: 90 C# source files and 1 shader.
 - The same tree contains zero `.unity`, `.fbx`, `.prefab`, `.anim`, `.controller`, `.mat`, texture image, or ScriptableObject `.asset` files.
 - Therefore, there are currently no verified production Unity scenes, creature models, rigged animation assets, creature prefabs, authored VFX prefabs, or generated AI profile assets in this Unity Assets tree.
@@ -50,3 +52,10 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - No guns, gore, or monthly cash-reward implementation.
 - Background scenery remains static; only Avatar, creatures, water, and authored VFX may move.
 - Step 15 remains the ordinary Golden Egg reward, locked until all 14 creature victories are accepted.
+
+
+## Latest Thornmaw import-pipeline corrections
+
+- Updated `Assets/Editor/ThornmawBoarTextureImportAudit.cs`: removed the misleading use of `TextureImporter.alphaIsTransparency` as an indirect smoothness-channel test. The audit now explicitly requires manual confirmation of metallic RGB and smoothness alpha content; importer transparency settings are not evidence of channel correctness.
+- Updated `Assets/Editor/ThornmawBoarMaterialSetup.cs`: the missing-map warning now lists the separate AO texture when it is absent, as well as the other required maps.
+- Both changes are source-reviewed only. Unity Editor compilation and audit execution remain unperformed; no imported texture assets are present in the verified Assets tree.
