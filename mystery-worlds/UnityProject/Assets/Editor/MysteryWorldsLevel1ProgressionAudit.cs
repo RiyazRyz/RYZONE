@@ -108,6 +108,58 @@ public static class MysteryWorldsLevel1ProgressionAudit
         EditorUtility.DisplayDialog("MYSTERY WORLDS Progression Audit", message, "OK");
     }
 
+    [MenuItem("Tools/MYSTERY WORLDS/Validate Loaded Level 1 Scene Wiring")]
+    public static void ValidateLoadedSceneWiring()
+    {
+        int errors = 0;
+        int warnings = 0;
+        var spawners = UnityEngine.Object.FindObjectsByType<MysteryWorldsLevel1CreatureSpawner>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        if (spawners.Length == 0) { Debug.LogWarning("MYSTERY WORLDS: No Level 1 creature spawner exists in the loaded scene."); warnings++; }
+
+        foreach (MysteryWorldsLevel1CreatureSpawner spawner in spawners)
+        {
+            SerializedObject so = new SerializedObject(spawner);
+            CheckReference(so, "spawnPoint", "Spawner spawn point", ref errors);
+            CheckReference(so, "avatarPowerController", "Spawner Avatar Power Controller", ref errors);
+            SerializedProperty entries = so.FindProperty("creaturePrefabs");
+            foreach (string expectedId in ExpectedIds)
+            {
+                int matches = 0;
+                if (entries != null && entries.isArray)
+                {
+                    for (int i = 0; i < entries.arraySize; i++)
+                    {
+                        SerializedProperty item = entries.GetArrayElementAtIndex(i);
+                        string id = item.FindPropertyRelative("creatureId")?.stringValue;
+                        if (!string.Equals(id, expectedId, StringComparison.Ordinal)) continue;
+                        matches++;
+                        GameObject prefab = item.FindPropertyRelative("prefab")?.objectReferenceValue as GameObject;
+                        if (prefab == null) { Debug.LogError("MYSTERY WORLDS: Missing prefab for " + expectedId, spawner); errors++; }
+                        else if (prefab.GetComponentInChildren<MysteryWorldsCreatureCombatant>(true) == null) { Debug.LogError("MYSTERY WORLDS: Prefab lacks CreatureCombatant: " + expectedId, prefab); errors++; }
+                    }
+                }
+                if (matches != 1) { Debug.LogError("MYSTERY WORLDS: Expected one mapping for " + expectedId + ", found " + matches, spawner); errors++; }
+            }
+        }
+
+        var runtimes = UnityEngine.Object.FindObjectsByType<MysteryWorldsLevel1CreatureVictoryRuntime>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (MysteryWorldsLevel1CreatureVictoryRuntime runtime in runtimes)
+        {
+            SerializedObject so = new SerializedObject(runtime);
+            CheckReference(so, "encounterBridge", "Victory runtime encounter bridge", ref errors);
+            CheckReference(so, "creatureSpawner", "Victory runtime creature spawner", ref errors);
+        }
+
+        string summary = "Spawners: " + spawners.Length + "\nVictory runtimes: " + runtimes.Length + "\nErrors: " + errors + " | Warnings: " + warnings + "\nScene references only; gameplay and Android build tests are not run.";
+        Debug.Log("MYSTERY WORLDS SCENE WIRING AUDIT — " + summary);
+        EditorUtility.DisplayDialog("MYSTERY WORLDS Scene Wiring Audit", summary, "OK");
+    }
+
+    private static void CheckReference(SerializedObject owner, string propertyName, string label, ref int errors)
+    {
+        SerializedProperty property = owner.FindProperty(propertyName);
+        if (property == null || property.objectReferenceValue == null) { Debug.LogError("MYSTERY WORLDS: " + label + " is not assigned."); errors++; }
+    }
     private static void Require(bool condition, string message)
     {
         if (!condition) throw new Exception(message);
