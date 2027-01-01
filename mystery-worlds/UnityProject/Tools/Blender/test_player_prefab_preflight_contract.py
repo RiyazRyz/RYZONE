@@ -41,6 +41,14 @@ class PlayerPrefabPreflightContractTests(unittest.TestCase):
         self.assertIn("Undo.AddComponent<AudioListener>(cameraObject)", self.source)
         self.assertIn("without a second listener", self.source)
 
+    def test_terrain_and_spawn_bounds_are_checked_before_player_creation(self):
+        self.assertIn("ValidateSpawnTerrain(terrain, spawnPosition)", self.source)
+        self.assertIn("terrain.terrainData == null", self.source)
+        self.assertIn("terrainCollider == null || !terrainCollider.enabled", self.source)
+        self.assertIn("terrainCollider.terrainData != terrain.terrainData", self.source)
+        self.assertIn("terrain.transform.InverseTransformPoint(worldSpawnPosition)", self.source)
+        self.assertIn("outside the Terrain or too close to its edge", self.source)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
