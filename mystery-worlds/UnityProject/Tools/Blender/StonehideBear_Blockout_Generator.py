@@ -5,12 +5,13 @@ This is a proportion/silhouette blockout, not a finished sculpt, production
 topology, UV/PBR set, rig, animation package, or Unity-ready prefab.
 """
 import bpy
+from pathlib import Path
 import math
 from mathutils import Vector
 
 CREATURE = "StonehideBear"
 COLLECTION_NAME = "MW_StonehideBear_Blockout"
-EXPORT_PATH = bpy.path.abspath("//StonehideBear_Blockout.glb")
+EXPORT_PATH = str(Path(__file__).resolve().parents[2] / "Assets" / "MysteryWorlds" / "Art" / "BlockoutImports" / "StonehideBear_Blockout.glb")
 
 # Re-runs remove only objects owned by this generator.
 for obj in list(bpy.data.objects):
@@ -131,6 +132,7 @@ bpy.ops.object.select_all(action="DESELECT")
 for obj in collection.objects:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = next(iter(collection.objects))
+Path(EXPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=EXPORT_PATH, export_format="GLB", use_selection=True)
 print("Exported original Stonehide Bear blockout:", EXPORT_PATH)
 print("LIMITATION: silhouette blockout only; final continuous sculpt, UV/PBR, rig, ten clips and Unity QA remain.")
