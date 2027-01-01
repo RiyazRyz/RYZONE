@@ -51,24 +51,6 @@ jobs:
         run: |
           python3 mystery-worlds/UnityProject/Tools/Blender/validate_level1_glb_batch.py
 
-      - name: Run truthful Level 1 production and staging inventory
-        if: always()
-        run: |
-          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_production_asset_inventory.py
-          python3 mystery-worlds/UnityProject/Tools/Blender/Level1_Production_Asset_Inventory.py
-
-      - name: Upload per-run Level 1 staging GLBs and inventory report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mystery-worlds-level1-staging-and-inventory
-          path: |
-            mystery-worlds/UnityProject/Assets/MysteryWorlds/Art/BlockoutImports/*.glb
-            mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.csv
-            mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.json
-          if-no-files-found: warn
-          retention-days: 14
-
       - name: Validate the 14 creature IDs and production gates
         shell: bash
         run: |
@@ -498,6 +480,7 @@ jobs:
         with:
           name: mystery-worlds-level1-production-asset-inventory
           path: |
+            mystery-worlds/UnityProject/Assets/MysteryWorlds/Art/BlockoutImports/*.glb
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.csv
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.json
             mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Acceptance_Gate_Report.json
