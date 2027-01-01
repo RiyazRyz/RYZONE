@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#17232d"/><stop offset="1" stop-color="#080e14"/></linearGradient>
+ <linearGradient id="coat" x2="0.2" y2="1"><stop stop-color="#8294a2"/><stop offset=".55" stop-color="#465663"/><stop offset="1" stop-color="#202c36"/></linearGradient>
+ <linearGradient id="fin" x2="1" y2="1"><stop stop-color="#a9bdc8"/><stop offset="1" stop-color="#526b7a"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="820" fill="url(#bg)"/>
+<g opacity=".22" stroke="#9eb2c1" fill="none"><path d="M70 670H1130M100 710H1100M130 750H1070"/><path d="M150 90V770M1050 90V770"/></g>
+<text x="70" y="72" fill="#dbe8ef" font-family="sans-serif" font-size="34" letter-spacing="5">MYSTERY WORLDS / CREATURE 08</text>
+<text x="70" y="125" fill="#f0f5f8" font-family="sans-serif" font-size="52" font-weight="700">MISTFANG WOLF</text>
+<text x="72" y="162" fill="#9eb8c8" font-family="sans-serif" font-size="20">ORIGINAL SILHOUETTE STUDY · SIDE VIEW</text>
+<!-- tail, split leaf stabilizer -->
+<path d="M770 430 Q900 390 1005 450 Q1085 495 1120 440 Q1090 545 1005 525 Q900 485 790 490Z" fill="#3c4e5b" stroke="#9aafbb" stroke-width="5"/>
+<path d="M1002 487 Q1090 520 1128 610 Q1050 575 985 520Z" fill="#526b7a" stroke="#a8bbc5" stroke-width="4"/>
+<path d="M1008 477 Q1080 440 1140 370 Q1110 470 1030 515Z" fill="#526b7a" stroke="#a8bbc5" stroke-width="4"/>
+<!-- legs -->
+<g fill="url(#coat)" stroke="#a0b1bc" stroke-width="5">
+ <path d="M420 470 Q390 540 405 615 L385 680 Q385 705 430 705 L455 680 L465 560 L500 485Z"/>
+ <path d="M555 475 Q570 555 550 620 L550 685 Q560 710 600 700 L615 675 L610 555 L630 480Z"/>
+ <path d="M740 470 Q775 540 770 615 L795 680 Q820 700 850 680 L835 650 L820 540 L810 470Z"/>
+ <path d="M850 450 Q900 520 895 600 L930 675 Q950 700 980 680 L965 650 L930 520 L920 450Z"/>
+</g>
+<!-- body -->
+<path d="M285 360 Q360 285 500 305 Q650 270 790 335 Q875 375 900 445 Q840 505 715 515 L450 520 Q330 505 275 445Z" fill="url(#coat)" stroke="#b1c0c9" stroke-width="7"/>
+<!-- chest and shoulder mantle -->
+<path d="M390 330 Q340 240 405 205 Q440 280 465 322 Q470 225 535 185 Q560 270 555 320 Q610 245 665 255 Q650 330 615 360Z" fill="url(#fin)" stroke="#b9cbd4" stroke-width="6"/>
+<path d="M430 340 Q470 275 495 275 Q505 330 480 365Z" fill="#718795" stroke="#c1d0d8" stroke-width="4"/>
+<!-- neck/head -->
+<path d="M290 360 Q245 325 205 345 L150 385 Q130 415 165 445 L280 455 Q340 430 370 390Z" fill="url(#coat)" stroke="#b6c4cc" stroke-width="6"/>
+<path d="M178 380 Q130 360 125 315 Q175 325 200 365Z" fill="#536978" stroke="#b5c6cf" stroke-width="5"/>
+<path d="M230 350 Q205 295 225 260 Q270 305 270 355Z" fill="#647c8b" stroke="#b5c6cf" stroke-width="5"/>
+<path d="M150 410 Q110 425 90 410 Q115 455 170 450Z" fill="#25333d" stroke="#a8bac4" stroke-width="4"/>
+<circle cx="205" cy="385" r="9" fill="#d5e9dc" filter="url(#glow)"/>
+<path d="M240 360 Q300 340 345 370" fill="none" stroke="#8ce8ee" stroke-width="7" filter="url(#glow)"/>
+<!-- coat markings -->
+<g fill="none" stroke="#a7bac6" stroke-width="5" opacity=".7"><path d="M560 390l40 20-32 25M640 390l40 20-32 25M720 395l38 18-30 24"/></g>
+<text x="75" y="760" fill="#b6c8d2" font-family="sans-serif" font-size="20">SLATE COAT · CRESCENT KERATIN MANTLE · FROSTED-CYAN BROW · SPLIT LEAF TAIL</text>
+</svg>
