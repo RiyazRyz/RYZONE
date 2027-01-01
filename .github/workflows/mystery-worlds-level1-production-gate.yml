@@ -7,6 +7,7 @@ on:
       - mw-level1-ai-20261231
     paths:
       - 'mystery-worlds/UnityProject/**'
+      - '!mystery-worlds/UnityProject/Docs/LEVEL1_PRODUCTION_STATUS_2027-01-01.md'
       - '.github/workflows/mystery-worlds-level1-production-gate.yml'
   schedule:
     - cron: '30 3 * * 1'
