@@ -197,11 +197,10 @@ jobs:
           echo "LIMIT: fixture tests validate manifest structure and hashes only; no licence ownership or legal interpretation is certified."
 
       - name: Enforce Level 1 art provenance and licence intake gate
-        continue-on-error: true
         shell: bash
         run: |
           python3 mystery-worlds/UnityProject/Tools/Blender/validate_level1_asset_provenance.py
-          echo "LIMIT: all manifests require human review of creator authority, licence terms, attribution, and game distribution rights."
+          echo "LIMIT: structural/hash checks passed only; a human must still review creator authority, licence terms, attribution, and game distribution rights."
 
       - name: Set up Python 3.11 for C# grammar parser
         uses: actions/setup-python@v5
