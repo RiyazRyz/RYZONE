@@ -37,7 +37,7 @@ class MobileCameraControlsContractTests(unittest.TestCase):
         self.assertIn('FindProperty("orbitCamera")', self.integration)
 
     def test_runtime_scripts_import_player_lives_namespace(self):
-        self.assertIn("using MysteryWorlds.Runtime;", self.surface if False else self.controls)
+        self.assertIn("using MysteryWorlds.Runtime;", self.controls)
         movement = (ASSETS / "Scripts/Runtime/MysteryWorldsThirdPersonController.cs").read_text(encoding="utf-8")
         spectator = (ASSETS / "Scripts/Runtime/MysteryWorldsSpectatorCamera.cs").read_text(encoding="utf-8")
         self.assertIn("using MysteryWorlds.Runtime;", movement)
