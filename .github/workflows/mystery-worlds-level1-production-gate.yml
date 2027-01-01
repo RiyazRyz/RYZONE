@@ -270,6 +270,49 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_glb_mesh_validator.py
           echo "LIMIT: synthetic fixtures exercise validator logic; no production GLB exports or Blender session are tested."
 
+      - name: Validate GLB world-space transform audit source contract
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          root = Path("mystery-worlds/UnityProject/Tools/Blender")
+          audit = root / "Level1_GLB_Node_Transform_Audit.py"
+          report = root / "Level1_Blockout_Audit_Report.py"
+          required = {
+              audit: (
+                  "def inspect_world_bounds(path):",
+                  "def _multiply(a, b):",
+                  "def _node_matrix(node):",
+                  "node hierarchy contains a cycle",
+                  "active-scene world space after node hierarchy transforms",
+              ),
+              report: (
+                  "from Level1_GLB_Node_Transform_Audit import inspect_world_bounds",
+                  '"world_space_audit"',
+                  '"world_space_bounds"',
+                  '"world_space_message"',
+              ),
+          }
+          failed = False
+          for path, tokens in required.items():
+              if not path.is_file():
+                  print(f"FAIL: missing transform audit file: {path}")
+                  failed = True
+                  continue
+              source = path.read_text(encoding="utf-8")
+              missing = [token for token in tokens if token not in source]
+              if missing:
+                  print(f"FAIL: {path} missing contract tokens: {missing}")
+                  failed = True
+              else:
+                  print(f"OK: {path} contains {len(tokens)} transform audit contract tokens")
+          print("LIMIT: source contract only; actual GLB files and Unity imported bounds are not certified.")
+          if failed:
+              sys.exit(1)
+          PY
+
       - name: Run GLB world-space node transform audit tests
         shell: bash
         run: |
