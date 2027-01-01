@@ -160,3 +160,7 @@ The Step 15 art handoff is `Docs/ART_BRIEF_GOLDEN_EGG.md`. The production gate n
 ## Golden Egg Unity Editor intake audit
 
 Added `Assets/Editor/MysteryWorldsGoldenEggArtIntakeAudit.cs`, available in Unity Editor under **MYSTERY WORLDS → Rewards → Run Golden Egg Art Intake Audit**. It inspects imported model mesh data, the named reward prefab, renderer/collider, Animator/controller reference, exact `GE_Reveal` clip, named texture maps, and the reveal VFX prefab with a ParticleSystem. The production workflow now checks that this audit source declares its required contract. This is an evidence-only audit: it creates no assets and does not validate visual quality, reward-flow correctness, Unity runtime behavior, or Android performance. It has not yet been run in Unity.
+
+## Step 3 Canopy Prowler Blender blockout generator
+
+Added `Tools/Blender/CanopyProwler_Blockout_Generator.py` (commit `f3c8b134abfd150268f09cd5cae7a9b5bc7a5940`). It generates an original primitive-based GLB blockout with the raised shoulder mantle, climbing digits, wedge head, and split stabilizer tail. The script is source-authored and re-fetched from GitHub; it has **not** been executed in Blender, and the exported GLB does not yet exist. This is not a finished HD creature, production rig, animation set, or Unity-ready prefab. Step 3 remains **Not asset-verified** pending Blender execution, artist refinement, UV/PBR work, rigging, animation, and Unity validation.
