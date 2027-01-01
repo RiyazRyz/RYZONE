@@ -444,9 +444,8 @@ jobs:
               text = exporter.read_text(encoding="utf-8")
               if "legacy out_path declaration" not in text or "EXPORT_PATH" not in text:
                   failures.append("batch exporter does not declare both output-path strategies")
-              for token in ("json.loads", "0x4E4F534A", "GLB contains no mesh definitions", "asset.get(\"version\") != \"2.0\""):
-                  if token not in text:
-                      failures.append(f"batch exporter missing GLB structural check: {token}")
+              # GLB parser implementation belongs to the standalone validator module,
+              # not the Blender batch exporter. Its own contract is checked below.
               validator = root / "Level1_GLB_Mesh_Validator.py"
               if not validator.is_file():
                   failures.append("standalone GLB mesh validator module missing")
