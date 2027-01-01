@@ -408,3 +408,8 @@ Added `Tools/Blender/validate_level1_asset_provenance.py` and fixture tests. All
 ### Exported GLB production-structure validator
 
 Added `Tools/Blender/Level1_GLB_Production_Validator.py` and synthetic-fixture tests. It checks creature/reward GLBs for indexed triangle meshes, position/normal/UV attributes, valid PBR material and texture references, skin/joint/weight structure for creatures, and minimum animation entries. The CI tests exercise valid and invalid synthetic files only. Actual production GLBs still require this validator, the strict mesh validator, provenance review, Unity import, manual art/animation inspection, and Android profiling.
+
+
+### Thornmaw studio review render helper
+
+Added `Tools/Blender/ThornmawBoar_StudioReview_Render.py`. Once a real artist GLB exists, this imports it into a fresh Blender scene and writes front, side, and three-quarter studio PNGs for visual review. It does not edit the source GLB and does not claim production approval. The script has not yet been executed against a real Thornmaw GLB because no production model is present.
