@@ -47,6 +47,7 @@ public static class ThornmawBoarMaterialSetup
                 (albedo == null ? AlbedoName + " " : "") +
                 (normal == null ? NormalName + " " : "") +
                 (metallicSmoothness == null ? MetallicSmoothnessName + " " : "") +
+                (ao == null ? AoName + " " : "") +
                 ". Expected maps: Albedo (sRGB), Normal (import as Normal Map), " +
                 "Metallic/Smoothness (Metallic in RGB as authored by the pipeline; confirm the URP mask channel convention), and AO. The separate AO map is assigned to Occlusion.");
             return;
