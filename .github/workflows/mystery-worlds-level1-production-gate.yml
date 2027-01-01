@@ -252,6 +252,50 @@ jobs:
           print("LIMIT: this does not import bpy, run Blender operators, export GLB files, or validate geometry.")
           PY
 
+      - name: Validate all 15 Blender generator output-path contracts
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          root = Path("mystery-worlds/UnityProject/Tools/Blender")
+          names = [
+              "ThornmawBoar", "MirefangCrocodile", "CanopyProwler",
+              "VenomcrestSerpent", "StonehideBear", "WebveilSpider",
+              "EmberclawScorpion", "MistfangWolf", "CliffstormEagle",
+              "RootbreakerRam", "DeepwaterGuardian", "NightglassPanther",
+              "IronbackMonitor", "RockTitan", "GoldenEgg"
+          ]
+          failures = []
+          for name in names:
+              path = root / f"{name}_Blockout_Generator.py"
+              if not path.is_file():
+                  failures.append(f"{name}: generator missing")
+                  continue
+              source = path.read_text(encoding="utf-8")
+              shared = re.findall(r"^\\s*EXPORT_PATH\\s*=", source, re.MULTILINE)
+              legacy = re.findall(r"^\\s*out_path\\s*=\\s*out_dir\\s*\\+", source, re.MULTILINE)
+              if len(shared) + len(legacy) != 1:
+                  failures.append(f"{name}: expected exactly one supported output-path declaration; found {len(shared)} shared and {len(legacy)} legacy")
+              else:
+                  print(f"OK: {name} has one supported output-path declaration")
+          exporter = root / "Level1_Blockout_Batch_Exporter.py"
+          if not exporter.is_file():
+              failures.append("batch exporter missing")
+          else:
+              text = exporter.read_text(encoding="utf-8")
+              if "legacy out_path declaration" not in text or "EXPORT_PATH" not in text:
+                  failures.append("batch exporter does not declare both output-path strategies")
+          if failures:
+              for failure in failures:
+                  print("FAIL:", failure)
+              sys.exit(1)
+          print(f"OK: all {len(names)} generator output-path contracts are supported.")
+          print("LIMIT: static source contract only; Blender execution and GLB exports are not tested.")
+          PY
+
       - name: Validate player lives, dodge, and mobile-control source contract
         shell: bash
         run: |
