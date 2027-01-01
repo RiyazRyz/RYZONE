@@ -195,6 +195,13 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Test read-only Unity asset-tree census
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_unity_asset_tree_census.py
+          python3 mystery-worlds/UnityProject/Tools/Blender/Level1_Unity_Asset_Tree_Census.py
+          echo "LIMIT: census reports file presence only; it does not prove Unity import, visual quality, or gameplay readiness."
+
       - name: Test Level 1 scene readiness audit source contract
         shell: bash
         run: |
