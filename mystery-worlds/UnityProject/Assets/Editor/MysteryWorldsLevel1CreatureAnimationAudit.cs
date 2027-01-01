@@ -39,7 +39,11 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
     };
 
     private const string ArtRoot = "Assets/MysteryWorlds/Art/Characters";
-    private const int SuggestedMinimumClipCount = 5;
+    private static readonly string[] RequiredClipNames =
+    {
+        "Idle", "Walk", "Run", "Charge", "Attack",
+        "Hit", "Retreat", "Turn_L", "Turn_R", "Stagger"
+    };
 
     [MenuItem("MYSTERY WORLDS/Creatures/Run All 14 Creature Animation Audits")]
     public static void Run()
@@ -91,6 +95,7 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
             int genericCount = 0;
             int importedModelCount = 0;
             var clipNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var controllerClipNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             int clipCount = 0;
             int loopingClips = 0;
             int invalidClipCount = 0;
@@ -281,10 +286,13 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
                     if (controller == null) continue;
                     assignedControllerCount++;
                     if (controller.animationClips != null)
-                        controllerClipCount += controller.animationClips
-                            .Where(clip => clip != null)
-                            .Select(clip => clip.name)
-                            .Distinct(StringComparer.OrdinalIgnoreCase).Count();
+                    {
+                        foreach (AnimationClip controllerClip in controller.animationClips)
+                        {
+                            if (controllerClip != null)
+                                controllerClipNames.Add(controllerClip.name);
+                        }
+                    }
                 }
             }
 
@@ -303,8 +311,19 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
                 missingMovementParameters++;
             if (prefabAnimatorCount > 0 && animatorsWithAttackParameter == 0)
                 missingAttackParameters++;
-            if (clipCount < SuggestedMinimumClipCount || controllerClipCount < SuggestedMinimumClipCount)
+            controllerClipCount = controllerClipNames.Count;
+            string[] missingModelClips = RequiredClipNames
+                .Where(requiredName => !clipNames.Contains(requiredName)).ToArray();
+            string[] missingControllerClips = RequiredClipNames
+                .Where(requiredName => !controllerClipNames.Contains(requiredName)).ToArray();
+            if (missingModelClips.Length > 0 || missingControllerClips.Length > 0)
+            {
                 insufficientClipSets++;
+                report.AppendLine("[INCOMPLETE] Missing required model clips: " +
+                    (missingModelClips.Length == 0 ? "none" : string.Join(", ", missingModelClips)));
+                report.AppendLine("[INCOMPLETE] Missing required controller clips: " +
+                    (missingControllerClips.Length == 0 ? "none" : string.Join(", ", missingControllerClips)));
+            }
             invalidClips += invalidClipCount;
             if (genericCount != importedModelCount || importedModelCount == 0)
                 nonGenericModels++;
@@ -330,8 +349,8 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
                               " | Animators with Attack trigger: " + animatorsWithAttackParameter);
             report.AppendLine("Animators with Apply Root Motion: " + rootMotionEnabledCount +
                               " (review per creature; not a universal pass/fail rule).");
-            report.AppendLine(clipCount >= SuggestedMinimumClipCount &&
-                              controllerClipCount >= SuggestedMinimumClipCount &&
+            report.AppendLine(missingModelClips.Length == 0 &&
+                              missingControllerClips.Length == 0 &&
                               assignedControllerCount > 0 &&
                               genericCount == importedModelCount && importedModelCount > 0 &&
                               invalidClipCount == 0
@@ -361,10 +380,11 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
         report.AppendLine("Creature sets with attack-contact OPEN animation events: " + creaturesWithOpenContactEvents);
         report.AppendLine("Creature sets with attack-contact CLOSE animation events: " + creaturesWithCloseContactEvents);
         report.AppendLine("Invalid attack-contact OPEN/CLOSE clip pairs: " + invalidAttackEventPairs);
-        report.AppendLine("Sets below the suggested five-clip evidence threshold: " + insufficientClipSets);
+        report.AppendLine("Creature sets missing one or more of the ten required named clips in model/controller: " + insufficientClipSets);
         report.AppendLine("Invalid clip durations: " + invalidClips);
         report.AppendLine("Not verified: animation naming suitability, pose quality, deformation, foot/wing contact, timing, transitions, root-motion correctness, combat responsiveness, visual polish, or Android performance.");
-        report.AppendLine("Do not approve animation production quality from clip counts alone.");
+        report.AppendLine("Required named clips: " + string.Join(", ", RequiredClipNames));
+        report.AppendLine("Do not approve animation production quality from clip names or counts alone.");
 
         string output = report.ToString();
         Debug.Log(output);
