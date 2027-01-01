@@ -373,3 +373,14 @@ The read-only inventory artifact from GitHub Actions run #313 (commit `866406491
 - Independent archive inspection: exactly 15 GLBs; each has GLB v2 magic/header with declared file length matching actual length. Each parsed JSON chunk has meshes with POSITION attributes; 14 creature blockouts and Golden Egg reward blockout are present.
 - Structural inventory observed: 4–110 nodes/meshes per file; materials/accessors present. This is a structural file check only, not a visual quality or Unity import acceptance.
 - Status remains BLOCKOUT ONLY. Do not mark production art complete. Unity import, in-engine visual review, scale/material/rig/animation checks, mobile performance checks, and production-ready asset replacement remain pending.
+
+## Stronger staging GLB validation — Run #355
+
+- Workflow run: https://github.com/RiyazRyz/RYZONE/actions/runs/53136660083
+- Commit: `07b58a8bd4aaa71044b1af5832941f9d06398912`
+- Result: successful; Blender batch export, strict structural validation, and artifact upload all passed.
+- Validator: `Tools/Blender/validate_level1_glb_batch.py` checks the exact 15 expected filenames, GLB v2 magic/version/declared byte length, JSON chunk, mesh POSITION accessor references and VEC3 counts, accessor bufferView references, one correctly typed BIN chunk, and chunk boundaries/alignment.
+- Artifact ID: `18399364847`; name: `mystery-worlds-level1-staging-blockout-glbs`; expires 2027-01-15.
+- Workflow push trigger is now restricted to Blender tool changes, so documentation-only commits do not rerun the expensive export job.
+- This is still a staging structural gate only. Unity import, in-engine visual review, production materials/rigs/animations, Android profiling, and production-ready asset replacement remain pending.
+- Production intake gate on the same commit remains failed because required production art packages are not present; no production completion is claimed.
