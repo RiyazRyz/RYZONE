@@ -160,3 +160,10 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - The gate now independently requires the exact `PF_GoldenEgg.prefab` at the Golden Egg package root and `VFX/VFX_GoldenEggReveal.prefab` in its dedicated VFX folder, in addition to the model, material, texture, reveal clip, and Animator controller file categories.
 - Workflow commit: `f8870cb57f4ecb743d46ca301142204c9c0c301c`. The workflow was fetched back; both exact-path checks were verified in the committed source.
 - No push-triggered workflow run was returned at the time of this update. The new checks are source-verified, not yet CI-executed. They do not prove the prefab contents, ParticleSystem wiring, visual quality, or runtime behavior; the Unity Editor intake audit remains unrun.
+
+## Production-gate run #119 — 2027-01-01
+
+- Push-triggered workflow run `53120808211` for commit `f8870cb57f4ecb743d46ca301142204c9c0c301c` completed with the expected **failure** at the real-creature asset blocker.
+- Passed: all 14 creature ID/source checks; creature and Golden Egg art-intake audit source contracts; Python 3.11 setup; C# grammar parsing of all Unity C# source files; player lives/dodge/mobile-control source contract.
+- Failed: the final production asset-intake step, because the required real creature model/prefab/material/texture packages are still absent. The exact Golden Egg prefab/VFX path correction is now exercised by this run's workflow source, but the overall gate still blocks until the required production assets exist.
+- This run confirms source-contract and C# grammar checks only. It is not a Unity compile, semantic type check, Editor audit, Play Mode test, Android build, or device QA result.
