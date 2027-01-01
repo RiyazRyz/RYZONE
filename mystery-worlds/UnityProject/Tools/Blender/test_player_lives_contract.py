@@ -34,7 +34,7 @@ class PlayerLivesContractTests(unittest.TestCase):
         self.assertIn("onPlayerEliminated?.Invoke();", self.source)
 
     def test_save_restore_rejects_out_of_range_life_values(self):
-        self.assertIn("if (savedLives < 0 || savedLives > Mathf.Clamp(startingLives, 1, StartingLives))", self.source)
+        self.assertIn("return savedLives >= 0 && savedLives <= Mathf.Clamp(startingLives, 1, StartingLives);", self.source)
         self.assertIn("StopAllCoroutines();", self.source)
         self.assertIn("eliminated = savedLives == 0;", self.source)
 
@@ -55,6 +55,15 @@ class PlayerLivesContractTests(unittest.TestCase):
         save_system = (SOURCE.parent / "MysteryWorldsLevel1SaveSystem.cs").read_text(encoding="utf-8")
         self.assertIn("using MysteryWorlds.Runtime;", save_system)
         self.assertIn("playerLives.RestoreLives(data.livesRemaining)", save_system)
+
+    def test_save_system_preflights_lives_before_mutating_progress(self):
+        save_system = (SOURCE.parent / "MysteryWorldsLevel1SaveSystem.cs").read_text(encoding="utf-8")
+        self.assertIn("!playerLives.CanRestoreLives(data.livesRemaining)", save_system)
+        self.assertLess(
+            save_system.index("!playerLives.CanRestoreLives(data.livesRemaining)"),
+            save_system.index("levelDirector.RestoreProgress(data.completedCreatureIds, data.goldenEggCollected)")
+        )
+        self.assertIn("public bool CanRestoreLives(int savedLives)", self.source)
 
 
 if __name__ == "__main__":
