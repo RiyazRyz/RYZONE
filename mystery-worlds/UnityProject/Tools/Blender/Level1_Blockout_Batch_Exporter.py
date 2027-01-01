@@ -13,6 +13,7 @@ IMPORTANT:
 """
 
 from pathlib import Path
+import json
 import re
 import struct
 import traceback
@@ -43,20 +44,64 @@ GENERATORS = (
 def validate_glb(path: Path) -> tuple[bool, str]:
     if not path.is_file():
         return False, "export file was not created"
-    if path.stat().st_size < 20:
+
+    file_size = path.stat().st_size
+    if file_size < 20:
         return False, "file is too small to be a valid GLB"
-    with path.open("rb") as stream:
-        header = stream.read(12)
-    if len(header) != 12:
-        return False, "truncated GLB header"
-    magic, version, declared_length = struct.unpack("<4sII", header)
-    if magic != b"glTF":
-        return False, "GLB magic header is missing"
-    if version != 2:
-        return False, "expected GLB version 2"
-    if declared_length != path.stat().st_size:
-        return False, "GLB declared length does not match file size"
-    return True, "GLB v2 header and file length valid"
+
+    try:
+        with path.open("rb") as stream:
+            header = stream.read(12)
+            if len(header) != 12:
+                return False, "truncated GLB header"
+
+            magic, version, declared_length = struct.unpack("<4sII", header)
+            if magic != b"glTF":
+                return False, "GLB magic header is missing"
+            if version != 2:
+                return False, "expected GLB version 2"
+            if declared_length != file_size:
+                return False, "GLB declared length does not match file size"
+
+            remaining = declared_length - 12
+            json_document = None
+            chunk_index = 0
+            while remaining:
+                chunk_header = stream.read(8)
+                if len(chunk_header) != 8:
+                    return False, "truncated GLB chunk header"
+
+                chunk_length, chunk_type = struct.unpack("<II", chunk_header)
+                remaining -= 8
+                if chunk_length > remaining or chunk_length % 4:
+                    return False, "invalid GLB chunk length or alignment"
+
+                payload = stream.read(chunk_length)
+                if len(payload) != chunk_length:
+                    return False, "truncated GLB chunk payload"
+                remaining -= chunk_length
+
+                if chunk_index == 0:
+                    if chunk_type != 0x4E4F534A:
+                        return False, "first GLB chunk is not JSON"
+                    try:
+                        json_document = json.loads(payload.decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+                    except (UnicodeDecodeError, json.JSONDecodeError):
+                        return False, "GLB JSON chunk is invalid"
+
+                chunk_index += 1
+
+            if json_document is None:
+                return False, "GLB JSON document is missing"
+            asset = json_document.get("asset", {})
+            if asset.get("version") != "2.0":
+                return False, "GLB JSON asset version is not 2.0"
+            if not json_document.get("meshes"):
+                return False, "GLB contains no mesh definitions"
+            return True, "GLB v2 container, JSON document, and mesh definitions valid"
+
+    except OSError as exc:
+        return False, "could not read GLB: " + str(exc)
 
 def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
