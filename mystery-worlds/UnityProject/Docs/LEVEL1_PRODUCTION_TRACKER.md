@@ -40,7 +40,7 @@ Steps 1–14 each require a distinct original creature encounter, a real product
 | 10 | Rootbreaker Ram | `rootbreaker-ram` | Original horned quadruped model + PBR + rig + ten RR_* clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_ROOTBREAKER_RAM.md`) | Not asset-verified |
 | 11 | Deepwater Guardian | `deepwater-guardian` | Original amphibious guardian model + PBR + amphibious rig + ten DG_* clips + prefab + combat/AI + water/VFX + scene test (see `Docs/ART_BRIEF_DEEPWATER_GUARDIAN.md`) | Not asset-verified |
 | 12 | Nightglass Panther | `nightglass-panther` | Original nocturnal quadruped model + PBR + quadruped/fin rig + ten NP_* clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_NIGHTGLASS_PANTHER.md`) | Not asset-verified |
-| 13 | Ironback Monitor | `ironback-monitor` | Same acceptance gate | Not asset-verified |
+| 13 | Ironback Monitor | `ironback-monitor` | Original armored monitor creature model + PBR + quadruped/tail rig + ten IM_* clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_IRONBACK_MONITOR.md`) | Not asset-verified |
 | 14 | Rock Titan | `rock-titan` | Same acceptance gate | Not asset-verified |
 | 15 | Golden Egg | `golden-egg` | Unlock only after all 14 confirmed victories; reward can be claimed once; reveal/reward VFX; end-to-end test | Logic authored; Unity run not verified |
 
@@ -135,3 +135,8 @@ The Step 11 original production handoff is `Docs/ART_BRIEF_DEEPWATER_GUARDIAN.md
 ## Twelfth reference creature handoff
 
 The Step 12 original production handoff is `Docs/ART_BRIEF_NIGHTGLASS_PANTHER.md`. It defines a distinct low-stalking quadruped silhouette, smoky-glass shoulder fins, split stabilizer tail, PBR/LOD requirements, quadruped rig, ten exact NP_* animation clip names, shared encounter integration, restrained fantasy VFX, and required validation evidence. This is a design specification only; no model, prefab, animation, material, texture, or VFX asset is claimed to exist. Step 12 remains **Not asset-verified**.
+
+
+## Thirteenth reference creature handoff
+
+The Step 13 original production handoff is `Docs/ART_BRIEF_IRONBACK_MONITOR.md`. It defines an original low quadruped silhouette with layered dorsal scutes and a reinforced tail collar, PBR/LOD requirements, quadruped/tail rig, ten exact IM_* animation clip names, shared encounter integration, restrained fantasy VFX, and required validation evidence. This is a design specification only; no model, prefab, animation, material, texture, or VFX asset is claimed to exist. Step 13 remains **Not asset-verified**.
