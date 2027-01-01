@@ -202,6 +202,12 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/Level1_Unity_Asset_Tree_Census.py
           echo "LIMIT: census reports file presence only; it does not prove Unity import, visual quality, or gameplay readiness."
 
+      - name: Test authored forest scene builder contract
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_forest_scene_authoring_contract.py
+          echo "LIMIT: static source checks only; forest scene generation has not run in Unity."
+
       - name: Test Level 1 scene readiness audit source contract
         shell: bash
         run: |
