@@ -341,3 +341,11 @@ The read-only inventory artifact from GitHub Actions run #313 (commit `866406491
 - This is not a source-test regression: the required real production creature/reward asset packages are still absent. The inventory and earlier tracker evidence continue to show no staged GLB exports and no verified production models/prefabs/materials/textures/animation/controller packages.
 - No Blender execution, Unity Editor/Play Mode run, Android build, or physical-device QA is implied by this CI run.
 - Keep all creature and Golden Egg statuses unchanged until real asset files are imported and the required Unity/device evidence is inspected.
+## Batch exporter fresh-file safety and CI verification — 2027-01-01
+
+- The Level 1 batch exporter now writes each generator result to a unique temporary file inside the BlockoutImports staging directory.
+- It requires the generator to create that fresh file, validates the fresh GLB, and only then promotes it to the stable staging filename with an atomic replace. Failed or invalid exports do not replace a previously valid staged file; temporary files are cleaned up.
+- Added a static contract test for fresh-file validation and promotion. The first CI attempt exposed an outdated assertion that still expected validation of the stable output path; the assertion was corrected to match the pending-file validation flow.
+- CI run #349 (run ID 53135029352, source commit e3b00d7e91a7e00070250f849a7521ef437a882c) passed the batch exporter staging contract, all 15 generator output-path contracts, Blender Python syntax checks, GLB validator tests, inventory tests, acceptance-gate tests, and player/mobile source contracts.
+- The production gate then failed at the explicit missing-production-assets blocker, as expected. This is not a green release gate.
+- These are source and automated static/unit-test results only. Blender has not been run here; no new GLB was exported, visually inspected, imported into Unity, or tested on Android. All creature and Golden Egg statuses remain Not asset-verified.
