@@ -13,7 +13,7 @@ import runpy
 import bpy
 
 HERE = Path(__file__).resolve().parent
-UNITY_ROOT = HERE.parents[2]
+UNITY_ROOT = HERE.parents[1]
 GENERATOR = HERE / "ThornmawBoar_Blockout_Generator.py"
 STAGING = UNITY_ROOT / "Assets" / "MysteryWorlds" / "Art" / "BlockoutImports"
 OUTPUT = STAGING / "ThornmawBoar_SculptStarter.blend"
