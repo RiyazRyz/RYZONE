@@ -13,6 +13,8 @@ IMPORTANT:
 """
 
 from pathlib import Path
+import os
+import tempfile
 import sys
 import re
 import traceback
@@ -69,7 +71,16 @@ def main():
             continue
 
         source = source_path.read_text(encoding="utf-8")
-        replacement = "EXPORT_PATH = " + repr(str(output_path))
+        # Export to a unique pending file first. A failed rerun must never make
+        # an older valid staging GLB look like a fresh successful export.
+        with tempfile.NamedTemporaryFile(
+            prefix="." + creature + "_pending_",
+            suffix=".glb",
+            dir=str(OUTPUT_DIR),
+            delete=False,
+        ) as pending_file:
+            pending_output_path = Path(pending_file.name)
+        replacement = "EXPORT_PATH = " + repr(str(pending_output_path))
         source, replacements = re.subn(
             r"^\s*EXPORT_PATH\s*=.*$",
             replacement,
@@ -83,7 +94,7 @@ def main():
         if replacements == 0:
             source, replacements = re.subn(
                 r"""^\s*out_path\s*=\s*out_dir\s*\+\s*['"]([^'"]+)['"]\s*$""",
-                "out_path = " + repr(str(output_path)),
+                "out_path = " + repr(str(pending_output_path)),
                 source,
                 count=1,
                 flags=re.MULTILINE,
@@ -100,14 +111,24 @@ def main():
                 "__file__": str(source_path),
             }
             exec(compile(source, str(source_path), "exec"), namespace, namespace)
-            valid, message = validate_glb(output_path)
-            results.append((creature, valid, message))
-            print(("PASS: " if valid else "FAIL: ") + message)
+            if not pending_output_path.is_file():
+                raise RuntimeError("generator completed without creating a new staging GLB")
+            valid, message = validate_glb(pending_output_path)
+            if valid:
+                os.replace(str(pending_output_path), str(output_path))
+                results.append((creature, True, message))
+                print("PASS: " + message)
+            else:
+                results.append((creature, False, message))
+                print("FAIL: " + message)
         except Exception:
             details = traceback.format_exc()
             results.append((creature, False, details))
             print("FAIL: generator raised an exception")
             print(details)
+        finally:
+            if pending_output_path.exists():
+                pending_output_path.unlink()
 
     print("\n=== BATCH SUMMARY ===")
     passed = sum(1 for _, ok, _ in results if ok)
