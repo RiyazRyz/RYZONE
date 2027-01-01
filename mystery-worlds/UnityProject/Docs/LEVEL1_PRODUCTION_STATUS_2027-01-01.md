@@ -1,0 +1,51 @@
+# MYSTERY WORLDS — Level 1 Production Status
+
+Last updated: 2027-01-01
+Repository: RiyazRyz/RYZONE
+Required branch: mw-level1-ai-20261231
+Status: source-code and production-specification progress only; Unity integration and playable build are not yet verified.
+
+## Verified in this work session
+
+- Added `Assets/Scripts/Combat/MysteryWorldsCreatureAiProfile.cs`: ScriptableObject data contract for per-creature movement, detection, attack, and return-home tuning.
+- Updated `Assets/Scripts/Combat/MysteryWorldsCreatureAiController.cs`: accepts an assigned AI profile only when its stable creature ID matches the controller ID; applies validated movement/range timings to the NavMeshAgent/controller.
+- Added `Assets/Editor/MysteryWorldsLevel1CreatureAiProfileBuilder.cs`: Unity Editor menu to create 14 distinct tuning profile assets and a second menu to audit all 14 IDs/values. Existing profile assets are preserved rather than overwritten.
+- Added `Docs/LEVEL1_15_SCENE_ENVIRONMENT_BLUEPRINT.md`: 15 separate scene names and distinct environment briefs, including Step 15 Golden Egg.
+- Added `Docs/HD_3D_GRAPHICS_AND_VFX_ACCEPTANCE_STANDARD.md`: HD asset, URP, VFX, Android quality tier, and device acceptance contract.
+
+## Verification performed
+
+- GitHub writes were made to the requested feature branch and each newly written or modified source file was fetched back successfully.
+- Current recursive Git tree for `mystery-worlds/UnityProject/Assets/` contains 91 files: 90 C# source files and 1 shader.
+- The same tree contains zero `.unity`, `.fbx`, `.prefab`, `.anim`, `.controller`, `.mat`, texture image, or ScriptableObject `.asset` files.
+- Therefore, there are currently no verified production Unity scenes, creature models, rigged animation assets, creature prefabs, authored VFX prefabs, or generated AI profile assets in this Unity Assets tree.
+
+## Existing source foundations
+
+The branch already includes sequential 14-creature + Golden Egg progression, local save/progression code, encounter bridge/spawner, three-life and Avatar movement/combat foundations, creature AI controller, VFX pool/event relays/profile scripts, Editor audit/build helpers, and integration documentation. These are code foundations and do not prove that scene objects, prefabs, references, or actual assets are assembled.
+
+## Required next production work
+
+1. Obtain/create original production-quality Avatar and 14 creature model files, UVs/PBR maps, rigs, skin weights, and animation clips. Record creator/source and licence for every asset.
+2. Open the Unity project in the declared Unity/URP version; run the AI profile builder and audit menus; resolve compile/import errors.
+3. Build and visually review 14 creature prefabs with NavMesh, colliders, Animator controllers, attack anchors, AI profiles, combat and VFX references.
+4. Build the Avatar prefab and connect movement, jump, run, dodge, three lives, fantasy powers, camera, and mobile input.
+5. Author 15 distinct environment asset sets and create the 15 actual Unity scene files. Wire progression, spawn/checkpoint, save, scene transitions, and Golden Egg lock.
+6. Create/import original VFX ParticleSystem prefabs, register the pool, assign anchors, and run VFX audits.
+7. Run Unity compilation, Editor audits, Play Mode progression/combat/save/resume tests, and scene-by-scene visual review.
+8. Produce Android APKs for High/Balanced/Performance tiers and test on the target phone. Record frame-time, memory, thermal, and visual evidence.
+
+## Blocking dependencies
+
+- No verified Unity Editor execution or Play Mode test has been performed in this session.
+- No production 3D model, texture, rig, animation, prefab, material, scene, or particle prefab files are currently present in the Unity Assets tree.
+- A GitHub source edit cannot replace Unity import/compile/scene assembly or an Android device build. These gates require a working Unity project/editor and actual asset files.
+
+## Safety and project constraints retained
+
+- Work only on `mw-level1-ai-20261231`; do not merge or change main.
+- No deletion/replacement of existing project features without approval.
+- No worship-place-like architecture or symbols.
+- No guns, gore, or monthly cash-reward implementation.
+- Background scenery remains static; only Avatar, creatures, water, and authored VFX may move.
+- Step 15 remains the ordinary Golden Egg reward, locked until all 14 creature victories are accepted.
