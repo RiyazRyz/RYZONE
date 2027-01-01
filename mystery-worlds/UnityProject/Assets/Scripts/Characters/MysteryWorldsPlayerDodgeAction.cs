@@ -21,6 +21,14 @@ public sealed class MysteryWorldsPlayerDodgeAction : MonoBehaviour
 
     private float nextAllowedDodgeTime;
 
+    private void Awake()
+    {
+        // Keep this local action bound to the life component on the same Avatar.
+        MysteryWorldsPlayerLives localLives = GetComponent<MysteryWorldsPlayerLives>();
+        if (playerLives == null || playerLives != localLives)
+            playerLives = localLives;
+    }
+
     /// <summary>Call from the Avatar's dodge button or input action.</summary>
     public bool TryDodge()
     {
@@ -34,7 +42,8 @@ public sealed class MysteryWorldsPlayerDodgeAction : MonoBehaviour
         }
 
         playerLives.GrantInvulnerability(invulnerabilityDuration);
-        nextAllowedDodgeTime = Time.time + cooldownSeconds;
+        // Bound cooldown to a practical maximum and avoid overflow in the absolute deadline.
+        nextAllowedDodgeTime = Time.time + Mathf.Min(cooldownSeconds, 60f);
         onDodgeAccepted.Invoke();
         return true;
     }
@@ -48,11 +57,13 @@ public sealed class MysteryWorldsPlayerDodgeAction : MonoBehaviour
     private void OnValidate()
     {
         invulnerabilityDuration = IsFinite(invulnerabilityDuration)
-            ? Mathf.Max(0.05f, invulnerabilityDuration) : 0.35f;
+            ? Mathf.Clamp(invulnerabilityDuration, 0.05f, 5f) : 0.35f;
         cooldownSeconds = IsFinite(cooldownSeconds)
-            ? Mathf.Max(0f, cooldownSeconds) : 1.2f;
-        if (playerLives == null)
-            playerLives = GetComponent<MysteryWorldsPlayerLives>();
+            ? Mathf.Clamp(cooldownSeconds, 0f, 60f) : 1.2f;
+
+        MysteryWorldsPlayerLives localLives = GetComponent<MysteryWorldsPlayerLives>();
+        if (localLives != null)
+            playerLives = localLives;
     }
 #endif
 }
