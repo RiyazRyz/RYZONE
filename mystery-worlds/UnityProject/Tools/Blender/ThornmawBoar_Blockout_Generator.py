@@ -9,7 +9,16 @@
 
 import bpy
 import math
+from pathlib import Path
 from mathutils import Vector
+
+# Export into the isolated Unity blockout staging folder by default.
+# The batch exporter can override this single path declaration safely.
+EXPORT_PATH = str(
+    Path(__file__).resolve().parents[2]
+    / "Assets" / "MysteryWorlds" / "Art" / "BlockoutImports"
+    / "ThornmawBoar_Blockout.glb"
+)
 
 # Start clean in this generated Blender scene only.
 bpy.ops.object.select_all(action='SELECT')
@@ -119,8 +128,8 @@ for obj in list(bpy.context.scene.objects):
         collection.objects.link(obj)
 
 # Export a GLB base-mesh assembly for inspection/import.
-out_dir = bpy.path.abspath("//")
-out_path = out_dir + "ThornmawBoar_Blockout.glb"
+Path(EXPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
+out_path = EXPORT_PATH
 bpy.ops.object.select_all(action='DESELECT')
 for obj in collection.objects:
     obj.select_set(True)
