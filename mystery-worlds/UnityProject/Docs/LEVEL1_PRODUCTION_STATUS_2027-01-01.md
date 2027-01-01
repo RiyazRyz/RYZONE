@@ -329,3 +329,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Added a final `if: always()` aggregate gate. It reads both check outcomes and exits non-zero if either provenance intake or production asset intake failed. Thus `continue-on-error` is used only to collect diagnostics; it cannot produce an overall passing job when either blocker remains.
 - Extended the workflow contract test to require both outcome checks and the final non-zero exit path.
 - This design avoids the earlier problem where a provenance failure skipped all later diagnostics, while preserving a blocking overall result. CI execution of this refinement is pending.
+
+
+## Thornmaw editable sculpt starter pipeline — 2027-01-01
+
+- Added `Tools/Blender/ThornmawBoar_SculptStarter.py`. It reuses the existing original Thornmaw blockout generator, duplicates the torso/chest/neck/head/muzzle anatomy parts into a separate sculpt collection, voxel-fuses that copy, applies a light initial relax, adds two Multires levels, and saves an editable native Blender `.blend` file under the isolated `Assets/MysteryWorlds/Art/BlockoutImports/` staging folder.
+- The original blockout objects and GLB staging export are preserved. The sculpt starter is explicitly tagged `AUTHORING_STARTER_NOT_PRODUCTION`; it does not create provenance manifests or place files in the production character intake folder.
+- Added `test_thornmaw_sculpt_starter_contract.py` and wired it into the production workflow. The test checks source-level staging, reuse, and non-production declarations.
+- The script and test have been added to the feature branch. Blender has not been executed in this environment; no `.blend` output, rendered preview, sculpt-quality review, retopology, UVs, PBR maps, rig, animation, Unity import, or production approval is claimed. The artist must refine anatomy and topology before any production use.
