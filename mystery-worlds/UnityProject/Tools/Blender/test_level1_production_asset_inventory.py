@@ -79,6 +79,25 @@ class ProductionAssetInventoryTests(unittest.TestCase):
             self.assertEqual(rows[-1]["asset_id"], "golden-egg")
             self.assertIn("exact_reward_prefab", rows[-1]["missing_categories"])
 
+    def test_staging_only_glb_never_counts_as_production_model(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            character_root = root / "Characters"
+            egg_root = root / "Rewards" / "GoldenEgg"
+            staging_root = root / "BlockoutImports"
+            scripts_root = root / "Blender"
+            for path in (character_root, egg_root, staging_root, scripts_root):
+                path.mkdir(parents=True, exist_ok=True)
+            (staging_root / "ThornmawBoar_Blockout.glb").write_bytes(b"staging-only")
+            with patch.object(INVENTORY, "CHARACTER_ROOT", character_root), patch.object(INVENTORY, "EGG_ROOT", egg_root), patch.object(INVENTORY, "STAGING_ROOT", staging_root), patch.object(INVENTORY, "SCRIPT_DIR", scripts_root):
+                rows = INVENTORY.inventory()
+
+            boar = rows[0]
+            self.assertTrue(boar["staging_glb_present"])
+            self.assertEqual(boar["production_categories"]["model_source"]["count"], 0)
+            self.assertIn("model_source", boar["missing_categories"])
+            self.assertTrue(boar["status"].startswith("BLOCKED_MISSING_"))
+
     def test_writes_csv_and_json_without_claiming_approval(self):
         rows = [{
             "step": 1, "asset": "Example", "asset_id": "example",
