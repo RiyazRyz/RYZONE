@@ -36,7 +36,7 @@ Steps 1–14 each require a distinct original creature encounter, a real product
 | 6 | Webveil Spider | `webveil-spider` | Original spider model + PBR + eight-leg rig + ten clips + prefab + combat/AI + silk VFX + scene test (see `Docs/ART_BRIEF_WEBVEIL_SPIDER.md`) | Not asset-verified |
 | 7 | Emberclaw Scorpion | `emberclaw-scorpion` | Original basalt-and-copper scorpion model + PBR + eight-leg/claw/segmented-tail rig + ten clips + prefab + combat/AI + VFX + scene test (see `Docs/ART_BRIEF_EMBERCLAW_SCORPION.md`) | Not asset-verified |
 | 8 | Mistfang Wolf | `mistfang-wolf` | Original fantasy quadruped model + PBR + quadruped/fin rig + ten clips + prefab + combat/AI + frost-mist VFX + scene test (see `Docs/ART_BRIEF_MISTFANG_WOLF.md`) | Not asset-verified |
-| 9 | Cliffstorm Eagle | `cliffstorm-eagle` | Same acceptance gate | Not asset-verified |
+| 9 | Cliffstorm Eagle | `cliffstorm-eagle` | Original aerial creature model + PBR + articulated wing/feather rig + ten clips + prefab + combat/AI + air-current VFX + scene test (see `Docs/ART_BRIEF_CLIFFSTORM_EAGLE.md`) | Not asset-verified |
 | 10 | Rootbreaker Ram | `rootbreaker-ram` | Same acceptance gate | Not asset-verified |
 | 11 | Deepwater Guardian | `deepwater-guardian` | Same acceptance gate | Not asset-verified |
 | 12 | Nightglass Panther | `nightglass-panther` | Same acceptance gate | Not asset-verified |
@@ -115,3 +115,8 @@ The Step 7 original production handoff is `Docs/ART_BRIEF_EMBERCLAW_SCORPION.md`
 ## Eighth reference creature handoff
 
 The Step 8 original production handoff is `Docs/ART_BRIEF_MISTFANG_WOLF.md`. It defines a distinct compact quadruped silhouette with a keratin shoulder mantle and split stabilizer tail, slate/silver PBR identity, quadruped and fin rig, ten exact animation clip names, shared encounter integration, restrained frost-mist VFX, and required validation evidence. This is a design specification only; no model, prefab, animation, material, texture, or VFX asset is claimed to exist. Step 8 remains **Not asset-verified**.
+
+
+## Ninth reference creature handoff
+
+The Step 9 original production handoff is `Docs/ART_BRIEF_CLIFFSTORM_EAGLE.md`. It defines a distinct kite-chested aerial silhouette, layered storm-charcoal and silver-grey plumage, articulated wing and feather rig, ten exact animation clip names, shared encounter integration, restrained air-current VFX, and required validation evidence. This is a design specification only; no model, prefab, animation, material, texture, or VFX asset is claimed to exist. Step 9 remains **Not asset-verified**.
