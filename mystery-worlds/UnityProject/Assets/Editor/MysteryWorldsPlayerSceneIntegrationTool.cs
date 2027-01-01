@@ -6,6 +6,7 @@ using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
+using MysteryWorlds.Runtime;
 
 /// <summary>
 /// Integrates an authored, animation-ready player prefab into an authored MYSTERY WORLDS scene.
@@ -205,6 +206,9 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
                 }
             }
 
+            if (prefab.GetComponent<MysteryWorldsCombatant>() == null)
+                errors.Add("Player prefab requires MysteryWorldsCombatant for the three-life respawn system.");
+
             Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
             bool visibleMeshFound = false;
             foreach (Renderer renderer in renderers)
@@ -341,26 +345,16 @@ public sealed class MysteryWorldsPlayerSceneIntegrationTool : EditorWindow
         if (movement == null)
             movement = Undo.AddComponent<MysteryWorldsThirdPersonController>(player);
 
-        // Add the three-life and dodge runtime components without replacing authored ones.
+        // Add the native three-life component and give it a fixed checkpoint.
+        // The checkpoint must be separate from the moving player transform.
         MysteryWorldsPlayerLives playerLives = player.GetComponent<MysteryWorldsPlayerLives>();
         if (playerLives == null)
             playerLives = Undo.AddComponent<MysteryWorldsPlayerLives>(player);
 
-        MysteryWorldsPlayerDodgeAction dodgeAction = player.GetComponent<MysteryWorldsPlayerDodgeAction>();
-        if (dodgeAction == null)
-            dodgeAction = Undo.AddComponent<MysteryWorldsPlayerDodgeAction>(player);
-
-        MysteryWorldsDirectHitRespawnController respawnBridge =
-            player.GetComponent<MysteryWorldsDirectHitRespawnController>();
-        if (respawnBridge == null)
-            respawnBridge = Undo.AddComponent<MysteryWorldsDirectHitRespawnController>(player);
-
-        EnsurePersistentListener(playerLives, playerLives.OnPlayerNeedsRecovery,
-            respawnBridge.HandleRecoveryRequested, nameof(MysteryWorldsDirectHitRespawnController.HandleRecoveryRequested));
-        EnsurePersistentListener(playerLives, playerLives.OnPlayerAllLivesUsed,
-            respawnBridge.HandleAllLivesUsed, nameof(MysteryWorldsDirectHitRespawnController.HandleAllLivesUsed));
-        EnsurePersistentListener(dodgeAction, dodgeAction.OnDodgeAccepted,
-            movement.RequestDodge, nameof(MysteryWorldsThirdPersonController.RequestDodge));
+        GameObject checkpointObject = new GameObject("MYSTERY WORLDS Player Respawn Point");
+        Undo.RegisterCreatedObjectUndo(checkpointObject, "Create MYSTERY WORLDS player checkpoint");
+        checkpointObject.transform.SetPositionAndRotation(groundedSpawn, player.transform.rotation);
+        playerLives.SetRespawnPoint(checkpointObject.transform);
 
         GameObject cameraObject = new GameObject("MYSTERY WORLDS Gameplay Camera");
         Undo.RegisterCreatedObjectUndo(cameraObject, "Create MYSTERY WORLDS gameplay camera");
