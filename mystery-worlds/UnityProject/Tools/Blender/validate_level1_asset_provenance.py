@@ -65,7 +65,7 @@ def validate_manifest(asset_id, asset_root):
     if not isinstance(licence.get("name"), str) or not licence["name"].strip():
         errors.append("license.name must state the exact licence or original-work basis")
     for key in ("commercial_use", "redistribution_in_game", "modification_allowed",
-                "attribution_required"):
+                "mobile_distribution", "attribution_required"):
         if not isinstance(licence.get(key), bool):
             errors.append(f"license.{key} must be true or false")
         elif key in ("commercial_use", "redistribution_in_game", "modification_allowed") and not licence[key]:
