@@ -58,3 +58,18 @@ The temporary audit uses a unique disposable save slot and removes it after the 
 7. Step 15 can be claimed only once.
 
 A passing source file is not a passing Unity test. Record the actual Unity Console result before marking progression integration complete.
+
+
+## Scene setup and encounter bridge
+
+The feature branch also includes:
+- MysteryWorldsLevel1EncounterBridge: asks the encounter spawner to create the expected creature and accepts a victory only when a trusted combat controller calls NotifyCombatVictory with the matching creature ID.
+- MysteryWorldsLevel1ProgressionSceneSetup: an idempotent Editor menu utility that adds one progression manager and bridge to the currently open scene. It does not create fake creature objects or a new scene.
+
+After scripts compile, run:
+
+Tools > MYSTERY WORLDS > Setup Level 1 Progression Manager
+
+Then save the open scene. Assign the bridge's onSpawnRequested event to the real encounter spawner. Assign the trusted combat controller's validated victory event to NotifyCombatVictory. Never wire a VFX or animation-only event to the victory method.
+
+The current bridge is a local scene adapter, not a multiplayer anti-cheat boundary. For online play, the server must validate encounter completion and be the authoritative source of progression.
