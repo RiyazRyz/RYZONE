@@ -319,6 +319,23 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/test_level1_glb_node_transform_audit.py
           echo "LIMIT: synthetic GLB fixtures test node transform mathematics; real Blender exports still require separate audit."
 
+      - name: Generate repository production asset inventory
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/Level1_Production_Asset_Inventory.py
+          echo "LIMIT: this report reflects files present in the checked-out repository; it does not validate mesh quality, Unity import, rigging, animation, or runtime behavior."
+
+      - name: Upload repository production asset inventory reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mystery-worlds-level1-production-asset-inventory
+          path: |
+            mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.csv
+            mystery-worlds/UnityProject/Assets/MysteryWorlds/Reports/Level1_Production_Asset_Inventory.json
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Run Level 1 production asset inventory unit tests
         shell: bash
         run: |
