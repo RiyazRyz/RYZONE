@@ -13,6 +13,7 @@ public sealed class MysteryWorldsPlayerDodgeAction : MonoBehaviour
 {
     [Header("Dodge Configuration")]
     [SerializeField] private MysteryWorlds.Runtime.MysteryWorldsPlayerLives playerLives;
+    [SerializeField] private MysteryWorldsThirdPersonController movementController;
     [SerializeField, Min(0.05f)] private float invulnerabilityDuration = 0.35f;
     [SerializeField, Min(0f)] private float cooldownSeconds = 1.2f;
 
@@ -30,12 +31,15 @@ public sealed class MysteryWorldsPlayerDodgeAction : MonoBehaviour
         MysteryWorlds.Runtime.MysteryWorldsPlayerLives localLives = GetComponent<MysteryWorlds.Runtime.MysteryWorldsPlayerLives>();
         if (playerLives == null || playerLives != localLives)
             playerLives = localLives;
+        MysteryWorldsThirdPersonController localMovement = GetComponent<MysteryWorldsThirdPersonController>();
+        if (movementController == null || movementController != localMovement)
+            movementController = localMovement;
     }
 
     /// <summary>Call from the Avatar's dodge button or input action.</summary>
     public bool TryDodge()
     {
-        if (playerLives == null || !playerLives.CanContinue ||
+        if (playerLives == null || movementController == null || !playerLives.CanContinue ||
             Time.time < nextAllowedDodgeTime ||
             !IsFinite(invulnerabilityDuration) || invulnerabilityDuration <= 0f ||
             !IsFinite(cooldownSeconds) || cooldownSeconds < 0f)
@@ -45,6 +49,12 @@ public sealed class MysteryWorldsPlayerDodgeAction : MonoBehaviour
         }
 
         playerLives.GrantInvulnerability(invulnerabilityDuration);
+        if (!playerLives.IsInvulnerable)
+        {
+            onDodgeRejected.Invoke();
+            return false;
+        }
+        movementController.RequestDodge();
         // Bound cooldown to a practical maximum and avoid overflow in the absolute deadline.
         nextAllowedDodgeTime = Time.time + Mathf.Min(cooldownSeconds, 60f);
         onDodgeAccepted.Invoke();
@@ -67,6 +77,9 @@ public sealed class MysteryWorldsPlayerDodgeAction : MonoBehaviour
         MysteryWorldsPlayerLives localLives = GetComponent<MysteryWorldsPlayerLives>();
         if (localLives != null)
             playerLives = localLives;
+        MysteryWorldsThirdPersonController localMovement = GetComponent<MysteryWorldsThirdPersonController>();
+        if (localMovement != null)
+            movementController = localMovement;
     }
 #endif
 }
