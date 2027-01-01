@@ -24,6 +24,8 @@ public sealed class MysteryWorldsPlayerLives : MonoBehaviour
     [SerializeField] private UnityEvent onPlayerAllLivesUsed = new UnityEvent();
 
     public int CurrentLives => currentLives;
+    public UnityEvent OnPlayerNeedsRecovery => onPlayerNeedsRecovery;
+    public UnityEvent OnPlayerAllLivesUsed => onPlayerAllLivesUsed;
     public bool CanContinue => currentLives > 0;
     public bool IsInvulnerable => Time.time < invulnerableUntil;
 
