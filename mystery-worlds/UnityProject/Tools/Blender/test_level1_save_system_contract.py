@@ -67,5 +67,47 @@ class Level1SaveSystemContractTests(unittest.TestCase):
         self.assertIn("lastSavedEgg = false;", self.save)
 
 
+    def test_creature_victory_accepts_only_the_next_ordered_step(self):
+        method = self.director.split("public bool CompleteCreatureStep", 1)[1].split(
+            "public bool TryCollectGoldenEgg", 1
+        )[0]
+        self.assertIn("CreatureStepDefinition current = creatureSteps[completedCreatureSteps];", method)
+        self.assertIn('StringComparison.OrdinalIgnoreCase', method)
+        self.assertIn("if (!completedCreatureIds.Add(current.id))", method)
+        self.assertIn("completedCreatureSteps++;", method)
+
+    def test_golden_egg_unlock_event_occurs_only_after_all_14_victories(self):
+        method = self.director.split("public bool CompleteCreatureStep", 1)[1].split(
+            "public bool TryCollectGoldenEgg", 1
+        )[0]
+        self.assertIn("if (completedCreatureSteps == CreatureStepCount)", method)
+        self.assertIn("onGoldenEggUnlocked?.Invoke();", method)
+        self.assertIn("public bool IsGoldenEggUnlocked => completedCreatureSteps == CreatureStepCount && HasValidCreatureConfiguration();", self.director)
+
+    def test_golden_egg_collection_is_one_time_and_completes_level(self):
+        method = self.director.split("public bool TryCollectGoldenEgg", 1)[1].split(
+            "public void RespawnAtCheckpoint", 1
+        )[0]
+        self.assertIn("if (levelCompleted || goldenEggCollected || !IsGoldenEggUnlocked)", method)
+        self.assertIn("goldenEggCollected = true;", method)
+        self.assertIn("levelCompleted = true;", method)
+        self.assertIn("onLevelCompleted?.Invoke();", method)
+
+    def test_restore_rejects_egg_without_all_14_ordered_creatures(self):
+        method = self.director.split("public bool RestoreProgress", 1)[1].split(
+            "private void PublishCurrentStep", 1
+        )[0]
+        self.assertIn("completedIds.Length > CreatureStepCount", method)
+        self.assertIn("completedIds[i], creatureSteps[i].id", method)
+        self.assertIn("eggWasCollected && completedIds.Length != CreatureStepCount", method)
+        self.assertIn("goldenEggCollected = eggWasCollected;", method)
+        self.assertIn("levelCompleted = eggWasCollected;", method)
+
+    def test_local_save_persists_collected_egg_from_level_completion_state(self):
+        self.assertIn("goldenEggCollected = levelDirector.IsLevelCompleted", self.save)
+        self.assertIn("levelDirector.RestoreProgress(data.completedCreatureIds, data.goldenEggCollected)", self.save)
+        self.assertIn("levelDirector.IsLevelCompleted != lastSavedEgg", self.save)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
