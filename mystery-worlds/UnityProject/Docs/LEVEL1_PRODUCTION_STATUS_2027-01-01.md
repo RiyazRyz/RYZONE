@@ -110,3 +110,12 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - The asset intake check found all 14 creature folders missing each required file category: model, prefab, material, and texture. No creature package was accepted.
 - Because the asset blocker was positioned before the C# grammar and player-control checks, those later checks were skipped in that run. The workflow was reordered in commit `9a30f488eeb27633189a0b0a4de583d6e866387c` so source checks run before the final asset blocker on subsequent runs.
 - This failure is an accurate production-readiness signal, not a Unity compile result. Unity Editor import/compile, scene assembly, Play Mode, Android build, and physical-device QA remain unverified.
+
+
+## Golden Egg production asset gate expansion
+
+- Added `Docs/ART_BRIEF_GOLDEN_EGG.md` with original egg silhouette, URP/PBR maps, LOD/collider requirements, exact reveal animation/controller names, VFX requirements, expected Unity folder layout, and acceptance evidence.
+- Extended `.github/workflows/mystery-worlds-level1-production-gate.yml` to require a Golden Egg model, prefab, material, texture, animation clip, Animator controller, and VFX prefab under `Assets/MysteryWorlds/Art/Rewards/GoldenEgg`.
+- Updated the Level 1 tracker to link the art brief and distinguish the art-file intake gate from actual Unity/runtime validation.
+- All changed files were fetched back from the feature branch and checked for the expected contract text.
+- This work adds production specifications and an automated missing-file blocker only. It does **not** create the actual egg model, textures, animation, controller, or VFX. No Unity Editor run or workflow result for this latest change has been observed.
