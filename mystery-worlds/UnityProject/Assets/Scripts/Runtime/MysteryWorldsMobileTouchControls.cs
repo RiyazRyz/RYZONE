@@ -14,6 +14,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
     [SerializeField] private MysteryWorldsThirdPersonCamera orbitCamera;
     [SerializeField] private MysteryWorldsFantasyPowerSlots powerSlots;
     [SerializeField] private MysteryWorldsPlayerLives playerLives;
+    [SerializeField] private MysteryWorldsPlayerDodgeAction dodgeAction;
     [SerializeField] private MysteryWorldsTeammateHealing teammateHealing;
     [SerializeField] private MysteryWorldsSpectatorCamera spectatorCamera;
     private MysteryWorldsCombatant playerCombatant;
@@ -35,6 +36,7 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         if (orbitCamera == null) orbitCamera = FindFirstObjectByType<MysteryWorldsThirdPersonCamera>();
         if (powerSlots == null) powerSlots = GetComponent<MysteryWorldsFantasyPowerSlots>();
         if (playerLives == null) playerLives = GetComponent<MysteryWorldsPlayerLives>();
+        if (dodgeAction == null) dodgeAction = GetComponent<MysteryWorldsPlayerDodgeAction>();
         if (teammateHealing == null) teammateHealing = GetComponent<MysteryWorldsTeammateHealing>();
         if (spectatorCamera == null) spectatorCamera = GetComponent<MysteryWorldsSpectatorCamera>();
         playerCombatant = GetComponent<MysteryWorldsCombatant>();
@@ -158,6 +160,15 @@ public sealed class MysteryWorldsMobileTouchControls : MonoBehaviour
         AddLayoutHandle(run, "run");
         var runSurface = run.gameObject.AddComponent<MysteryWorldsTouchControlSurface>();
         runSurface.Configure(MysteryWorldsTouchControlSurface.ControlType.Run, movement, orbitCamera, run, null);
+
+        if (dodgeAction != null)
+        {
+            RectTransform dodge = CreateButton("DODGE", canvas.transform,
+                new Vector2(0.64f, 0.16f), new Vector2(0.64f, 0.16f), new Vector2(112f, 112f));
+            AddLayoutHandle(dodge, "dodge");
+            Button dodgeButton = dodge.gameObject.AddComponent<Button>();
+            dodgeButton.onClick.AddListener(() => dodgeAction.TryDodge());
+        }
 
         RectTransform powerOne = CreateButton("POWER 1", canvas.transform,
             new Vector2(0.84f, 0.34f), new Vector2(0.84f, 0.34f), new Vector2(118f, 118f));
