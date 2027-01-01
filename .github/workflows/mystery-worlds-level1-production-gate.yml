@@ -1,0 +1,92 @@
+name: MYSTERY WORLDS Level 1 Production Gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - mw-level1-ai-20261231
+    paths:
+      - 'mystery-worlds/UnityProject/**'
+      - '.github/workflows/mystery-worlds-level1-production-gate.yml'
+  schedule:
+    - cron: '30 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  source-and-asset-gate:
+    name: Check Level 1 source, IDs, and production asset intake
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: mw-level1-ai-20261231
+
+      - name: Validate the 14 creature IDs and production gates
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          root = Path("mystery-worlds/UnityProject")
+          expected = [
+              "thornmaw-boar", "mirefang-crocodile", "canopy-prowler",
+              "venomcrest-serpent", "stonehide-bear", "webveil-spider",
+              "emberclaw-scorpion", "mistfang-wolf", "cliffstorm-eagle",
+              "rootbreaker-ram", "deepwater-guardian", "nightglass-panther",
+              "ironback-monitor", "rock-titan"
+          ]
+          required = {
+              "progression": root / "Assets/Scripts/Progression/MysteryWorldsLevel1Progression.cs",
+              "animation_audit": root / "Assets/Editor/MysteryWorldsLevel1CreatureAnimationAudit.cs",
+              "vfx_wiring_audit": root / "Assets/Editor/MysteryWorldsLevel1VfxRuntimeWiringAudit.cs",
+              "status": root / "Docs/LEVEL1_PRODUCTION_STATUS_2027-01-01.md",
+              "quality_standard": root / "Docs/HD_3D_GRAPHICS_AND_VFX_ACCEPTANCE_STANDARD.md",
+          }
+          failed = False
+          for label, path in required.items():
+              if not path.is_file():
+                  print(f"FAIL: missing {label}: {path}")
+                  failed = True
+              else:
+                  print(f"OK: {label}: {path}")
+
+          for label in ("progression", "animation_audit", "vfx_wiring_audit"):
+              path = required[label]
+              if not path.is_file():
+                  continue
+              text = path.read_text(encoding="utf-8")
+              missing = [creature for creature in expected if creature not in text]
+              if missing:
+                  print(f"FAIL: {label} missing creature IDs: {', '.join(missing)}")
+                  failed = True
+              else:
+                  print(f"OK: {label} contains all {len(expected)} creature IDs")
+
+          assets = root / "Assets"
+          extensions = {".unity": "scenes", ".fbx": "models", ".prefab": "prefabs",
+                        ".anim": "animation clips", ".controller": "Animator controllers",
+                        ".mat": "materials", ".png": "PNG textures", ".tga": "TGA textures",
+                        ".jpg": "JPG textures", ".asset": "ScriptableObject assets"}
+          print("\nProduction asset inventory:")
+          for ext, label in extensions.items():
+              count = sum(1 for p in assets.rglob("*") if p.is_file() and p.suffix.lower() == ext)
+              print(f"  {label}: {count}")
+          print("\nIMPORTANT: This is a source/asset-intake gate only. It does not compile Unity, run Play Mode, create 3D art, build an APK, or test a phone.")
+          if failed:
+              sys.exit(1)
+          PY
+
+      - name: Publish gate result
+        if: always()
+        run: |
+          {
+            echo "## MYSTERY WORLDS Level 1 Production Gate"
+            echo "- Branch: mw-level1-ai-20261231"
+            echo "- This workflow validates source presence and the 14 creature ID contract."
+            echo "- A passing result is not a playable-game, Unity-compile, visual-quality, or Android-device certification."
+            echo "- Review the production status document for remaining asset and editor dependencies."
+          } >> "$GITHUB_STEP_SUMMARY"
