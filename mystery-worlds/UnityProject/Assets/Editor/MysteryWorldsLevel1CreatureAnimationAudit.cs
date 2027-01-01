@@ -57,6 +57,8 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
         int prefabsWithoutAi = 0;
         int aiWithoutMatchingCombatant = 0;
         int aiWithMatchingCombatant = 0;
+        int creaturesWithOpenContactEvents = 0;
+        int creaturesWithCloseContactEvents = 0;
 
         report.AppendLine("MYSTERY WORLDS — LEVEL 1 / CREATURE ANIMATION INTAKE");
         report.AppendLine("Expected import type: Generic (creature-specific rigs; no Humanoid assumption).");
@@ -85,6 +87,8 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
             int clipCount = 0;
             int loopingClips = 0;
             int invalidClipCount = 0;
+            int openContactAnimationEvents = 0;
+            int closeContactAnimationEvents = 0;
 
             foreach (string guid in modelGuids)
             {
@@ -113,10 +117,20 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
                         report.AppendLine("[ISSUE] Invalid clip duration: " + clip.name);
                     }
                     if (clip.isLooping) loopingClips++;
+                    foreach (AnimationEvent animationEvent in AnimationUtility.GetAnimationEvents(clip))
+                    {
+                        if (animationEvent.functionName == "OpenAttackContactFromAnimation")
+                            openContactAnimationEvents++;
+                        else if (animationEvent.functionName == "CloseAttackContactFromAnimation")
+                            closeContactAnimationEvents++;
+                    }
                     report.AppendLine("Clip: " + clip.name + " | seconds=" +
                                       clip.length.ToString("0.00") + " | looping=" + clip.isLooping);
                 }
             }
+
+            if (openContactAnimationEvents > 0) creaturesWithOpenContactEvents++;
+            if (closeContactAnimationEvents > 0) creaturesWithCloseContactEvents++;
 
             int prefabAnimatorCount = 0;
             int prefabAiCount = 0;
@@ -208,6 +222,10 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
             report.AppendLine("Unique imported clips: " + clipCount +
                               " | Looping clips: " + loopingClips +
                               " | Invalid durations: " + invalidClipCount);
+            report.AppendLine("Attack contact animation events: open=" + openContactAnimationEvents +
+                              " | close=" + closeContactAnimationEvents);
+            if (openContactAnimationEvents == 0 || closeContactAnimationEvents == 0)
+                report.AppendLine("[REVIEW] No complete open/close attack-contact Animation Event pair found in imported clips.");
             report.AppendLine("Creature AI controllers: " + prefabAiCount +
                               " | AI with matching combatant: " + prefabMatchingAiCombatantCount +
                               " | AI/combatant mismatches: " + prefabAiMismatchCount);
@@ -240,6 +258,8 @@ public static class MysteryWorldsLevel1CreatureAnimationAudit
         report.AppendLine("Prefab sets without Creature AI: " + prefabsWithoutAi);
         report.AppendLine("AI controllers with matching combatant: " + aiWithMatchingCombatant);
         report.AppendLine("AI controllers without matching combatant: " + aiWithoutMatchingCombatant);
+        report.AppendLine("Creature sets with attack-contact OPEN animation events: " + creaturesWithOpenContactEvents);
+        report.AppendLine("Creature sets with attack-contact CLOSE animation events: " + creaturesWithCloseContactEvents);
         report.AppendLine("Sets below the suggested five-clip evidence threshold: " + insufficientClipSets);
         report.AppendLine("Invalid clip durations: " + invalidClips);
         report.AppendLine("Not verified: animation naming suitability, pose quality, deformation, foot/wing contact, timing, transitions, root-motion correctness, combat responsiveness, visual polish, or Android performance.");
