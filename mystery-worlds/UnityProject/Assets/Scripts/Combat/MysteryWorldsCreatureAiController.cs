@@ -312,6 +312,15 @@ public sealed class MysteryWorldsCreatureAiController : MonoBehaviour
     private void SetState(AiState next)
     {
         if (state == next) return;
+
+        // Never leave a live contact trigger enabled after leaving the attack state.
+        // This also covers target loss and any future state transition path.
+        if (next != AiState.AttackWindow && attackContactIsOpen)
+        {
+            CloseAttackContact();
+            onAttackWindowClosed.Invoke();
+        }
+
         state = next;
         onStateChanged.Invoke(state);
     }
