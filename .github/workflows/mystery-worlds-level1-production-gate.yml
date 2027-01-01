@@ -45,6 +45,7 @@ jobs:
               "vfx_wiring_audit": root / "Assets/Editor/MysteryWorldsLevel1VfxRuntimeWiringAudit.cs",
               "status": root / "Docs/LEVEL1_PRODUCTION_STATUS_2027-01-01.md",
               "quality_standard": root / "Docs/HD_3D_GRAPHICS_AND_VFX_ACCEPTANCE_STANDARD.md",
+              "scale_standard": root / "Docs/LEVEL1_MODEL_SCALE_ACCEPTANCE.md",
               "production_tracker": root / "Docs/LEVEL1_PRODUCTION_TRACKER.md",
           }
           failed = False
@@ -66,6 +67,16 @@ jobs:
                   failed = True
               else:
                   print(f"OK: {label} contains all {len(expected)} creature IDs")
+
+          scale_standard = required["scale_standard"]
+          if scale_standard.is_file():
+              scale_text = scale_standard.read_text(encoding="utf-8")
+              for token in ("metres", "Root transform must be reviewed", "PENDING", "Do not invent target heights"):
+                  if token not in scale_text:
+                      print(f"FAIL: scale acceptance standard missing: {token}")
+                      failed = True
+              else:
+                  print("OK: Level 1 model scale acceptance policy is present.")
 
           tracker = required["production_tracker"]
           if tracker.is_file():
