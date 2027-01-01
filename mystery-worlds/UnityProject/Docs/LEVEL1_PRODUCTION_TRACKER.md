@@ -1,0 +1,69 @@
+# MYSTERY WORLDS — Level 1 Production Tracker
+
+**Project:** MYSTERY WORLDS  
+**Repository:** `RiyazRyz/RYZONE`  
+**Working branch:** `mw-level1-ai-20261231`  
+**Scope:** Level 1 only; never merge this work into `main` without explicit approval.
+
+This tracker distinguishes source/spec work from verified playable production. A script, audit, or design document is not counted as a completed game asset.
+
+## Release gates
+
+| Gate | Required evidence | Current status |
+|---|---|---|
+| 15-step progression | Unity Editor progression audit passes; Steps 1–14 ordered victories; Step 15 egg unlocks once | Source + audit authored; Unity run not verified |
+| 14 creature models | Original production-quality model, UVs, PBR textures, rig, root bone, prefab for every creature | Not verified; no production asset set confirmed |
+| Creature animation | Imported clips and working Animator/controller for each creature | Audit authored; assets and Unity run not verified |
+| Combat and AI | Player movement, 3 lives, dodge, fantasy powers, creature AI and victory integration in scene | Scripts authored; scene wiring and Play Mode not verified |
+| VFX | Real authored prefabs for charge/attack/impact/victory per creature and Golden Egg reveal/reward sparkle | Runtime/profile tooling authored; actual VFX prefabs not verified |
+| Level environment | Original environment scene, lighting, materials, collision/navigation, mobile optimization | Not verified |
+| UI flow | Continue Now / Play Later and final Golden Egg reveal wired to actual scene UI | Script/docs authored; scene wiring not verified |
+| Build | Unity Android build from production Unity project | Not built |
+| Device QA | Install and test on Android device; controls, frame pacing, memory, thermal/performance | Not tested |
+| Release review | All 15 steps pass end-to-end; art and content restrictions pass | Blocked by missing production assets/build/device QA |
+
+## Step-by-step content acceptance
+
+Steps 1–14 each require a distinct original creature encounter, a real production prefab, rigged animation, combat/AI setup, encounter VFX, and a verified victory that advances progression exactly once.
+
+| Step | Encounter | Creature ID | Required evidence | Status |
+|---:|---|---|---|---|
+| 1 | Thornmaw Boar | `thornmaw-boar` | Model + rig + clips + prefab + combat/AI + VFX + scene test | Not asset-verified |
+| 2 | Mirefang Crocodile | `mirefang-crocodile` | Same acceptance gate | Not asset-verified |
+| 3 | Canopy Prowler | `canopy-prowler` | Same acceptance gate | Not asset-verified |
+| 4 | Venomcrest Serpent | `venomcrest-serpent` | Same acceptance gate | Not asset-verified |
+| 5 | Stonehide Bear | `stonehide-bear` | Same acceptance gate | Not asset-verified |
+| 6 | Webveil Spider | `webveil-spider` | Same acceptance gate | Not asset-verified |
+| 7 | Emberclaw Scorpion | `emberclaw-scorpion` | Same acceptance gate | Not asset-verified |
+| 8 | Mistfang Wolf | `mistfang-wolf` | Same acceptance gate | Not asset-verified |
+| 9 | Cliffstorm Eagle | `cliffstorm-eagle` | Same acceptance gate | Not asset-verified |
+| 10 | Rootbreaker Ram | `rootbreaker-ram` | Same acceptance gate | Not asset-verified |
+| 11 | Deepwater Guardian | `deepwater-guardian` | Same acceptance gate | Not asset-verified |
+| 12 | Nightglass Panther | `nightglass-panther` | Same acceptance gate | Not asset-verified |
+| 13 | Ironback Monitor | `ironback-monitor` | Same acceptance gate | Not asset-verified |
+| 14 | Rock Titan | `rock-titan` | Same acceptance gate | Not asset-verified |
+| 15 | Golden Egg | `golden-egg` | Unlock only after all 14 confirmed victories; reward can be claimed once; reveal/reward VFX; end-to-end test | Logic authored; Unity run not verified |
+
+## Global content and art-direction rules
+
+- No temples, mosques, churches, shrines, worship buildings, religious symbols, or shapes resembling places of worship anywhere in the game.
+- No guns; combat uses fantasy powers only.
+- No gore; defeated creatures retreat, dissolve, enter a crystal-rest state, or collapse non-graphically.
+- Only the Avatar, creatures, and water may move. Background scenery and props remain static.
+- Golden Egg is the Level 1 reward only. Do not add a monthly cash-reward system.
+- Use original designs; do not copy proprietary characters, models, animations, effects, sounds, skins, or silhouettes.
+- Maintain the HD/PBR/rig/animation/LOD/mobile-URP acceptance standard. Never substitute primitive/demo art for final assets.
+
+## Automation boundaries
+
+The GitHub production-gate workflow checks source/spec presence, creature-ID coverage, and reports Unity asset inventory. It does **not** run Unity Editor, compile C#, create 3D art, run Play Mode, build the production Android APK, or test a physical phone. A green GitHub check must never be described as proof of a playable build.
+
+## Next blocking inputs
+
+1. Production art assets must be authored/imported into the Unity project (14 creatures, hero, environment, animation and VFX).
+2. The Unity project must be opened in a compatible Unity 6.3 Editor environment to import, compile, run the authored audits, wire scenes, and build Android.
+3. The resulting APK must be installed and tested on a physical Android device.
+
+## Reporting rule
+
+Only change a status to **Verified** when the corresponding artifact or test result has actually been inspected. Keep **Authored**, **Present**, **Unity-tested**, **Build-tested**, and **Device-tested** distinct.
