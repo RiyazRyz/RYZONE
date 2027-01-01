@@ -182,3 +182,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Golden Egg blockers reported: missing model, material, texture, animation clip, Animator controller, exact `PF_GoldenEgg.prefab`, and exact `VFX/VFX_GoldenEggReveal.prefab`.
 - Earlier checks passed: creature ID/source contracts, creature and Golden Egg art-intake audit source contracts, C# grammar parsing, and player lives/dodge/mobile/recovery source contracts.
 - This is a source/file-presence gate result only. It does not establish Unity import, semantic compilation, visual quality, runtime behaviour, Android build, or device QA.
+
+
+## Model-file intake compatibility clarification
+
+- Reviewed the production workflow's model-file extension allowlist against the Blender blockout pipeline, which exports GLB files. The creature and Golden Egg file-presence gates now also recognize `.glb` and `.gltf` as model-source candidates alongside FBX/OBJ/DAE.
+- This is an intake-detection correction only. A GLB/GLTF file is not automatically a Unity-imported Model asset: the project still needs a compatible importer, successful import, mesh/rig inspection, production-quality topology and materials, and prefab integration. The workflow remains intentionally blocked until complete production packages exist.
+- The Unity Editor art audits still inspect imported Unity Model/Prefab assets; they do not treat a raw GLB file as proof of a rigged or playable creature.
+- The workflow and this status note are source changes only. The subsequent GitHub Actions result must be inspected before reporting the updated workflow run.
