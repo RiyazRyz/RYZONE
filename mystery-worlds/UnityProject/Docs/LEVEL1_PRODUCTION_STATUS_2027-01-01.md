@@ -280,3 +280,12 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Added a summary count for invalid attack-contact event pairs and a static contract test for exact event count, order, and clip-duration bounds.
 - Updated audit and test files were fetched back from the feature branch and their content hashes verified. A new push workflow run for the latest test commit has not yet appeared.
 - This audit validates imported animation-event metadata only when run inside Unity Editor. Static CI source tests do not inspect real clips, compile Unity, execute collision callbacks, or certify animation quality. Unity Editor and Play Mode checks remain required.
+
+
+## Attack-contact state-transition hardening — 2027-01-01
+
+- Fixed a runtime source-path gap in `MysteryWorldsCreatureAiController.SetState`: whenever the AI leaves `AttackWindow` while the contact trigger is open, the controller now closes the trigger, resets active overlap contacts, and invokes the attack-window-closed event.
+- This covers target loss and future state-transition paths in addition to the existing timeout/victory/disable paths.
+- Added a static contract test, `test_state_transition_out_of_attack_window_closes_contact`, to the existing attack-contact audit test file. The production workflow already invokes this test file.
+- Both changed files were fetched back from the feature branch and the guard, close call, and test were verified.
+- This is source-level verification only. The test has not yet been observed in a new CI run; Unity compilation, imported animation-event execution, collider behavior, and Play Mode remain unverified.
