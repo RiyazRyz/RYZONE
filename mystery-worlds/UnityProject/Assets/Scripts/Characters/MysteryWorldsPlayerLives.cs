@@ -34,13 +34,16 @@ public sealed class MysteryWorldsPlayerLives : MonoBehaviour
     {
         if (currentLives <= 0 || durationSeconds <= 0f ||
             float.IsNaN(durationSeconds) || float.IsInfinity(durationSeconds)) return;
-        invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + durationSeconds);
+        float requestedUntil = Time.time + Mathf.Min(durationSeconds, 5f);
+        if (float.IsNaN(requestedUntil) || float.IsInfinity(requestedUntil)) return;
+        invulnerableUntil = Mathf.Max(invulnerableUntil, requestedUntil);
     }
 
     /// <summary>Consumes one life after a combat system has validated an incoming hit.</summary>
     public bool RegisterAcceptedHit()
     {
-        if (currentLives <= 0) return false;
+        // Central guard: every damage caller must respect the dodge/invulnerability window.
+        if (currentLives <= 0 || IsInvulnerable) return false;
 
         currentLives = Mathf.Max(0, currentLives - 1);
         onLivesChanged.Invoke(currentLives, MaximumLives);
