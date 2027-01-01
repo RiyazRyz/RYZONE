@@ -22,6 +22,9 @@ public sealed class MysteryWorldsLevel1CreatureSpawner : MonoBehaviour
     [SerializeField] private List<CreaturePrefabEntry> creaturePrefabs = new List<CreaturePrefabEntry>();
     [SerializeField] private bool replacePreviousSpawn = true;
 
+    [Header("Spawn Failure Event")]
+    [SerializeField] private UnityEngine.Events.UnityEvent<string> onSpawnFailed = new UnityEngine.Events.UnityEvent<string>();
+
     [Header("Runtime State")]
     [SerializeField] private GameObject activeCreatureInstance;
     [SerializeField] private string activeCreatureId;
@@ -35,12 +38,14 @@ public sealed class MysteryWorldsLevel1CreatureSpawner : MonoBehaviour
         if (string.IsNullOrWhiteSpace(creatureId))
         {
             Debug.LogError("MYSTERY WORLDS: Cannot spawn a creature with an empty ID.", this);
+            onSpawnFailed.Invoke(creatureId);
             return false;
         }
 
         if (spawnPoint == null)
         {
             Debug.LogError("MYSTERY WORLDS: Creature spawn point is not assigned.", this);
+            onSpawnFailed.Invoke(creatureId);
             return false;
         }
 
@@ -48,22 +53,35 @@ public sealed class MysteryWorldsLevel1CreatureSpawner : MonoBehaviour
         if (prefab == null)
         {
             Debug.LogError("MYSTERY WORLDS: No real prefab is configured for creature ID '" + creatureId + "'.", this);
+            onSpawnFailed.Invoke(creatureId);
             return false;
         }
 
         if (activeCreatureInstance != null && !replacePreviousSpawn)
         {
             Debug.LogWarning("MYSTERY WORLDS: Previous creature is still active; spawn request rejected.", this);
+            onSpawnFailed.Invoke(creatureId);
             return false;
         }
 
         if (activeCreatureInstance != null)
             DespawnActiveCreature();
 
-        GameObject instance = Instantiate(prefab, spawnPoint.position, spawnPoint.rotation);
+        GameObject instance;
+        try
+        {
+            instance = Instantiate(prefab, spawnPoint.position, spawnPoint.rotation);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("MYSTERY WORLDS: Creature prefab instantiation failed for '" + creatureId + "'. " + exception.Message, this);
+            onSpawnFailed.Invoke(creatureId);
+            return false;
+        }
         if (instance == null)
         {
             Debug.LogError("MYSTERY WORLDS: Unity failed to instantiate creature '" + creatureId + "'.", this);
+            onSpawnFailed.Invoke(creatureId);
             return false;
         }
 
