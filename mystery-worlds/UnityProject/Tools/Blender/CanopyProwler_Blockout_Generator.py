@@ -11,12 +11,13 @@ All forms are original primitive-based geometry. Background scenery is not
 generated or animated. No religious imagery, weapons, gore, or copied designs.
 """
 import bpy
+from pathlib import Path
 import math
 from mathutils import Vector
 
 CREATURE = "CanopyProwler"
 COLLECTION_NAME = "MW_CanopyProwler_Blockout"
-EXPORT_PATH = bpy.path.abspath("//CanopyProwler_Blockout.glb")
+EXPORT_PATH = str(Path(__file__).resolve().parents[2] / "Assets" / "MysteryWorlds" / "Art" / "BlockoutImports" / "CanopyProwler_Blockout.glb")
 
 # Re-running this generator removes only its own previously generated objects.
 for obj in list(bpy.data.objects):
@@ -153,6 +154,7 @@ bpy.ops.object.select_all(action="DESELECT")
 for obj in collection.objects:
     obj.select_set(True)
 bpy.context.view_layer.objects.active = next(iter(collection.objects))
+Path(EXPORT_PATH).parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=EXPORT_PATH, export_format="GLB", use_selection=True)
 print("Exported original Canopy Prowler blockout:", EXPORT_PATH)
 print("LIMITATION: blockout only; sculpt, retopo, UV/PBR, rig, animation and Unity QA remain.")
