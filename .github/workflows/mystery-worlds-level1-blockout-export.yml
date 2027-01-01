@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - mw-level1-ai-20261231
+    paths:
+      - "mystery-worlds/UnityProject/Tools/Blender/**"
 
 permissions:
   contents: read
@@ -30,24 +32,9 @@ jobs:
         run: |
           blender --background --python Level1_Blockout_Batch_Exporter.py
 
-      - name: Confirm all 15 staging GLBs exist
+      - name: Validate GLB v2 structure and all 15 mesh exports
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          root = Path("mystery-worlds/UnityProject/Assets/MysteryWorlds/Art/BlockoutImports")
-          expected = [
-              "ThornmawBoar", "MirefangCrocodile", "CanopyProwler",
-              "VenomcrestSerpent", "StonehideBear", "WebveilSpider",
-              "EmberclawScorpion", "MistfangWolf", "CliffstormEagle",
-              "RootbreakerRam", "DeepwaterGuardian", "NightglassPanther",
-              "IronbackMonitor", "RockTitan", "GoldenEgg",
-          ]
-          missing = [name for name in expected if not (root / f"{name}_Blockout.glb").is_file()]
-          if missing:
-              raise SystemExit("Missing staging GLB exports: " + ", ".join(missing))
-          print(f"Verified {len(expected)}/15 staging GLB files.")
-          print("BLOCKOUT ONLY: these are not production-ready character or reward assets.")
-          PY
+          python3 mystery-worlds/UnityProject/Tools/Blender/validate_level1_glb_batch.py
 
       - name: Upload staging blockout GLBs
         uses: actions/upload-artifact@v4
