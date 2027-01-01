@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace MysteryWorlds.Characters
 {
@@ -23,6 +24,15 @@ namespace MysteryWorlds.Characters
         [SerializeField, Min(0.1f)] private float acceleration = 18f;
         [SerializeField, Min(0.1f)] private float deceleration = 22f;
 
+        [Header("Dodge")]
+        [SerializeField, Min(0.1f)] private float dodgeDistance = 3.2f;
+        [SerializeField, Min(0.1f)] private float dodgeDuration = 0.32f;
+        [SerializeField, Min(0f)] private float dodgeCooldown = 1.1f;
+        [SerializeField, Min(0f)] private float dodgeInvulnerability = 0.45f;
+        [SerializeField] private MysteryWorldsPlayerLives playerLives;
+        [SerializeField] private UnityEvent onDodgeStarted = new UnityEvent();
+        [SerializeField] private UnityEvent onDodgeEnded = new UnityEvent();
+
         [Header("Jump and Gravity")]
         [SerializeField, Min(0f)] private float jumpHeight = 1.15f;
         [SerializeField, Min(0.1f)] private float gravity = 22f;
@@ -35,6 +45,10 @@ namespace MysteryWorlds.Characters
         private float verticalVelocity;
         private bool wasMoving;
         private int lastTurnSign;
+        private Vector3 dodgeDirection;
+        private float dodgeEndsAt;
+        private float nextDodgeAt;
+        private bool dodgeActive;
 
         public bool IsGrounded { get { return characterController != null && characterController.isGrounded; } }
         public float CurrentSpeed { get { return planarVelocity.magnitude; } }
@@ -59,6 +73,8 @@ namespace MysteryWorlds.Characters
 
             if (animatorDriver == null)
                 animatorDriver = GetComponent<MysteryWorldsHeroAnimatorParameterDriver>();
+            if (playerLives == null)
+                playerLives = GetComponent<MysteryWorldsPlayerLives>();
         }
 
         /// <summary>Feed normalized joystick input in the range -1..1 from a mobile UI adapter.</summary>
@@ -75,12 +91,50 @@ namespace MysteryWorlds.Characters
         /// <summary>Queue one jump; it is consumed only when the CharacterController is grounded.</summary>
         public void RequestJump() { jumpQueued = true; }
 
+        /// <summary>Starts a short directional dodge and grants a brief hit-avoidance window.</summary>
+        public bool RequestDodge()
+        {
+            if (dodgeActive || Time.time < nextDodgeAt || !characterController.isGrounded)
+                return false;
+
+            Vector3 direction = GetCameraRelativeDirection(moveInput);
+            if (direction.sqrMagnitude < 0.01f)
+                direction = transform.forward;
+            direction.y = 0f;
+            dodgeDirection = direction.normalized;
+            dodgeActive = true;
+            dodgeEndsAt = Time.time + dodgeDuration;
+            nextDodgeAt = Time.time + dodgeCooldown;
+            planarVelocity = Vector3.zero;
+            if (playerLives != null)
+                playerLives.GrantInvulnerability(dodgeInvulnerability);
+            onDodgeStarted.Invoke();
+            return true;
+        }
+
         private void Update()
         {
             if (characterController == null)
                 return;
 
             float dt = Time.deltaTime;
+            if (dodgeActive)
+            {
+                if (Time.time >= dodgeEndsAt)
+                {
+                    dodgeActive = false;
+                    onDodgeEnded.Invoke();
+                }
+                else
+                {
+                    verticalVelocity -= gravity * dt;
+                    characterController.Move((dodgeDirection * (dodgeDistance / dodgeDuration) + Vector3.up * verticalVelocity) * dt);
+                    if (animatorDriver != null)
+                        animatorDriver.SetMovement(0f, characterController.isGrounded, verticalVelocity);
+                    return;
+                }
+            }
+
             Vector3 desiredDirection = GetCameraRelativeDirection(moveInput);
             float inputMagnitude = Mathf.Clamp01(moveInput.magnitude);
             float targetSpeed = (runHeld ? runSpeed : walkSpeed) * inputMagnitude;
