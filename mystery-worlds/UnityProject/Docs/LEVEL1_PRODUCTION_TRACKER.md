@@ -155,3 +155,8 @@ The Step 15 reward acceptance specification is `Docs/GOLDEN_EGG_REWARD_ACCEPTANC
 ## Golden Egg production asset intake
 
 The Step 15 art handoff is `Docs/ART_BRIEF_GOLDEN_EGG.md`. The production gate now checks for a Golden Egg model, prefab, material, texture, animation clip, Animator controller, and VFX prefab under `Assets/MysteryWorlds/Art/Rewards/GoldenEgg`. This is a file-presence gate only; it cannot establish mesh quality, correct Unity import, actual VFX appearance, or runtime reward behavior. The expected files have not been supplied or verified, so Step 15 remains **Logic authored; Unity run not verified**.
+
+
+## Golden Egg Unity Editor intake audit
+
+Added `Assets/Editor/MysteryWorldsGoldenEggArtIntakeAudit.cs`, available in Unity Editor under **MYSTERY WORLDS → Rewards → Run Golden Egg Art Intake Audit**. It inspects imported model mesh data, the named reward prefab, renderer/collider, Animator/controller reference, exact `GE_Reveal` clip, named texture maps, and the reveal VFX prefab with a ParticleSystem. The production workflow now checks that this audit source declares its required contract. This is an evidence-only audit: it creates no assets and does not validate visual quality, reward-flow correctness, Unity runtime behavior, or Android performance. It has not yet been run in Unity.
