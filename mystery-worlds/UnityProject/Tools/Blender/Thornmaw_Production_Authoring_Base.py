@@ -19,9 +19,9 @@ NOT A PRODUCTION ASSET:
 - no provenance/licence claim
 """
 from pathlib import Path
-import runpy
+import tempfile
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
 UNITY_ROOT = HERE.parents[1]
@@ -42,7 +42,20 @@ def main():
 
     # The established generator creates the original body, legs, muzzle,
     # nose, ears, eyes, tusks, hooves, tail, and thorn/bristle silhouette.
-    runpy.run_path(str(GENERATOR), run_name="__main__")
+    # Redirect its GLB export to a temporary directory so this authoring run
+    # cannot overwrite the existing BlockoutImports GLB.
+    with tempfile.TemporaryDirectory(prefix="thornmaw_authoring_") as temp_dir:
+        source = GENERATOR.read_text(encoding="utf-8")
+        export_line = next(
+            line for line in source.splitlines()
+            if line.startswith("EXPORT_PATH = ")
+        )
+        replacement = (
+            'EXPORT_PATH = r"' + str(Path(temp_dir) / "blockout_temp.glb") + '"'
+        )
+        source = source.replace(export_line, replacement, 1)
+        namespace = {"__file__": str(GENERATOR), "__name__": "__main__"}
+        exec(compile(source, str(GENERATOR), "exec"), namespace)
 
     objects = [
         obj for obj in bpy.context.scene.objects
@@ -82,11 +95,6 @@ def main():
     # Put the origin at the centre of the feet on the ground plane.
     # Use the aggregate world-space bounding box; artist must confirm this
     # pivot after final sculpt and retopology.
-    world_corners = [
-        obj.matrix_world @ Vector
-        for obj in []
-    ]
-    from mathutils import Vector
     points = []
     for obj in objects:
         points.extend(obj.matrix_world @ Vector(corner) for corner in obj.bound_box)
