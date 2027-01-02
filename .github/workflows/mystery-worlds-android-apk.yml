@@ -64,10 +64,62 @@ jobs:
             node --check "$source"
           done
 
+      - name: Install headless Chromium for runtime smoke test
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Bundle Three.js locally for browser and Android WebView
+        run: |
+          npm install --prefix /tmp/mw-three --no-package-lock three@0.160.0
+          mkdir -p mystery-worlds/PlayableDemo/vendor
+          cp /tmp/mw-three/node_modules/three/build/three.module.js mystery-worlds/PlayableDemo/vendor/three.module.js
+          test -s mystery-worlds/PlayableDemo/vendor/three.module.js
+          echo "Bundled local Three.js module: $(wc -c < mystery-worlds/PlayableDemo/vendor/three.module.js) bytes"
+
+      - name: Verify 3D game startup in a browser
+        run: |
+          python3 -m http.server 4173 --directory mystery-worlds/PlayableDemo >/tmp/mw-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({
+            headless: true,
+            args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']
+          });
+          const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+          const pageErrors = [];
+          const requestFailures = [];
+          const consoleErrors = [];
+          page.on('pageerror', error => pageErrors.push(error.stack || error.message));
+          page.on('requestfailed', request => requestFailures.push({ url: request.url(), failure: request.failure()?.errorText || 'unknown' }));
+          const stageLogs = [];
+          page.on('console', message => { const value = message.text(); if (message.type() === 'error') consoleErrors.push(value); if (value.startsWith('MW_STAGE:')) stageLogs.push(value); });
+          await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded', timeout: 30000 });
+          await page.waitForTimeout(60000);
+          const lastStage = stageLogs[stageLogs.length - 1] || 'no-stage-reported';
+          const visualDiagnostics = await page.evaluate(() => { const panel = document.getElementById('runtimeError'); return { render: window.__mwVisualDiagnostics || (window.__mwRenderer ? { frames: window.__mwRenderFrames || 0, drawCalls: window.__mwRenderer.info.render.calls, triangles: window.__mwRenderer.info.render.triangles, sceneObjects: window.__mwRenderer.info.memory.geometries, canvas: { width: window.__mwRenderer.domElement.width, height: window.__mwRenderer.domElement.height } } : null), errorPanelVisible: !!panel && getComputedStyle(panel).display !== 'none', errorPanelText: panel?.innerText || '', errorDetail: document.getElementById('runtimeErrorText')?.textContent || '', lastRuntimeError: window.__mwLastRuntimeError || null, animateError: window.__mwAnimateError || null, canvasCount: document.querySelectorAll('#scene canvas').length, animateEntered: window.__mwAnimateEntered || 0, frameStage: window.__mwFrameStage || 'not-set', animateFailed: window.__mwAnimateFailed || false, rendererInfo: window.__mwRendererInfo || null }; });
+          await page.screenshot({ path: '/tmp/mystery-worlds-render-check.png' });
+          await browser.close();
+          console.log('Browser startup diagnostics:', JSON.stringify({ lastStage, stageLogs, pageErrors, requestFailures, consoleErrors, visualDiagnostics }));
+          if (pageErrors.length) throw new Error('Browser runtime errors:\\n' + pageErrors.join('\\n'));
+          if (!stageLogs.includes('MW_STAGE:game-ready') || !stageLogs.includes('MW_STAGE:interact-ready')) {
+            throw new Error('3D startup or interaction loading did not complete. Last stage: ' + lastStage);
+          }
+          const render = visualDiagnostics.render;
+          if (!render || render.frames < 10 || render.drawCalls < 1 || render.triangles < 1000 || render.canvas.width < 1 || render.canvas.height < 1 || visualDiagnostics.canvasCount !== 1) {
+            throw new Error('3D scene did not prove visible geometry rendering: ' + JSON.stringify(visualDiagnostics));
+          }
+          if (visualDiagnostics.errorPanelVisible) throw new Error('Visible game error panel appeared: ' + visualDiagnostics.errorDetail);
+          console.log('3D scene render verification passed:', JSON.stringify(render));
+          NODE
+
       - name: Prepare isolated game app
         run: |
           mkdir -p mystery-native/www
-          cp mystery-worlds/PlayableDemo/index.html mystery-native/www/index.html
+          cp -R mystery-worlds/PlayableDemo/. mystery-native/www/
+          test -s mystery-native/www/vendor/three.module.js
           cd mystery-native
           npm init -y
           npm install @capacitor/core@7.4.3 @capacitor/android@7.4.3 @capacitor/cli@7.4.3
@@ -80,6 +132,44 @@ jobs:
           }
           EOF
           npx cap add android
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if not manifest.exists():
+              raise SystemExit("AndroidManifest.xml was not generated")
+          source = manifest.read_text(encoding="utf-8")
+          app_pattern = re.compile(r'<application\b[^>]*>', re.S)
+          app_match = app_pattern.search(source)
+          if not app_match:
+              raise SystemExit("Application declaration was not found in AndroidManifest.xml")
+          app_tag = app_match.group(0)
+          if "android:hardwareAccelerated=" in app_tag:
+              app_tag = re.sub(r'android:hardwareAccelerated="[^"]+"', 'android:hardwareAccelerated="true"', app_tag)
+          else:
+              app_tag = app_tag[:-1] + ' android:hardwareAccelerated="true">'
+          source = source[:app_match.start()] + app_tag + source[app_match.end():]
+          pattern = re.compile(r'<activity\b(?=[^>]*android:name="[^"]*MainActivity")[^>]*>', re.S)
+          match = pattern.search(source)
+          if not match:
+              raise SystemExit("MainActivity declaration was not found in AndroidManifest.xml")
+          tag = match.group(0)
+          if "android:hardwareAccelerated=" in tag:
+              tag = re.sub(r'android:hardwareAccelerated="[^"]+"', 'android:hardwareAccelerated="true"', tag)
+          else:
+              tag = tag[:-1] + ' android:hardwareAccelerated="true">'
+          if "android:screenOrientation=" in tag:
+              tag = re.sub(r'android:screenOrientation="[^"]+"', 'android:screenOrientation="landscape"', tag)
+          else:
+              tag = tag[:-1] + ' android:screenOrientation="landscape">'
+          source = source[:match.start()] + tag + source[match.end():]
+          manifest.write_text(source, encoding="utf-8")
+          if 'android:screenOrientation="landscape"' not in source:
+              raise SystemExit("Landscape orientation was not applied")
+          print("Android MainActivity locked to landscape")
+          PY
+          grep -q 'android:screenOrientation="landscape"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:hardwareAccelerated="true"' android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
       - name: Build debug APK
