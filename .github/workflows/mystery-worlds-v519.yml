@@ -1,4 +1,4 @@
-name: MYSTERY WORLDS - Blender 5.0.1 V5.19
+name: MYSTERY WORLDS - Blender 5.0.1 V5.20
 
 on:
   workflow_dispatch:
@@ -7,20 +7,21 @@ permissions:
   contents: read
 
 concurrency:
-  group: mystery-worlds-v519
+  group: mystery-worlds-v520
   cancel-in-progress: false
 
 jobs:
   build:
-    name: Build and validate V5.19
+    name: Build and validate V5.20
     runs-on: ubuntu-24.04
     timeout-minutes: 120
 
     env:
       BLENDER_VERSION: "5.0.1"
       BLENDER_URL: "https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz"
-      SCRIPT_PATH: "scripts/MYSTERY_WORLDS_Environment_V5_19.py"
-      INPUT_BLEND: "build/input/ThornmawBoar_AuthoringStarter.blend"
+      SCRIPT_PATH: "scripts/MYSTERY_WORLDS_Environment_V5_20.py"
+      INPUT_BLEND: "build/input/seed.blend"
+      OUTPUT_DIR: "build/input/MW_V520_Output"
 
     steps:
       - name: Checkout repository
@@ -31,7 +32,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y xz-utils libegl1 libgl1 libxkbcommon0 libsm6 libxrender1 libxi6 libxxf86vm1 libxfixes3 libwayland-client0 libdecor-0-0
 
-      - name: Download and verify Blender 5.0.1
+      - name: Download Blender and print version
+        id: blender
         shell: bash
         run: |
           set -euo pipefail
@@ -43,117 +45,121 @@ jobs:
           test -n "$BLENDER_BIN"
           chmod +x "$BLENDER_BIN"
           echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
-          "$BLENDER_BIN" --version
-          "$BLENDER_BIN" --version | grep -q "Blender 5.0.1"
+          echo "=== ACTUAL BLENDER VERSION ==="
+          "$BLENDER_BIN" --version | tee "$GITHUB_WORKSPACE/build-blender-version.txt"
+          if ! "$BLENDER_BIN" --version | grep -q "Blender 5.0.1"; then
+            echo "::error::Expected Blender 5.0.1; actual version is shown above."
+            exit 1
+          fi
 
-      - name: Check V5.19 source file
+      - name: Check V5.20 source and prepare build folders
         shell: bash
         run: |
           set -euo pipefail
-          if [ ! -s "$SCRIPT_PATH" ]; then
-            echo "::error::Missing complete V5.19 script at $SCRIPT_PATH"
-            exit 1
-          fi
-          mkdir -p build/input build/logs build/reports
-          echo "Found V5.19 source:"
+          test -s "$SCRIPT_PATH" || { echo "::error::Missing V5.20 source: $SCRIPT_PATH"; exit 1; }
+          mkdir -p "$GITHUB_WORKSPACE/build/input" "$GITHUB_WORKSPACE/build/logs" "$GITHUB_WORKSPACE/build/reports"
           ls -lh "$SCRIPT_PATH"
 
-      - name: Create clean starting BLEND
+      - name: Create seed blend
         shell: bash
         run: |
           set -euo pipefail
           cat > "$RUNNER_TEMP/create_seed.py" <<'PY'
-          import bpy
-          import os
-          from pathlib import Path
-
-          target = Path(os.environ["GITHUB_WORKSPACE"]) / os.environ["INPUT_BLEND"]
-          target.parent.mkdir(parents=True, exist_ok=True)
+          import bpy, os
+          target = os.path.join(os.environ["GITHUB_WORKSPACE"], "build/input/seed.blend")
           bpy.ops.wm.read_factory_settings(use_empty=False)
-          bpy.ops.wm.save_as_mainfile(filepath=str(target))
-          if not target.is_file() or target.stat().st_size == 0:
-              raise RuntimeError("Starting .blend was not created")
+          bpy.ops.wm.save_as_mainfile(filepath=target)
+          if not os.path.isfile(target) or os.path.getsize(target) == 0:
+              raise RuntimeError("Seed .blend creation failed")
           print("SEED_BLEND_CREATED:", target)
           PY
-          GITHUB_WORKSPACE="$GITHUB_WORKSPACE" INPUT_BLEND="$INPUT_BLEND" "$BLENDER_BIN" --background --factory-startup --python "$RUNNER_TEMP/create_seed.py" 2>&1 | tee build/logs/seed-creation.log
-          test -s "$INPUT_BLEND"
+          "$BLENDER_BIN" --background --factory-startup --python "$RUNNER_TEMP/create_seed.py" 2>&1 | tee build/logs/seed-creation.log
+          test -s "$GITHUB_WORKSPACE/build/input/seed.blend"
 
-      - name: Run V5.19 headless build, save, reopen checks and FBX export
-        id: run_v519
+      - name: Run V5.20 generator with requested seed path
+        id: run_v520
         shell: bash
         continue-on-error: true
         run: |
           set -uo pipefail
-          echo "Blender: $BLENDER_VERSION"
-          echo "Script: $SCRIPT_PATH"
-          echo "Input: $INPUT_BLEND"
+          echo "=== BLENDER VERSION ==="
+          blender --version
+          echo "=== V5.20 COMMAND ==="
+          mkdir -p "$GITHUB_WORKSPACE/build/input"
           set +e
-          "$BLENDER_BIN" --background "$INPUT_BLEND" --python-exit-code 1 --python "$SCRIPT_PATH" 2>&1 | tee build/logs/v519-blender.log
+          blender --background --python scripts/MYSTERY_WORLDS_Environment_V5_20.py -- --seed="$GITHUB_WORKSPACE/build/input/seed.blend" 2>&1 | tee build/logs/v520-blender.log
           BLENDER_EXIT=${PIPESTATUS[0]}
           set -e
           echo "$BLENDER_EXIT" > build/logs/blender-exit-code.txt
           if [ "$BLENDER_EXIT" -ne 0 ]; then
-            echo "::error::V5.19 Blender execution failed with exit code $BLENDER_EXIT"
+            echo "::error::V5.20 generator failed with exit code $BLENDER_EXIT"
             exit "$BLENDER_EXIT"
           fi
 
-      - name: Collect output inventory and write workflow report
-        id: collect
+      - name: Reopen saved BLEND and validate FBX
+        id: validate_outputs
+        if: always() && steps.run_v520.outcome == 'success'
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          BLEND="$OUTPUT_DIR/MYSTERY_WORLDS_Environment_V5_20.blend"
+          FBX="$OUTPUT_DIR/MYSTERY_WORLDS_Environment_V5_20.fbx"
+          test -s "$BLEND"
+          test -s "$FBX"
+          blender --background "$BLEND" --python-expr 'import bpy; s=bpy.context.scene; assert s.get("MW_VERSION") == "5.20", "Wrong scene version"; meshes=[o for o in bpy.data.objects if o.type=="MESH"]; assert meshes, "No mesh objects after reopen"; print("REOPEN_RESULT: PASS"); print("REOPEN_MESH_COUNT:", len(meshes)); print("REOPEN_FILE:", bpy.data.filepath)' 2>&1 | tee build/logs/reopen-validation.log
+          blender --background --python-expr "import bpy; bpy.ops.import_scene.fbx(filepath=r'$FBX'); meshes=[o for o in bpy.data.objects if o.type=='MESH']; assert meshes, 'FBX import produced no meshes'; print('FBX_IMPORT_VALIDATION: PASS'); print('FBX_IMPORTED_MESH_COUNT:', len(meshes))" 2>&1 | tee build/logs/fbx-validation.log
+
+      - name: Write final report
+        id: report
         if: always()
         shell: bash
         env:
-          BLENDER_OUTCOME: ${{ steps.run_v519.outcome }}
+          BUILD_OUTCOME: ${{ steps.run_v520.outcome }}
+          VALIDATION_OUTCOME: ${{ steps.validate_outputs.outcome }}
         run: |
           python3 - <<'PY'
-          import os
-          import sys
+          import os, sys
           from pathlib import Path
           from datetime import datetime, timezone
-
-          root = Path.cwd()
-          build = root / "build"
-          seed = "ThornmawBoar_AuthoringStarter.blend"
-          outcome = os.environ.get("BLENDER_OUTCOME", "unknown")
-          blends = [p for p in build.rglob("*.blend") if p.is_file() and p.name != seed]
-          fbxs = [p for p in build.rglob("*.fbx") if p.is_file()]
-          logs = [p for p in (build / "logs").glob("*") if p.is_file()]
-
-          report = build / "reports" / "workflow-report.txt"
-          report.parent.mkdir(parents=True, exist_ok=True)
-          lines = [
-              "MYSTERY WORLDS V5.19 - GitHub Actions",
-              "UTC: " + datetime.now(timezone.utc).isoformat(),
-              "Blender version requested: " + os.environ.get("BLENDER_VERSION", "unknown"),
-              "Blender step outcome: " + outcome,
-              "",
-              "Generated BLEND files:",
+          root=Path.cwd()
+          build=root/"build"
+          out=build/"input/MW_V520_Output"
+          blends=list(out.glob("*.blend")) if out.exists() else []
+          fbxs=list(out.glob("*.fbx")) if out.exists() else []
+          actual=(root/"build-blender-version.txt").read_text(errors="replace") if (root/"build-blender-version.txt").exists() else "NOT AVAILABLE"
+          version_ok="Blender 5.0.1" in actual
+          run=os.environ.get("BUILD_OUTCOME","unknown")
+          validation=os.environ.get("VALIDATION_OUTCOME","unknown")
+          report=build/"reports/workflow-report.txt"
+          report.parent.mkdir(parents=True,exist_ok=True)
+          lines=[
+            "MYSTERY WORLDS V5.20 WORKFLOW REPORT",
+            "UTC: "+datetime.now(timezone.utc).isoformat(),
+            "Actual Blender version output:",actual.strip(),
+            "Blender 5.0.1 check: "+("PASS" if version_ok else "FAIL"),
+            "Generator outcome: "+run,
+            "Reopen/FBX validation step outcome: "+validation,
+            "Saved BLEND files: "+", ".join(str(p.relative_to(root)) for p in blends),
+            "FBX files: "+", ".join(str(p.relative_to(root)) for p in fbxs),
+            "SAVE RESULT: "+("PASS" if any(p.name=="MYSTERY_WORLDS_Environment_V5_20.blend" and p.stat().st_size>0 for p in blends) else "FAIL"),
+            "REOPEN RESULT: "+("PASS" if validation=="success" else "FAIL/NOT RUN"),
+            "FBX EXPORT RESULT: "+("PASS" if any(p.name=="MYSTERY_WORLDS_Environment_V5_20.fbx" and p.stat().st_size>0 for p in fbxs) else "FAIL"),
+            "FBX VALIDATION RESULT: "+("PASS" if validation=="success" else "FAIL/NOT RUN"),
+            "Production-ready certification: NOT CLAIMED; Unity/mobile validation not performed."
           ]
-          lines.extend(" - " + str(p.relative_to(root)) for p in blends)
-          lines += ["", "Generated FBX files:"]
-          lines.extend(" - " + str(p.relative_to(root)) for p in fbxs)
-          lines += ["", "Log files:"]
-          lines.extend(" - " + str(p.relative_to(root)) for p in logs)
-          passed = outcome == "success" and bool(blends) and bool(fbxs)
-          lines += [
-              "",
-              "WORKFLOW OUTPUT STATUS: " + ("PASS" if passed else "FAIL"),
-              "",
-              "PASS only confirms Blender exited successfully and generated at least",
-              "one BLEND and one FBX. It does not certify UV island margins, mesh",
-              "quality, deformation quality, Unity import, or mobile runtime.",
-          ]
-          report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          report.write_text("\n".join(lines)+"\n",encoding="utf-8")
           print(report.read_text(encoding="utf-8"))
-          if not passed:
-              print("::error::Build failed or expected BLEND/FBX outputs are missing.")
-              sys.exit(1)
+          if run!="success" or validation!="success" or not version_ok or not blends or not fbxs:
+            print("::error::V5.20 build or output validation failed.")
+            sys.exit(1)
           PY
 
-      - name: Upload BLEND, FBX, reports and logs
+      - name: Upload build outputs, reports and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: MYSTERY-WORLDS-V5.19-${{ github.run_number }}
+          name: MYSTERY-WORLDS-V5.20-${{ github.run_number }}
           path: build/
           if-no-files-found: warn
           retention-days: 30
@@ -162,10 +168,11 @@ jobs:
         if: always()
         shell: bash
         run: |
-          echo "Blender: ${{ steps.run_v519.outcome }}"
-          echo "Output check: ${{ steps.collect.outcome }}"
-          if [ "${{ steps.run_v519.outcome }}" != "success" ] || [ "${{ steps.collect.outcome }}" != "success" ]; then
-            echo "::error::MYSTERY WORLDS V5.19 FAILED. Open the step logs and download the artifact."
+          echo "Generator: ${{ steps.run_v520.outcome }}"
+          echo "Output validation: ${{ steps.validate_outputs.outcome }}"
+          echo "Report: ${{ steps.report.outcome }}"
+          if [ "${{ steps.run_v520.outcome }}" != "success" ] || [ "${{ steps.validate_outputs.outcome }}" != "success" ] || [ "${{ steps.report.outcome }}" != "success" ]; then
+            echo "::error::MYSTERY WORLDS V5.20 FAILED. Download build/ artifact for logs and report."
             exit 1
           fi
-          echo "Build outputs were generated. Download the workflow artifact."
+          echo "V5.20 build and output checks passed."
