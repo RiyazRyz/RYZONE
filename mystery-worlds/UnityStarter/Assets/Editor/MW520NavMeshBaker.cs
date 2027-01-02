@@ -109,15 +109,25 @@ public static class MW520NavMeshBaker
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
-        var instance = NavMesh.AddNavMeshData(data);
+        var loaderObject = GameObject.Find("MW520_NavMesh_Runtime");
+        if (loaderObject == null)
+        {
+            loaderObject = new GameObject("MW520_NavMesh_Runtime");
+            Undo.RegisterCreatedObjectUndo(loaderObject, "Create MW520 NavMesh runtime loader");
+        }
+
+        var loader = loaderObject.GetComponent<MW520NavMeshRuntimeLoader>();
+        if (loader == null)
+            loader = Undo.AddComponent<MW520NavMeshRuntimeLoader>(loaderObject);
+        loader.Data = data;
+
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
 
         Debug.Log(
             "[MW520 NAVMESH] BAKE SUCCESS. " +
             "Sources=" + included + ", skipped=" + skipped +
             ", asset=" + OutputAsset +
-            ", navMeshInstanceValid=" + instance.valid +
-            ". Review walkable coverage and agent traversal in the Scene view.");
+            ", runtimeLoader=MW520_NavMesh_Runtime.");
 
         EditorUtility.DisplayDialog(
             "MYSTERY WORLDS V5.20",
