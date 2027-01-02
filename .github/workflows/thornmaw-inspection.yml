@@ -109,6 +109,31 @@ jobs:
 
               mesh = obj.data
               mesh.calc_loop_triangles()
+
+              # Geometry-derived spatial data for safe rig planning; source remains read-only.
+              from mathutils import Vector
+              local_points = [v.co.copy() for v in mesh.vertices]
+              world_points = [obj.matrix_world @ v.co for v in mesh.vertices]
+              def bounds(points):
+                  if not points:
+                      return None
+                  mins = [min(p[i] for p in points) for i in range(3)]
+                  maxs = [max(p[i] for p in points) for i in range(3)]
+                  return {
+                      "min": [round(float(x), 6) for x in mins],
+                      "max": [round(float(x), 6) for x in maxs],
+                      "center": [round(float((mins[i] + maxs[i]) * 0.5), 6) for i in range(3)],
+                      "size": [round(float(maxs[i] - mins[i]), 6) for i in range(3)],
+                  }
+              spatial_data = {
+                  "location": [round(float(x), 6) for x in obj.location],
+                  "rotation_euler_degrees": [round(float(x * 57.295779513), 4) for x in obj.rotation_euler],
+                  "scale": [round(float(x), 6) for x in obj.scale],
+                  "local_bounds": bounds(local_points),
+                  "world_bounds": bounds(world_points),
+                  "vertex_count_for_bounds": len(mesh.vertices),
+              }
+
               armature_modifiers = [
                   {
                       "name": mod.name,
@@ -174,6 +199,7 @@ jobs:
                   "polygons": len(mesh.polygons),
                   "triangles": len(mesh.loop_triangles),
                   "parent": obj.parent.name if obj.parent else None,
+                  "spatial": spatial_data,
                   "armature_modifiers": armature_modifiers,
                   "vertex_groups": [group.name for group in obj.vertex_groups],
                   "weights": {
