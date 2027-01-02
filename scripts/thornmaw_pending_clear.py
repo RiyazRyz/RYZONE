@@ -25,12 +25,22 @@ PROPOSED = {
 }
 
 def get(name):
+    # Authoring objects use descriptive names such as "Body | heavy barrel torso".
+    # Resolve the stable role prefix without renaming or editing any source object.
     o = bpy.data.objects.get(name)
-    if o is None:
-        for x in bpy.data.objects:
-            if x.name.replace(".000","") == name:
-                return x
-    return o
+    if o is not None:
+        return o
+    candidates = []
+    for x in bpy.data.objects:
+        normalized = x.name.replace(".000", "")
+        if normalized == name or normalized.startswith(name + " | "):
+            candidates.append(x)
+    if len(candidates) == 1:
+        return candidates[0]
+    if len(candidates) > 1:
+        raise RuntimeError("Ambiguous object role {!r}: {}".format(
+            name, [x.name for x in candidates]))
+    return None
 
 def world_verts(obj):
     ev = obj.evaluated_get(dg)
