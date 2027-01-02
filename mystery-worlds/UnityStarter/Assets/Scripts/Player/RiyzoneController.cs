@@ -38,6 +38,15 @@ public sealed class RiyzoneController : MonoBehaviour
 
     private void Update()
     {
+        // Eliminated players stay in spectator state and cannot move or jump.
+        if (battleVitals != null && battleVitals.IsEliminated)
+        {
+            mobileMoveInput = Vector2.zero;
+            mobileJumpQueued = false;
+            mobileRunHeld = false;
+            return;
+        }
+
         Vector2 input = ReadMoveInput();
         Vector3 moveDirection = GetCameraRelativeDirection(input);
         bool run = mobileRunHeld || Input.GetKey(KeyCode.LeftShift);
