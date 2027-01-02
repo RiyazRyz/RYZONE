@@ -29,6 +29,7 @@ public sealed class Level1FantasyBattlePowers : MonoBehaviour
 
     [Header("Player avatar tuning")]
     [SerializeField, Min(0.1f)] private float dashDistance = 4f;
+    [SerializeField, Range(0f, 80f)] private float maximumDashSlope = 45f;
     [SerializeField, Min(0f)] private float healingAmount = 25f;
 
     [Header("Thornmaw tuning")]
@@ -83,8 +84,44 @@ public sealed class Level1FantasyBattlePowers : MonoBehaviour
             case PlayerPower.LightningDash:
                 if (characterController == null)
                     return RejectAndRefund("Lightning Dash needs a CharacterController.");
+
+                // This prototype dash is ground-based; never fall back to a tilted forward vector.
+                if (!characterController.isGrounded)
+                    return RejectAndRefund("Lightning Dash can only start while grounded.");
+
                 Vector3 direction = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
-                if (direction.sqrMagnitude < 0.001f) direction = transform.forward;
+                if (direction.sqrMagnitude < 0.001f)
+                    return RejectAndRefund("Lightning Dash needs a valid horizontal facing direction.");
+
+                // Sweep the character capsule before moving so the dash cannot pass through
+                // a wall or other solid collider in a single large CharacterController.Move.
+                Vector3 capsuleCenter = transform.TransformPoint(characterController.center);
+                float capsuleRadius = Mathf.Max(0.05f, characterController.radius - characterController.skinWidth);
+                float halfSegment = Mathf.Max(0f, characterController.height * 0.5f - characterController.radius);
+                Vector3 capsuleBottom = capsuleCenter - transform.up * halfSegment;
+                Vector3 capsuleTop = capsuleCenter + transform.up * halfSegment;
+
+                if (Physics.CapsuleCast(capsuleBottom, capsuleTop, capsuleRadius, direction,
+                    out RaycastHit obstacleHit, dashDistance, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore))
+                {
+                    return RejectAndRefund("Lightning Dash path is blocked.");
+                }
+
+                // Check the landing surface and reject excessively steep ground.
+                Vector3 destination = transform.position + direction * dashDistance;
+                Vector3 probeOrigin = destination + Vector3.up * Mathf.Max(1f, characterController.height * 0.5f);
+                float probeDistance = Mathf.Max(2f, characterController.height + 1f);
+                if (!Physics.Raycast(probeOrigin, Vector3.down, out RaycastHit groundHit,
+                    probeDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    return RejectAndRefund("Lightning Dash needs a safe ground surface ahead.");
+                }
+
+                float groundSlope = Vector3.Angle(groundHit.normal, Vector3.up);
+                if (groundSlope > maximumDashSlope)
+                    return RejectAndRefund("Lightning Dash landing slope is too steep.");
+
                 characterController.Move(direction * dashDistance);
                 Notify("Lightning Dash");
                 return true;
