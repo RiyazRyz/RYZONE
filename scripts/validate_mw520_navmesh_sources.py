@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Static contract checks for the V5.20 Unity NavMesh source.
+
+This is deliberately NOT a Unity compiler or runtime test.
+"""
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+BAKER = ROOT / "mystery-worlds/UnityStarter/Assets/Editor/MW520NavMeshBaker.cs"
+LOADER = ROOT / "mystery-worlds/UnityStarter/Assets/Scripts/MW520NavMeshRuntimeLoader.cs"
+GUIDE = ROOT / "mystery-worlds/UnityStarter/MW520_NAVMESH_BAKE_GUIDE.md"
+
+errors = []
+
+def require(condition, message):
+    if not condition:
+        errors.append(message)
+
+for path in (BAKER, LOADER, GUIDE):
+    require(path.is_file(), f"Missing required file: {path.relative_to(ROOT)}")
+
+if not errors:
+    baker = BAKER.read_text(encoding="utf-8")
+    loader = LOADER.read_text(encoding="utf-8")
+    guide = GUIDE.read_text(encoding="utf-8")
+
+    # Basic source integrity checks (comments and string literals excluded for braces).
+    def balanced_braces(source, label):
+        clean = re.sub(r'//[^\\n]*|/\\*.*?\\*/|"(?:\\\\.|[^"\\\\])*"', "", source, flags=re.S)
+        depth = 0
+        for char in clean:
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+                if depth < 0:
+                    errors.append(f"{label}: closing brace without opening brace")
+                    return
+        require(depth == 0, f"{label}: unbalanced braces ({depth})")
+
+    balanced_braces(baker, "NavMesh baker")
+    balanced_braces(loader, "Runtime loader")
+
+    require("#if UNITY_EDITOR" in baker and "#endif" in baker,
+            "Editor-only baker must be guarded by UNITY_EDITOR")
+    require("NavMeshBuilder.BuildNavMeshData" in baker,
+            "Baker must call Unity NavMeshBuilder.BuildNavMeshData")
+    require("AssetDatabase.CreateAsset(data, OutputAsset)" in baker,
+            "Baker must persist generated NavMeshData as an asset")
+    require("loader.Data = data" in baker,
+            "Baker must assign the generated data to the runtime loader")
+    require('"MW520_NavMesh_Runtime"' in baker,
+            "Baker must create/find the documented runtime loader object")
+    for excluded in ("canopy", "grassclump", "forestbush", "navigation_reference", "forestlake"):
+        require(excluded in baker, f"Baker missing geometry exclusion: {excluded}")
+
+    require("NavMesh.AddNavMeshData(navMeshData)" in loader,
+            "Runtime loader must register its NavMeshData")
+    require("instance.Remove()" in loader,
+            "Runtime loader must unregister NavMeshData")
+    require("if (isActiveAndEnabled && Application.isPlaying)" in loader,
+            "Runtime loader must handle data assigned after OnEnable in Play Mode")
+    require("if (!instance.valid)" in loader,
+            "Runtime loader must guard duplicate registration/removal")
+
+    require("Unity Editor compilation: **not run**" in guide,
+            "Guide must disclose Unity compilation is unverified")
+    require("complete importable Unity project" in guide,
+            "Guide must disclose missing Unity project metadata")
+
+if errors:
+    print("MW520 NAVMESH STATIC CHECK: FAIL")
+    for error in errors:
+        print(" -", error)
+    sys.exit(1)
+
+print("MW520 NAVMESH STATIC CHECK: PASS")
+print("Validated source contracts, file presence, braces, geometry exclusions, loader lifecycle and honest verification notes.")
+print("LIMITATION: This is static source validation only; Unity compilation, scene bake and runtime traversal remain untested.")
