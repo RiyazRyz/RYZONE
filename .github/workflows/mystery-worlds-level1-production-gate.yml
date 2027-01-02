@@ -310,6 +310,12 @@ jobs:
           python3 mystery-worlds/UnityProject/Tools/Blender/test_thornmaw_delivery_preflight.py
           echo "LIMIT: fixture tests only; no artist model, licence, Unity import, or production approval is asserted."
 
+      - name: Test all-15-package external artist delivery preflight
+        shell: bash
+        run: |
+          python3 mystery-worlds/UnityProject/Tools/Blender/test_prepare_level1_artist_delivery.py
+          echo "LIMIT: synthetic handoff fixtures only; no real creature/egg asset, licence, Unity import, or production approval is asserted."
+
       - name: Test 14-creature AI profile builder and runtime contract
         shell: bash
         run: |
