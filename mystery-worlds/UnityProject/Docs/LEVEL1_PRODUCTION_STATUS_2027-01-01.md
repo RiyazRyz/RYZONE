@@ -394,3 +394,13 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Staging/placeholder-labelled files are classified separately and cannot satisfy production categories. The tool can optionally write a JSON intake report outside the Unity Assets tree.
 - Added synthetic fixture tests for all-15 blocking, one-package-only completion, starter exclusion, Golden Egg reveal VFX, and JSON reporting. Wired the test into the production-gate workflow.
 - This improves delivery intake and prevents incomplete/staging handoffs from being mistaken for production assets. It does **not** create any model, prefab, material, texture, rig, animation, controller, VFX, or licence evidence. The existing production gate remains fail-closed; Unity import/compile, Play Mode, Android build and device QA remain outstanding.
+
+
+## Run #488 — 2027-01-02
+
+- Run: https://github.com/RiyazRyz/RYZONE/actions/runs/53232374113
+- New Step 17, `Test all-15-package external artist delivery preflight`, completed successfully. This confirms the synthetic preflight tests execute in CI; it does not indicate that real artist packages exist.
+- The provenance/licence intake and production asset checks remained failed underneath the diagnostic/aggregation flow. The final enforcement step failed as intended.
+- All 14 creature packages remain blocked for model, prefab, material, texture, animation clip, and Animator Controller deliverables. The Golden Egg remains blocked for model, material, texture, animation clip, Animator Controller, exact reward prefab, and exact reveal VFX prefab.
+- Added `Docs/LEVEL1_ARTIST_DELIVERY_SPECIFICATION.md` with the exact 15 package IDs, required deliverable categories, evidence checklist, global art-direction constraints, and read-only preflight command. The new file was fetched back from the feature branch and its key requirements were verified.
+- This is handoff/documentation and CI-test progress only. No real production art or provenance was created; Unity import/compile, Play Mode, Android build, and device QA remain outstanding.
