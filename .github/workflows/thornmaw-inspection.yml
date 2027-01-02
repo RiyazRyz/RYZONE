@@ -22,6 +22,7 @@ on:
       - "scripts/thornmaw_followup_inspection.py"
       - "scripts/thornmaw_bristle_surface_proposal.py"
       - "scripts/thornmaw_pending_clear.py"
+      - "tests/test_thornmaw_overlap_safety.py"
   pull_request:
     paths:
       - ".github/workflows/thornmaw-inspection.yml"
@@ -40,6 +41,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Run fail-closed overlap safety unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p 'test_thornmaw_overlap_safety.py' -v
+
       - name: Checkout inspection branch
         uses: actions/checkout@v4
 
