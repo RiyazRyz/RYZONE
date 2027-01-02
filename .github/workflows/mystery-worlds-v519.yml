@@ -8,6 +8,12 @@ on:
     paths:
       - 'scripts/MYSTERY_WORLDS_Environment_V5_20.py'
       - '.github/workflows/mystery-worlds-v519.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'scripts/MYSTERY_WORLDS_Environment_V5_20.py'
+      - '.github/workflows/mystery-worlds-v519.yml'
 
 permissions:
   contents: read
