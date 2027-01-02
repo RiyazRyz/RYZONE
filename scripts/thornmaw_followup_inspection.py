@@ -116,16 +116,19 @@ views=[("Side",Vector((0,1,0)),"SIDE – view along Y; X-Z profile"),
 for vname,direction,title in views:
     cam.location=target+direction*extent*3
     cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler()
+    right=cam.rotation_euler.to_matrix() @ Vector((1.0,0.0,0.0)); up=cam.rotation_euler.to_matrix() @ Vector((0.0,1.0,0.0))
     for i,name in enumerate(bristles):
         c=G[name]["centre"]+direction*extent*.018
-        curve=bpy.data.curves.new("TEMP_Bristle_Label","FONT"); curve.body=name.replace("Bristle tuft","B")
+        side="A" if G[name]["centre"].y < 0 else "B"
+        curve=bpy.data.curves.new("TEMP_Bristle_Label","FONT"); curve.body="B.%03d %s"%(i,side)
         curve.size=max(extent*.018,.025); curve.align_x="CENTER"; curve.align_y="CENTER"
         ob=bpy.data.objects.new("TEMP_Bristle_Label",curve); scene.collection.objects.link(ob)
-        ob.location=c+direction*extent*.025; ob.rotation_euler=cam.rotation_euler.copy(); ob.data.materials.append(red); created.append(ob)
+        label_pos=c+direction*extent*.025
+        if vname=="Side": label_pos += up*((12.5-i)*extent*.013)
+        ob.location=label_pos; ob.rotation_euler=cam.rotation_euler.copy(); ob.data.materials.append(red); created.append(ob)
         # Marker ring around the evaluated mesh centre.
         cr=bpy.data.curves.new("TEMP_Bristle_Marker","CURVE"); cr.dimensions="3D"; cr.bevel_depth=extent*.0025
         sp=cr.splines.new("POLY"); sp.points.add(23); rad=extent*.009
-        right=cam.rotation_euler.to_matrix() @ Vector((1.0,0.0,0.0)); up=cam.rotation_euler.to_matrix() @ Vector((0.0,1.0,0.0))
         for j in range(24):
             t=2*math.pi*j/24; pos=c+rad*(right*math.cos(t)+up*math.sin(t))
             sp.points[j].co=(pos.x,pos.y,pos.z,1)
@@ -136,7 +139,7 @@ for vname,direction,title in views:
     scene.render.filepath=os.path.join(OUT,"Thornmaw_Bristle_%s_Orthographic.png"%vname)
     bpy.ops.render.render(write_still=True)
     for ob in list(created):
-        if ob.name.startswith("TEMP_Bristle_Label") or ob.name.startswith("TEMP_Bristle_Marker") or ob.name.startswith("TEMP_View_Title"):
+        if isinstance(ob, bpy.types.Object) and (ob.name.startswith("TEMP_Bristle_Label") or ob.name.startswith("TEMP_Bristle_Marker") or ob.name.startswith("TEMP_View_Title")):
             bpy.data.objects.remove(ob,do_unlink=True); created.remove(ob)
 for ob in list(created):
     if isinstance(ob, bpy.types.Object):
@@ -155,7 +158,7 @@ for name in bristles:
     bristle_body.append({"bristle":name,"body_pair":r})
 report={"status":"GENERATED","classification":"NOT_CLASSIFIED","production_approval":"NOT_APPROVED",
  "source_blend_read_only":True,"mesh_count":len(objs),"pair_count":len(pairs),
- "bristle_body_distances":bristle_body,"direct_024_025_queries":direct,"nearest_report":nearest,
+ "bristle_body_distances":bristle_body,"bristle_side_map":[{"mesh":n,"side":"A" if G[n]["centre"].y<0 else "B","centre_y_m":metres(G[n]["centre"].y)} for n in bristles],"direct_024_025_queries":direct,"nearest_report":nearest,
  "distance_method":"All pairs queried bidirectionally: evaluated world-space mesh vertices against opposing BVHTree triangle surfaces.",
  "distance_limitation":"Not exact triangle-to-triangle minimum; vertex-to-surface approximation can miss edge-edge closest points.",
  "overlap_limitation":"BVHTree overlap pairs are candidates, not proof of intended attachment.",
