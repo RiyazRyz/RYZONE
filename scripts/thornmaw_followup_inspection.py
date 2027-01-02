@@ -139,7 +139,8 @@ for vname,direction,title in views:
         if ob.name.startswith("TEMP_Bristle_Label") or ob.name.startswith("TEMP_Bristle_Marker") or ob.name.startswith("TEMP_View_Title"):
             bpy.data.objects.remove(ob,do_unlink=True); created.remove(ob)
 for ob in list(created):
-    bpy.data.objects.remove(ob,do_unlink=True)
+    if isinstance(ob, bpy.types.Object):
+        bpy.data.objects.remove(ob,do_unlink=True)
 for x in (red,yellow):
     try: bpy.data.materials.remove(x)
     except Exception: pass
