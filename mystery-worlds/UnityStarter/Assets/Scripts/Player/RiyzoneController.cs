@@ -20,6 +20,7 @@ public sealed class RiyzoneController : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
 
     private CharacterController characterController;
+    private FantasyBattleVitals battleVitals;
     private Vector2 mobileMoveInput;
     private float verticalVelocity;
     private bool mobileJumpQueued;
@@ -28,6 +29,9 @@ public sealed class RiyzoneController : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        battleVitals = GetComponent<FantasyBattleVitals>();
+        if (battleVitals == null)
+            battleVitals = GetComponentInParent<FantasyBattleVitals>();
         if (cameraTransform == null && Camera.main != null)
             cameraTransform = Camera.main.transform;
     }
@@ -53,7 +57,8 @@ public sealed class RiyzoneController : MonoBehaviour
 
         verticalVelocity -= gravity * Time.deltaTime;
 
-        float speed = run ? runSpeed : walkSpeed;
+        float powerMultiplier = battleVitals != null ? battleVitals.SpeedMultiplier : 1f;
+        float speed = (run ? runSpeed : walkSpeed) * Mathf.Max(0.1f, powerMultiplier);
         Vector3 velocity = moveDirection * speed;
         velocity.y = verticalVelocity;
         characterController.Move(velocity * Time.deltaTime);
