@@ -62,3 +62,8 @@ These are source inspections only. No Unity Editor compilation, scene execution,
 - Change commit: `c8b7c1522b0b57b0f9339b38052b1b7af9418f5e`.
 - The updated source was fetched again from GitHub and matched the committed content.
 - This is a source-level routing correction only; Unity compilation and touch-device testing remain pending.
+
+## Level 1 player-collider alignment correction — 2027-01-02
+
+- Updated `Assets/Editor/SilentLandingSceneBuilder.cs` so the generated Level 1 player's `CharacterController.center` is `Vector3.zero`, matching the centred capsule mesh/root rather than applying an extra one-unit vertical offset.
+- The exact previous line was confirmed in the fetched `main` source before editing. The change is a source-level correction only; Unity compilation, generated-scene inspection, and gameplay testing remain pending.
