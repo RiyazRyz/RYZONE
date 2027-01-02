@@ -72,13 +72,23 @@ def get(name):
           [x.name for x in bpy.data.objects if x.type == "MESH"])
     return None
 
+def mesh_validation(obj):
+    if obj is None:
+        return "NOT_VERIFIED_MISSING"
+    if obj.type != "MESH":
+        return "FAIL_NOT_MESH"
+    if len(obj.data.vertices) == 0 or len(obj.data.polygons) == 0:
+        return "NOT_VERIFIED_EMPTY_MESH"
+    return "PASS"
+
 def require(name):
     o = get(name)
-    if o is None:
+    status = mesh_validation(o)
+    if status == "NOT_VERIFIED_MISSING":
         raise RuntimeError("Required object missing: {}".format(name))
-    if o.type != "MESH":
+    if status == "FAIL_NOT_MESH":
         raise RuntimeError("{} mesh illa, type={}".format(name, o.type))
-    if len(o.data.vertices) == 0 or len(o.data.polygons) == 0:
+    if status == "NOT_VERIFIED_EMPTY_MESH":
         raise RuntimeError("{} empty mesh".format(name))
     return o
 
@@ -316,7 +326,7 @@ report["restored"] = all(
 report["armature_count"] = len([o for o in scene.objects if o.type=="ARMATURE"])
 report["self_tests"] = {
  "missing_object_returns_none": get("__THORNMAW_TEST_MISSING_OBJECT__") is None,
- "empty_mesh_guard": "PASS" if "empty mesh" in require.__code__.co_consts else "GUARD_PRESENT",
+ "empty_mesh_guard": "NOT_VERIFIED_EMPTY_MESH" if mesh_validation(type("FakeObject", (), {"type":"MESH","data":type("FakeMesh", (), {"vertices":[],"polygons":[]})()})()) == "NOT_VERIFIED_EMPTY_MESH" else "FAIL",
  "transform_restore": "PASS" if all(
     (o.matrix_world.translation - saved[o.name].translation).length < 1e-6
     for o in bristles) else "FAIL"
