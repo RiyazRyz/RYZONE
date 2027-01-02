@@ -67,3 +67,8 @@ These are source inspections only. No Unity Editor compilation, scene execution,
 
 - Updated `Assets/Editor/SilentLandingSceneBuilder.cs` so the generated Level 1 player's `CharacterController.center` is `Vector3.zero`, matching the centred capsule mesh/root rather than applying an extra one-unit vertical offset.
 - The exact previous line was confirmed in the fetched `main` source before editing. The change is a source-level correction only; Unity compilation, generated-scene inspection, and gameplay testing remain pending.
+
+## Level 1 objective-indicator lifecycle correction — 2027-01-02
+
+- Updated `Assets/Editor/SilentLandingSceneBuilder.cs` to parent survey signal lights under their geological marker objects and reflector status lights under their reflector panels. This aligns indicator visibility with the objective object's active state, since the mission controller deactivates each completed objective.
+- The changed source was fetched again from GitHub and the exact new parenting calls were confirmed. This does not prove the generated scene or runtime behaviour; Unity regeneration and play-testing remain pending.
