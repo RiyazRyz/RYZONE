@@ -54,6 +54,14 @@ public sealed class Level1FantasyBattlePowers : MonoBehaviour
             characterController = GetComponentInChildren<CharacterController>();
     }
 
+    // Parameterless entry points can be connected directly to Unity UI Button OnClick events.
+    public void UseEnergyShield() => ActivatePlayerPower(PlayerPower.EnergyShield);
+    public void UseLightningDash() => ActivatePlayerPower(PlayerPower.LightningDash);
+    public void UseHealingAura() => ActivatePlayerPower(PlayerPower.HealingAura);
+    public void UseThornShield() => ActivateThornmawPower(ThornmawPower.ThornShield);
+    public void UseEarthRoar() => ActivateThornmawPower(ThornmawPower.EarthRoar);
+    public void UseFuryAura() => ActivateThornmawPower(ThornmawPower.FuryAura);
+
     public bool ActivatePlayerPower(PlayerPower power)
     {
         if (powerUser != PowerUser.PlayerAvatar)
