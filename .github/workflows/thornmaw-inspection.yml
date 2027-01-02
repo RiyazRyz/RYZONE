@@ -13,6 +13,9 @@ on:
         required: true
         default: "53236827900"
         type: string
+  pull_request:
+    paths:
+      - ".github/workflows/thornmaw-inspection.yml"
 
 permissions:
   actions: read
@@ -27,9 +30,9 @@ jobs:
       - name: Download Blend artifact from original run
         uses: actions/download-artifact@v4
         with:
-          artifact-ids: ${{ inputs.artifact_id }}
+          artifact-ids: ${{ inputs.artifact_id || '18440946711' }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.run_id }}
+          run-id: ${{ inputs.run_id || '53236827900' }}
           path: artifact
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
