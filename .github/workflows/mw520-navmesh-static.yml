@@ -1,0 +1,35 @@
+name: MYSTERY WORLDS - V5.20 NavMesh static source checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - mw-v519-github-actions-20270102
+    paths:
+      - 'mystery-worlds/UnityStarter/Assets/Editor/MW520NavMeshBaker.cs'
+      - 'mystery-worlds/UnityStarter/Assets/Scripts/MW520NavMeshRuntimeLoader.cs'
+      - 'mystery-worlds/UnityStarter/MW520_NAVMESH_BAKE_GUIDE.md'
+      - 'scripts/validate_mw520_navmesh_sources.py'
+      - '.github/workflows/mw520-navmesh-static.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'mystery-worlds/UnityStarter/Assets/Editor/MW520NavMeshBaker.cs'
+      - 'mystery-worlds/UnityStarter/Assets/Scripts/MW520NavMeshRuntimeLoader.cs'
+      - 'mystery-worlds/UnityStarter/MW520_NAVMESH_BAKE_GUIDE.md'
+      - 'scripts/validate_mw520_navmesh_sources.py'
+      - '.github/workflows/mw520-navmesh-static.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  static-source-check:
+    name: Static NavMesh source validation (not Unity compilation)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run Python static contract checks
+        run: python3 scripts/validate_mw520_navmesh_sources.py
