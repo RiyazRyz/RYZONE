@@ -85,7 +85,7 @@ jobs:
           python3 -m json.tool thornmaw_inspection/Thornmaw_Surface_Proximity.json >/dev/null
           python3 -m json.tool thornmaw_inspection/Thornmaw_Intersection_Report.json >/dev/null
           python3 -m json.tool thornmaw_inspection/Thornmaw_Disconnected_Candidates.json >/dev/null
-          python3 -m json.tool thornmaw_inspection/Thornmaw_Tusk_Tail_Bristle_Verification.json >/dev/null
+          python3 -m json.tool thornmaw_inspection/Thornmaw_Tusk_Tail_Bristle_Thorn_Verification.json >/dev/null
 
       - name: Run read-only bristle visual and exhaustive nearest inspection
         shell: bash
