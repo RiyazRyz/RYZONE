@@ -24,24 +24,44 @@ PROPOSED = {
  "Bristle tuft.025": (-1.318381, 0.081569,1.540174),
 }
 
+print("=== OBJECT LIST ===")
+for o in sorted(bpy.data.objects, key=lambda x: x.name):
+    print(repr(o.name), o.type,
+          len(o.data.vertices) if o.type == "MESH" else "-")
+print("Blend file:", bpy.data.filepath)
+print("Scene:", bpy.context.scene.name)
+print("Total objects:", len(bpy.data.objects))
+print("Total mesh objects:", sum(1 for o in bpy.data.objects if o.type == "MESH"))
+
 def get(name):
-    # Authoring objects use descriptive names such as "Body | heavy barrel torso".
-    # Resolve the stable role prefix without renaming or editing any source object.
+    # exact
     o = bpy.data.objects.get(name)
     if o is not None:
         return o
-    candidates = []
-    for x in bpy.data.objects:
-        normalized = x.name.replace(".000", "")
-        if normalized == name or normalized.startswith(name + " | "):
-            candidates.append(x)
-    if len(candidates) == 1:
-        return candidates[0]
-    if len(candidates) > 1:
-        raise RuntimeError("Ambiguous object role {!r}: {}".format(
-            name, [x.name for x in candidates]))
+    # case-insensitive exact
+    matches = [x for x in bpy.data.objects
+               if x.name.lower() == name.lower()]
+    if len(matches) == 1:
+        return matches[0]
+    # suffix .001 etc, unique only
+    matches = [x for x in bpy.data.objects
+               if x.name.rsplit(".", 1)[0].lower() == name.lower()
+               and x.name.rsplit(".", 1)[-1].isdigit()]
+    if len(matches) == 1:
+        print("WARNING: {} -> {}".format(name, matches[0].name))
+        return matches[0]
+    print("FAIL: Object not found: {!r}".format(name))
+    print("Existing mesh objects:",
+          [x.name for x in bpy.data.objects if x.type == "MESH"])
     return None
 
+def require(name):
+    o = get(name)
+    if o is None:
+        raise RuntimeError("Required object missing: {}".format(name))
+    if o.type != "MESH":
+        raise RuntimeError("Required object is not a mesh: {} ({})".format(name, o.type))
+    return o
 def world_verts(obj):
     ev = obj.evaluated_get(dg)
     m = ev.to_mesh()
@@ -61,7 +81,7 @@ def pair_check(a, b):
     d2 = min((ta.find_nearest(x)[3] for x in vb), default=None)
     return {"overlap_candidates": overlap,
             "distance_a_to_b": d1, "distance_b_to_a": d2,
-            "distance_min": min(x for x in [d1,d2] if x is not None)}
+            "distance_min": min((x for x in [d1,d2] if x is not None), default=None)}
 
 def pca_dir(verts):
     c = sum(verts, Vector()) / len(verts)
@@ -97,7 +117,7 @@ for suffix in ["", ".001", ".002", ".003"]:
 
 bristles = sorted([o for o in scene.objects if o.type=="MESH" and "Bristle" in o.name],
                   key=lambda o:o.name)
-targets = [get(t) for t in ["Body","Chest","Neck"] if get(t)]
+targets = [require(t) for t in ["Body","Chest","Neck"]]
 target_bvhs = [(t, bvh(t)[0]) for t in targets]
 report["B_bristles"] = []
 above30 = 0
@@ -150,7 +170,7 @@ for obj in bristles:
 report["B_above_30_deg"] = above30
 report["B_count"] = len(bristles)
 
-body = get("Body"); body_tree, body_verts = bvh(body)
+body = require("Body"); body_tree, body_verts = bvh(body)
 report["D_normal_orientation"] = {
     "status": "NOT_VERIFIED",
     "reason": "Signed volume alone does not independently establish outward normals; mesh closure, manifoldness and winding consistency were not proven."
@@ -218,7 +238,7 @@ try:
     render_view("Thornmaw_Preview_Top", (0,0,8), (0,0,0))
     render_view("Thornmaw_Preview_Oblique", (5,-5,3.5),
                 (math.radians(65),0,math.radians(45)))
-    muzzle = get("Muzzle")
+    muzzle = require("Muzzle")
     if muzzle:
         mc = sum((muzzle.matrix_world @ Vector(c) for c in muzzle.bound_box),
                  Vector()) / 8
