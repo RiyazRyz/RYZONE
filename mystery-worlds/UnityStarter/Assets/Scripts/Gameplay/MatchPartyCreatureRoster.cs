@@ -18,11 +18,14 @@ public sealed class MatchPartyCreatureRoster : MonoBehaviour
         public string DisplayName;
         public bool IsOnline;
         public bool IsLocalPlayer;
+        public bool IsReady;
         public int CreatureSlot;
     }
 
     [SerializeField] private bool matchRunning;
     [SerializeField] private bool matchFinished;
+    [SerializeField] private bool gameplayStarted;
+    [SerializeField] private string leaderPlayerId;
     [SerializeField] private List<PlayerSlot> players = new List<PlayerSlot>();
 
     public event Action<PlayerSlot> PlayerJoined;
@@ -30,6 +33,11 @@ public sealed class MatchPartyCreatureRoster : MonoBehaviour
     public event Action<PlayerSlot> PlayerCreatureRequested;
     public event Action MatchExitRequested;
     public event Action RosterChanged;
+    public event Action<PlayerSlot> PlayerReadyChanged;
+    public event Action GameStartRequested;
+
+    public string LeaderPlayerId => leaderPlayerId;
+    public bool HasStartedGameplay => gameplayStarted;
 
     public int ActivePlayerCount
     {
@@ -98,6 +106,8 @@ public sealed class MatchPartyCreatureRoster : MonoBehaviour
 
         players.Clear();
         matchRunning = true;
+        gameplayStarted = false;
+        leaderPlayerId = playerId;
         AddPlayerInternal(playerId, displayName, true);
         RosterChanged?.Invoke();
         return true;
@@ -109,7 +119,7 @@ public sealed class MatchPartyCreatureRoster : MonoBehaviour
     /// </summary>
     public bool TryJoinMidMatch(string playerId, string displayName)
     {
-        if (!CanJoinMidMatch || string.IsNullOrWhiteSpace(playerId))
+        if (!CanJoinMidMatch || gameplayStarted || string.IsNullOrWhiteSpace(playerId))
             return false;
 
         if (FindPlayer(playerId) != null)
@@ -128,7 +138,9 @@ public sealed class MatchPartyCreatureRoster : MonoBehaviour
             return false;
 
         player.IsOnline = false;
+        player.IsReady = false;
         PlayerWentOffline?.Invoke(player);
+        PlayerReadyChanged?.Invoke(player);
         RosterChanged?.Invoke();
         return true;
     }
@@ -148,6 +160,71 @@ public sealed class MatchPartyCreatureRoster : MonoBehaviour
         RosterChanged?.Invoke();
     }
 
+
+    /// <summary>
+    /// Set ready state for an online player. The trusted lobby service must
+    /// authenticate playerId before calling this local prototype method.
+    /// </summary>
+    public bool SetPlayerReady(string playerId, bool ready)
+    {
+        PlayerSlot player = FindPlayer(playerId);
+        if (player == null || !player.IsOnline || matchFinished || gameplayStarted)
+            return false;
+
+        if (player.IsReady == ready)
+            return true;
+
+        player.IsReady = ready;
+        PlayerReadyChanged?.Invoke(player);
+        RosterChanged?.Invoke();
+        return true;
+    }
+
+    /// <summary>
+    /// Leader may start once every connected lobby member is ready.
+    /// Empty display slots do not block a smaller party from starting.
+    /// </summary>
+    public bool CanLeaderStart
+    {
+        get
+        {
+            if (!matchRunning || matchFinished || gameplayStarted ||
+                ActivePlayerCount == 0 || !IsPlayerOnline(leaderPlayerId))
+                return false;
+
+            foreach (PlayerSlot player in players)
+                if (player != null && player.IsOnline && !player.IsReady)
+                    return false;
+
+            return true;
+        }
+    }
+
+    public bool TryStartGame(string requestingPlayerId)
+    {
+        if (!string.Equals(requestingPlayerId, leaderPlayerId, StringComparison.Ordinal) ||
+            !CanLeaderStart)
+            return false;
+
+        gameplayStarted = true;
+        GameStartRequested?.Invoke();
+        RosterChanged?.Invoke();
+        return true;
+    }
+
+    /// <summary>
+    /// Always returns four UI positions. Null entries are empty invite cards.
+    /// </summary>
+    public PlayerSlot[] GetFourLobbyDisplaySlots()
+    {
+        PlayerSlot[] displaySlots = new PlayerSlot[MaximumPlayers];
+        int count = Mathf.Min(players.Count, MaximumPlayers);
+        for (int i = 0; i < count; i++)
+            displaySlots[i] = players[i];
+
+        return displaySlots;
+    }
+
     public IReadOnlyList<PlayerSlot> GetRoster()
     {
         return players.AsReadOnly();
@@ -161,6 +238,7 @@ public sealed class MatchPartyCreatureRoster : MonoBehaviour
             DisplayName = string.IsNullOrWhiteSpace(displayName) ? "Player" : displayName,
             IsOnline = true,
             IsLocalPlayer = isLocal,
+            IsReady = false,
             CreatureSlot = players.Count
         };
         players.Add(slot);
