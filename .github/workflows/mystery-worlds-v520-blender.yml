@@ -1,0 +1,135 @@
+name: MYSTERY WORLDS - Blender 5.0.1 V5.20 validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mystery-worlds-v520-validation
+  cancel-in-progress: false
+
+jobs:
+  blender-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      BLENDER_VERSION: "5.0.1"
+      BLENDER_URL: "https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz"
+      SCRIPT_PATH: "scripts/MYSTERY_WORLDS_Environment_V5_20.py"
+      INPUT_BLEND: "build/input/MW_V520_seed.blend"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xz-utils libegl1 libgl1 libxkbcommon0 libsm6 libxrender1 libxi6 libxxf86vm1 libxfixes3 libwayland-client0 libdecor-0-0
+
+      - name: Download Blender 5.0.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/blender"
+          cd "$RUNNER_TEMP/blender"
+          curl --fail --location --retry 3 "$BLENDER_URL" --output blender.tar.xz
+          tar -xf blender.tar.xz
+          BLENDER_BIN="$(find "$RUNNER_TEMP/blender" -type f -path '*/blender' | head -n 1)"
+          test -n "$BLENDER_BIN"
+          chmod +x "$BLENDER_BIN"
+          echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
+          "$BLENDER_BIN" --version | tee "$GITHUB_WORKSPACE/build-blender-version.txt"
+          "$BLENDER_BIN" --version | grep -q "Blender 5.0.1"
+
+      - name: Check source and create clean seed file
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$SCRIPT_PATH"
+          mkdir -p build/input build/logs
+          cat > "$RUNNER_TEMP/create_seed.py" <<'PY'
+          import bpy, os
+          from pathlib import Path
+          target = Path(os.environ["GITHUB_WORKSPACE"]) / os.environ["INPUT_BLEND"]
+          target.parent.mkdir(parents=True, exist_ok=True)
+          bpy.ops.wm.read_factory_settings(use_empty=False)
+          bpy.ops.wm.save_as_mainfile(filepath=str(target))
+          if not target.is_file() or target.stat().st_size == 0:
+              raise RuntimeError("Seed .blend creation failed")
+          print("SEED_BLEND_CREATED:", target)
+          PY
+          GITHUB_WORKSPACE="$GITHUB_WORKSPACE" INPUT_BLEND="$INPUT_BLEND" "$BLENDER_BIN" --background --factory-startup --python "$RUNNER_TEMP/create_seed.py" 2>&1 | tee build/logs/seed.log
+          test -s "$INPUT_BLEND"
+
+      - name: Execute V5.20 Blender generator
+        id: blender
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          set +e
+          "$BLENDER_BIN" --background "$INPUT_BLEND" --python-exit-code 1 --python "$SCRIPT_PATH" 2>&1 | tee build/logs/v520-blender.log
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "$code" > build/logs/blender-exit-code.txt
+          exit "$code"
+
+      - name: Inventory outputs and report validation limits
+        id: inventory
+        if: always()
+        env:
+          BLENDER_OUTCOME: ${{ steps.blender.outcome }}
+        run: |
+          python3 - <<'PY'
+          import os, json, sys
+          from pathlib import Path
+          root = Path.cwd()
+          output = root / "build/input/MW_V520_Output"
+          files = sorted(str(p.relative_to(root)) for p in output.rglob("*") if p.is_file()) if output.exists() else []
+          report = {
+              "workflow": "MYSTERY WORLDS V5.20",
+              "blender_step": os.environ.get("BLENDER_OUTCOME", "unknown"),
+              "output_files": files,
+              "production_ready": False,
+              "limitations": [
+                  "A successful Blender run is not proof of Unity import or mobile runtime.",
+                  "The script's own UV checks are not a complete UV-overlap and padding certification.",
+                  "Navigation helper is not a baked Unity NavMesh.",
+                  "Texture baking is not implemented.",
+                  "This environment generator is not the Thornmaw production character asset."
+              ]
+          }
+          (root / "build").mkdir(exist_ok=True)
+          (root / "build/v520-workflow-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          expected = {"MYSTERY_WORLDS_Environment_V5_20.blend", "MYSTERY_WORLDS_Environment_V5_20.fbx", "MYSTERY_WORLDS_V5_20_validation.json", "MYSTERY_WORLDS_V5_20_manifest.json"}
+          names = {Path(p).name for p in files}
+          if os.environ.get("BLENDER_OUTCOME") != "success" or not expected.issubset(names):
+              print("::error::Blender execution failed or expected V5.20 outputs are missing.")
+              sys.exit(1)
+          PY
+
+      - name: Upload Blender logs and generated artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MYSTERY-WORLDS-V5.20-validation-${{ github.run_number }}
+          path: |
+            build/
+            build-blender-version.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Final validation status
+        if: always()
+        run: |
+          echo "Blender step: ${{ steps.blender.outcome }}"
+          echo "Inventory step: ${{ steps.inventory.outcome }}"
+          if [ "${{ steps.blender.outcome }}" != "success" ] || [ "${{ steps.inventory.outcome }}" != "success" ]; then
+            echo "::error::V5.20 Blender validation failed. Inspect uploaded logs."
+            exit 1
+          fi
+          echo "V5.20 Blender outputs generated; production readiness remains NOT VERIFIED."
