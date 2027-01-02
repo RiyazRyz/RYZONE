@@ -39,7 +39,9 @@ public static class MW520NavMeshBaker
                 objectName.Contains("forestbush") ||
                 objectName.Contains("navigation_reference") ||
                 objectName.Contains("forestlake") ||
-                objectName.EndsWith("_col"))
+                objectName.EndsWith("_col") ||
+                objectName.Contains("_lod1") ||
+                objectName.Contains("_lod2"))
             {
                 skipped++;
                 continue;
