@@ -4,18 +4,19 @@ on:
   workflow_dispatch:
     inputs:
       artifact_id:
-        description: "GitHub Actions artifact ID containing the Blend file"
+        description: "GitHub Actions artifact ID containing the original Blend file"
         required: true
         default: "18440946711"
         type: string
       run_id:
-        description: "Original GitHub Actions run ID that created the artifact"
+        description: "Original GitHub Actions run ID that created the Blend artifact"
         required: true
         default: "53236827900"
         type: string
   pull_request:
     paths:
       - ".github/workflows/thornmaw-inspection.yml"
+      - "scripts/thornmaw_deep_spatial_inspection.py"
 
 permissions:
   actions: read
@@ -23,29 +24,27 @@ permissions:
 
 jobs:
   inspect:
-    name: Read-only Blender 5.0.1 inspection
+    name: Read-only Blender 5.0.1 deep spatial inspection
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
-      - name: Download Blend artifact from original run
+      - name: Download original Blend artifact
         uses: actions/download-artifact@v4
         with:
-          artifact-ids: ${{ inputs.artifact_id || '18440946711' }}
-          repository: ${{ github.repository }}
-          run-id: ${{ inputs.run_id || '53236827900' }}
+          artifact-ids: \${{ inputs.artifact_id || '18440946711' }}
+          repository: \${{ github.repository }}
+          run-id: \${{ inputs.run_id || '53236827900' }}
           path: artifact
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-token: \${{ secrets.GITHUB_TOKEN }}
 
-      - name: Find Blend file and record checksum
+      - name: Locate original Blend and record checksum
         shell: bash
         run: |
           set -euo pipefail
-          find artifact -type f -print | sort
           BLEND="$(find artifact -type f -name 'ThornmawBoar_AuthoringStarter.blend' -print -quit)"
-          test -n "$BLEND" || { echo "FAIL: Authoring Starter Blend file not found"; exit 1; }
+          test -n "$BLEND"
           echo "BLEND=$BLEND" >> "$GITHUB_ENV"
-          ls -lh "$BLEND"
-          sha256sum "$BLEND" | tee blend_sha256.txt
+          sha256sum "$BLEND" | tee source_blend_sha256.txt
 
       - name: Install Blender 5.0.1
         shell: bash
@@ -57,143 +56,44 @@ jobs:
           tar -xf blender-5.0.1-linux-x64.tar.xz
           ./blender-5.0.1-linux-x64/blender --version
 
-      - name: Write read-only spatial inspection script
-        shell: bash
-        run: |
-          cat > inspect_spatial.py <<'PY'
-          import bpy
-          import json
-          import math
-          import os
-          import sys
-          from mathutils import Vector
-
-          args = sys.argv[sys.argv.index("--") + 1:]
-          if len(args) != 1:
-              raise RuntimeError("Expected one output JSON path after --")
-          out = args[0]
-          scene = bpy.context.scene
-          scale_to_m = float(scene.unit_settings.scale_length or 1.0)
-
-          def vec(values, factor=1.0):
-              return [round(float(v) * factor, 6) for v in values]
-
-          meshes = []
-          all_world_points = []
-          mesh_objects = [obj for obj in bpy.data.objects if obj.type == "MESH"]
-
-          for obj in mesh_objects:
-              mesh = obj.data
-              mesh.calc_loop_triangles()
-              world_points = [obj.matrix_world @ vertex.co for vertex in mesh.vertices]
-              all_world_points.extend(world_points)
-
-              if world_points:
-                  mins = [min(point[i] for point in world_points) for i in range(3)]
-                  maxs = [max(point[i] for point in world_points) for i in range(3)]
-                  centre = [(mins[i] + maxs[i]) / 2 for i in range(3)]
-                  centroid = [sum(point[i] for point in world_points) / len(world_points) for i in range(3)]
-                  size = [maxs[i] - mins[i] for i in range(3)]
-              else:
-                  mins = maxs = centre = centroid = size = [0.0, 0.0, 0.0]
-
-              meshes.append({
-                  "name": obj.name,
-                  "triangles": len(mesh.loop_triangles),
-                  "vertices": len(mesh.vertices),
-                  "bbox_min": vec(mins),
-                  "bbox_max": vec(maxs),
-                  "bbox_centre": vec(centre),
-                  "vertex_centroid": vec(centroid),
-                  "size_m": vec(size, scale_to_m),
-                  "relative_centre_0_to_1": [
-                      round((centre[i] - overall_min[i]) / overall_size[i], 6)
-                      if 'overall_min' in globals() and overall_size[i] > 1e-12 else 0.0
-                      for i in range(3)
-                  ],
-                  "location": vec(obj.location),
-                  "scale": vec(obj.scale),
-                  "rotation_euler": vec(obj.rotation_euler),
-                  "parent": obj.parent.name if obj.parent else None,
-                  "materials": [slot.material.name if slot.material else None for slot in obj.material_slots],
-                  "uv_layers": [layer.name for layer in mesh.uv_layers],
-                  "classification": "NOT_CLASSIFIED",
-              })
-
-          if all_world_points:
-              overall_min = [min(point[i] for point in all_world_points) for i in range(3)]
-              overall_max = [max(point[i] for point in all_world_points) for i in range(3)]
-              overall_size = [overall_max[i] - overall_min[i] for i in range(3)]
-          else:
-              overall_min = overall_max = overall_size = [0.0, 0.0, 0.0]
-
-          # Recalculate normalized centres now that the overall model bounds are known.
-          for item in meshes:
-              centre = item["bbox_centre"]
-              item["relative_centre_0_to_1"] = [
-                  round((centre[i] - overall_min[i]) / overall_size[i], 6)
-                  if overall_size[i] > 1e-12 else 0.0
-                  for i in range(3)
-              ]
-
-          has_armature = any(obj.type == "ARMATURE" for obj in bpy.data.objects)
-          report = {
-              "status": "SPATIAL_INSPECTION_ONLY",
-              "production_status": "NOT_APPROVED",
-              "model_status": "PASS_ARMATURE_PRESENT" if has_armature else "FAIL_NO_ARMATURE",
-              "report_status": "GENERATED",
-              "blend_file": bpy.data.filepath,
-              "blender_version": bpy.app.version_string,
-              "scene_units": {
-                  "system": scene.unit_settings.system,
-                  "scale_length": scene.unit_settings.scale_length,
-                  "length_unit": scene.unit_settings.length_unit,
-                  "mass_unit": scene.unit_settings.mass_unit,
-                  "time_unit": scene.unit_settings.time_unit,
-              },
-              "overall_bbox": {
-                  "min": vec(overall_min),
-                  "max": vec(overall_max),
-                  "size_m": vec(overall_size, scale_to_m),
-                  "ground_z_min": round(float(overall_min[2]) * scale_to_m, 6),
-                  "centre": vec([(overall_min[i] + overall_max[i]) / 2 for i in range(3)]),
-              },
-              "mesh_count": len(meshes),
-              "meshes": meshes,
-          }
-
-          with open(out, "w", encoding="utf-8") as handle:
-              json.dump(report, handle, indent=2, ensure_ascii=False)
-
-          print("SPATIAL_REPORT:", os.path.abspath(out))
-          print("MODEL_STATUS:", report["model_status"])
-          print("REPORT_STATUS:", report["report_status"])
-          print("MESH_COUNT:", report["mesh_count"])
-          PY
-
-      - name: Generate spatial report without saving the source Blend
+      - name: Run read-only mesh, KDTree and orthographic inspection
         shell: bash
         run: |
           set -euo pipefail
-          ./blender-5.0.1-linux-x64/blender -b "$BLEND" --python inspect_spatial.py -- ThornmawBoar_Spatial_Inspection_Report.json
-          test -s ThornmawBoar_Spatial_Inspection_Report.json
-          python3 -m json.tool ThornmawBoar_Spatial_Inspection_Report.json > /dev/null
+          mkdir -p thornmaw_inspection
+          ./blender-5.0.1-linux-x64/blender -b "$BLEND" --python scripts/thornmaw_deep_spatial_inspection.py
+          test -s thornmaw_inspection/Thornmaw_Deep_Spatial_Inspection.json
+          test -s thornmaw_inspection/Thornmaw_56_Mesh_Spatial_Table.csv
+          test -s thornmaw_inspection/Thornmaw_Remaining_18_Meshes.json
+          python3 -m json.tool thornmaw_inspection/Thornmaw_Deep_Spatial_Inspection.json >/dev/null
+          python3 -m json.tool thornmaw_inspection/Thornmaw_Remaining_18_Meshes.json >/dev/null
+          test -s thornmaw_inspection/Side_XZ.png
+          test -s thornmaw_inspection/Front_YZ.png
+          test -s thornmaw_inspection/Top_XY.png
 
-      - name: Verify spatial report
+      - name: Verify all outputs and source checksum
         if: always()
         shell: bash
         run: |
-          test -s ThornmawBoar_Spatial_Inspection_Report.json || {
-            echo "FAIL: Spatial report create aagala"
-            exit 1
-          }
-          cat ThornmawBoar_Spatial_Inspection_Report.json
+          set -euo pipefail
+          echo "SOURCE BLEND CHECKSUM:"
+          cat source_blend_sha256.txt || true
+          echo "GENERATED FILES:"
+          find thornmaw_inspection -maxdepth 1 -type f -printf '%f %s bytes\n' | sort || true
+          test -s thornmaw_inspection/Thornmaw_Deep_Spatial_Inspection.json
+          test -s thornmaw_inspection/Thornmaw_56_Mesh_Spatial_Table.csv
+          test -s thornmaw_inspection/Thornmaw_Remaining_18_Meshes.json
+          test -s thornmaw_inspection/Side_XZ.png
+          test -s thornmaw_inspection/Front_YZ.png
+          test -s thornmaw_inspection/Top_XY.png
 
-      - name: Upload spatial inspection report
+      - name: Upload deep inspection artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: thornmaw-spatial-inspection-report
-          path: ThornmawBoar_Spatial_Inspection_Report.json
+          name: thornmaw-deep-spatial-inspection
+          path: |
+            thornmaw_inspection/
+            source_blend_sha256.txt
           if-no-files-found: error
           retention-days: 14
