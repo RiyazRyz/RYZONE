@@ -75,3 +75,6 @@ This game is being developed inside the existing RiyazRyz/RYZONE repository. Kee
 - Shop category buttons only raise local selection events. They do not charge money, purchase items, grant ownership, or connect to a wallet/store.
 - Connect `AvatarTypeSelected`, `OwnPhotoCloneRequested` and `ShopCategorySelected` to trusted profile/inventory services. The selected avatar and owned cosmetics must be saved server-side before online release.
 - Source has been committed, but Unity compilation, UI layout checks, photo-service integration and Android device testing have not been performed.
+
+
+- Profile Avatar Studio follow-up: Male/Female selection now persists locally on the current device using PlayerPrefs and exposes the selected type for a future character visual adapter. Shop category selection reports that the catalogue/purchase service is not connected. The photo-clone control explicitly states that guardian approval and a secure private service are required; it does not upload or process photos and now clearly reports that no photo was uploaded. This remains a local UI prototype, not a real avatar model, photo-clone pipeline, or commerce system. Unity compile and Android testing are still pending.
