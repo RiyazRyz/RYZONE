@@ -45,6 +45,7 @@ jobs:
           test -n "$BLENDER_BIN"
           chmod +x "$BLENDER_BIN"
           echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
+          echo "$(dirname "$BLENDER_BIN")" >> "$GITHUB_PATH"
           echo "=== ACTUAL BLENDER VERSION ==="
           "$BLENDER_BIN" --version | tee "$GITHUB_WORKSPACE/build-blender-version.txt"
           if ! "$BLENDER_BIN" --version | grep -q "Blender 5.0.1"; then
