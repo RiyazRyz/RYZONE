@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Events;
 
 /// <summary>
 /// Unity UI binding for the four-player MYSTERY WORLDS lobby.
@@ -29,6 +30,9 @@ public sealed class MatchLobbyReadyUI : MonoBehaviour
     [SerializeField] private string authenticatedLocalPlayerId;
 
     public event Action<int> InviteSlotRequested;
+
+    private UnityAction[] readyHandlers;
+    private UnityAction[] inviteHandlers;
 
     private void OnEnable()
     {
@@ -59,6 +63,8 @@ public sealed class MatchLobbyReadyUI : MonoBehaviour
         if (playerCards == null)
             return;
 
+        readyHandlers = new UnityAction[playerCards.Length];
+        inviteHandlers = new UnityAction[playerCards.Length];
         for (int i = 0; i < playerCards.Length; i++)
         {
             int slotIndex = i;
@@ -66,10 +72,12 @@ public sealed class MatchLobbyReadyUI : MonoBehaviour
             if (card == null)
                 continue;
 
+            readyHandlers[i] = ToggleLocalReady;
+            inviteHandlers[i] = () => InviteSlotRequested?.Invoke(slotIndex);
             if (card.readyButton != null)
-                card.readyButton.onClick.AddListener(() => ToggleLocalReady());
+                card.readyButton.onClick.AddListener(readyHandlers[i]);
             if (card.inviteButton != null)
-                card.inviteButton.onClick.AddListener(() => InviteSlotRequested?.Invoke(slotIndex));
+                card.inviteButton.onClick.AddListener(inviteHandlers[i]);
         }
 
         if (leaderStartButton != null)
@@ -80,14 +88,17 @@ public sealed class MatchLobbyReadyUI : MonoBehaviour
     {
         if (playerCards != null)
         {
-            foreach (PlayerCard card in playerCards)
+            for (int i = 0; i < playerCards.Length; i++)
             {
+                PlayerCard card = playerCards[i];
                 if (card == null) continue;
-                if (card.readyButton != null)
-                    card.readyButton.onClick.RemoveListener(ToggleLocalReady);
-                if (card.inviteButton != null)
-                    card.inviteButton.onClick.RemoveAllListeners();
+                if (card.readyButton != null && readyHandlers != null && i < readyHandlers.Length)
+                    card.readyButton.onClick.RemoveListener(readyHandlers[i]);
+                if (card.inviteButton != null && inviteHandlers != null && i < inviteHandlers.Length)
+                    card.inviteButton.onClick.RemoveListener(inviteHandlers[i]);
             }
+            readyHandlers = null;
+            inviteHandlers = null;
         }
 
         if (leaderStartButton != null)
