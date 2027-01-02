@@ -23,6 +23,7 @@ public sealed class MatchLobbyReadyUI : MonoBehaviour
     }
 
     [SerializeField] private MatchPartyCreatureRoster roster;
+    [SerializeField] private FriendsInviteUI friendsInviteUI;
     [SerializeField] private PlayerCard[] playerCards = new PlayerCard[MatchPartyCreatureRoster.MaximumPlayers];
     [SerializeField] private Button leaderStartButton;
     [SerializeField] private Text leaderStartButtonLabel;
@@ -73,7 +74,12 @@ public sealed class MatchLobbyReadyUI : MonoBehaviour
                 continue;
 
             readyHandlers[i] = ToggleLocalReady;
-            inviteHandlers[i] = () => InviteSlotRequested?.Invoke(slotIndex);
+            inviteHandlers[i] = () =>
+            {
+                InviteSlotRequested?.Invoke(slotIndex);
+                if (friendsInviteUI != null)
+                    friendsInviteUI.OpenInvitePanel();
+            };
             if (card.readyButton != null)
                 card.readyButton.onClick.AddListener(readyHandlers[i]);
             if (card.inviteButton != null)
