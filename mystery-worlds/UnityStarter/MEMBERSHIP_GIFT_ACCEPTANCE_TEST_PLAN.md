@@ -103,3 +103,25 @@ WHERE user_uid = 'STAGING_RECIPIENT_UID'
 ## Not implemented by this test plan
 
 This document does not run migrations, deploy Worker routes, issue real memberships, charge coins, or activate premium access. It is a staging test checklist only.
+
+## Premium UI contract tests (additional staging gate)
+
+The current `premium.html` must not be treated as gift-entitlement integration: its current account callback displays a static “Premium activation is not connected yet” message and does not call `/premium/status`. It also has no gift inbox/acceptance UI. Keep the following tests blocked until the actual Worker route and UI integration are implemented.
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| GFT-19 | Signed-in user opens the current Premium page before integration | Page must not claim that a gift was activated or imply that paid Premium is active; current static “activation is not connected” state is acceptable until integration ships |
+| GFT-20 | Premium UI is integrated and API returns an active gift entitlement | Show Premium access, source as promotional gift, and the server-provided start/expiry dates; do not label it as a paid purchase |
+| GFT-21 | Premium UI receives a paid entitlement only | Preserve the existing paid-plan display and response behavior |
+| GFT-22 | Account has both verified paid Premium and an active gift | Keep paid-plan display precedence; retain gift source/expiry as separately auditable information where the UI contract supports it |
+| GFT-23 | API returns pending, declined, expired, cancelled, or revoked gift | Do not display active Premium access from that gift |
+| GFT-24 | API request fails, returns malformed data, or user is signed out | Fail closed: do not infer Premium access from local UI state; show a safe unavailable/sign-in state |
+| GFT-25 | Client device clock differs from server time | Display the server-provided expiry and never calculate or extend gift validity using the client clock |
+
+### Current repository UI inspection
+
+- `premium.html` authenticates the Firebase user, then sets `membershipStatus` to the static text “Membership: Premium activation is not connected yet.”
+- No `/premium/status` request is present in the page's current module script.
+- No incoming six-month gift list or accept/decline controls are present.
+- Therefore GFT-20 through GFT-25 are future integration tests, not tests that can currently pass. Do not claim gift activation is complete based on the existing test specification.
+
