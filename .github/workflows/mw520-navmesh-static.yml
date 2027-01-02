@@ -10,6 +10,7 @@ on:
       - 'mystery-worlds/UnityStarter/Assets/Scripts/MW520NavMeshRuntimeLoader.cs'
       - 'mystery-worlds/UnityStarter/MW520_NAVMESH_BAKE_GUIDE.md'
       - 'scripts/validate_mw520_navmesh_sources.py'
+      - 'scripts/MYSTERY_WORLDS_Environment_V5_20.py'
       - '.github/workflows/mw520-navmesh-static.yml'
   pull_request:
     branches:
