@@ -73,7 +73,8 @@ public static class MysteryForestSceneBuilder
         CharacterController characterController = player.AddComponent<CharacterController>();
         characterController.height = 2f;
         characterController.radius = 0.38f;
-        characterController.center = new Vector3(0f, 1f, 0f);
+        // The player root is at the capsule's visual centre; keep the controller aligned.
+        characterController.center = Vector3.zero;
         player.AddComponent<RiyzoneController>();
 
         // Ordered Moon -> River -> Star memory crystal trial.
