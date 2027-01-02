@@ -34,22 +34,39 @@ print("Total objects:", len(bpy.data.objects))
 print("Total mesh objects:", sum(1 for o in bpy.data.objects if o.type == "MESH"))
 
 def get(name):
-    # exact
+    # Resolve only deterministic matches; never rename source objects.
     o = bpy.data.objects.get(name)
     if o is not None:
         return o
-    # case-insensitive exact
-    matches = [x for x in bpy.data.objects
-               if x.name.lower() == name.lower()]
+
+    matches = [x for x in bpy.data.objects if x.name.lower() == name.lower()]
     if len(matches) == 1:
         return matches[0]
-    # suffix .001 etc, unique only
+    if len(matches) > 1:
+        raise RuntimeError("Ambiguous case-insensitive object {!r}: {}".format(
+            name, [x.name for x in matches]))
+
     matches = [x for x in bpy.data.objects
                if x.name.rsplit(".", 1)[0].lower() == name.lower()
                and x.name.rsplit(".", 1)[-1].isdigit()]
     if len(matches) == 1:
-        print("WARNING: {} -> {}".format(name, matches[0].name))
+        print("WARNING: numeric suffix match {} -> {}".format(name, matches[0].name))
         return matches[0]
+    if len(matches) > 1:
+        raise RuntimeError("Ambiguous numeric-suffix object {!r}: {}".format(
+            name, [x.name for x in matches]))
+
+    # Authoring names use a role prefix followed by a description, e.g.
+    # "Body | heavy barrel torso". Accept only one unique role-prefix match.
+    matches = [x for x in bpy.data.objects
+               if x.name.lower().startswith(name.lower() + " | ")]
+    if len(matches) == 1:
+        print("WARNING: descriptive role match {} -> {}".format(name, matches[0].name))
+        return matches[0]
+    if len(matches) > 1:
+        raise RuntimeError("Ambiguous descriptive role {!r}: {}".format(
+            name, [x.name for x in matches]))
+
     print("FAIL: Object not found: {!r}".format(name))
     print("Existing mesh objects:",
           [x.name for x in bpy.data.objects if x.type == "MESH"])
