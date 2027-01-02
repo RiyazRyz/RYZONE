@@ -64,6 +64,9 @@ This game is being developed inside the existing RiyazRyz/RYZONE repository. Kee
 - Dress sharing UI prototype added: `UnityStarter/Assets/Scripts/UI/DressSharingUI.cs` shows owned and borrowed dresses, supports sharing an owned cosmetic dress with a name in the local approved-friends list for a fixed seven-day loan, prevents borrowed/already-lent dresses from being shared onward, and tracks local expiry. This is local prototype logic only: friend verification, inventory ownership, persistent storage, server-authoritative time, cross-player delivery and automatic return on both accounts still require a trusted online service. Not compiled or tested in Unity.
 
 
+
+
+- Recall Key design documented in `RECALL_KEY_SYSTEM_SPEC.md`: a three-player team can obtain one single-use Recall Key through the existing Boss challenge, or through the shared Purchase Home if the Boss route is unavailable. A recalled teammate returns with one life; until successful recall they remain spectator-only. This is a design specification, not a completed gameplay feature. Boss/Purchase Home integration, authoritative inventory, safe respawn and network tests remain pending.
 - Shared Purchase Home Hall UI prototype added: `UnityStarter/Assets/Scripts/UI/SharedPurchaseHomeHallUI.cs` creates a common hall panel with a visitor roster, Dress/Power/Coin/Vehicle/Pet/Kingdom stores and Avatar Studio entry points, three optional sponsor-TV buttons, and TV 4 Scam Alert with Tamil/English/Hindi selection. `SetVisitors` is the integration point for a trusted online room service. This is local UI/event plumbing only: it does not create a real shared online room, verify player presence, process purchases, or play sponsor campaigns. The script has not been compiled or tested in Unity.
 
 
