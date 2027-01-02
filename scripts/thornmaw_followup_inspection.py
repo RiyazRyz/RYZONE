@@ -124,7 +124,7 @@ for vname,direction,title in views:
         curve.size=max(extent*.012,.018); curve.align_x="CENTER"; curve.align_y="CENTER"
         ob=bpy.data.objects.new("TEMP_Bristle_Label",curve); scene.collection.objects.link(ob)
         label_pos=c+direction*extent*.025
-        if vname=="Side": label_pos += up*((12.5-i)*extent*.016)
+        if vname in ("Side","Front"): label_pos += up*((12.5-i)*extent*.016)
         ob.location=label_pos; ob.rotation_euler=cam.rotation_euler.copy(); ob.data.materials.append(red); created.append(ob)
         # Marker ring around the evaluated mesh centre.
         cr=bpy.data.curves.new("TEMP_Bristle_Marker","CURVE"); cr.dimensions="3D"; cr.bevel_depth=extent*.0025
@@ -158,8 +158,8 @@ def render_closeup(filename, focus, ortho_scale, direction):
 muzzle_name=next(n for n in G if n.startswith("Muzzle"))
 tusk_names=sorted(n for n in G if n.startswith("Tusks"))
 tusk_focus=[nearest_midpoint(G[n],G[muzzle_name]) for n in tusk_names]
-render_closeup("Thornmaw_Tusk_Root_SideA_Closeup.png",tusk_focus[0],0.65,Vector((0,-1,0)))
-render_closeup("Thornmaw_Tusk_Root_SideB_Closeup.png",tusk_focus[1],0.65,Vector((0,1,0)))
+render_closeup("Thornmaw_Tusk_Root_SideA_Closeup.png",tusk_focus[0],1.0,Vector((0,-1,0)))
+render_closeup("Thornmaw_Tusk_Root_SideB_Closeup.png",tusk_focus[1],1.0,Vector((0,1,0)))
 tail_focus=nearest_midpoint(G["Tail"],B)
 render_closeup("Thornmaw_Tail_Body_Root_Closeup.png",tail_focus,0.85,Vector((0,1,0)))
 thorn_names=sorted(n for n in G if n.startswith("Keratin ridge thorn"))
@@ -190,12 +190,25 @@ report={"status":"GENERATED","classification":"NOT_CLASSIFIED","production_appro
  "orthographic_images":["Thornmaw_Bristle_Side_Orthographic.png","Thornmaw_Bristle_Front_Orthographic.png","Thornmaw_Bristle_Top_Orthographic.png"],
   "root_visual_images":["Thornmaw_Tusk_Root_SideA_Closeup.png","Thornmaw_Tusk_Root_SideB_Closeup.png","Thornmaw_Tail_Body_Root_Closeup.png","Thornmaw_Thorn_Backline_Closeup.png"],
  "front_view_note":"Forward axis not independently confirmed; Front is a provisional X-axis orthographic view.",
- "tusk_root_visual":"PENDING_MANUAL_REVIEW","tail_root_visual":"PENDING_MANUAL_REVIEW",
- "thorn_back_line_visual":"PENDING_MANUAL_REVIEW","non_manifold":"NOT_VERIFIED","normals":"NOT_VERIFIED",
+ "tusk_root_visual":"LIKELY_ATTACHED_VISUAL; both side close-ups show tusk bases meeting the muzzle region, but the seam is partly occluded and attachment is not geometrically proven",
+ "tail_root_visual":"VISUALLY_CONNECTED_CANDIDATE; close-up shows tail root entering the body silhouette with no obvious visible gap",
+ "thorn_back_line_visual":"NO_OBVIOUS_BREAK; close-up shows the 9-thorn dorsal line with regular spacing; the measured 7.08 mm gaps do not appear as a missing section",
+ "bristle_visual_review":"26 bristles form 13 paired positions along the dorsal line. Distal meshes .018-.025 appear increasingly separated from the rear Body outline; .024/.025 are visually beyond the Body rear extent. Design intent is NOT_VERIFIED. No movement or deletion performed.","non_manifold":"NOT_VERIFIED","normals":"NOT_VERIFIED",
  "uv_overlap":"NOT_VERIFIED","self_intersection":"NOT_VERIFIED","rigging":"NOT_STARTED"}
 for fn,data in [("Thornmaw_Bristle_And_Nearest_Correction.json",report),("Thornmaw_024_025_Direct_Surface_Query.json",direct)]:
     with open(os.path.join(OUT,fn),"w",encoding="utf8") as f: json.dump(data,f,indent=2,ensure_ascii=False)
+attachment_review={
+ "tusks":{"status":"LIKELY_ATTACHED_VISUAL_REVIEW","evidence":["Thornmaw_Tusk_Root_SideA_Closeup.png","Thornmaw_Tusk_Root_SideB_Closeup.png"],"observation":"Both tusk bases appear to meet the muzzle region; the root seam is partly occluded.","limitation":"Visual appearance is not proof of geometric attachment."},
+ "tail":{"status":"VISUALLY_CONNECTED_CANDIDATE","evidence":"Thornmaw_Tail_Body_Root_Closeup.png","observation":"Tail root appears to enter the Body silhouette; no obvious visible gap.","limitation":"Overlap candidates are not attachment proof."},
+ "thorns":{"status":"NO_OBVIOUS_BACKLINE_BREAK","evidence":"Thornmaw_Thorn_Backline_Closeup.png","observation":"Nine thorns form a continuous-looking dorsal sequence with regular gaps; no obvious missing section.","measured_gaps_m":[0.00708,0.00708,0.00708],"limitation":"Spacing is visual only; do not infer geometry defects."}
+}
+bristle_visual_review={"status":"VISUAL_EVIDENCE_GENERATED","observation":"26 bristles appear in 13 paired positions. Distal .018-.025 increasingly sit beyond the rear Body outline; .024/.025 are visibly beyond the Body rear extent.","design_intent":"NOT_VERIFIED","modification":"NONE"}
+report["attachment_visual_review"]=attachment_review
+report["bristle_visual_review"]=bristle_visual_review
 for fn in report["orthographic_images"]+report["root_visual_images"]+["Thornmaw_Bristle_And_Nearest_Correction.json","Thornmaw_024_025_Direct_Surface_Query.json"]:
+    if fn=="Thornmaw_Bristle_And_Nearest_Correction.json":
+        with open(os.path.join(OUT,"Thornmaw_Attachment_Visual_Review.json"),"w",encoding="utf8") as f: json.dump(attachment_review,f,indent=2,ensure_ascii=False)
+        with open(os.path.join(OUT,"Thornmaw_Bristle_Visual_Review.json"),"w",encoding="utf8") as f: json.dump(bristle_visual_review,f,indent=2,ensure_ascii=False)
     p=os.path.join(OUT,fn)
     if not os.path.isfile(p) or os.path.getsize(p)==0: raise RuntimeError("Missing output: "+fn)
 print("FOLLOWUP_COMPLETE meshes=%d pairs=%d bristles=%d"%(len(objs),len(pairs),len(bristles)))
