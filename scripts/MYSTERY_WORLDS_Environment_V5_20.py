@@ -14,6 +14,7 @@ import math
 import os
 import random
 import traceback
+import sys
 from mathutils import Vector
 
 VERSION = "5.20"
@@ -102,12 +103,23 @@ def material(name, color, roughness=0.8, metallic=0.0):
     return mat
 
 
-SOIL = material("MW520_Muddy_Earth", (0.16, 0.105, 0.055))
-LEAF = material("MW520_Forest_Leaves", (0.025, 0.16, 0.035))
-BARK = material("MW520_Dark_Bark", (0.12, 0.065, 0.03))
-STONE = material("MW520_Rock", (0.22, 0.24, 0.22))
-GRASS = material("MW520_Ground_Green", (0.055, 0.22, 0.045))
-WATER = material("MW520_Lake_Water", (0.025, 0.19, 0.24), 0.22)
+SOIL = None
+LEAF = None
+BARK = None
+STONE = None
+GRASS = None
+WATER = None
+
+
+def initialize_materials():
+    """Create materials only after the seed file has been opened."""
+    global SOIL, LEAF, BARK, STONE, GRASS, WATER
+    SOIL = material("MW520_Muddy_Earth", (0.16, 0.105, 0.055))
+    LEAF = material("MW520_Forest_Leaves", (0.025, 0.16, 0.035))
+    BARK = material("MW520_Dark_Bark", (0.12, 0.065, 0.03))
+    STONE = material("MW520_Rock", (0.22, 0.24, 0.22))
+    GRASS = material("MW520_Ground_Green", (0.055, 0.22, 0.045))
+    WATER = material("MW520_Lake_Water", (0.025, 0.19, 0.24), 0.22)
 
 
 def terrain_height(x, y):
@@ -210,6 +222,8 @@ def generate_rocks():
             random.uniform(0.8, 1.3),
             random.uniform(0.6, 1.2)
         )
+        # Bake generated rock proportions into mesh data for clean FBX transforms.
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
         obj.data.materials.append(STONE)
         link_object(obj, COLLECTIONS["Rocks"])
 
@@ -410,13 +424,26 @@ def create_navigation_helper():
 def validate_scene(objects):
     mesh_count = len(objects)
     uv_missing = [obj.name for obj in objects if not obj.data.uv_layers]
+    uv_out_of_bounds = []
+    for obj in objects:
+        if obj.type != "MESH" or not obj.data.uv_layers:
+            continue
+        uv_layer = obj.data.uv_layers.active or obj.data.uv_layers[0]
+        if any(
+            uv.x < -1e-5 or uv.x > 1.00001
+            or uv.y < -1e-5 or uv.y > 1.00001
+            for uv in (item.uv for item in uv_layer.data)
+        ):
+            uv_out_of_bounds.append(obj.name)
     bad_scale = [
         obj.name for obj in objects
         if obj.type == "MESH" and any(abs(v - 1.0) > 0.001 for v in obj.scale)
     ]
     log_check("mesh_objects_present", mesh_count > 0, str(mesh_count) + " mesh objects")
-    log_check("uv_validation", len(uv_missing) == 0,
+    log_check("uv_layers_present", len(uv_missing) == 0,
               "Missing UV: " + ", ".join(uv_missing[:20]))
+    log_check("uv_0_1_bounds", len(uv_out_of_bounds) == 0,
+              "UV coordinates outside 0-1: " + ", ".join(uv_out_of_bounds[:20]))
     if bad_scale:
         REPORT["warnings"].append(
             "Non-applied object scale remains on: " + ", ".join(bad_scale[:20])
@@ -505,6 +532,9 @@ def save_reports(output_dir, objects):
     REPORT["production_ready"] = False
 
     report_path = os.path.join(output_dir, "MYSTERY_WORLDS_V5_20_validation.json")
+    manifest_path = os.path.join(output_dir, "MYSTERY_WORLDS_V5_20_manifest.json")
+    REPORT["exports"]["validation_report"] = report_path
+    REPORT["exports"]["manifest"] = manifest_path
     with open(report_path, "w", encoding="utf-8") as handle:
         json.dump(REPORT, handle, indent=2)
 
@@ -525,22 +555,44 @@ def save_reports(output_dir, objects):
             "Not a Thornmaw production character asset"
         ]
     }
-    manifest_path = os.path.join(output_dir, "MYSTERY_WORLDS_V5_20_manifest.json")
     with open(manifest_path, "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2)
-    REPORT["exports"]["validation_report"] = report_path
-    REPORT["exports"]["manifest"] = manifest_path
 
 
 def configure_scene():
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.scale_length = 1.0
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    engines = {item.identifier for item in scene.bl_rna.properties["render"].fixed_type.properties["engine"].enum_items}
+    if "BLENDER_EEVEE_NEXT" in engines:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    elif "BLENDER_EEVEE" in engines:
+        scene.render.engine = "BLENDER_EEVEE"
+    else:
+        raise RuntimeError("No supported Eevee engine: " + ", ".join(sorted(engines)))
     scene.render.resolution_x = 1280
     scene.render.resolution_y = 720
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
+
+
+def load_seed_argument():
+    """Load the explicit .blend seed passed after Blender's -- separator."""
+    args = sys.argv
+    if "--" not in args:
+        raise RuntimeError("Missing --seed=<path> argument after Blender --")
+    script_args = args[args.index("--") + 1:]
+    seed_arg = next((arg for arg in script_args if arg.startswith("--seed=")), None)
+    if not seed_arg:
+        raise RuntimeError("Missing required --seed=<path> argument")
+    seed_path = os.path.abspath(seed_arg.split("=", 1)[1])
+    if not os.path.isfile(seed_path) or os.path.getsize(seed_path) == 0:
+        raise RuntimeError("Seed .blend is missing or empty: " + seed_path)
+    print("SEED_BLEND_INPUT:", seed_path)
+    bpy.ops.wm.open_mainfile(filepath=seed_path)
+    if not bpy.data.filepath or os.path.abspath(bpy.data.filepath) != seed_path:
+        raise RuntimeError("Seed .blend did not become the active file")
+    print("SEED_BLEND_OPENED:", bpy.data.filepath)
 
 
 def main():
@@ -548,6 +600,8 @@ def main():
     print(PROJECT, "V" + VERSION, "starting")
     print("=" * 60)
 
+    load_seed_argument()
+    initialize_materials()
     configure_scene()
     setup_collections()
 
