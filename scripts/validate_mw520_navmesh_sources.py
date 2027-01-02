@@ -28,16 +28,44 @@ if not errors:
 
     # Basic source integrity checks (comments and string literals excluded for braces).
     def balanced_braces(source, label):
-        clean = re.sub(r'//[^\\n]*|/\\*.*?\\*/|"(?:\\\\.|[^"\\\\])*"', "", source, flags=re.S)
+        # Small lexer: ignore braces inside comments and quoted strings/chars.
         depth = 0
-        for char in clean:
-            if char == "{":
-                depth += 1
-            elif char == "}":
-                depth -= 1
-                if depth < 0:
-                    errors.append(f"{label}: closing brace without opening brace")
-                    return
+        i = 0
+        state = "code"
+        while i < len(source):
+            ch = source[i]
+            nxt = source[i + 1] if i + 1 < len(source) else ""
+            if state == "code":
+                if ch == "/" and nxt == "/":
+                    state = "line_comment"; i += 2; continue
+                if ch == "/" and nxt == "*":
+                    state = "block_comment"; i += 2; continue
+                if ch == '"':
+                    state = "string"; i += 1; continue
+                if ch == "'":
+                    state = "char"; i += 1; continue
+                if ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth < 0:
+                        errors.append(f"{label}: closing brace without opening brace")
+                        return
+            elif state == "line_comment":
+                if ch == "\\n":
+                    state = "code"
+            elif state == "block_comment":
+                if ch == "*" and nxt == "/":
+                    state = "code"; i += 2; continue
+            elif state in ("string", "char"):
+                quote = '"' if state == "string" else "'"
+                if ch == "\\\\":
+                    i += 2; continue
+                if ch == quote:
+                    state = "code"
+            i += 1
+        require(state != "block_comment", f"{label}: unterminated block comment")
+        require(state not in ("string", "char"), f"{label}: unterminated quoted literal")
         require(depth == 0, f"{label}: unbalanced braces ({depth})")
 
     balanced_braces(baker, "NavMesh baker")
