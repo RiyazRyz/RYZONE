@@ -132,10 +132,18 @@ body=next((x for x in rows if x["name"].startswith("Body")),None)
 tail=next((x for x in rows if x["name"]=="Tail"),None)
 def bbox_overlap(a,b): return dist_aabb(a,b)<=1e-8
 tusk_checks=[]
+head_tree=trees.get(head["name"]) if head else None
 for t in tusks:
+    nearest_head_vertex=float("inf")
+    if head_tree:
+        for point in worldverts[t["name"]]:
+            _, _, vd=head_tree.find(point)
+            if vd<nearest_head_vertex: nearest_head_vertex=vd
     tusk_checks.append({"tusk":t["name"],"head_bbox_overlap":bbox_overlap(t,head) if head else None,
       "nearest_vertex_mesh":next((c["nearest_vertex_mesh"] for c in connections if c["mesh"]==t["name"]),None),
       "nearest_vertex_distance_m":next((c["nearest_vertex_distance_m"] for c in connections if c["mesh"]==t["name"]),None),
+      "nearest_head_vertex_distance_m":round(nearest_head_vertex*factor,6) if head_tree else None,
+      "head_vertex_test":"Tusk vertices queried against Head mesh KDTree; vertex-to-vertex only, not surface intersection.",
       "attachment":"NOT_CONFIRMED"})
 tail_check={"tail_centre_xyz_m":tail["centre_xyz_m"] if tail else None,
  "body_centre_xyz_m":body["centre_xyz_m"] if body else None,
