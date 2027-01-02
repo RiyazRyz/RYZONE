@@ -124,18 +124,16 @@ for row in rows:
 # Evaluate all 1,540 unordered pairs. AABB is a lower bound for surface distance.
 pair_records = []
 pair_lookup = {}
-nearest_aabb = {}
+nearest_aabb = {row["name"]: [] for row in rows}
 for i, a in enumerate(rows):
-    candidates = []
     for b in rows[i + 1:]:
         d = aabb_distance(a, b)
         pair = {"mesh_a": a["name"], "mesh_b": b["name"],
                 "aabb_distance_m": metres(d), "aabb_distance_raw": d}
         pair_records.append(pair)
         pair_lookup[(a["name"], b["name"])] = pair
-        candidates.append((d, b["name"]))
-        nearest_aabb.setdefault(b["name"], []).append((d, a["name"]))
-    nearest_aabb[a["name"]] = candidates
+        nearest_aabb[a["name"]].append((d, b["name"]))
+        nearest_aabb[b["name"]].append((d, a["name"]))
 
 for name in nearest_aabb:
     nearest_aabb[name].sort(key=lambda item: item[0])
