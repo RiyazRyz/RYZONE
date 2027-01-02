@@ -99,6 +99,20 @@ jobs:
             fi
           fi
 
+      - name: Build and validate isolated Thornmaw authoring base
+        id: thornmaw_authoring_base
+        if: steps.blender_setup.outcome == 'success'
+        continue-on-error: true
+        working-directory: mystery-worlds/UnityProject/Tools/Blender
+        run: |
+          python3 test_thornmaw_production_authoring_base_contract.py
+          blender --background --python Thornmaw_Production_Authoring_Base.py
+          output="../../Assets/MysteryWorlds/Art/BlockoutImports/Thornmaw_ProductionAuthoring_NOT_PRODUCTION.blend"
+          test -s "$output"
+          blender --background "$output" --python-expr 'import bpy; meshes=[o for o in bpy.context.scene.objects if o.type == "MESH"]; root=bpy.data.objects.get("Thornmaw_Root_NOT_PRODUCTION"); assert root is not None; assert meshes; assert all(o.get("asset_id") == "THORNMAW" and o.get("forward_axis") == "+Z" and o.get("status") == "AUTHORING_BASE_NOT_PRODUCTION" for o in meshes); assert bpy.context.scene.unit_settings.system == "METRIC"; print("PASS: Thornmaw authoring .blend reopens; mesh metadata, +Z convention, and metric scene verified.")'
+          ls -lh "$output"
+          echo "LIMIT: editable blockout authoring base only; no production sculpt, UV approval, PBR maps, rig, animation, FBX, or Unity prefab."
+
       - name: Generate isolated Thornmaw UV layout preflight
         id: thornmaw_uv_preflight
         if: steps.blender_setup.outcome == 'success' && steps.thornmaw_sculpt_starter.outcome == 'success'
