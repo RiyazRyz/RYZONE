@@ -205,7 +205,38 @@ attachment_review={
 bristle_visual_review={"status":"VISUAL_EVIDENCE_GENERATED","observation":"26 bristles appear in 13 paired positions. Distal .018-.025 increasingly sit beyond the rear Body outline; .024/.025 are visibly beyond the Body rear extent.","design_intent":"NOT_VERIFIED","modification":"NONE"}
 report["attachment_visual_review"]=attachment_review
 report["bristle_visual_review"]=bristle_visual_review
-for fn in report["orthographic_images"]+report["root_visual_images"]+["Thornmaw_Bristle_And_Nearest_Correction.json","Thornmaw_024_025_Direct_Surface_Query.json"]:
+rig_proposal={
+ "status":"PROPOSAL_ONLY_NOT_IMPLEMENTED",
+ "classification":"NOT_CLASSIFIED",
+ "armature_created":False,
+ "bone_creation_authorized":False,
+ "coordinate_convention":{"side_a":"negative Y","side_b":"positive Y","left_right_labels":"WITHHELD until forward axis is independently confirmed"},
+ "deformation_bones":{
+  "body":["Body/root deformation"],
+  "torso":["Chest","Neck","Head","Muzzle"],
+  "tail":["Tail_01","Tail_02","Tail_03 chain"],
+  "legs":{
+   "each_leg":["UpperLeg","LowerLeg","Foot"],
+   "segments":3,
+   "note":"Three segments per leg are required for a bendable knee/hock and foot articulation; do not use one rigid leg bone."
+  }
+ },
+ "rigid_attachments":{
+  "thorns":"All 9 rigidly attached to appropriate spine/chest region; final parent assignment awaits visual/mesh review.",
+  "eyes":"Rigid attachment to Head; no dedicated eye bones.",
+  "tusks":"Rigid attachment to Head/Muzzle; no dedicated tusk bones.",
+  "nose":"Rigid attachment to Muzzle; no dedicated nose bone.",
+  "hooves":"Rigid attachment to corresponding Foot.",
+  "ears":"Head rigid attachment initially; optional small ear bones only if later animation needs them."
+ },
+ "bristles":{"parent_bone":"UNDECIDED","reason":"Wait until separated/floating bristle placement is resolved and design intent confirmed."},
+ "jaw":{"jaw_mesh_present":False,"jaw_bone_proposal":"REMOVED","attack_mouth_opening":"NOT_SUPPORTED_BY_CURRENT_MESH; no jaw mesh exists. A mouth-opening attack animation needs a separately approved geometry/animation solution; do not create a jaw bone as a substitute."},
+ "implementation":"NOT_STARTED",
+ "approval_gate":"Requires separate explicit rigging approval after geometry/attachment review."
+}
+for fn in report["orthographic_images"]+report["root_visual_images"]+["Thornmaw_Bristle_And_Nearest_Correction.json","Thornmaw_024_025_Direct_Surface_Query.json","Thornmaw_Revised_Rig_Proposal.json"]:
+    if fn=="Thornmaw_Revised_Rig_Proposal.json":
+        with open(os.path.join(OUT,fn),"w",encoding="utf8") as f: json.dump(rig_proposal,f,indent=2,ensure_ascii=False)
     if fn=="Thornmaw_Bristle_And_Nearest_Correction.json":
         with open(os.path.join(OUT,"Thornmaw_Attachment_Visual_Review.json"),"w",encoding="utf8") as f: json.dump(attachment_review,f,indent=2,ensure_ascii=False)
         with open(os.path.join(OUT,"Thornmaw_Bristle_Visual_Review.json"),"w",encoding="utf8") as f: json.dump(bristle_visual_review,f,indent=2,ensure_ascii=False)
