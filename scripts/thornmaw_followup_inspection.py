@@ -25,7 +25,7 @@ def geom(obj):
         lo = Vector((min(v.x for v in vs),min(v.y for v in vs),min(v.z for v in vs))) if vs else Vector()
         hi = Vector((max(v.x for v in vs),max(v.y for v in vs),max(v.z for v in vs))) if vs else Vector()
         return {"name":obj.name,"v":vs,"f":fs,"tree":tree,"lo":lo,"hi":hi,
-                "centre":sum(vs,Vector())/len(vs) if vs else Vector(),
+                "centre":sum(vs,Vector((0.0,0.0,0.0)))/len(vs) if vs else Vector((0.0,0.0,0.0)),
                 "triangles":len(me.loop_triangles)}
     finally: ev.to_mesh_clear()
 
@@ -52,8 +52,9 @@ def measure(a,b):
             "separation_m":0.0 if ov else (metres(d) if math.isfinite(d) else None)}
 
 G={o.name:geom(o) for o in objs}
-if "Body" not in G: raise RuntimeError("Body mesh missing")
-B=G["Body"]
+body_name=next((n for n in G if n.startswith("Body")),None)
+if body_name is None: raise RuntimeError("Body mesh missing")
+B=G[body_name]
 bristles=["Bristle tuft"]+["Bristle tuft.%03d"%i for i in range(1,26)]
 missing=[n for n in bristles if n not in G]
 if missing: raise RuntimeError("Missing bristles: "+", ".join(missing))
@@ -124,9 +125,10 @@ for vname,direction,title in views:
         # Marker ring around the evaluated mesh centre.
         cr=bpy.data.curves.new("TEMP_Bristle_Marker","CURVE"); cr.dimensions="3D"; cr.bevel_depth=extent*.0025
         sp=cr.splines.new("POLY"); sp.points.add(23); rad=extent*.009
+        right=cam.rotation_euler.to_matrix() @ Vector((1.0,0.0,0.0)); up=cam.rotation_euler.to_matrix() @ Vector((0.0,1.0,0.0))
         for j in range(24):
-            t=2*math.pi*j/24
-            sp.points[j].co=(c.x+rad*math.cos(t),c.y+rad*math.sin(t),c.z,1)
+            t=2*math.pi*j/24; pos=c+rad*(right*math.cos(t)+up*math.sin(t))
+            sp.points[j].co=(pos.x,pos.y,pos.z,1)
         mo=bpy.data.objects.new("TEMP_Bristle_Marker",cr); scene.collection.objects.link(mo); mo.data.materials.append(yellow); created.append(mo)
     td=bpy.data.curves.new("TEMP_View_Title","FONT"); td.body=title; td.size=max(extent*.025,.035)
     to=bpy.data.objects.new("TEMP_View_Title",td); scene.collection.objects.link(to)
@@ -148,7 +150,7 @@ scene.display.shading.type=old["shading"]
 
 bristle_body=[]
 for name in bristles:
-    r=next(p for p in pairs if (p["mesh_a"]==name and p["mesh_b"]=="Body") or (p["mesh_b"]==name and p["mesh_a"]=="Body"))
+    r=next(p for p in pairs if (p["mesh_a"]==name and p["mesh_b"]==body_name) or (p["mesh_b"]==name and p["mesh_a"]==body_name))
     bristle_body.append({"bristle":name,"body_pair":r})
 report={"status":"GENERATED","classification":"NOT_CLASSIFIED","production_approval":"NOT_APPROVED",
  "source_blend_read_only":True,"mesh_count":len(objs),"pair_count":len(pairs),
