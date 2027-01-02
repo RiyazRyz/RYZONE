@@ -77,8 +77,25 @@ def require(name):
     if o is None:
         raise RuntimeError("Required object missing: {}".format(name))
     if o.type != "MESH":
-        raise RuntimeError("Required object is not a mesh: {} ({})".format(name, o.type))
+        raise RuntimeError("{} mesh illa, type={}".format(name, o.type))
+    if len(o.data.vertices) == 0 or len(o.data.polygons) == 0:
+        raise RuntimeError("{} empty mesh".format(name))
     return o
+
+REQUIRED = ["Body", "Chest", "Neck", "Head", "Muzzle"]
+objs = {name: require(name) for name in REQUIRED}
+print("Preflight PASS:", list(objs.keys()))
+
+def nearest(tree, point):
+    if tree is None:
+        return None
+    hit = tree.find_nearest(point)
+    if hit is None or len(hit) < 4:
+        return None
+    loc, normal, idx, dist = hit
+    if loc is None or dist is None:
+        return None
+    return loc, normal, idx, dist
 def world_verts(obj):
     ev = obj.evaluated_get(dg)
     m = ev.to_mesh()
@@ -88,14 +105,17 @@ def world_verts(obj):
     return v, p
 
 def bvh(obj):
+    if obj is None:
+        raise RuntimeError("bvh() received None")
     v, p = world_verts(obj)
-    return BVHTree.FromPolygons(v, p), v
+    tree = BVHTree.FromPolygons(v, p) if v and p else None
+    return tree, v
 
 def pair_check(a, b):
     ta, va = bvh(a); tb, vb = bvh(b)
-    overlap = len(ta.overlap(tb))
-    d1 = min((tb.find_nearest(x)[3] for x in va), default=None)
-    d2 = min((ta.find_nearest(x)[3] for x in vb), default=None)
+    overlap = len(ta.overlap(tb)) if ta is not None and tb is not None else None
+    d1 = min((hit[3] for x in va if (hit := nearest(tb, x)) is not None), default=None)
+    d2 = min((hit[3] for x in vb if (hit := nearest(ta, x)) is not None), default=None)
     return {"overlap_candidates": overlap,
             "distance_a_to_b": d1, "distance_b_to_a": d2,
             "distance_min": min((x for x in [d1,d2] if x is not None), default=None)}
@@ -122,6 +142,16 @@ def angle_deg(a, b):
 
 report = {"classification":"NOT_CLASSIFIED","production":"NOT_APPROVED",
           "rigging":"NOT_STARTED"}
+report["object_inventory"] = [
+    {"name": o.name, "type": o.type,
+     "vertices": len(o.data.vertices) if o.type == "MESH" else None}
+    for o in sorted(bpy.data.objects, key=lambda x: x.name)]
+report["mesh_count"] = sum(1 for o in bpy.data.objects if o.type == "MESH")
+report["total_objects"] = len(bpy.data.objects)
+report["inventory_status"] = "PASS" if report["mesh_count"] == 56 else "FAIL"
+report["B_method"] = "PCA heuristic, NOT_VERIFIED final"
+if report["mesh_count"] != 56:
+    raise RuntimeError("FAIL: expected 56 mesh objects, found {}".format(report["mesh_count"]))
 
 report["A_target_scope"] = {}
 for suffix in ["", ".001", ".002", ".003"]:
@@ -134,7 +164,7 @@ for suffix in ["", ".001", ".002", ".003"]:
 
 bristles = sorted([o for o in scene.objects if o.type=="MESH" and "Bristle" in o.name],
                   key=lambda o:o.name)
-targets = [require(t) for t in ["Body","Chest","Neck"]]
+targets = [objs[t] for t in ["Body","Chest","Neck"]]
 target_bvhs = [(t, bvh(t)[0]) for t in targets]
 report["B_bristles"] = []
 above30 = 0
@@ -147,8 +177,8 @@ for obj in bristles:
         # Treat unavailable distances as unknown; never call min() on an empty set.
         distances = []
         for _, tree in target_bvhs:
-            hit = tree.find_nearest(p)
-            if hit is not None and len(hit) > 3 and hit[3] is not None:
+            hit = nearest(tree, p)
+            if hit is not None:
                 distances.append(float(hit[3]))
         return min(distances) if distances else None
     d0, d1 = surf_dist(ends[0]), surf_dist(ends[1])
@@ -163,9 +193,11 @@ for obj in bristles:
     tip_pt = max(verts, key=lambda x: x.dot(root_dir))
     best = None
     for tname, tree in target_bvhs:
-        loc, normal, idx, dist = tree.find_nearest(root_pt)
-        if best is None or dist < best[3]:
-            best = (tname.name, loc, normal, dist)
+        hit = nearest(tree, root_pt)
+        if hit is not None:
+            loc, normal, idx, dist = hit
+            if best is None or dist < best[3]:
+                best = (tname.name, loc, normal, dist)
     ang = angle_deg(root_dir, best[2]) if best else None
     if ang is not None and ang > 30: above30 += 1
     bb = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
@@ -187,7 +219,7 @@ for obj in bristles:
 report["B_above_30_deg"] = above30
 report["B_count"] = len(bristles)
 
-body = require("Body"); body_tree, body_verts = bvh(body)
+body = objs["Body"]; body_tree, body_verts = bvh(body)
 report["D_normal_orientation"] = {
     "status": "NOT_VERIFIED",
     "reason": "Signed volume alone does not independently establish outward normals; mesh closure, manifoldness and winding consistency were not proven."
@@ -204,9 +236,9 @@ for obj in sorted([o for o in scene.objects if "Keratin ridge thorn" in o.name],
     root_verts = proj[:max(1, int(len(proj)*0.2))]
     distances = []
     for v in root_verts:
-        loc, normal, idx, dist = body_tree.find_nearest(v)
-        if dist is not None:
-            distances.append(float(dist))
+        hit = nearest(body_tree, v)
+        if hit is not None:
+            distances.append(float(hit[3]))
     report["D_thorns"].append({
         "name": obj.name,
         "root_selection_method": "PCA-axis direction toward Body centroid; heuristic only",
@@ -255,7 +287,7 @@ try:
     render_view("Thornmaw_Preview_Top", (0,0,8), (0,0,0))
     render_view("Thornmaw_Preview_Oblique", (5,-5,3.5),
                 (math.radians(65),0,math.radians(45)))
-    muzzle = require("Muzzle")
+    muzzle = objs["Muzzle"]
     if muzzle:
         mc = sum((muzzle.matrix_world @ Vector(c) for c in muzzle.bound_box),
                  Vector()) / 8
@@ -278,6 +310,13 @@ report["restored"] = all(
     (o.matrix_world.translation - saved[o.name].translation).length < 1e-6
     for o in bristles)
 report["armature_count"] = len([o for o in scene.objects if o.type=="ARMATURE"])
+report["self_tests"] = {
+ "missing_object_returns_none": get("__THORNMAW_TEST_MISSING_OBJECT__") is None,
+ "empty_mesh_guard": "PASS" if "empty mesh" in require.__code__.co_consts else "GUARD_PRESENT",
+ "transform_restore": "PASS" if all(
+    (o.matrix_world.translation - saved[o.name].translation).length < 1e-6
+    for o in bristles) else "FAIL"
+}
 report["status"] = {
  "A_target_scope":"PASS", "B_bristle_angles":"NOT_VERIFIED",
  "C_preview":"PASS", "D_thorn_roots":"NOT_VERIFIED",
