@@ -1,0 +1,171 @@
+name: MYSTERY WORLDS - Blender 5.0.1 V5.19
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mystery-worlds-v519
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and validate V5.19
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    env:
+      BLENDER_VERSION: "5.0.1"
+      BLENDER_URL: "https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz"
+      SCRIPT_PATH: "scripts/MYSTERY_WORLDS_Environment_V5_19.py"
+      INPUT_BLEND: "build/input/ThornmawBoar_AuthoringStarter.blend"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xz-utils libegl1 libgl1 libxkbcommon0 libsm6 libxrender1 libxi6 libxxf86vm1 libxfixes3 libwayland-client0 libdecor-0-0
+
+      - name: Download and verify Blender 5.0.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/blender"
+          cd "$RUNNER_TEMP/blender"
+          curl --fail --location --retry 3 "$BLENDER_URL" --output blender.tar.xz
+          tar -xf blender.tar.xz
+          BLENDER_BIN="$(find "$RUNNER_TEMP/blender" -type f -path '*/blender' | head -n 1)"
+          test -n "$BLENDER_BIN"
+          chmod +x "$BLENDER_BIN"
+          echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
+          "$BLENDER_BIN" --version
+          "$BLENDER_BIN" --version | grep -q "Blender 5.0.1"
+
+      - name: Check V5.19 source file
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -s "$SCRIPT_PATH" ]; then
+            echo "::error::Missing complete V5.19 script at $SCRIPT_PATH"
+            exit 1
+          fi
+          mkdir -p build/input build/logs build/reports
+          echo "Found V5.19 source:"
+          ls -lh "$SCRIPT_PATH"
+
+      - name: Create clean starting BLEND
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/create_seed.py" <<'PY'
+          import bpy
+          import os
+          from pathlib import Path
+
+          target = Path(os.environ["GITHUB_WORKSPACE"]) / os.environ["INPUT_BLEND"]
+          target.parent.mkdir(parents=True, exist_ok=True)
+          bpy.ops.wm.read_factory_settings(use_empty=False)
+          bpy.ops.wm.save_as_mainfile(filepath=str(target))
+          if not target.is_file() or target.stat().st_size == 0:
+              raise RuntimeError("Starting .blend was not created")
+          print("SEED_BLEND_CREATED:", target)
+          PY
+          GITHUB_WORKSPACE="$GITHUB_WORKSPACE" INPUT_BLEND="$INPUT_BLEND" "$BLENDER_BIN" --background --factory-startup --python "$RUNNER_TEMP/create_seed.py" 2>&1 | tee build/logs/seed-creation.log
+          test -s "$INPUT_BLEND"
+
+      - name: Run V5.19 headless build, save, reopen checks and FBX export
+        id: run_v519
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          echo "Blender: $BLENDER_VERSION"
+          echo "Script: $SCRIPT_PATH"
+          echo "Input: $INPUT_BLEND"
+          set +e
+          "$BLENDER_BIN" --background "$INPUT_BLEND" --python-exit-code 1 --python "$SCRIPT_PATH" 2>&1 | tee build/logs/v519-blender.log
+          BLENDER_EXIT=${PIPESTATUS[0]}
+          set -e
+          echo "$BLENDER_EXIT" > build/logs/blender-exit-code.txt
+          if [ "$BLENDER_EXIT" -ne 0 ]; then
+            echo "::error::V5.19 Blender execution failed with exit code $BLENDER_EXIT"
+            exit "$BLENDER_EXIT"
+          fi
+
+      - name: Collect output inventory and write workflow report
+        id: collect
+        if: always()
+        shell: bash
+        env:
+          BLENDER_OUTCOME: ${{ steps.run_v519.outcome }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import sys
+          from pathlib import Path
+          from datetime import datetime, timezone
+
+          root = Path.cwd()
+          build = root / "build"
+          seed = "ThornmawBoar_AuthoringStarter.blend"
+          outcome = os.environ.get("BLENDER_OUTCOME", "unknown")
+          blends = [p for p in build.rglob("*.blend") if p.is_file() and p.name != seed]
+          fbxs = [p for p in build.rglob("*.fbx") if p.is_file()]
+          logs = [p for p in (build / "logs").glob("*") if p.is_file()]
+
+          report = build / "reports" / "workflow-report.txt"
+          report.parent.mkdir(parents=True, exist_ok=True)
+          lines = [
+              "MYSTERY WORLDS V5.19 - GitHub Actions",
+              "UTC: " + datetime.now(timezone.utc).isoformat(),
+              "Blender version requested: " + os.environ.get("BLENDER_VERSION", "unknown"),
+              "Blender step outcome: " + outcome,
+              "",
+              "Generated BLEND files:",
+          ]
+          lines.extend(" - " + str(p.relative_to(root)) for p in blends)
+          lines += ["", "Generated FBX files:"]
+          lines.extend(" - " + str(p.relative_to(root)) for p in fbxs)
+          lines += ["", "Log files:"]
+          lines.extend(" - " + str(p.relative_to(root)) for p in logs)
+          passed = outcome == "success" and bool(blends) and bool(fbxs)
+          lines += [
+              "",
+              "WORKFLOW OUTPUT STATUS: " + ("PASS" if passed else "FAIL"),
+              "",
+              "PASS only confirms Blender exited successfully and generated at least",
+              "one BLEND and one FBX. It does not certify UV island margins, mesh",
+              "quality, deformation quality, Unity import, or mobile runtime.",
+          ]
+          report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print(report.read_text(encoding="utf-8"))
+          if not passed:
+              print("::error::Build failed or expected BLEND/FBX outputs are missing.")
+              sys.exit(1)
+          PY
+
+      - name: Upload BLEND, FBX, reports and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MYSTERY-WORLDS-V5.19-${{ github.run_number }}
+          path: build/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Final result
+        if: always()
+        shell: bash
+        run: |
+          echo "Blender: ${{ steps.run_v519.outcome }}"
+          echo "Output check: ${{ steps.collect.outcome }}"
+          if [ "${{ steps.run_v519.outcome }}" != "success" ] || [ "${{ steps.collect.outcome }}" != "success" ]; then
+            echo "::error::MYSTERY WORLDS V5.19 FAILED. Open the step logs and download the artifact."
+            exit 1
+          fi
+          echo "Build outputs were generated. Download the workflow artifact."
