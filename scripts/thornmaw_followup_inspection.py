@@ -118,13 +118,13 @@ for vname,direction,title in views:
     cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler()
     right=cam.rotation_euler.to_matrix() @ Vector((1.0,0.0,0.0)); up=cam.rotation_euler.to_matrix() @ Vector((0.0,1.0,0.0))
     for i,name in enumerate(bristles):
-        c=G[name]["centre"]+direction*extent*.018
+        c=G[name]["centre"]+direction*extent*.90
         side="A" if G[name]["centre"].y < 0 else "B"
-        curve=bpy.data.curves.new("TEMP_Bristle_Label","FONT"); curve.body="B.%03d %s"%(i,side)
-        curve.size=max(extent*.018,.025); curve.align_x="CENTER"; curve.align_y="CENTER"
+        curve=bpy.data.curves.new("TEMP_Bristle_Label","FONT"); curve.body="%03d%s"%(i,side)
+        curve.size=max(extent*.012,.018); curve.align_x="CENTER"; curve.align_y="CENTER"
         ob=bpy.data.objects.new("TEMP_Bristle_Label",curve); scene.collection.objects.link(ob)
         label_pos=c+direction*extent*.025
-        if vname=="Side": label_pos += up*((12.5-i)*extent*.013)
+        if vname=="Side": label_pos += up*((12.5-i)*extent*.016)
         ob.location=label_pos; ob.rotation_euler=cam.rotation_euler.copy(); ob.data.materials.append(red); created.append(ob)
         # Marker ring around the evaluated mesh centre.
         cr=bpy.data.curves.new("TEMP_Bristle_Marker","CURVE"); cr.dimensions="3D"; cr.bevel_depth=extent*.0025
@@ -133,14 +133,39 @@ for vname,direction,title in views:
             t=2*math.pi*j/24; pos=c+rad*(right*math.cos(t)+up*math.sin(t))
             sp.points[j].co=(pos.x,pos.y,pos.z,1)
         mo=bpy.data.objects.new("TEMP_Bristle_Marker",cr); scene.collection.objects.link(mo); mo.data.materials.append(yellow); created.append(mo)
-    td=bpy.data.curves.new("TEMP_View_Title","FONT"); td.body=title; td.size=max(extent*.025,.035)
-    to=bpy.data.objects.new("TEMP_View_Title",td); scene.collection.objects.link(to)
-    to.location=target+direction*extent*.05+Vector((0,0,extent*.58)); to.rotation_euler=cam.rotation_euler.copy(); to.data.materials.append(red); created.append(to)
     scene.render.filepath=os.path.join(OUT,"Thornmaw_Bristle_%s_Orthographic.png"%vname)
     bpy.ops.render.render(write_still=True)
     for ob in list(created):
-        if isinstance(ob, bpy.types.Object) and (ob.name.startswith("TEMP_Bristle_Label") or ob.name.startswith("TEMP_Bristle_Marker") or ob.name.startswith("TEMP_View_Title")):
+        if isinstance(ob, bpy.types.Object) and (ob.name.startswith("TEMP_Bristle_Label") or ob.name.startswith("TEMP_Bristle_Marker") ):
             bpy.data.objects.remove(ob,do_unlink=True); created.remove(ob)
+def nearest_midpoint(a,b):
+    best=float("inf"); point=None
+    for points,tree in ((a["v"],b["tree"]),(b["v"],a["tree"])):
+        for p in points:
+            hit=tree.find_nearest(p)
+            if hit and hit[3] is not None and float(hit[3])<best:
+                best=float(hit[3]); point=(p+hit[0])*0.5
+    if point is None: raise RuntimeError("Could not locate visual root point")
+    return point
+
+def render_closeup(filename, focus, ortho_scale, direction):
+    cam.data.ortho_scale=ortho_scale
+    cam.location=focus+direction.normalized()*extent*2.0
+    cam.rotation_euler=(focus-cam.location).to_track_quat("-Z","Y").to_euler()
+    scene.render.filepath=os.path.join(OUT,filename)
+    bpy.ops.render.render(write_still=True)
+
+muzzle_name=next(n for n in G if n.startswith("Muzzle"))
+tusk_names=sorted(n for n in G if n.startswith("Tusks"))
+tusk_focus=[nearest_midpoint(G[n],G[muzzle_name]) for n in tusk_names]
+render_closeup("Thornmaw_Tusk_Root_SideA_Closeup.png",tusk_focus[0],0.65,Vector((0,-1,0)))
+render_closeup("Thornmaw_Tusk_Root_SideB_Closeup.png",tusk_focus[1],0.65,Vector((0,1,0)))
+tail_focus=nearest_midpoint(G["Tail"],B)
+render_closeup("Thornmaw_Tail_Body_Root_Closeup.png",tail_focus,0.85,Vector((0,1,0)))
+thorn_names=sorted(n for n in G if n.startswith("Keratin ridge thorn"))
+thorn_focus=sum((G[n]["centre"] for n in thorn_names),Vector((0,0,0)))/len(thorn_names)
+render_closeup("Thornmaw_Thorn_Backline_Closeup.png",thorn_focus,2.6,Vector((0,1,0)))
+
 for ob in list(created):
     if isinstance(ob, bpy.types.Object):
         bpy.data.objects.remove(ob,do_unlink=True)
@@ -163,13 +188,14 @@ report={"status":"GENERATED","classification":"NOT_CLASSIFIED","production_appro
  "distance_limitation":"Not exact triangle-to-triangle minimum; vertex-to-surface approximation can miss edge-edge closest points.",
  "overlap_limitation":"BVHTree overlap pairs are candidates, not proof of intended attachment.",
  "orthographic_images":["Thornmaw_Bristle_Side_Orthographic.png","Thornmaw_Bristle_Front_Orthographic.png","Thornmaw_Bristle_Top_Orthographic.png"],
+  "root_visual_images":["Thornmaw_Tusk_Root_SideA_Closeup.png","Thornmaw_Tusk_Root_SideB_Closeup.png","Thornmaw_Tail_Body_Root_Closeup.png","Thornmaw_Thorn_Backline_Closeup.png"],
  "front_view_note":"Forward axis not independently confirmed; Front is a provisional X-axis orthographic view.",
  "tusk_root_visual":"PENDING_MANUAL_REVIEW","tail_root_visual":"PENDING_MANUAL_REVIEW",
  "thorn_back_line_visual":"PENDING_MANUAL_REVIEW","non_manifold":"NOT_VERIFIED","normals":"NOT_VERIFIED",
  "uv_overlap":"NOT_VERIFIED","self_intersection":"NOT_VERIFIED","rigging":"NOT_STARTED"}
 for fn,data in [("Thornmaw_Bristle_And_Nearest_Correction.json",report),("Thornmaw_024_025_Direct_Surface_Query.json",direct)]:
     with open(os.path.join(OUT,fn),"w",encoding="utf8") as f: json.dump(data,f,indent=2,ensure_ascii=False)
-for fn in report["orthographic_images"]+["Thornmaw_Bristle_And_Nearest_Correction.json","Thornmaw_024_025_Direct_Surface_Query.json"]:
+for fn in report["orthographic_images"]+report["root_visual_images"]+["Thornmaw_Bristle_And_Nearest_Correction.json","Thornmaw_024_025_Direct_Surface_Query.json"]:
     p=os.path.join(OUT,fn)
     if not os.path.isfile(p) or os.path.getsize(p)==0: raise RuntimeError("Missing output: "+fn)
 print("FOLLOWUP_COMPLETE meshes=%d pairs=%d bristles=%d"%(len(objs),len(pairs),len(bristles)))
