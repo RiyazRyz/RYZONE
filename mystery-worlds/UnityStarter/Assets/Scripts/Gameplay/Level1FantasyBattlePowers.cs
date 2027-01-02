@@ -254,7 +254,10 @@ public sealed class FantasyBattleVitals : MonoBehaviour
 {
     [SerializeField, Min(1f)] private float maximumHealth = 100f;
     [SerializeField, Min(0f)] private float currentHealth = 100f;
+    [SerializeField, Min(1)] private int startingLives = 3;
 
+    private int remainingLives;
+    private bool eliminated;
     private float speedMultiplier = 1f;
     private bool shieldActive;
     private int shieldEffectVersion;
@@ -264,10 +267,14 @@ public sealed class FantasyBattleVitals : MonoBehaviour
 
     public float MaximumHealth => maximumHealth;
     public float CurrentHealth => currentHealth;
+    public int RemainingLives => remainingLives;
+    public bool IsEliminated => eliminated;
     public float SpeedMultiplier => speedMultiplier;
     public bool ShieldActive => shieldActive;
 
     public event Action<float, float> HealthChanged;
+    public event Action<int, int> LivesChanged;
+    public event Action Eliminated;
     public event Action<bool> ShieldChanged;
     public event Action<float> SpeedMultiplierChanged;
 
@@ -275,19 +282,39 @@ public sealed class FantasyBattleVitals : MonoBehaviour
     {
         maximumHealth = Mathf.Max(1f, maximumHealth);
         currentHealth = Mathf.Clamp(currentHealth, 0f, maximumHealth);
+        startingLives = Mathf.Max(1, startingLives);
+        remainingLives = startingLives;
     }
 
     public void Heal(float amount)
     {
-        if (amount <= 0f || currentHealth <= 0f) return;
+        if (amount <= 0f || currentHealth <= 0f || eliminated) return;
         currentHealth = Mathf.Min(maximumHealth, currentHealth + amount);
         HealthChanged?.Invoke(currentHealth, maximumHealth);
     }
 
     public void ApplyPowerImpact(float amount)
     {
-        if (amount <= 0f || currentHealth <= 0f || shieldActive) return;
+        if (amount <= 0f || currentHealth <= 0f || shieldActive || eliminated) return;
+
         currentHealth = Mathf.Max(0f, currentHealth - amount);
+        if (currentHealth <= 0f)
+        {
+            remainingLives = Mathf.Max(0, remainingLives - 1);
+            LivesChanged?.Invoke(remainingLives, startingLives);
+
+            if (remainingLives > 0)
+            {
+                // Each lost life starts the next round at full health.
+                currentHealth = maximumHealth;
+            }
+            else
+            {
+                eliminated = true;
+                Eliminated?.Invoke();
+            }
+        }
+
         HealthChanged?.Invoke(currentHealth, maximumHealth);
     }
 
