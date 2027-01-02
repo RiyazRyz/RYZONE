@@ -247,6 +247,11 @@ with open(os.path.join(OUT,"Thornmaw_Bristle_Position_Proposal.csv"),"w",newline
     writer = csv.DictWriter(f,fieldnames=fields); writer.writeheader(); writer.writerows(bristle_rows)
 with open(os.path.join(OUT,"Thornmaw_Thorn_Root_Distance_Review.json"),"w",encoding="utf8") as f:
     json.dump(proposal["thorn_root_review"],f,indent=2,ensure_ascii=False)
-print("PROPOSAL_ONLY bristles=%d separated=%d overlap_candidates=%d optionA_removed_triangles=%d thorns=%d thorn_overlap=%d thorn_gap_candidates=%d"
-      % (len(bristle_names),len(separated),len(bristle_names)-len(separated),removed_triangles,len(thorn_rows),proposal["thorn_root_review"]["overlap_candidate_count"],proposal["thorn_root_review"]["gap_candidate_count"]))
+print("PROPOSAL_ONLY bristles=%d separated_verified=%d overlap_candidates=%d not_verified=%d optionA_removed_triangles=%d thorns=%d thorn_overlap=%d thorn_gap_candidates=%d thorn_not_verified=%d"
+      % (len(bristle_names),len(separated),
+         proposal["bristle_existing_overlap_candidate_count"],
+         proposal["bristle_not_verified_count"],removed_triangles,len(thorn_rows),
+         proposal["thorn_root_review"]["overlap_candidate_count"],
+         proposal["thorn_root_review"]["gap_candidate_count"],
+         proposal["thorn_root_review"]["not_verified_query_count"]))
 print("SOURCE_BLEND_SAVED=False GEOMETRY_TRANSFORMS_MODIFIED=False CLASSIFICATION=NOT_CLASSIFIED PRODUCTION=NOT_APPROVED")
