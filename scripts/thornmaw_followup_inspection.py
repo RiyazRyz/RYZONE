@@ -190,17 +190,17 @@ report={"status":"GENERATED","classification":"NOT_CLASSIFIED","production_appro
  "orthographic_images":["Thornmaw_Bristle_Side_Orthographic.png","Thornmaw_Bristle_Front_Orthographic.png","Thornmaw_Bristle_Top_Orthographic.png"],
   "root_visual_images":["Thornmaw_Tusk_Root_SideA_Closeup.png","Thornmaw_Tusk_Root_SideB_Closeup.png","Thornmaw_Tail_Body_Root_Closeup.png","Thornmaw_Thorn_Backline_Closeup.png"],
  "front_view_note":"Forward axis not independently confirmed; Front is a provisional X-axis orthographic view.",
- "tusk_root_visual":"LIKELY_ATTACHED_VISUAL; both side close-ups show tusk bases meeting the muzzle region, but the seam is partly occluded and attachment is not geometrically proven",
+ "tusk_root_visual":"PENDING_VISUAL_CONFIRMATION; both tusk bases appear to meet the muzzle surface, but the root seam is partly occluded and a clean attachment boundary cannot be confirmed from these views",
  "tail_root_visual":"VISUALLY_CONNECTED_CANDIDATE; close-up shows tail root entering the body silhouette with no obvious visible gap",
- "thorn_back_line_visual":"NO_OBVIOUS_BREAK; close-up shows the 9-thorn dorsal line with regular spacing; the measured 7.08 mm gaps do not appear as a missing section",
+ "thorn_back_line_visual":"PENDING_ROOT_CONTACT_REVIEW; nine thorns are visible in sequence, but several bases appear raised above the back silhouette in the side close-up. This may be intended spacing or detached placement; root contact is not confirmed.",
  "bristle_visual_review":"26 bristles form 13 paired positions along the dorsal line. Distal meshes .018-.025 appear increasingly separated from the rear Body outline; .024/.025 are visually beyond the Body rear extent. Design intent is NOT_VERIFIED. No movement or deletion performed.","non_manifold":"NOT_VERIFIED","normals":"NOT_VERIFIED",
  "uv_overlap":"NOT_VERIFIED","self_intersection":"NOT_VERIFIED","rigging":"NOT_STARTED"}
 for fn,data in [("Thornmaw_Bristle_And_Nearest_Correction.json",report),("Thornmaw_024_025_Direct_Surface_Query.json",direct)]:
     with open(os.path.join(OUT,fn),"w",encoding="utf8") as f: json.dump(data,f,indent=2,ensure_ascii=False)
 attachment_review={
- "tusks":{"status":"LIKELY_ATTACHED_VISUAL_REVIEW","evidence":["Thornmaw_Tusk_Root_SideA_Closeup.png","Thornmaw_Tusk_Root_SideB_Closeup.png"],"observation":"Both tusk bases appear to meet the muzzle region; the root seam is partly occluded.","limitation":"Visual appearance is not proof of geometric attachment."},
+ "tusks":{"status":"PENDING_VISUAL_CONFIRMATION","evidence":["Thornmaw_Tusk_Root_SideA_Closeup.png","Thornmaw_Tusk_Root_SideB_Closeup.png"],"observation":"Both tusk bases appear to meet the muzzle surface, but the seam is partly occluded and a clean root boundary is not confirmed.","limitation":"Visual appearance is not proof of geometric attachment."},
  "tail":{"status":"VISUALLY_CONNECTED_CANDIDATE","evidence":"Thornmaw_Tail_Body_Root_Closeup.png","observation":"Tail root appears to enter the Body silhouette; no obvious visible gap.","limitation":"Overlap candidates are not attachment proof."},
- "thorns":{"status":"NO_OBVIOUS_BACKLINE_BREAK","evidence":"Thornmaw_Thorn_Backline_Closeup.png","observation":"Nine thorns form a continuous-looking dorsal sequence with regular gaps; no obvious missing section.","measured_gaps_m":[0.00708,0.00708,0.00708],"limitation":"Spacing is visual only; do not infer geometry defects."}
+ "thorns":{"status":"PENDING_ROOT_CONTACT_REVIEW","evidence":"Thornmaw_Thorn_Backline_Closeup.png","observation":"Nine thorns are visible in sequence, but several bases appear raised above the back silhouette in the side close-up. Could be intended spacing or detached placement; root contact is not confirmed.","measured_gaps_m":[0.00708,0.00708,0.00708],"limitation":"Do not move/delete or classify as defect without root-level multi-view review."}
 }
 bristle_visual_review={"status":"VISUAL_EVIDENCE_GENERATED","observation":"26 bristles appear in 13 paired positions. Distal .018-.025 increasingly sit beyond the rear Body outline; .024/.025 are visibly beyond the Body rear extent.","design_intent":"NOT_VERIFIED","modification":"NONE"}
 report["attachment_visual_review"]=attachment_review
