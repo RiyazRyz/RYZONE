@@ -75,8 +75,12 @@ if not errors:
             "Editor-only baker must be guarded by UNITY_EDITOR")
     require("NavMeshBuilder.BuildNavMeshData" in baker,
             "Baker must call Unity NavMeshBuilder.BuildNavMeshData")
-    require("AssetDatabase.CreateAsset(data, OutputAsset)" in baker,
-            "Baker must persist generated NavMeshData as an asset")
+    require("AssetDatabase.GenerateUniqueAssetPath(OutputAsset)" in baker,
+            "Baker must choose a non-destructive unique NavMesh asset path")
+    require("AssetDatabase.CreateAsset(data, outputAssetPath)" in baker,
+            "Baker must persist generated NavMeshData at the unique asset path")
+    require("AssetDatabase.DeleteAsset(OutputAsset)" not in baker,
+            "Baker must not delete a previously generated NavMesh asset")
     require("loader.Data = data" in baker,
             "Baker must assign the generated data to the runtime loader")
     require('"MW520_NavMesh_Runtime"' in baker,
