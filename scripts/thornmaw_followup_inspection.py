@@ -66,16 +66,19 @@ bristles=["Bristle tuft"]+["Bristle tuft.%03d"%i for i in range(1,26)]
 missing=[n for n in bristles if n not in G]
 if missing: raise RuntimeError("Missing bristles: "+", ".join(missing))
 
-# Explicit bidirectional Body surface queries for the previously skipped meshes.
+# Explicit bidirectional Body surface queries. Finite distance is not itself a PASS.
 direct={}
 for name in ("Bristle tuft.024","Bristle tuft.025"):
     q=G[name]; ab=directed(q["v"],B["tree"]); ba=directed(B["v"],q["tree"]); d=min(ab,ba)
-    direct[name]={"status":"PASS" if math.isfinite(d) else "NOT_VERIFIED",
-      "body_surface_distance_m":metres(d) if math.isfinite(d) else None,
+    finite=math.isfinite(d)
+    status=("NOT_VERIFIED" if not finite else ("NEAR_GAP" if d*scale<=.01 else "SEPARATED"))
+    direct[name]={"status":status,
+      "body_surface_distance_m":metres(d) if finite else None,
       "bristle_vertices_to_body_m":metres(ab) if math.isfinite(ab) else None,
       "body_vertices_to_bristle_m":metres(ba) if math.isfinite(ba) else None,
       "method":"Bidirectional evaluated world-space mesh vertices to opposing BVHTree triangle surface",
-      "exact_triangle_to_triangle_minimum":False}
+      "exact_triangle_to_triangle_minimum":False,
+      "interpretation":"SEPARATED means the nearest sampled vertex-to-surface distance exceeds 0.01 m; it is not an exact triangle-to-triangle proof."}
 
 # Exhaustive 1,540 pair queries. No AABB-nearest shortcut.
 names=sorted(G); pairs=[]; near={n:[] for n in names}
@@ -133,7 +136,6 @@ for vname,direction,title in views:
         label_pos=c+direction*extent*.025
         if vname in ("Side","Front"): label_pos += up*((12.5-i)*extent*.016)
         ob.location=label_pos; ob.rotation_euler=cam.rotation_euler.copy(); ob.data.materials.append(red); created.append(ob)
-        # Marker ring around the evaluated mesh centre.
         cr=bpy.data.curves.new("TEMP_Bristle_Marker","CURVE"); cr.dimensions="3D"; cr.bevel_depth=extent*.0025
         sp=cr.splines.new("POLY"); sp.points.add(23); rad=extent*.009
         for j in range(24):
@@ -154,7 +156,6 @@ def nearest_midpoint(a,b):
                 best=float(hit[3]); point=(p+hit[0])*0.5
     if point is None: raise RuntimeError("Could not locate visual root point")
     return point
-
 def render_closeup(filename, focus, ortho_scale, direction):
     cam.data.ortho_scale=ortho_scale
     cam.location=focus+direction.normalized()*extent*2.0
@@ -174,8 +175,7 @@ thorn_focus=sum((G[n]["centre"] for n in thorn_names),Vector((0,0,0)))/len(thorn
 render_closeup("Thornmaw_Thorn_Backline_Closeup.png",thorn_focus,2.6,Vector((0,1,0)))
 
 for ob in list(created):
-    if isinstance(ob, bpy.types.Object):
-        bpy.data.objects.remove(ob,do_unlink=True)
+    if isinstance(ob,bpy.types.Object): bpy.data.objects.remove(ob,do_unlink=True)
 for x in (red,yellow):
     try: bpy.data.materials.remove(x)
     except Exception: pass
@@ -190,17 +190,20 @@ for name in bristles:
     bristle_body.append({"bristle":name,"body_pair":r})
 report={"status":"GENERATED","classification":"NOT_CLASSIFIED","production_approval":"NOT_APPROVED",
  "source_blend_read_only":True,"mesh_count":len(objs),"pair_count":len(pairs),
- "bristle_body_distances":bristle_body,"bristle_side_map":[{"mesh":n,"side":"A" if G[n]["centre"].y<0 else "B","centre_y_m":metres(G[n]["centre"].y)} for n in bristles],"direct_024_025_queries":direct,"nearest_report":nearest,
+ "bristle_body_distances":bristle_body,
+ "bristle_side_map":[{"mesh":n,"side":"A" if G[n]["centre"].y<0 else "B","centre_y_m":metres(G[n]["centre"].y)} for n in bristles],
+ "direct_024_025_queries":direct,"nearest_report":nearest,
  "distance_method":"All pairs queried bidirectionally: evaluated world-space mesh vertices against opposing BVHTree triangle surfaces.",
  "distance_limitation":"Not exact triangle-to-triangle minimum; vertex-to-surface approximation can miss edge-edge closest points.",
  "overlap_limitation":"BVHTree overlap pairs are candidates, not proof of intended attachment.",
  "orthographic_images":["Thornmaw_Bristle_Side_Orthographic.png","Thornmaw_Bristle_Front_Orthographic.png","Thornmaw_Bristle_Top_Orthographic.png"],
-  "root_visual_images":["Thornmaw_Tusk_Root_SideA_Closeup.png","Thornmaw_Tusk_Root_SideB_Closeup.png","Thornmaw_Tail_Body_Root_Closeup.png","Thornmaw_Thorn_Backline_Closeup.png"],
+ "root_visual_images":["Thornmaw_Tusk_Root_SideA_Closeup.png","Thornmaw_Tusk_Root_SideB_Closeup.png","Thornmaw_Tail_Body_Root_Closeup.png","Thornmaw_Thorn_Backline_Closeup.png"],
  "front_view_note":"Forward axis not independently confirmed; Front is a provisional X-axis orthographic view.",
  "tusk_root_visual":"PENDING_VISUAL_CONFIRMATION; both tusk bases appear to meet the muzzle surface, but the root seam is partly occluded and a clean attachment boundary cannot be confirmed from these views",
  "tail_root_visual":"VISUALLY_CONNECTED_CANDIDATE; close-up shows tail root entering the body silhouette with no obvious visible gap",
  "thorn_back_line_visual":"PENDING_ROOT_CONTACT_REVIEW; nine thorns are visible in sequence, but several bases appear raised above the back silhouette in the side close-up. This may be intended spacing or detached placement; root contact is not confirmed.",
- "bristle_visual_review":"26 bristles form 13 paired positions along the dorsal line. Distal meshes .018-.025 appear increasingly separated from the rear Body outline; .024/.025 are visually beyond the Body rear extent. Design intent is NOT_VERIFIED. No movement or deletion performed.","non_manifold":"NOT_VERIFIED","normals":"NOT_VERIFIED",
+ "bristle_visual_review":"26 bristles form 13 paired positions along the dorsal line. Distal meshes .018-.025 appear increasingly separated from the rear Body outline; .024/.025 are visually beyond the Body rear extent. Design intent is NOT_VERIFIED. No movement or deletion performed.",
+ "non_manifold":"NOT_VERIFIED","normals":"NOT_VERIFIED",
  "uv_overlap":"NOT_VERIFIED","self_intersection":"NOT_VERIFIED","rigging":"NOT_STARTED"}
 for fn,data in [("Thornmaw_Bristle_And_Nearest_Correction.json",report),("Thornmaw_024_025_Direct_Surface_Query.json",direct)]:
     with open(os.path.join(OUT,fn),"w",encoding="utf8") as f: json.dump(data,f,indent=2,ensure_ascii=False)
@@ -213,34 +216,20 @@ bristle_visual_review={"status":"VISUAL_EVIDENCE_GENERATED","observation":"26 br
 report["attachment_visual_review"]=attachment_review
 report["bristle_visual_review"]=bristle_visual_review
 rig_proposal={
- "status":"PROPOSAL_ONLY_NOT_IMPLEMENTED",
- "classification":"NOT_CLASSIFIED",
- "armature_created":False,
- "bone_creation_authorized":False,
+ "status":"PROPOSAL_ONLY_NOT_IMPLEMENTED","classification":"NOT_CLASSIFIED",
+ "armature_created":False,"bone_creation_authorized":False,
  "coordinate_convention":{"side_a":"negative Y","side_b":"positive Y","left_right_labels":"WITHHELD until forward axis is independently confirmed"},
- "deformation_bones":{
-  "body":["Body/root deformation"],
-  "torso":["Chest","Neck","Head","Muzzle"],
+ "deformation_bones":{"body":["Body/root deformation"],"torso":["Chest","Neck","Head","Muzzle"],
   "tail":["Tail_01","Tail_02","Tail_03 chain"],
-  "legs":{
-   "each_leg":["UpperLeg","LowerLeg","Foot"],
-   "segments":3,
-   "note":"Three segments per leg are required for a bendable knee/hock and foot articulation; do not use one rigid leg bone."
-  }
- },
- "rigid_attachments":{
-  "thorns":"All 9 rigidly attached to appropriate spine/chest region; final parent assignment awaits visual/mesh review.",
-  "eyes":"Rigid attachment to Head; no dedicated eye bones.",
-  "tusks":"Rigid attachment to Head/Muzzle; no dedicated tusk bones.",
-  "nose":"Rigid attachment to Muzzle; no dedicated nose bone.",
-  "hooves":"Rigid attachment to corresponding Foot.",
-  "ears":"Head rigid attachment initially; optional small ear bones only if later animation needs them."
- },
+  "legs":{"each_leg":["UpperLeg","LowerLeg","Foot"],"segments":3,
+   "note":"Three segments per leg are required for a bendable knee/hock and foot articulation; do not use one rigid leg bone."}},
+ "rigid_attachments":{"thorns":"All 9 rigidly attached to appropriate spine/chest region; final parent assignment awaits visual/mesh review.",
+  "eyes":"Rigid attachment to Head; no dedicated eye bones.","tusks":"Rigid attachment to Head/Muzzle; no dedicated tusk bones.",
+  "nose":"Rigid attachment to Muzzle; no dedicated nose bone.","hooves":"Rigid attachment to corresponding Foot.",
+  "ears":"Head rigid attachment initially; optional small ear bones only if later animation needs them."},
  "bristles":{"parent_bone":"UNDECIDED","reason":"Wait until separated/floating bristle placement is resolved and design intent confirmed."},
  "jaw":{"jaw_mesh_present":False,"jaw_bone_proposal":"REMOVED","attack_mouth_opening":"NOT_SUPPORTED_BY_CURRENT_MESH; no jaw mesh exists. A mouth-opening attack animation needs a separately approved geometry/animation solution; do not create a jaw bone as a substitute."},
- "implementation":"NOT_STARTED",
- "approval_gate":"Requires separate explicit rigging approval after geometry/attachment review."
-}
+ "implementation":"NOT_STARTED","approval_gate":"Requires separate explicit rigging approval after geometry/attachment review."}
 for fn in report["orthographic_images"]+report["root_visual_images"]+["Thornmaw_Bristle_And_Nearest_Correction.json","Thornmaw_024_025_Direct_Surface_Query.json","Thornmaw_Revised_Rig_Proposal.json"]:
     if fn=="Thornmaw_Revised_Rig_Proposal.json":
         with open(os.path.join(OUT,fn),"w",encoding="utf8") as f: json.dump(rig_proposal,f,indent=2,ensure_ascii=False)
