@@ -128,7 +128,7 @@ public sealed class ProfileAvatarStudioUI : MonoBehaviour
             new Vector2(0f, 0f), new Vector2(270f, 72f)).onClick.AddListener(SelectFemaleAvatar);
 
         MakeText(panel.transform,
-            "OWN PHOTO CLONE\nOptional. Your photo must stay private and must not be shown to other players.",
+            "OWN PHOTO CLONE\nOptional. Guardian approval and a secure private photo service are required before upload.",
             19, new Vector2(0.08f, 0.58f), new Vector2(0.92f, 0.70f));
 
         Toggle consent = MakeToggle(panel.transform, "I understand guardian approval and a secure private service are required",
