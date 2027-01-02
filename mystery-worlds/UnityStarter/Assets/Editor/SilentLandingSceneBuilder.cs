@@ -87,7 +87,7 @@ public static class SilentLandingSceneBuilder
         {
             survey[i] = Make("Geological Survey Marker " + (i + 1), PrimitiveType.Cylinder,
                 surveyPositions[i], new Vector3(1.1f, 0.8f, 1.1f), i == 1 ? rustRock : darkRock).transform;
-            Make("Survey Marker Signal " + (i + 1), PrimitiveType.Sphere,
+            MakeChild(survey[i], "Survey Marker Signal " + (i + 1), PrimitiveType.Sphere,
                 surveyPositions[i] + Vector3.up * 1.15f, new Vector3(0.25f, 0.25f, 0.25f), cyan);
         }
 
@@ -111,7 +111,7 @@ public static class SilentLandingSceneBuilder
             reflectors[i] = Make("Signal Reflector Panel " + (i + 1), PrimitiveType.Cube,
                 p, new Vector3(2.2f, 4.4f, 0.28f), metal).transform;
             reflectors[i].rotation = Quaternion.Euler(0f, -22f + i * 22f, 0f);
-            Make("Reflector Status Light " + (i + 1), PrimitiveType.Sphere,
+            MakeChild(reflectors[i], "Reflector Status Light " + (i + 1), PrimitiveType.Sphere,
                 p + Vector3.up * 2.6f, new Vector3(0.28f, 0.28f, 0.28f), cyan);
         }
 
