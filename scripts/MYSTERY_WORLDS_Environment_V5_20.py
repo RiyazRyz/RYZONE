@@ -433,8 +433,11 @@ def export_fbx(objects, output_dir):
     if not CONFIG["export_fbx"]:
         REPORT["exports"]["fbx"] = "disabled"
         return
+    lod_objects = []
+    for level in (1, 2):
+        lod_objects.extend(COLLECTIONS["LOD" + str(level)].all_objects)
     export_objects = [
-        obj for obj in objects
+        obj for obj in list(objects) + lod_objects
         if obj.type == "MESH" and not obj.get("mw_collision_helper", False)
     ]
     if not export_objects:
@@ -458,6 +461,33 @@ def export_fbx(objects, output_dir):
         )
         REPORT["exports"]["fbx"] = path
         log_check("fbx_export", os.path.isfile(path), path)
+
+        helper_objects = []
+        for helper_collection in ("Collision", "Navigation"):
+            helper_objects.extend(
+                obj for obj in COLLECTIONS[helper_collection].all_objects
+                if obj.type == "MESH"
+            )
+        if helper_objects:
+            bpy.ops.object.select_all(action="DESELECT")
+            for obj in helper_objects:
+                obj.select_set(True)
+            bpy.context.view_layer.objects.active = helper_objects[0]
+            helper_path = os.path.join(
+                output_dir, "MYSTERY_WORLDS_V5_20_Collision_Navigation.fbx"
+            )
+            bpy.ops.export_scene.fbx(
+                filepath=helper_path,
+                use_selection=True,
+                object_types={"MESH"},
+                apply_unit_scale=True,
+                bake_space_transform=False,
+                mesh_smooth_type="OFF",
+                add_leaf_bones=False,
+                path_mode="AUTO"
+            )
+            REPORT["exports"]["helper_fbx"] = helper_path
+            log_check("helper_fbx_export", os.path.isfile(helper_path), helper_path)
     except Exception as exc:
         REPORT["errors"].append("FBX export failed: " + str(exc))
         REPORT["exports"]["fbx"] = "FAILED"
