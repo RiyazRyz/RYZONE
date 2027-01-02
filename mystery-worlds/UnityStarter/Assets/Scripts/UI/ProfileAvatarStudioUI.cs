@@ -21,12 +21,16 @@ public sealed class ProfileAvatarStudioUI : MonoBehaviour
     [SerializeField] private AvatarType selectedAvatar = AvatarType.Male;
     [SerializeField] private bool ownPhotoConsent;
     [SerializeField] private bool showOnStart = false;
+    private const string AvatarPreferenceKey = "MW_ProfileAvatarType";
+
+    public AvatarType SelectedAvatar => selectedAvatar;
 
     private GameObject panel;
     private Text status;
 
     private void Start()
     {
+        selectedAvatar = (AvatarType)Mathf.Clamp(PlayerPrefs.GetInt(AvatarPreferenceKey, 0), 0, 1);
         Canvas canvas = FindObjectOfType<Canvas>();
         if (canvas == null)
         {
@@ -49,15 +53,17 @@ public sealed class ProfileAvatarStudioUI : MonoBehaviour
     public void SelectMaleAvatar()
     {
         selectedAvatar = AvatarType.Male;
+        SaveAvatarSelection();
         AvatarTypeSelected?.Invoke(selectedAvatar);
-        SetStatus("Male Avatar selected.");
+        SetStatus("Male Avatar selected and saved on this device. 3D model hookup is pending.");
     }
 
     public void SelectFemaleAvatar()
     {
         selectedAvatar = AvatarType.Female;
+        SaveAvatarSelection();
         AvatarTypeSelected?.Invoke(selectedAvatar);
-        SetStatus("Female Avatar selected.");
+        SetStatus("Female Avatar selected and saved on this device. 3D model hookup is pending.");
     }
 
     /// <summary>Records the player's explicit in-panel choice; no photo is accessed here.</summary>
@@ -83,13 +89,25 @@ public sealed class ProfileAvatarStudioUI : MonoBehaviour
         }
 
         OwnPhotoCloneRequested?.Invoke();
-        SetStatus("Photo-avatar request sent to the connected service, if available.");
+        SetStatus("No private photo-avatar service is connected yet. No photo was uploaded.");
     }
 
-    public void OpenDresses() => ShopCategorySelected?.Invoke(ShopCategory.Dresses);
-    public void OpenShoes() => ShopCategorySelected?.Invoke(ShopCategory.Shoes);
-    public void OpenCars() => ShopCategorySelected?.Invoke(ShopCategory.Cars);
-    public void OpenAccessories() => ShopCategorySelected?.Invoke(ShopCategory.Accessories);
+    public void OpenDresses() => OpenShopCategory(ShopCategory.Dresses);
+    public void OpenShoes() => OpenShopCategory(ShopCategory.Shoes);
+    public void OpenCars() => OpenShopCategory(ShopCategory.Cars);
+    public void OpenAccessories() => OpenShopCategory(ShopCategory.Accessories);
+
+    private void SaveAvatarSelection()
+    {
+        PlayerPrefs.SetInt(AvatarPreferenceKey, (int)selectedAvatar);
+        PlayerPrefs.Save();
+    }
+
+    private void OpenShopCategory(ShopCategory category)
+    {
+        ShopCategorySelected?.Invoke(category);
+        SetStatus(category + " selected. Product catalogue and purchases are not connected yet.");
+    }
 
     private void BuildPanel(Transform parent)
     {
@@ -113,7 +131,7 @@ public sealed class ProfileAvatarStudioUI : MonoBehaviour
             "OWN PHOTO CLONE\nOptional. Your photo must stay private and must not be shown to other players.",
             19, new Vector2(0.08f, 0.58f), new Vector2(0.92f, 0.70f));
 
-        Toggle consent = MakeToggle(panel.transform, "I agree to start a private photo-avatar request",
+        Toggle consent = MakeToggle(panel.transform, "I understand guardian approval and a secure private service are required",
             new Vector2(0.10f, 0.49f), new Vector2(0.90f, 0.56f));
         consent.isOn = ownPhotoConsent;
         consent.onValueChanged.AddListener(SetOwnPhotoConsent);
@@ -132,7 +150,7 @@ public sealed class ProfileAvatarStudioUI : MonoBehaviour
         MakeButton(panel.transform, "ACCESSORIES", new Vector2(0.55f, 0.11f),
             new Vector2(0f, 0f), new Vector2(250f, 58f)).onClick.AddListener(OpenAccessories);
 
-        status = MakeText(panel.transform, "Choose an avatar or a profile shop category.",
+        status = MakeText(panel.transform, "Selected: " + selectedAvatar + " Avatar. Selection is saved on this device.",
             16, new Vector2(0.08f, 0.025f), new Vector2(0.92f, 0.085f));
 
         MakeButton(panel.transform, "CLOSE", new Vector2(0.5f, 0f),
