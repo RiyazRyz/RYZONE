@@ -39,13 +39,13 @@ public sealed class Level1FantasyBattlePowers : MonoBehaviour
 
     private CharacterController characterController;
     private float nextPowerTime;
-    private bool effectRunning;
 
     public event Action<string> PowerActivated;
     public event Action<string> PowerRejected;
 
     public float CooldownRemaining => Mathf.Max(0f, nextPowerTime - Time.time);
-    public bool IsReady => CooldownRemaining <= 0f && !effectRunning;
+    // Readiness is governed by the shared cooldown; timed target effects are tracked by FantasyBattleVitals.
+    public bool IsReady => CooldownRemaining <= 0f;
 
     private void Awake()
     {
@@ -153,10 +153,9 @@ public sealed class Level1FantasyBattlePowers : MonoBehaviour
 
     private bool TryBeginPower()
     {
-        if (effectRunning)
-            return Reject("A power effect is already running.");
-        if (Time.time < nextPowerTime)
-            return Reject("Power cooling down: " + Mathf.CeilToInt(nextPowerTime - Time.time) + "s.");
+        if (!IsReady)
+            return Reject("Power cooling down: " + Mathf.CeilToInt(CooldownRemaining) + "s.");
+
         nextPowerTime = Time.time + powerCooldown;
         return true;
     }
