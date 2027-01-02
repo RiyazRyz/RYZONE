@@ -2,6 +2,12 @@ name: MYSTERY WORLDS - Blender 5.0.1 V5.20 validation
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/MYSTERY_WORLDS_Environment_V5_20.py'
+      - '.github/workflows/mystery-worlds-v520-blender.yml'
 
 permissions:
   contents: read
