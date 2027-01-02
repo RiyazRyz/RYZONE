@@ -172,3 +172,18 @@ These scripts are not yet verified in Unity or on a physical device. The mobile 
 - Light Maze plays a completion cue. Escape Room plays tap, incorrect-sequence and completion cues. Mystery Box plays keypad, incorrect-code and completion cues.
 - Each mini-game adds this sound component to its own runtime object when it starts. The Rest & Play launcher reuses an existing AudioListener or adds one to its active camera when none exists.
 - These are lightweight prototype cues, not final sound design. Unity compilation and Android audio playback testing remain pending.
+
+## Four-player lobby UI wiring — current canonical component
+
+Use `Assets/Scripts/Gameplay/MatchPartyCreatureRoster.cs` with `Assets/Scripts/UI/MatchLobbyReadyUI.cs` for the current four-slot lobby UI prototype.
+
+1. Add one `MatchPartyCreatureRoster` component to the active match/lobby scene object.
+2. Add one `MatchLobbyReadyUI` component to the lobby UI object and assign the roster reference.
+3. Assign exactly four `PlayerCard` entries in the Inspector. For each card, connect its player-name, ready-status and leader-status Text fields, its Ready Button and label, and its Invite Button.
+4. Assign the Leader Start Button, its label, lobby status Text, and the existing `FriendsInviteUI` component reference.
+5. The trusted session adapter must call `StartMatch` for the authenticated host, populate/join verified members, and call `SetAuthenticatedLocalPlayer` with the authenticated local identity. Do not accept a player ID supplied by an untrusted UI field as authentication.
+6. Verify that each player's Ready button is enabled only on that player's own client, empty slots show Invite, and Leader Start remains disabled until all connected members are Ready.
+
+**Avoid duplicate lobby panels:** `TeamLobbyUI.cs` is an older, separate local prototype that creates its own TEAM button and panel. Do not attach/enable `TeamLobbyUI` and `MatchLobbyReadyUI` together in the same scene. Keep `TeamLobbyUI` source in the repository for compatibility; use `MatchLobbyReadyUI` as the single active lobby UI for this milestone. Do not delete or silently replace the older component.
+
+**Known source-level limitations:** both components are local UI prototypes. The current `FriendsInviteUI` opens a local allowlist panel; it does not send online invites. `MatchPartyCreatureRoster` is not a network authority. Inspector assignment, Unity compilation, Play Mode, reconnect, multiplayer and Android device tests are still required.
