@@ -45,6 +45,51 @@ public sealed class MatchPartyCreatureRoster : MonoBehaviour
     public int ActiveCreatureCount => matchFinished ? 0 : ActivePlayerCount;
     public bool CanJoinMidMatch => matchRunning && !matchFinished && ActivePlayerCount < MaximumPlayers;
 
+    // Read-only roster queries for UI and future trusted match-service adapters.
+    // These local values must never be treated as server-authoritative recall approval.
+    public int RegisteredPlayerCount
+    {
+        get
+        {
+            int count = 0;
+            for (int i = 0; i < players.Count; i++)
+            {
+                PlayerSlot player = players[i];
+                if (player == null || string.IsNullOrWhiteSpace(player.PlayerId))
+                    continue;
+
+                bool duplicate = false;
+                for (int previous = 0; previous < i; previous++)
+                {
+                    PlayerSlot earlier = players[previous];
+                    if (earlier != null && string.Equals(
+                        earlier.PlayerId, player.PlayerId, StringComparison.Ordinal))
+                    {
+                        duplicate = true;
+                        break;
+                    }
+                }
+
+                if (!duplicate) count++;
+            }
+            return count;
+        }
+    }
+
+    public bool HasThreeRegisteredPlayers => RegisteredPlayerCount == 3;
+    public bool IsMatchActive => matchRunning && !matchFinished;
+
+    public bool IsPlayerRegistered(string playerId)
+    {
+        return FindPlayer(playerId) != null;
+    }
+
+    public bool IsPlayerOnline(string playerId)
+    {
+        PlayerSlot player = FindPlayer(playerId);
+        return player != null && player.IsOnline;
+    }
+
     /// <summary>Start a solo or friends match with the host as the first player.</summary>
     public bool StartMatch(string playerId, string displayName)
     {
