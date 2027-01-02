@@ -101,11 +101,10 @@ public static class MW520NavMeshBaker
         if (!AssetDatabase.IsValidFolder(OutputFolder))
             AssetDatabase.CreateFolder("Assets/MYSTERY_WORLDS", "Generated");
 
-        var existing = AssetDatabase.LoadAssetAtPath<NavMeshData>(OutputAsset);
-        if (existing != null)
-            AssetDatabase.DeleteAsset(OutputAsset);
-
-        AssetDatabase.CreateAsset(data, OutputAsset);
+        // Never delete a previously baked asset automatically. Keep each bake
+        // recoverable and let the runtime loader reference the newly created asset.
+        string outputAssetPath = AssetDatabase.GenerateUniqueAssetPath(OutputAsset);
+        AssetDatabase.CreateAsset(data, outputAssetPath);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
@@ -126,14 +125,14 @@ public static class MW520NavMeshBaker
         Debug.Log(
             "[MW520 NAVMESH] BAKE SUCCESS. " +
             "Sources=" + included + ", skipped=" + skipped +
-            ", asset=" + OutputAsset +
+            ", asset=" + outputAssetPath +
             ", runtimeLoader=MW520_NavMesh_Runtime.");
 
         EditorUtility.DisplayDialog(
             "MYSTERY WORLDS V5.20",
             "Unity NavMeshData created.\nIncluded mesh sources: " + included +
             "\nSkipped meshes: " + skipped +
-            "\nAsset: " + OutputAsset +
+            "\nAsset: " + outputAssetPath +
             "\n\nPlease inspect the blue walkable areas and test agent traversal before shipping.",
             "OK");
     }
