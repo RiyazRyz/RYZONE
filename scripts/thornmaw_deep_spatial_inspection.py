@@ -141,7 +141,7 @@ for name in nearest_aabb:
 # Candidate pairs within 5 cm, plus each mesh's nearest AABB neighbour.
 query_pairs = set()
 for pair in pair_records:
-    if pair["aabb_distance_raw"] <= 0.05:
+    if pair["aabb_distance_raw"] <= (0.05 / factor):
         query_pairs.add((pair["mesh_a"], pair["mesh_b"]))
 for row in rows:
     name = row["name"]
@@ -269,7 +269,7 @@ report = {
     "pair_count_expected": 1540,
     "pair_count_reported": len(pair_records),
     "pair_count_full_surface_queries": sum(1 for pair in pair_records if pair["query_performed"]),
-    "aabb_candidate_threshold_m": 0.05,
+    "aabb_candidate_threshold_m": 0.05,\n    "aabb_candidate_threshold_raw_units": 0.05 / factor,
     "pairs": pair_records,
     "per_mesh_nearest": per_mesh,
     "remaining_18": {"mesh_count": len(main18), "triangle_total": remaining_triangles,
