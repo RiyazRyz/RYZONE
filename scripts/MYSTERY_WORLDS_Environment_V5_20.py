@@ -103,12 +103,23 @@ def material(name, color, roughness=0.8, metallic=0.0):
     return mat
 
 
-SOIL = material("MW520_Muddy_Earth", (0.16, 0.105, 0.055))
-LEAF = material("MW520_Forest_Leaves", (0.025, 0.16, 0.035))
-BARK = material("MW520_Dark_Bark", (0.12, 0.065, 0.03))
-STONE = material("MW520_Rock", (0.22, 0.24, 0.22))
-GRASS = material("MW520_Ground_Green", (0.055, 0.22, 0.045))
-WATER = material("MW520_Lake_Water", (0.025, 0.19, 0.24), 0.22)
+SOIL = None
+LEAF = None
+BARK = None
+STONE = None
+GRASS = None
+WATER = None
+
+
+def initialize_materials():
+    """Create materials only after the seed file has been opened."""
+    global SOIL, LEAF, BARK, STONE, GRASS, WATER
+    SOIL = material("MW520_Muddy_Earth", (0.16, 0.105, 0.055))
+    LEAF = material("MW520_Forest_Leaves", (0.025, 0.16, 0.035))
+    BARK = material("MW520_Dark_Bark", (0.12, 0.065, 0.03))
+    STONE = material("MW520_Rock", (0.22, 0.24, 0.22))
+    GRASS = material("MW520_Ground_Green", (0.055, 0.22, 0.045))
+    WATER = material("MW520_Lake_Water", (0.025, 0.19, 0.24), 0.22)
 
 
 def terrain_height(x, y):
@@ -575,6 +586,7 @@ def main():
     print("=" * 60)
 
     load_seed_argument()
+    initialize_materials()
     configure_scene()
     setup_collections()
 
