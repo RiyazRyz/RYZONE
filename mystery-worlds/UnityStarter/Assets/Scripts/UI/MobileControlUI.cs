@@ -232,22 +232,22 @@ public sealed class MobileRuneInteractButton : MonoBehaviour, IPointerClickHandl
         SilentLandingMissionController silentLanding = FindObjectOfType<SilentLandingMissionController>();
         if (silentLanding != null && silentLanding.TryInteract()) return;
         OrderedCrystalTrial orderedTrial = FindObjectOfType<OrderedCrystalTrial>();
-        if (orderedTrial != null) orderedTrial.TryInteract();
+        if (orderedTrial != null) { orderedTrial.TryInteract(); return; }
 
         FourRunePillarsPuzzle puzzle = FindObjectOfType<FourRunePillarsPuzzle>();
-        if (puzzle != null) puzzle.TryActivateNearestPillar();
+        if (puzzle != null) { puzzle.TryActivateNearestPillar(); return; }
 
         AncientCrystalRelicCollectible relic = FindObjectOfType<AncientCrystalRelicCollectible>();
-        if (relic != null) relic.TryCollect();
+        if (relic != null) { relic.TryCollect(); return; }
 
         CrystalRewardExitPortal portal = FindObjectOfType<CrystalRewardExitPortal>();
-        if (portal != null) portal.TryEnterPortal();
+        if (portal != null) { portal.TryEnterPortal(); return; }
 
         CrystalHeartMysteryTrial trial = FindObjectOfType<CrystalHeartMysteryTrial>();
-        if (trial != null) trial.TryActivateNearestMemoryNode();
+        if (trial != null) { trial.TryActivateNearestMemoryNode(); return; }
 
         CrystalHeartExitPortal heartExit = FindObjectOfType<CrystalHeartExitPortal>();
-        if (heartExit != null) heartExit.TryEnter();
+        if (heartExit != null) { heartExit.TryEnter(); return; }
     }
 }
 
