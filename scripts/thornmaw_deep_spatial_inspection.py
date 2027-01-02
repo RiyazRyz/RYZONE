@@ -189,9 +189,9 @@ for pair in pair_records:
         pair["status"] = "INTERSECTING_CANDIDATE"
     elif not math.isfinite(best):
         pair["status"] = "EMPTY_MESH"
-    elif best <= 0.001:
+    elif (best * factor) <= 0.001:
         pair["status"] = "TOUCHING_NEAR"
-    elif best <= 0.01:
+    elif (best * factor) <= 0.01:
         pair["status"] = "NEAR_GAP"
     else:
         pair["status"] = "SEPARATED"
