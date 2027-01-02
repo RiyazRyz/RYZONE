@@ -65,3 +65,13 @@ This game is being developed inside the existing RiyazRyz/RYZONE repository. Kee
 
 
 - Shared Purchase Home Hall UI prototype added: `UnityStarter/Assets/Scripts/UI/SharedPurchaseHomeHallUI.cs` creates a common hall panel with a visitor roster, Dress/Power/Coin/Vehicle/Pet/Kingdom stores and Avatar Studio entry points, three optional sponsor-TV buttons, and TV 4 Scam Alert with Tamil/English/Hindi selection. `SetVisitors` is the integration point for a trusted online room service. This is local UI/event plumbing only: it does not create a real shared online room, verify player presence, process purchases, or play sponsor campaigns. The script has not been compiled or tested in Unity.
+
+
+## Profile Avatar Studio prototype — 2027-01-02
+- Added `UnityStarter/Assets/Scripts/UI/ProfileAvatarStudioUI.cs` as an additive Profile-only entry point.
+- Players can choose a Male Avatar or Female Avatar, request an optional own-photo avatar, and open Profile Shop categories for Dresses, Shoes, Cars and Accessories.
+- The own-photo action is consent-gated and only raises an integration event. This prototype does not access, upload, store or process a photo, generate a 3D clone, or expose a photo to other players.
+- Before a real photo-avatar service is connected, it must provide clear privacy/storage/deletion information, required guardian approval, secure private processing, and a way to remove the source photo. Do not accept photos of another person without their permission.
+- Shop category buttons only raise local selection events. They do not charge money, purchase items, grant ownership, or connect to a wallet/store.
+- Connect `AvatarTypeSelected`, `OwnPhotoCloneRequested` and `ShopCategorySelected` to trusted profile/inventory services. The selected avatar and owned cosmetics must be saved server-side before online release.
+- Source has been committed, but Unity compilation, UI layout checks, photo-service integration and Android device testing have not been performed.
