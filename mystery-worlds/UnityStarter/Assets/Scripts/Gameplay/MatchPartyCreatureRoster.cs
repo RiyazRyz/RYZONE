@@ -51,7 +51,7 @@ public sealed class MatchPartyCreatureRoster : MonoBehaviour
     }
 
     public int ActiveCreatureCount => matchFinished ? 0 : ActivePlayerCount;
-    public bool CanJoinMidMatch => matchRunning && !matchFinished && ActivePlayerCount < MaximumPlayers;
+    public bool CanJoinMidMatch => matchRunning && !matchFinished && !gameplayStarted && ActivePlayerCount < MaximumPlayers;
 
     // Read-only roster queries for UI and future trusted match-service adapters.
     // These local values must never be treated as server-authoritative recall approval.
