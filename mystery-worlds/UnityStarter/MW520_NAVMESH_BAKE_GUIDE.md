@@ -4,9 +4,7 @@ This folder contains the NavMesh editor baker and its runtime data loader source
 
 ## What it does
 
-The editor menu **Tools → MYSTERY WORLDS → Bake V5.20 NavMesh** builds a Unity `NavMeshData` asset from eligible mesh renderers in the currently open scene and saves it at:
-
-`Assets/MYSTERY_WORLDS/Generated/MW520_Forest_NavMesh.asset`
+The editor menu **Tools → MYSTERY WORLDS → Bake V5.20 NavMesh** builds a Unity `NavMeshData` asset from eligible mesh renderers in the currently open scene and saves it under `Assets/MYSTERY_WORLDS/Generated/`. Each bake uses Unity's unique asset-path generator, so an earlier NavMesh asset is not automatically deleted or overwritten.
 
 It uses Unity's built-in `UnityEngine.AI.NavMeshBuilder`; it does not require the third-party AI Navigation package.
 
@@ -20,7 +18,7 @@ It uses Unity's built-in `UnityEngine.AI.NavMeshBuilder`; it does not require th
 6. Confirm the baker created a scene object named `MW520_NavMesh_Runtime` with `MW520NavMeshRuntimeLoader` and its NavMesh Data field assigned.
 7. Save the scene and commit the generated NavMesh asset and scene only after the visual and agent traversal checks pass.
 
-The runtime loader registers its assigned data when enabled during Play mode. Its data setter also registers the new asset if the editor baker assigns it after the component has already been enabled; disabling the component removes the registration.
+The runtime loader is assigned to the newly created asset. Previous bake assets are preserved; repeated bakes create uniquely named assets rather than deleting the previous result. Review and clean up older generated assets manually after confirming the new bake. The runtime loader registers its assigned data when enabled during Play mode. Its data setter also registers the new asset if the editor baker assigns it after the component has already been enabled; disabling the component removes the registration.
 
 ## Source filtering
 
