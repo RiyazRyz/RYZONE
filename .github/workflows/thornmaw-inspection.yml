@@ -6,12 +6,12 @@ on:
       artifact_id:
         description: "GitHub Actions artifact ID containing the original Blend file"
         required: true
-        default: "18446406089"
+        default: "18440946711"
         type: string
       run_id:
         description: "Original GitHub Actions run ID that created the Blend artifact"
         required: true
-        default: "53249710686"
+        default: "53236827900"
         type: string
   push:
     branches:
@@ -46,9 +46,9 @@ jobs:
       - name: Download original Blend artifact
         uses: actions/download-artifact@v4
         with:
-          artifact-ids: ${{ inputs.artifact_id || '18446406089' }}
+          artifact-ids: ${{ inputs.artifact_id || '18440946711' }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.run_id || '53249710686' }}
+          run-id: ${{ inputs.run_id || '53236827900' }}
           path: artifact
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -56,10 +56,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          BLEND="$(find artifact -type f -name 'ThornmawBoar_AuthoringStarter.blend' -print -quit)"
-          test -n "$BLEND"
-          echo "BLEND=$BLEND" >> "$GITHUB_ENV"
-          sha256sum "$BLEND" | tee source_blend_before.sha256
+          echo "Downloaded files:"
+          find artifact -type f | head -50
+          BLEND_PATH="$(find artifact -type f -name 'ThornmawBoar_AuthoringStarter.blend' -print -quit)"
+          if [ -z "$BLEND_PATH" ]; then
+            echo "FAIL: Original Blend not found"
+            exit 1
+          fi
+          echo "BLEND_PATH=$BLEND_PATH" >> "$GITHUB_ENV"
+          sha256sum "$BLEND_PATH" | tee source_blend_before.sha256
+          ls -l "$BLEND_PATH"
 
       - name: Install Blender 5.0.1
         shell: bash
@@ -76,7 +82,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p thornmaw_inspection
-          ./blender-5.0.1-linux-x64/blender -b "$BLEND" --python scripts/thornmaw_deep_spatial_inspection.py
+          ./blender-5.0.1-linux-x64/blender -b "$BLEND_PATH" --python scripts/thornmaw_deep_spatial_inspection.py
           test -s thornmaw_inspection/Thornmaw_Deep_Spatial_Inspection.json
           test -s thornmaw_inspection/Thornmaw_56_Mesh_Spatial_Table.csv
           test -s thornmaw_inspection/Thornmaw_Remaining_18_Meshes.json
@@ -96,7 +102,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p thornmaw_followup
-          ./blender-5.0.1-linux-x64/blender -b "$BLEND" --python scripts/thornmaw_followup_inspection.py
+          ./blender-5.0.1-linux-x64/blender -b "$BLEND_PATH" --python scripts/thornmaw_followup_inspection.py
           test -s thornmaw_followup/Thornmaw_Bristle_Side_Orthographic.png
           test -s thornmaw_followup/Thornmaw_Bristle_Front_Orthographic.png
           test -s thornmaw_followup/Thornmaw_Bristle_Top_Orthographic.png
@@ -120,7 +126,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p thornmaw_proposal
-          ./blender-5.0.1-linux-x64/blender -b "$BLEND" --python scripts/thornmaw_bristle_surface_proposal.py
+          ./blender-5.0.1-linux-x64/blender -b "$BLEND_PATH" --python scripts/thornmaw_bristle_surface_proposal.py
           test -s thornmaw_proposal/Thornmaw_Bristle_Options_And_Surface_Proposal.json
           test -s thornmaw_proposal/Thornmaw_Bristle_Position_Proposal.csv
           test -s thornmaw_proposal/Thornmaw_Thorn_Root_Distance_Review.json
@@ -136,7 +142,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p pending_output
-          ./blender-5.0.1-linux-x64/blender -b "$BLEND" --python scripts/thornmaw_pending_clear.py -- pending_output
+          ./blender-5.0.1-linux-x64/blender -b "$BLEND_PATH" --python scripts/thornmaw_pending_clear.py -- pending_output
           test -s pending_output/Thornmaw_Pending_Clear_Report.json
           test -s pending_output/Thornmaw_Before_Side.png
           test -s pending_output/Thornmaw_Preview_Side.png
@@ -152,11 +158,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -z "${BLEND:-}" || ! -f "$BLEND" || ! -f source_blend_before.sha256 ]]; then
+          if [[ -z "${BLEND:-}" || ! -f "$BLEND_PATH" || ! -f source_blend_before.sha256 ]]; then
             echo "CHECKSUM_STATUS=FAIL; source Blend or pre-run checksum unavailable"
             exit 1
           fi
-          sha256sum "$BLEND" > source_blend_after.sha256
+          sha256sum "$BLEND_PATH" > source_blend_after.sha256
           if cmp -s source_blend_before.sha256 source_blend_after.sha256; then
             echo "CHECKSUM_STATUS=PASS; original Blend SHA-256 unchanged"
           else
