@@ -67,7 +67,8 @@ def main():
 
     try:
         # Keep a predictable, separate UV layer on the duplicate.
-        duplicate.data.uv_layers.clear()
+        while duplicate.data.uv_layers:
+            duplicate.data.uv_layers.remove(duplicate.data.uv_layers[0])
         duplicate.data.uv_layers.new(name="UVMap_Review")
 
         bpy.ops.object.select_all(action="DESELECT")
@@ -127,6 +128,10 @@ def main():
         report["error"] = str(exc)
         raise
     finally:
+        # Leave Edit Mode before deleting the temporary object.
+        if bpy.context.object is not None and bpy.context.object.mode != "OBJECT":
+            bpy.ops.object.mode_set(mode="OBJECT")
+
         # Remove only the temporary duplicate and its copied mesh.
         duplicate_mesh = duplicate.data
         bpy.data.objects.remove(duplicate, do_unlink=True)
