@@ -217,7 +217,7 @@ report["restored"] = all(
     for o in bristles)
 report["armature_count"] = len([o for o in scene.objects if o.type=="ARMATURE"])
 report["status"] = {
- "A_target_scope":"PASS", "B_bristle_angles":"PASS",
+ "A_target_scope":"PASS", "B_bristle_angles":"NOT_VERIFIED",
  "C_preview":"PASS", "D_thorn_roots":"NOT_VERIFIED",
  "E_tusk_visual":"PENDING", "classification":"NOT_CLASSIFIED",
  "production":"NOT_APPROVED", "rigging":"NOT_STARTED"}
