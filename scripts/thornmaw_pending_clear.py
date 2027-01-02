@@ -264,9 +264,20 @@ for obj in sorted([o for o in scene.objects if "Keratin ridge thorn" in o.name],
         "measurement_limit": "PCA root selection is heuristic; nearest-vertex distances do not prove attachment or penetration."
     })
 
+def matrix_equal(a, b, eps=1e-6):
+    return all(abs(a[r][c] - b[r][c]) <= eps
+               for r in range(4) for c in range(4))
+
 saved = {o.name: o.matrix_world.copy() for o in bristles}
 saved_engine = scene.render.engine
 saved_cam = scene.camera
+saved_filepath = scene.render.filepath
+saved_resolution = (scene.render.resolution_x, scene.render.resolution_y)
+saved_shading = {
+    "light": scene.display.shading.light,
+    "color_type": scene.display.shading.color_type,
+    "show_cavity": scene.display.shading.show_cavity,
+}
 temp_objects = []
 def render_view(name, loc, rot, ortho=4.5):
     cam_data = bpy.data.cameras.new(name); cam_data.type = "ORTHO"
@@ -316,24 +327,49 @@ finally:
         o.matrix_world = saved[o.name]
     scene.render.engine = saved_engine
     scene.camera = saved_cam
+    scene.render.filepath = saved_filepath
+    scene.render.resolution_x, scene.render.resolution_y = saved_resolution
+    scene.display.shading.light = saved_shading["light"]
+    scene.display.shading.color_type = saved_shading["color_type"]
+    scene.display.shading.show_cavity = saved_shading["show_cavity"]
     for o in temp_objects:
         bpy.data.objects.remove(o, do_unlink=True)
     bpy.context.view_layer.update()
 
-report["restored"] = all(
-    (o.matrix_world.translation - saved[o.name].translation).length < 1e-6
-    for o in bristles)
+restore_checks = {o.name: matrix_equal(o.matrix_world, saved[o.name])
+                  for o in bristles}
+report["restored"] = all(restore_checks.values())
+report["restore_matrix_checks"] = restore_checks
+
+# Exercise the exception path on one existing bristle, restoring its complete
+# matrix in finally. The deliberate exception is caught and is not a workflow failure.
+forced_exception_restore = "NOT_RUN"
+if bristles:
+    test_obj = bristles[0]
+    test_saved = test_obj.matrix_world.copy()
+    try:
+        try:
+            test_obj.location.x += 0.123
+            raise RuntimeError("INTENTIONAL_RESTORE_SELF_TEST")
+        except RuntimeError as exc:
+            if str(exc) != "INTENTIONAL_RESTORE_SELF_TEST":
+                raise
+        finally:
+            test_obj.matrix_world = test_saved
+        forced_exception_restore = "PASS" if matrix_equal(test_obj.matrix_world, test_saved) else "FAIL"
+    except Exception as exc:
+        forced_exception_restore = "FAIL: {}".format(exc)
+
 report["armature_count"] = len([o for o in scene.objects if o.type=="ARMATURE"])
 report["self_tests"] = {
  "missing_object_returns_none": get("__THORNMAW_TEST_MISSING_OBJECT__") is None,
- "empty_mesh_guard": "NOT_VERIFIED_EMPTY_MESH" if mesh_validation(type("FakeObject", (), {"type":"MESH","data":type("FakeMesh", (), {"vertices":[],"polygons":[]})()})()) == "NOT_VERIFIED_EMPTY_MESH" else "FAIL",
- "transform_restore": "PASS" if all(
-    (o.matrix_world.translation - saved[o.name].translation).length < 1e-6
-    for o in bristles) else "FAIL"
+ "empty_mesh_guard": "PASS" if mesh_validation(type("FakeObject", (), {"type":"MESH","data":type("FakeMesh", (), {"vertices":[],"polygons":[]})()})()) == "NOT_VERIFIED_EMPTY_MESH" else "FAIL",
+ "transform_restore_full_matrix": "PASS" if report["restored"] else "FAIL",
+ "forced_exception_transform_restore": forced_exception_restore
 }
 report["status"] = {
  "A_target_scope":"PASS", "B_bristle_angles":"NOT_VERIFIED",
- "C_preview":"PASS", "D_thorn_roots":"NOT_VERIFIED",
+ "C_preview":"PASS" if report["self_tests"]["transform_restore_full_matrix"] == "PASS" and forced_exception_restore == "PASS" else "NOT_VERIFIED", "D_thorn_roots":"NOT_VERIFIED",
  "E_tusk_visual":"PENDING", "classification":"NOT_CLASSIFIED",
  "production":"NOT_APPROVED", "rigging":"NOT_STARTED"}
 
