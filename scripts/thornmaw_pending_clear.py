@@ -151,6 +151,10 @@ report["total_objects"] = len(bpy.data.objects)
 report["inventory_status"] = "PASS" if report["mesh_count"] == 56 else "FAIL"
 report["B_method"] = "PCA heuristic, NOT_VERIFIED final"
 if report["mesh_count"] != 56:
+    report["status"] = {"inventory":"FAIL", "classification":"NOT_CLASSIFIED",
+                        "production":"NOT_APPROVED"}
+    with open(os.path.join(OUT, "Thornmaw_Pending_Clear_Report.json"), "w") as f:
+        json.dump(report, f, indent=2, default=str)
     raise RuntimeError("FAIL: expected 56 mesh objects, found {}".format(report["mesh_count"]))
 
 report["A_target_scope"] = {}
