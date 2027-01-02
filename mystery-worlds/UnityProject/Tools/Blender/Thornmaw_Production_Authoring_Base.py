@@ -110,6 +110,18 @@ def main():
     ))
     scene.cursor.location = pivot
 
+    # Create a single assembly root at the feet-centre pivot. Parenting with
+    # inverse matrices preserves every mesh's world-space placement.
+    root = bpy.data.objects.new("Thornmaw_Root_NOT_PRODUCTION", None)
+    collection.objects.link(root)
+    root.location = pivot
+    root.empty_display_type = "PLAIN_AXES"
+    for obj in objects:
+        world_matrix = obj.matrix_world.copy()
+        obj.parent = root
+        obj.matrix_parent_inverse = root.matrix_world.inverted()
+        obj.matrix_world = world_matrix
+
     # Store explicit review metadata on each mesh object.
     for obj in objects:
         obj["asset_id"] = "THORNMAW"
@@ -121,6 +133,7 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=str(OUTPUT))
     print("CREATED AUTHORING BASE:", OUTPUT)
     print("MESH OBJECT COUNT:", len(objects))
+    print("ROOT PIVOT: feet-centre estimate")
     print("FORWARD AXIS: +Z")
     print("UNIT SYSTEM: METRIC (1.0)")
     print("STATUS: NOT PRODUCTION; no FBX/textures/rig/animations/prefab")
