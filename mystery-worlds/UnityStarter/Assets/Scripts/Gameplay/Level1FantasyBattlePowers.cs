@@ -91,20 +91,53 @@ public sealed class Level1FantasyBattlePowers : MonoBehaviour
 
             case PlayerPower.HealingAura:
                 int healed = 0;
+                FantasyBattleVitals ownHealingVitals = GetComponent<FantasyBattleVitals>();
+                if (ownHealingVitals == null)
+                    ownHealingVitals = GetComponentInParent<FantasyBattleVitals>();
+
+                // Heal the player using their own vitals reference when enabled.
+                if (ownHealingVitals != null && healingAmount > 0f)
+                {
+                    float healthBefore = ownHealingVitals.CurrentHealth;
+                    ownHealingVitals.Heal(healingAmount);
+                    if (ownHealingVitals.CurrentHealth > healthBefore)
+                        healed++;
+                }
+
+                // Only explicitly assigned teammates are eligible. Do not discover
+                // every nearby vitals component, because that could heal enemies.
                 if (nearbyTeammates != null)
                 {
-                    foreach (FantasyBattleVitals teammate in nearbyTeammates)
+                    for (int i = 0; i < nearbyTeammates.Length; i++)
                     {
-                        if (teammate == null || teammate == GetComponent<FantasyBattleVitals>())
+                        FantasyBattleVitals teammate = nearbyTeammates[i];
+                        if (teammate == null || teammate == ownHealingVitals)
                             continue;
-                        if (Vector3.Distance(transform.position, teammate.transform.position) <= effectRadius)
+
+                        // Ignore duplicate Inspector references so a unit is healed once.
+                        bool alreadyProcessed = false;
+                        for (int previous = 0; previous < i; previous++)
                         {
-                            teammate.Heal(healingAmount);
-                            healed++;
+                            if (nearbyTeammates[previous] == teammate)
+                            {
+                                alreadyProcessed = true;
+                                break;
+                            }
                         }
+                        if (alreadyProcessed)
+                            continue;
+
+                        if (Vector3.Distance(transform.position, teammate.transform.position) > effectRadius)
+                            continue;
+
+                        float healthBefore = teammate.CurrentHealth;
+                        teammate.Heal(healingAmount);
+                        if (teammate.CurrentHealth > healthBefore)
+                            healed++;
                     }
                 }
-                Notify("Healing Aura (" + healed + " teammate(s))");
+
+                Notify("Healing Aura (" + healed + " unit(s) healed)");
                 return true;
 
             default:
