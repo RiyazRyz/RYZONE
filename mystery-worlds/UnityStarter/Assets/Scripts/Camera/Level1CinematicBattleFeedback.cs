@@ -25,15 +25,12 @@ public sealed class Level1CinematicBattleFeedback : MonoBehaviour
     [SerializeField, Min(0f)] private float maximumShakeOffset = 0.08f;
 
     private Coroutine shakeRoutine;
-    private Vector3 cameraBaseLocalPosition;
+    private Vector3 currentShakeOffset;
 
     private void Awake()
     {
         if (cameraToShake == null && Camera.main != null)
             cameraToShake = Camera.main.transform;
-
-        if (cameraToShake != null)
-            cameraBaseLocalPosition = cameraToShake.localPosition;
     }
 
     private void OnEnable()
@@ -56,8 +53,7 @@ public sealed class Level1CinematicBattleFeedback : MonoBehaviour
             shakeRoutine = null;
         }
 
-        if (cameraToShake != null)
-            cameraToShake.localPosition = cameraBaseLocalPosition;
+        ClearAppliedShakeOffset();
     }
 
     private void HandlePowerActivated(string powerName)
@@ -76,6 +72,9 @@ public sealed class Level1CinematicBattleFeedback : MonoBehaviour
         {
             if (shakeRoutine != null)
                 StopCoroutine(shakeRoutine);
+
+            // Remove only our previous offset; preserve movement from the camera rig.
+            ClearAppliedShakeOffset();
             shakeRoutine = StartCoroutine(ShakeCamera());
         }
     }
@@ -96,21 +95,32 @@ public sealed class Level1CinematicBattleFeedback : MonoBehaviour
 
     private IEnumerator ShakeCamera()
     {
-        Vector3 origin = cameraBaseLocalPosition;
         float elapsed = 0f;
 
-        while (elapsed < shakeDuration)
+        while (elapsed < shakeDuration && cameraToShake != null)
         {
             elapsed += Time.deltaTime;
             float fade = 1f - Mathf.Clamp01(elapsed / shakeDuration);
             Vector2 random = Random.insideUnitCircle * shakeStrength * fade;
-            Vector3 offset = new Vector3(random.x, random.y, 0f);
-            offset = Vector3.ClampMagnitude(offset, maximumShakeOffset);
-            cameraToShake.localPosition = origin + offset;
+            Vector3 nextOffset = new Vector3(random.x, random.y, 0f);
+            nextOffset = Vector3.ClampMagnitude(nextOffset, maximumShakeOffset);
+
+            // Rebase every frame so camera-follow/aim movement remains intact.
+            Vector3 rigPosition = cameraToShake.localPosition - currentShakeOffset;
+            currentShakeOffset = nextOffset;
+            cameraToShake.localPosition = rigPosition + currentShakeOffset;
             yield return null;
         }
 
-        cameraToShake.localPosition = origin;
+        ClearAppliedShakeOffset();
         shakeRoutine = null;
+    }
+
+    private void ClearAppliedShakeOffset()
+    {
+        if (cameraToShake != null && currentShakeOffset != Vector3.zero)
+            cameraToShake.localPosition -= currentShakeOffset;
+
+        currentShakeOffset = Vector3.zero;
     }
 }
