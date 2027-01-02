@@ -65,7 +65,7 @@ jobs:
           tar -xf blender-5.0.1-linux-x64.tar.xz
           ./blender-5.0.1-linux-x64/blender --version
 
-      - name: Run read-only mesh, KDTree and orthographic inspection
+      - name: Run read-only evaluated-mesh BVHTree inspection
         shell: bash
         run: |
           set -euo pipefail
@@ -84,9 +84,6 @@ jobs:
           python3 -m json.tool thornmaw_inspection/Thornmaw_Intersection_Report.json >/dev/null
           python3 -m json.tool thornmaw_inspection/Thornmaw_Disconnected_Candidates.json >/dev/null
           python3 -m json.tool thornmaw_inspection/Thornmaw_Tusk_Tail_Bristle_Thorn_Verification.json >/dev/null
-          test -s thornmaw_inspection/Side_XZ.png
-          test -s thornmaw_inspection/Front_YZ.png
-          test -s thornmaw_inspection/Top_XY.png
 
       - name: Verify original Blend checksum before and after inspection
         if: always()
@@ -106,7 +103,7 @@ jobs:
             exit 1
           fi
           echo "GENERATED FILES:"
-          find thornmaw_inspection -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort || true
+          find thornmaw_inspection -maxdepth 1 -type f -printf '%f %s bytes\n' | sort || true
           test -s thornmaw_inspection/Thornmaw_Deep_Spatial_Inspection.json
           test -s thornmaw_inspection/Thornmaw_56_Mesh_Spatial_Table.csv
           test -s thornmaw_inspection/Thornmaw_Remaining_18_Meshes.json
