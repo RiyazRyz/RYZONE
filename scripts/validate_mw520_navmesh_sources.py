@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BAKER = ROOT / "mystery-worlds/UnityStarter/Assets/Editor/MW520NavMeshBaker.cs"
 LOADER = ROOT / "mystery-worlds/UnityStarter/Assets/Scripts/MW520NavMeshRuntimeLoader.cs"
 GUIDE = ROOT / "mystery-worlds/UnityStarter/MW520_NAVMESH_BAKE_GUIDE.md"
+ENVIRONMENT = ROOT / "scripts/MYSTERY_WORLDS_Environment_V5_20.py"
 
 errors = []
 
@@ -18,13 +19,14 @@ def require(condition, message):
     if not condition:
         errors.append(message)
 
-for path in (BAKER, LOADER, GUIDE):
+for path in (BAKER, LOADER, GUIDE, ENVIRONMENT):
     require(path.is_file(), f"Missing required file: {path.relative_to(ROOT)}")
 
 if not errors:
     baker = BAKER.read_text(encoding="utf-8")
     loader = LOADER.read_text(encoding="utf-8")
     guide = GUIDE.read_text(encoding="utf-8")
+    environment = ENVIRONMENT.read_text(encoding="utf-8")
 
     # Basic source integrity checks (comments and string literals excluded for braces).
     def balanced_braces(source, label):
@@ -99,6 +101,16 @@ if not errors:
 
     require("Unity Editor compilation: **not run**" in guide,
             "Guide must disclose Unity compilation is unverified")
+    require('CONFIG = {' in environment and '"terrain_size": 100.0' in environment,
+            "Environment generator must retain the configured Level 1 terrain scale")
+    require("def create_terrain()" in environment and "def generate_trees()" in environment,
+            "Environment generator must include terrain and tree generation")
+    require("def generate_rocks()" in environment and "def generate_bushes_and_grass()" in environment,
+            "Environment generator must include rocks, bushes and grass")
+    require('"texture_baking": "NOT_IMPLEMENTED"' in environment,
+            "Environment report must not claim texture baking is implemented")
+    require('REPORT["production_ready"] = False' in environment,
+            "Environment generator must not self-certify as production-ready")
     require("complete importable Unity project" in guide,
             "Guide must disclose missing Unity project metadata")
 
