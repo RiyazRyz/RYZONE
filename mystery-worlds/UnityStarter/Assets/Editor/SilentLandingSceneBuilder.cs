@@ -76,7 +76,8 @@ public static class SilentLandingSceneBuilder
         CharacterController character = player.AddComponent<CharacterController>();
         character.height = 2f;
         character.radius = 0.38f;
-        character.center = new Vector3(0f, 1f, 0f);
+        // The capsule mesh is centred on the player root; keep the collision capsule centred too.
+        character.center = Vector3.zero;
         player.AddComponent<RiyzoneController>();
 
         // Survey markers: three distinct geological formations.
