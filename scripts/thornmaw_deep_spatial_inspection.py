@@ -71,14 +71,59 @@ for a in rows:
             for p in worldverts[a["name"]]:
                 co, index, vd=ta.find(p)
                 if vd<best_vert_d: best_vert_d=vd; best_vert=b["name"]
+    sp=surface_by_mesh.get(a["name"],[])
+    nearest_surface=min(sp,key=lambda x:x[0]) if sp else (float("inf"),None,0)
+    any_intersection=[x for x in sp if x[2]>0]
+    sd=nearest_surface[0]
+    status="INTERSECTING" if any_intersection else ("TOUCHING_NEAR" if sd<=0.001 else ("SEPARATED" if sd>0.01 else "NEAR_GAP"))
     connections.append({
       "mesh":a["name"],"nearest_aabb_mesh":best_box,
       "aabb_distance_m":round(best_box_d*factor,6),
       "aabb_relation":"OVERLAP_OR_TOUCH" if best_box_d<=1e-8 else "SEPARATED",
       "nearest_vertex_mesh":best_vert,
       "nearest_vertex_distance_m":round(best_vert_d*factor,6) if best_vert else None,
-      "vertex_test_note":"Nearest vertex-to-vertex only; does not prove surface attachment or intersection."
+      "nearest_surface_mesh":nearest_surface[1],
+      "nearest_vertex_to_surface_distance_m":round(sd*factor,6) if math.isfinite(sd) else None,
+      "bvh_intersection_pair_count_total":sum(x[2] for x in sp),
+      "intersecting_meshes":[x[1] for x in any_intersection],
+      "status":status,
+      "distance_method":"Bidirectional mesh-vertex to opposing BVHTree triangle surface; not exact triangle-to-triangle distance."
     })
+
+# BVHTree triangle-surface overlap and vertex-to-surface proximity.
+from mathutils.bvhtree import BVHTree
+bvh_trees={}
+for row in rows:
+    obj=next(o for o in objects if o.name==row["name"])
+    verts=worldverts[row["name"]]
+    polys=[tuple(poly.vertices) for poly in obj.data.polygons]
+    if verts and polys:
+        bvh_trees[row["name"]]=BVHTree.FromPolygons(verts,polys,all_triangles=False)
+
+surface_pairs=[]
+surface_by_mesh={row["name"]:[] for row in rows}
+for i,a in enumerate(rows):
+    for b in rows[i+1:]:
+        ta=bvh_trees.get(a["name"]); tb=bvh_trees.get(b["name"])
+        if not ta or not tb: continue
+        overlap_pairs=ta.overlap(tb)
+        # Bidirectional vertex-to-triangle-surface distance. This is not exact
+        # triangle-to-triangle minimum distance when closest points are edge-edge.
+        best=float("inf")
+        for point in worldverts[a["name"]]:
+            hit=tb.find_nearest(point)
+            if hit and hit[3] is not None: best=min(best,float(hit[3]))
+        for point in worldverts[b["name"]]:
+            hit=ta.find_nearest(point)
+            if hit and hit[3] is not None: best=min(best,float(hit[3]))
+        item={"mesh_a":a["name"],"mesh_b":b["name"],
+              "bvh_overlap_pair_count":len(overlap_pairs),
+              "bvh_result":"INTERSECTING" if overlap_pairs else "NO_BVH_OVERLAP",
+              "vertex_to_surface_distance_m":round(best*factor,6) if math.isfinite(best) else None,
+              "distance_method":"Bidirectional mesh-vertex to opposing BVHTree triangle surface; not exact triangle-to-triangle distance."}
+        surface_pairs.append(item)
+        surface_by_mesh[a["name"]].append((best,b["name"],len(overlap_pairs)))
+        surface_by_mesh[b["name"]].append((best,a["name"],len(overlap_pairs)))
 
 # Symmetry candidate pairing: opposite Y centres; same X, dimensions and triangle count.
 used=set(); pairs=[]; unmatched=[]
@@ -158,12 +203,14 @@ report={
  "scene_units":{"system":scene.unit_settings.system,"scale_length":scene.unit_settings.scale_length,"length_unit":scene.unit_settings.length_unit},
  "overall_model_size_xyz_m":rv(overall_size),"ground_z_min_m":r(overall_min[2]),
  "mesh_count":len(rows),"triangle_total":sum(x["triangles"] for x in rows),
+ "surface_intersections":surface_pairs,
+ "surface_intersection_summary":{"mesh_pair_count":len(surface_pairs),"intersecting_pair_count":sum(1 for x in surface_pairs if x["bvh_overlap_pair_count"]>0),"method":"BVHTree.overlap polygon-pair candidates; vertex-to-surface distance is bidirectional and is not exact triangle-to-triangle distance."},
  "remaining_18":{"mesh_count":len(main18),"triangle_total":sum(x["triangles"] for x in main18),"meshes":main18},
  "meshes":rows,"symmetry":{"pairs":pairs,"unmatched_meshes":unmatched,"tolerance_m":tol},
  "axis_evidence":axis_evidence,"connections":connections,
  "floating_candidates":[{"mesh":c["mesh"],"nearest_aabb_mesh":c["nearest_aabb_mesh"],"aabb_distance_m":c["aabb_distance_m"],"nearest_vertex_mesh":c["nearest_vertex_mesh"],"nearest_vertex_distance_m":c["nearest_vertex_distance_m"]} for c in connections if c["aabb_distance_m"]>0.00001],
  "bristle_positions":bristles,"thorn_positions":thorns,"tusk_checks":tusk_checks,"tail_check":tail_check,
- "connection_limitations":"AABB distance and vertex-to-vertex KDTree distances are not triangle-surface intersection tests. No attachment is asserted."
+ "connection_limitations":"BVHTree.overlap reports triangle polygon overlap candidates. Vertex-to-surface distance uses mesh vertices queried against opposing BVHTree surfaces in both directions; it is not exact triangle-to-triangle minimum distance. No attachment is asserted."
 }
 json_path=os.path.join(outdir,"Thornmaw_Deep_Spatial_Inspection.json")
 with open(json_path,"w",encoding="utf-8") as f: json.dump(report,f,indent=2,ensure_ascii=False)
@@ -174,6 +221,17 @@ with open(csv_path,"w",newline="",encoding="utf-8-sig") as f:
     for x in rows: w.writerow({k:json.dumps(x[k],ensure_ascii=False) if isinstance(x[k],(list,dict)) else x[k] for k in fields})
 main_path=os.path.join(outdir,"Thornmaw_Remaining_18_Meshes.json")
 with open(main_path,"w",encoding="utf-8") as f: json.dump({"classification":"NOT_CLASSIFIED","meshes":main18,"triangle_total":13784},f,indent=2)
+
+
+// Separate machine-readable specialist reports.
+with open(os.path.join(outdir,"Thornmaw_Surface_Proximity.json"),"w",encoding="utf-8") as f:
+    json.dump({"method":"bidirectional vertex-to-BVHTree-surface","connections":connections},f,indent=2)
+with open(os.path.join(outdir,"Thornmaw_Intersection_Report.json"),"w",encoding="utf-8") as f:
+    json.dump({"method":"BVHTree.overlap polygon-pair candidates","pairs":surface_pairs},f,indent=2)
+with open(os.path.join(outdir,"Thornmaw_Disconnected_Candidates.json"),"w",encoding="utf-8") as f:
+    json.dump({"candidates":[x for x in connections if x["status"] in ("SEPARATED","NEAR_GAP")]},f,indent=2)
+with open(os.path.join(outdir,"Thornmaw_Tusk_Tail_Bristle_Thorn_Verification.json"),"w",encoding="utf-8") as f:
+    json.dump({"tusks":tusk_checks,"tail":tail_check,"bristles":bristles,"thorns":thorns},f,indent=2)
 
 # Temporary orthographic camera + Workbench render. These objects exist only in memory.
 old_engine=scene.render.engine
