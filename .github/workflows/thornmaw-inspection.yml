@@ -13,6 +13,12 @@ on:
         required: true
         default: "53236827900"
         type: string
+  push:
+    branches:
+      - "thornmaw-inspection-workflow-20270102"
+    paths:
+      - ".github/workflows/thornmaw-inspection.yml"
+      - "scripts/thornmaw_deep_spatial_inspection.py"
   pull_request:
     paths:
       - ".github/workflows/thornmaw-inspection.yml"
@@ -47,7 +53,7 @@ jobs:
           BLEND="$(find artifact -type f -name 'ThornmawBoar_AuthoringStarter.blend' -print -quit)"
           test -n "$BLEND"
           echo "BLEND=$BLEND" >> "$GITHUB_ENV"
-          sha256sum "$BLEND" | tee source_blend_sha256.txt
+          sha256sum "$BLEND" | tee source_blend_before.sha256
 
       - name: Install Blender 5.0.1
         shell: bash
@@ -82,15 +88,25 @@ jobs:
           test -s thornmaw_inspection/Front_YZ.png
           test -s thornmaw_inspection/Top_XY.png
 
-      - name: Verify all outputs and source checksum
+      - name: Verify original Blend checksum before and after inspection
         if: always()
         shell: bash
         run: |
           set -euo pipefail
-          echo "SOURCE BLEND CHECKSUM:"
-          cat source_blend_sha256.txt || true
+          if [[ -z "${BLEND:-}" || ! -f "$BLEND" || ! -f source_blend_before.sha256 ]]; then
+            echo "CHECKSUM_STATUS=FAIL; source Blend or pre-run checksum unavailable"
+            exit 1
+          fi
+          sha256sum "$BLEND" > source_blend_after.sha256
+          if cmp -s source_blend_before.sha256 source_blend_after.sha256; then
+            echo "CHECKSUM_STATUS=PASS; original Blend SHA-256 unchanged"
+          else
+            echo "CHECKSUM_STATUS=FAIL; original Blend SHA-256 changed"
+            diff -u source_blend_before.sha256 source_blend_after.sha256 || true
+            exit 1
+          fi
           echo "GENERATED FILES:"
-          find thornmaw_inspection -maxdepth 1 -type f -printf '%f %s bytes\n' | sort || true
+          find thornmaw_inspection -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort || true
           test -s thornmaw_inspection/Thornmaw_Deep_Spatial_Inspection.json
           test -s thornmaw_inspection/Thornmaw_56_Mesh_Spatial_Table.csv
           test -s thornmaw_inspection/Thornmaw_Remaining_18_Meshes.json
@@ -98,10 +114,6 @@ jobs:
           test -s thornmaw_inspection/Thornmaw_Intersection_Report.json
           test -s thornmaw_inspection/Thornmaw_Disconnected_Candidates.json
           test -s thornmaw_inspection/Thornmaw_Tusk_Tail_Bristle_Thorn_Verification.json
-          sha256sum -c source_blend_sha256.txt
-          test -s thornmaw_inspection/Side_XZ.png
-          test -s thornmaw_inspection/Front_YZ.png
-          test -s thornmaw_inspection/Top_XY.png
 
       - name: Upload deep inspection artifacts
         if: always()
@@ -110,6 +122,6 @@ jobs:
           name: thornmaw-deep-spatial-inspection
           path: |
             thornmaw_inspection/
-            source_blend_sha256.txt
+            source_blend_before.sha256\n            source_blend_after.sha256
           if-no-files-found: error
           retention-days: 14
