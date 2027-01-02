@@ -1,0 +1,195 @@
+name: Thornmaw Inspection
+
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_id:
+        description: "GitHub Actions artifact ID containing the original Blend file"
+        required: true
+        default: "18440946711"
+        type: string
+      run_id:
+        description: "Original GitHub Actions run ID that created the Blend artifact"
+        required: true
+        default: "53236827900"
+        type: string
+  push:
+    branches:
+      - "thornmaw-inspection-workflow-20270102"
+    paths:
+      - ".github/workflows/thornmaw-inspection.yml"
+      - "scripts/thornmaw_deep_spatial_inspection.py"
+      - "scripts/thornmaw_followup_inspection.py"
+      - "scripts/thornmaw_bristle_surface_proposal.py"
+      - "scripts/thornmaw_pending_clear.py"
+  pull_request:
+    paths:
+      - ".github/workflows/thornmaw-inspection.yml"
+      - "scripts/thornmaw_deep_spatial_inspection.py"
+      - "scripts/thornmaw_followup_inspection.py"
+      - "scripts/thornmaw_bristle_surface_proposal.py"
+      - "scripts/thornmaw_pending_clear.py"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  inspect:
+    name: Read-only Blender 5.0.1 deep spatial inspection
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout inspection branch
+        uses: actions/checkout@v4
+
+      - name: Download original Blend artifact
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ inputs.artifact_id || '18440946711' }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.run_id || '53236827900' }}
+          path: artifact
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Locate original Blend and record checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Downloaded files:"
+          find artifact -type f | head -50
+          BLEND_PATH="$(find artifact -type f -name 'ThornmawBoar_AuthoringStarter.blend' -print -quit)"
+          if [ -z "$BLEND_PATH" ]; then
+            echo "FAIL: Original Blend not found"
+            exit 1
+          fi
+          echo "BLEND_PATH=$BLEND_PATH" >> "$GITHUB_ENV"
+          sha256sum "$BLEND_PATH" | tee source_blend_before.sha256
+          ls -l "$BLEND_PATH"
+
+      - name: Install Blender 5.0.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y wget xz-utils libx11-6 libxi6 libxkbcommon0 libegl1 libgl1 libxxf86vm1 libxfixes3 libxrender1
+          wget --tries=5 --timeout=60 --waitretry=5 -O blender-5.0.1-linux-x64.tar.xz https://mirror.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz
+          test -s blender-5.0.1-linux-x64.tar.xz
+          tar -xf blender-5.0.1-linux-x64.tar.xz
+          ./blender-5.0.1-linux-x64/blender --version
+
+      - name: Run read-only evaluated-mesh BVHTree inspection
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p thornmaw_inspection
+          ./blender-5.0.1-linux-x64/blender -b "$BLEND_PATH" --python scripts/thornmaw_deep_spatial_inspection.py
+          test -s thornmaw_inspection/Thornmaw_Deep_Spatial_Inspection.json
+          test -s thornmaw_inspection/Thornmaw_56_Mesh_Spatial_Table.csv
+          test -s thornmaw_inspection/Thornmaw_Remaining_18_Meshes.json
+          test -s thornmaw_inspection/Thornmaw_Surface_Proximity.json
+          test -s thornmaw_inspection/Thornmaw_Intersection_Report.json
+          test -s thornmaw_inspection/Thornmaw_Disconnected_Candidates.json
+          test -s thornmaw_inspection/Thornmaw_Tusk_Tail_Bristle_Thorn_Verification.json
+          python3 -m json.tool thornmaw_inspection/Thornmaw_Deep_Spatial_Inspection.json >/dev/null
+          python3 -m json.tool thornmaw_inspection/Thornmaw_Remaining_18_Meshes.json >/dev/null
+          python3 -m json.tool thornmaw_inspection/Thornmaw_Surface_Proximity.json >/dev/null
+          python3 -m json.tool thornmaw_inspection/Thornmaw_Intersection_Report.json >/dev/null
+          python3 -m json.tool thornmaw_inspection/Thornmaw_Disconnected_Candidates.json >/dev/null
+          python3 -m json.tool thornmaw_inspection/Thornmaw_Tusk_Tail_Bristle_Thorn_Verification.json >/dev/null
+
+      - name: Run read-only bristle visual and exhaustive nearest inspection
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p thornmaw_followup
+          ./blender-5.0.1-linux-x64/blender -b "$BLEND_PATH" --python scripts/thornmaw_followup_inspection.py
+          test -s thornmaw_followup/Thornmaw_Bristle_Side_Orthographic.png
+          test -s thornmaw_followup/Thornmaw_Bristle_Front_Orthographic.png
+          test -s thornmaw_followup/Thornmaw_Bristle_Top_Orthographic.png
+          test -s thornmaw_followup/Thornmaw_Tusk_Root_SideA_Closeup.png
+          test -s thornmaw_followup/Thornmaw_Tusk_Root_SideB_Closeup.png
+          test -s thornmaw_followup/Thornmaw_Tail_Body_Root_Closeup.png
+          test -s thornmaw_followup/Thornmaw_Thorn_Backline_Closeup.png
+          test -s thornmaw_followup/Thornmaw_Bristle_And_Nearest_Correction.json
+          test -s thornmaw_followup/Thornmaw_024_025_Direct_Surface_Query.json
+          test -s thornmaw_followup/Thornmaw_Attachment_Visual_Review.json
+          test -s thornmaw_followup/Thornmaw_Bristle_Visual_Review.json
+          test -s thornmaw_followup/Thornmaw_Revised_Rig_Proposal.json
+          python3 -m json.tool thornmaw_followup/Thornmaw_Bristle_And_Nearest_Correction.json >/dev/null
+          python3 -m json.tool thornmaw_followup/Thornmaw_024_025_Direct_Surface_Query.json >/dev/null
+          python3 -m json.tool thornmaw_followup/Thornmaw_Attachment_Visual_Review.json >/dev/null
+          python3 -m json.tool thornmaw_followup/Thornmaw_Bristle_Visual_Review.json >/dev/null
+          python3 -m json.tool thornmaw_followup/Thornmaw_Revised_Rig_Proposal.json >/dev/null
+
+      - name: Generate read-only bristle placement options, thorn root distances and oblique tusk views
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p thornmaw_proposal
+          ./blender-5.0.1-linux-x64/blender -b "$BLEND_PATH" --python scripts/thornmaw_bristle_surface_proposal.py
+          test -s thornmaw_proposal/Thornmaw_Bristle_Options_And_Surface_Proposal.json
+          test -s thornmaw_proposal/Thornmaw_Bristle_Position_Proposal.csv
+          test -s thornmaw_proposal/Thornmaw_Thorn_Root_Distance_Review.json
+          test -s thornmaw_proposal/Thornmaw_Tusk_ObliqueA_01.png
+          test -s thornmaw_proposal/Thornmaw_Tusk_ObliqueB_01.png
+          test -s thornmaw_proposal/Thornmaw_Tusk_ObliqueA_02.png
+          test -s thornmaw_proposal/Thornmaw_Tusk_ObliqueB_02.png
+          python3 -m json.tool thornmaw_proposal/Thornmaw_Bristle_Options_And_Surface_Proposal.json >/dev/null
+          python3 -m json.tool thornmaw_proposal/Thornmaw_Thorn_Root_Distance_Review.json >/dev/null
+
+      - name: Run pending-clear inspection and temporary Option B preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p pending_output
+          ./blender-5.0.1-linux-x64/blender -b "$BLEND_PATH" --python scripts/thornmaw_pending_clear.py -- pending_output
+          test -s pending_output/Thornmaw_Pending_Clear_Report.json
+          test -s pending_output/Thornmaw_Before_Side.png
+          test -s pending_output/Thornmaw_Preview_Side.png
+          test -s pending_output/Thornmaw_Preview_Front.png
+          test -s pending_output/Thornmaw_Preview_Top.png
+          test -s pending_output/Thornmaw_Preview_Oblique.png
+          test -s pending_output/Thornmaw_Tusk_Closeup_SideA.png
+          test -s pending_output/Thornmaw_Tusk_Closeup_SideB.png
+          python3 -m json.tool pending_output/Thornmaw_Pending_Clear_Report.json >/dev/null
+
+      - name: Verify original Blend checksum before and after inspection
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${BLEND_PATH:-}" || ! -f "$BLEND_PATH" || ! -f source_blend_before.sha256 ]]; then
+            echo "CHECKSUM_STATUS=FAIL; source Blend or pre-run checksum unavailable"
+            exit 1
+          fi
+          sha256sum "$BLEND_PATH" > source_blend_after.sha256
+          if cmp -s source_blend_before.sha256 source_blend_after.sha256; then
+            echo "CHECKSUM_STATUS=PASS; original Blend SHA-256 unchanged"
+          else
+            echo "CHECKSUM_STATUS=FAIL; original Blend SHA-256 changed"
+            diff -u source_blend_before.sha256 source_blend_after.sha256 || true
+            exit 1
+          fi
+          echo "GENERATED FILES:"
+          find thornmaw_inspection thornmaw_followup thornmaw_proposal pending_output -maxdepth 1 -type f -printf '%f %s bytes\n' | sort || true
+          test -s thornmaw_inspection/Thornmaw_Deep_Spatial_Inspection.json
+          test -s thornmaw_inspection/Thornmaw_56_Mesh_Spatial_Table.csv
+          test -s thornmaw_followup/Thornmaw_Bristle_And_Nearest_Correction.json
+          test -s thornmaw_followup/Thornmaw_024_025_Direct_Surface_Query.json
+          test -s pending_output/Thornmaw_Pending_Clear_Report.json
+
+      - name: Upload deep inspection artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thornmaw-deep-spatial-inspection
+          path: |
+            thornmaw_inspection/
+            thornmaw_followup/
+            thornmaw_proposal/
+            pending_output/
+            source_blend_before.sha256
+            source_blend_after.sha256
+          if-no-files-found: error
+          retention-days: 14
