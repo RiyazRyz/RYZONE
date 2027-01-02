@@ -360,10 +360,17 @@ if bristles:
     except Exception as exc:
         forced_exception_restore = "FAIL: {}".format(exc)
 
-report["armature_count"] = len([o for o in scene.objects if o.type=="ARMATURE"])
+armature_count = len([o for o in scene.objects if o.type=="ARMATURE"])
+report["armature_count"] = armature_count
+report["armature_status"] = "PASS" if armature_count == 0 else "FAIL"
+fake_non_mesh = type("FakeObject", (), {"type":"EMPTY","data":None})()
+fake_empty_vertices = type("FakeObject", (), {"type":"MESH","data":type("FakeMesh", (), {"vertices":[],"polygons":[1]})()})()
+fake_empty_polygons = type("FakeObject", (), {"type":"MESH","data":type("FakeMesh", (), {"vertices":[1],"polygons":[]})()})()
 report["self_tests"] = {
  "missing_object_returns_none": get("__THORNMAW_TEST_MISSING_OBJECT__") is None,
- "empty_mesh_guard": "PASS" if mesh_validation(type("FakeObject", (), {"type":"MESH","data":type("FakeMesh", (), {"vertices":[],"polygons":[]})()})()) == "NOT_VERIFIED_EMPTY_MESH" else "FAIL",
+ "non_mesh_rejected": "PASS" if mesh_validation(fake_non_mesh) == "FAIL_NOT_MESH" else "FAIL",
+ "empty_vertices_rejected": "PASS" if mesh_validation(fake_empty_vertices) == "NOT_VERIFIED_EMPTY_MESH" else "FAIL",
+ "empty_polygons_rejected": "PASS" if mesh_validation(fake_empty_polygons) == "NOT_VERIFIED_EMPTY_MESH" else "FAIL",
  "transform_restore_full_matrix": "PASS" if report["restored"] else "FAIL",
  "forced_exception_transform_restore": forced_exception_restore
 }
@@ -375,5 +382,11 @@ report["status"] = {
 
 with open(os.path.join(OUT,"Thornmaw_Pending_Clear_Report.json"),"w") as f:
     json.dump(report,f,indent=2,default=str)
+if armature_count != 0:
+    raise RuntimeError("Integrity check failed: expected zero armatures, found {}".format(armature_count))
+failed_tests = [name for name, value in report["self_tests"].items()
+                if value != "PASS" and value is not True]
+if failed_tests:
+    raise RuntimeError("Self-tests failed: {}".format(", ".join(failed_tests)))
 print("PENDING CLEAR DONE", OUT)
 print("Bristles", len(bristles), "Above30", above30, "Restored", report["restored"])
