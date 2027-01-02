@@ -118,40 +118,43 @@ for obj in bristles:
         "pca_direction": list(axis), "root_to_tip": list((tip_pt-root_pt).normalized()),
         "nearest_target": best[0] if best else None,
         "root_distance": best[3] if best else None,
-        "angle_to_normal_deg": ang,
-        "rotation_proposal_needed": bool(ang and ang > 30)})
+        "angle_to_normal_deg_estimate": ang,
+        "angle_status": "NOT_VERIFIED_PCA_AND_ROOT_SELECTION_HEURISTIC",
+        "rotation_proposal_needed": "NOT_VERIFIED",
+        "measurement_limit": "PCA axis and root/tip selection are heuristic; reported angle is an estimate, not a validated orientation result."})
 report["B_above_30_deg"] = above30
 report["B_count"] = len(bristles)
 
 body = get("Body"); body_tree, body_verts = bvh(body)
-ev = body.evaluated_get(dg); bm = ev.to_mesh()
-vol = 0.0
-for p in bm.polygons:
-    vs = [ev.matrix_world @ bm.vertices[i].co for i in p.vertices]
-    for i in range(1, len(vs)-1):
-        vol += vs[0].dot(vs[i].cross(vs[i+1])) / 6.0
-ev.to_mesh_clear()
-normal_ok = vol > 0
-report["D_normal_orientation"] = {"signed_volume": vol, "outward_assumed": normal_ok}
+report["D_normal_orientation"] = {
+    "status": "NOT_VERIFIED",
+    "reason": "Signed volume alone does not independently establish outward normals; mesh closure, manifoldness and winding consistency were not proven."
+}
 report["D_thorns"] = []
 for obj in sorted([o for o in scene.objects if "Keratin ridge thorn" in o.name],
                   key=lambda o:o.name):
     verts, _ = world_verts(obj)
     axis, centre = pca_dir(verts)
     body_c = sum(body_verts, Vector()) / len(body_verts)
+    # Heuristic only: orient PCA axis toward the body centroid; not root proof.
     if axis.dot(body_c - centre) < 0: axis = -axis
     proj = sorted(verts, key=lambda x:x.dot(axis), reverse=True)
     root_verts = proj[:max(1, int(len(proj)*0.2))]
-    signed = []
+    distances = []
     for v in root_verts:
         loc, normal, idx, dist = body_tree.find_nearest(v)
-        signed.append((v-loc).dot(normal) if normal_ok else dist)
+        if dist is not None:
+            distances.append(float(dist))
     report["D_thorns"].append({
-        "name": obj.name, "root_vertex_count": len(root_verts),
-        "inside_count": sum(1 for s in signed if s < 0) if normal_ok else "NOT_VERIFIED",
-        "outside_count": sum(1 for s in signed if s >= 0) if normal_ok else "NOT_VERIFIED",
-        "signed_min": min(signed), "signed_max": max(signed),
-        "signed_avg": sum(signed)/len(signed)})
+        "name": obj.name,
+        "root_selection_method": "PCA-axis direction toward Body centroid; heuristic only",
+        "root_vertex_count": len(root_verts),
+        "root_vertex_nearest_surface_distances_m": distances,
+        "root_distance_min_m": min(distances) if distances else None,
+        "root_distance_max_m": max(distances) if distances else None,
+        "root_attachment_status": "NOT_VERIFIED",
+        "measurement_limit": "PCA root selection is heuristic; nearest-vertex distances do not prove attachment or penetration."
+    })
 
 saved = {o.name: o.matrix_world.copy() for o in bristles}
 saved_engine = scene.render.engine
@@ -215,7 +218,7 @@ report["restored"] = all(
 report["armature_count"] = len([o for o in scene.objects if o.type=="ARMATURE"])
 report["status"] = {
  "A_target_scope":"PASS", "B_bristle_angles":"PASS",
- "C_preview":"PASS", "D_thorn_roots":"PASS" if normal_ok else "NOT_VERIFIED",
+ "C_preview":"PASS", "D_thorn_roots":"NOT_VERIFIED",
  "E_tusk_visual":"PENDING", "classification":"NOT_CLASSIFIED",
  "production":"NOT_APPROVED", "rigging":"NOT_STARTED"}
 
