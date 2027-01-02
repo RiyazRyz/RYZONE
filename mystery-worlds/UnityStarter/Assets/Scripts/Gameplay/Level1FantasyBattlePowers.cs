@@ -1,0 +1,241 @@
+using System;
+using System.Collections;
+using UnityEngine;
+
+/// <summary>
+/// Local Level 1 fantasy-battle prototype. Attach this component to the player or
+/// Thornmaw root, assign the opposing unit and optional team members, then call
+/// the public activation methods from UI buttons. This is local gameplay logic;
+/// it is not a network-authoritative combat system and has no final VFX/animation.
+/// </summary>
+[DisallowMultipleComponent]
+public sealed class Level1FantasyBattlePowers : MonoBehaviour
+{
+    public enum PowerUser { PlayerAvatar, Thornmaw }
+    public enum PlayerPower { EnergyShield, LightningDash, HealingAura }
+    public enum ThornmawPower { ThornShield, EarthRoar, FuryAura }
+
+    [Header("Power owner")]
+    [SerializeField] private PowerUser powerUser = PowerUser.PlayerAvatar;
+
+    [Header("Targets")]
+    [SerializeField] private FantasyBattleVitals opposingUnit;
+    [SerializeField] private FantasyBattleVitals[] nearbyTeammates = Array.Empty<FantasyBattleVitals>();
+
+    [Header("Shared tuning")]
+    [SerializeField, Min(0.1f)] private float shieldDuration = 3f;
+    [SerializeField, Min(0.1f)] private float powerCooldown = 8f;
+    [SerializeField, Min(0.1f)] private float effectRadius = 5f;
+
+    [Header("Player avatar tuning")]
+    [SerializeField, Min(0.1f)] private float dashDistance = 4f;
+    [SerializeField, Min(0f)] private float healingAmount = 25f;
+
+    [Header("Thornmaw tuning")]
+    [SerializeField, Min(0f)] private float earthRoarSlow = 0.45f;
+    [SerializeField, Min(0.1f)] private float earthRoarDuration = 2f;
+    [SerializeField, Min(0.1f)] private float furyDuration = 4f;
+    [SerializeField, Min(1f)] private float furySpeedMultiplier = 1.35f;
+
+    private CharacterController characterController;
+    private float nextPowerTime;
+    private bool effectRunning;
+
+    public event Action<string> PowerActivated;
+    public event Action<string> PowerRejected;
+
+    public float CooldownRemaining => Mathf.Max(0f, nextPowerTime - Time.time);
+    public bool IsReady => CooldownRemaining <= 0f && !effectRunning;
+
+    private void Awake()
+    {
+        characterController = GetComponent<CharacterController>();
+        if (characterController == null)
+            characterController = GetComponentInChildren<CharacterController>();
+    }
+
+    public bool ActivatePlayerPower(PlayerPower power)
+    {
+        if (powerUser != PowerUser.PlayerAvatar)
+            return Reject("Player powers are not enabled on this unit.");
+
+        if (!TryBeginPower())
+            return false;
+
+        switch (power)
+        {
+            case PlayerPower.EnergyShield:
+                FantasyBattleVitals ownVitals = GetComponent<FantasyBattleVitals>();
+                if (ownVitals == null) ownVitals = GetComponentInParent<FantasyBattleVitals>();
+                if (ownVitals == null) return RejectAndRefund("Add FantasyBattleVitals to the player first.");
+                StartCoroutine(ownVitals.TemporaryShield(shieldDuration));
+                Notify("Energy Shield");
+                return true;
+
+            case PlayerPower.LightningDash:
+                if (characterController == null)
+                    return RejectAndRefund("Lightning Dash needs a CharacterController.");
+                Vector3 direction = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+                if (direction.sqrMagnitude < 0.001f) direction = transform.forward;
+                characterController.Move(direction * dashDistance);
+                Notify("Lightning Dash");
+                return true;
+
+            case PlayerPower.HealingAura:
+                int healed = 0;
+                if (nearbyTeammates != null)
+                {
+                    foreach (FantasyBattleVitals teammate in nearbyTeammates)
+                    {
+                        if (teammate == null || teammate == GetComponent<FantasyBattleVitals>())
+                            continue;
+                        if (Vector3.Distance(transform.position, teammate.transform.position) <= effectRadius)
+                        {
+                            teammate.Heal(healingAmount);
+                            healed++;
+                        }
+                    }
+                }
+                Notify("Healing Aura (" + healed + " teammate(s))");
+                return true;
+
+            default:
+                return RejectAndRefund("Unknown player power.");
+        }
+    }
+
+    public bool ActivateThornmawPower(ThornmawPower power)
+    {
+        if (powerUser != PowerUser.Thornmaw)
+            return Reject("Thornmaw powers are not enabled on this unit.");
+
+        if (!TryBeginPower())
+            return false;
+
+        FantasyBattleVitals ownVitals = GetComponent<FantasyBattleVitals>();
+        if (ownVitals == null) ownVitals = GetComponentInParent<FantasyBattleVitals>();
+
+        switch (power)
+        {
+            case ThornmawPower.ThornShield:
+                if (ownVitals == null) return RejectAndRefund("Add FantasyBattleVitals to Thornmaw first.");
+                StartCoroutine(ownVitals.TemporaryShield(shieldDuration));
+                Notify("Thorn Shield");
+                return true;
+
+            case ThornmawPower.EarthRoar:
+                if (opposingUnit == null)
+                    return RejectAndRefund("Assign the player avatar as Thornmaw's opposing unit.");
+                if (Vector3.Distance(transform.position, opposingUnit.transform.position) > effectRadius)
+                    return RejectAndRefund("The player is outside Earth Roar range.");
+                StartCoroutine(opposingUnit.TemporarySlow(earthRoarSlow, earthRoarDuration));
+                Notify("Earth Roar");
+                return true;
+
+            case ThornmawPower.FuryAura:
+                if (ownVitals == null) return RejectAndRefund("Add FantasyBattleVitals to Thornmaw first.");
+                StartCoroutine(ownVitals.TemporarySpeedBoost(furySpeedMultiplier, furyDuration));
+                Notify("Fury Aura");
+                return true;
+
+            default:
+                return RejectAndRefund("Unknown Thornmaw power.");
+        }
+    }
+
+    private bool TryBeginPower()
+    {
+        if (effectRunning)
+            return Reject("A power effect is already running.");
+        if (Time.time < nextPowerTime)
+            return Reject("Power cooling down: " + Mathf.CeilToInt(nextPowerTime - Time.time) + "s.");
+        nextPowerTime = Time.time + powerCooldown;
+        return true;
+    }
+
+    private bool Reject(string reason)
+    {
+        PowerRejected?.Invoke(reason);
+        return false;
+    }
+
+    private bool RejectAndRefund(string reason)
+    {
+        nextPowerTime = Time.time;
+        return Reject(reason);
+    }
+
+    private void Notify(string powerName) => PowerActivated?.Invoke(powerName);
+}
+
+/// <summary>
+/// Small local prototype vitals/effect receiver. Connect the displayed health and
+/// movement/animation systems to these values before integrating a full battle.
+/// </summary>
+[DisallowMultipleComponent]
+public sealed class FantasyBattleVitals : MonoBehaviour
+{
+    [SerializeField, Min(1f)] private float maximumHealth = 100f;
+    [SerializeField, Min(0f)] private float currentHealth = 100f;
+
+    private float speedMultiplier = 1f;
+    private bool shieldActive;
+
+    public float MaximumHealth => maximumHealth;
+    public float CurrentHealth => currentHealth;
+    public float SpeedMultiplier => speedMultiplier;
+    public bool ShieldActive => shieldActive;
+
+    public event Action<float, float> HealthChanged;
+    public event Action<bool> ShieldChanged;
+    public event Action<float> SpeedMultiplierChanged;
+
+    private void Awake()
+    {
+        maximumHealth = Mathf.Max(1f, maximumHealth);
+        currentHealth = Mathf.Clamp(currentHealth, 0f, maximumHealth);
+    }
+
+    public void Heal(float amount)
+    {
+        if (amount <= 0f || currentHealth <= 0f) return;
+        currentHealth = Mathf.Min(maximumHealth, currentHealth + amount);
+        HealthChanged?.Invoke(currentHealth, maximumHealth);
+    }
+
+    public void ApplyPowerImpact(float amount)
+    {
+        if (amount <= 0f || currentHealth <= 0f || shieldActive) return;
+        currentHealth = Mathf.Max(0f, currentHealth - amount);
+        HealthChanged?.Invoke(currentHealth, maximumHealth);
+    }
+
+    public IEnumerator TemporaryShield(float duration)
+    {
+        shieldActive = true;
+        ShieldChanged?.Invoke(true);
+        yield return new WaitForSeconds(Mathf.Max(0.1f, duration));
+        shieldActive = false;
+        ShieldChanged?.Invoke(false);
+    }
+
+    public IEnumerator TemporarySlow(float slowFraction, float duration)
+    {
+        float previous = speedMultiplier;
+        speedMultiplier = Mathf.Clamp(1f - slowFraction, 0.1f, 1f);
+        SpeedMultiplierChanged?.Invoke(speedMultiplier);
+        yield return new WaitForSeconds(Mathf.Max(0.1f, duration));
+        speedMultiplier = previous;
+        SpeedMultiplierChanged?.Invoke(speedMultiplier);
+    }
+
+    public IEnumerator TemporarySpeedBoost(float multiplier, float duration)
+    {
+        float previous = speedMultiplier;
+        speedMultiplier = Mathf.Max(1f, multiplier);
+        SpeedMultiplierChanged?.Invoke(speedMultiplier);
+        yield return new WaitForSeconds(Mathf.Max(0.1f, duration));
+        speedMultiplier = previous;
+        SpeedMultiplierChanged?.Invoke(speedMultiplier);
+    }
+}
