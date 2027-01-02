@@ -188,6 +188,10 @@ public sealed class FantasyBattleVitals : MonoBehaviour
 
     private float speedMultiplier = 1f;
     private bool shieldActive;
+    private int shieldEffectVersion;
+    private int speedEffectVersion;
+    private bool speedEffectActive;
+    private float speedEffectBaseMultiplier = 1f;
 
     public float MaximumHealth => maximumHealth;
     public float CurrentHealth => currentHealth;
@@ -220,30 +224,50 @@ public sealed class FantasyBattleVitals : MonoBehaviour
 
     public IEnumerator TemporaryShield(float duration)
     {
+        // A newer shield refresh supersedes the older expiry routine.
+        int version = ++shieldEffectVersion;
         shieldActive = true;
         ShieldChanged?.Invoke(true);
+
         yield return new WaitForSeconds(Mathf.Max(0.1f, duration));
+
+        if (version != shieldEffectVersion)
+            yield break;
+
         shieldActive = false;
         ShieldChanged?.Invoke(false);
     }
 
     public IEnumerator TemporarySlow(float slowFraction, float duration)
     {
-        float previous = speedMultiplier;
-        speedMultiplier = Mathf.Clamp(1f - slowFraction, 0.1f, 1f);
-        SpeedMultiplierChanged?.Invoke(speedMultiplier);
-        yield return new WaitForSeconds(Mathf.Max(0.1f, duration));
-        speedMultiplier = previous;
-        SpeedMultiplierChanged?.Invoke(speedMultiplier);
+        yield return TemporarySpeedEffect(
+            Mathf.Clamp(1f - slowFraction, 0.1f, 1f), duration);
     }
 
     public IEnumerator TemporarySpeedBoost(float multiplier, float duration)
     {
-        float previous = speedMultiplier;
-        speedMultiplier = Mathf.Max(1f, multiplier);
+        yield return TemporarySpeedEffect(Mathf.Max(1f, multiplier), duration);
+    }
+
+    private IEnumerator TemporarySpeedEffect(float targetMultiplier, float duration)
+    {
+        // Keep the pre-effect speed as the restore point while effects overlap.
+        if (!speedEffectActive)
+            speedEffectBaseMultiplier = speedMultiplier;
+
+        speedEffectActive = true;
+        int version = ++speedEffectVersion;
+        speedMultiplier = targetMultiplier;
         SpeedMultiplierChanged?.Invoke(speedMultiplier);
+
         yield return new WaitForSeconds(Mathf.Max(0.1f, duration));
-        speedMultiplier = previous;
+
+        // Only the newest effect may restore the original movement multiplier.
+        if (version != speedEffectVersion)
+            yield break;
+
+        speedMultiplier = speedEffectBaseMultiplier;
+        speedEffectActive = false;
         SpeedMultiplierChanged?.Invoke(speedMultiplier);
     }
 }
