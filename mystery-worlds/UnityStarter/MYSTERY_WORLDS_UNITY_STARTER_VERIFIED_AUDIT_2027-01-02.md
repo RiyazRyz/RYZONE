@@ -41,3 +41,16 @@ These are source inspections only. No Unity Editor compilation, scene execution,
 ## Status
 
 **Not production-ready.** This audit records repository evidence and remaining acceptance tests; it does not claim that the Unity project compiles or that gameplay is complete.
+
+## Follow-up source correction — 2027-01-02
+
+- Updated `Assets/Editor/MysteryForestSceneBuilder.cs` so the generated player's `CharacterController.center` is `Vector3.zero`, aligning the controller with the centered capsule mesh instead of offsetting the collision capsule upward.
+- Change commit: `7e9df1a2766a63cb3c2a4034265d3e10aa81fd46`.
+- The changed file was fetched again from GitHub after the commit and the exact updated line was confirmed.
+- This is a source-level correction only. It has not been compiled or play-tested in Unity.
+
+## Repository tree recheck
+
+- A recursive Git tree check of the current `main` branch returned no paths under `mystery-worlds/UnityStarter/Packages/`, `ProjectSettings/`, or `Assets/Scenes/`.
+- The forest scene builder is therefore still an Editor menu script that must be run inside a correctly configured Unity project; no saved forest scene asset is currently evidenced in the repository tree.
+- The Android APK workflow currently packages `mystery-worlds/PlayableDemo/index.html` through Capacitor. It does not compile the UnityStarter C# project and cannot be used as evidence of a Unity build.
