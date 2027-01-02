@@ -20,8 +20,7 @@ public static class MW520NavMeshBaker
     public static void Bake()
     {
         var sources = new List<NavMeshBuildSource>();
-        var renderers = UnityEngine.Object.FindObjectsByType<MeshRenderer>(
-            FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        var renderers = UnityEngine.Object.FindObjectsOfType<MeshRenderer>();
 
         Bounds bounds = default;
         bool hasBounds = false;
@@ -39,6 +38,7 @@ public static class MW520NavMeshBaker
                 objectName.Contains("grassclump") ||
                 objectName.Contains("forestbush") ||
                 objectName.Contains("navigation_reference") ||
+                objectName.Contains("forestlake") ||
                 objectName.EndsWith("_col"))
             {
                 skipped++;
