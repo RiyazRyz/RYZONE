@@ -68,8 +68,16 @@ jobs:
           test -s thornmaw_inspection/Thornmaw_Deep_Spatial_Inspection.json
           test -s thornmaw_inspection/Thornmaw_56_Mesh_Spatial_Table.csv
           test -s thornmaw_inspection/Thornmaw_Remaining_18_Meshes.json
+          test -s thornmaw_inspection/Thornmaw_Surface_Proximity.json
+          test -s thornmaw_inspection/Thornmaw_Intersection_Report.json
+          test -s thornmaw_inspection/Thornmaw_Disconnected_Candidates.json
+          test -s thornmaw_inspection/Thornmaw_Tusk_Tail_Bristle_Thorn_Verification.json
           python3 -m json.tool thornmaw_inspection/Thornmaw_Deep_Spatial_Inspection.json >/dev/null
           python3 -m json.tool thornmaw_inspection/Thornmaw_Remaining_18_Meshes.json >/dev/null
+          python3 -m json.tool thornmaw_inspection/Thornmaw_Surface_Proximity.json >/dev/null
+          python3 -m json.tool thornmaw_inspection/Thornmaw_Intersection_Report.json >/dev/null
+          python3 -m json.tool thornmaw_inspection/Thornmaw_Disconnected_Candidates.json >/dev/null
+          python3 -m json.tool thornmaw_inspection/Thornmaw_Tusk_Tail_Bristle_Thorn_Verification.json >/dev/null
           test -s thornmaw_inspection/Side_XZ.png
           test -s thornmaw_inspection/Front_YZ.png
           test -s thornmaw_inspection/Top_XY.png
@@ -86,6 +94,11 @@ jobs:
           test -s thornmaw_inspection/Thornmaw_Deep_Spatial_Inspection.json
           test -s thornmaw_inspection/Thornmaw_56_Mesh_Spatial_Table.csv
           test -s thornmaw_inspection/Thornmaw_Remaining_18_Meshes.json
+          test -s thornmaw_inspection/Thornmaw_Surface_Proximity.json
+          test -s thornmaw_inspection/Thornmaw_Intersection_Report.json
+          test -s thornmaw_inspection/Thornmaw_Disconnected_Candidates.json
+          test -s thornmaw_inspection/Thornmaw_Tusk_Tail_Bristle_Thorn_Verification.json
+          sha256sum -c source_blend_sha256.txt
           test -s thornmaw_inspection/Side_XZ.png
           test -s thornmaw_inspection/Front_YZ.png
           test -s thornmaw_inspection/Top_XY.png
