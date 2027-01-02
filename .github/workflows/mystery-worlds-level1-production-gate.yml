@@ -124,6 +124,33 @@ jobs:
           test -s ../../Assets/MysteryWorlds/Art/BlockoutImports/Thornmaw_SculptReview/Thornmaw_SculptGeometry_Audit.json
           ls -lh ../../Assets/MysteryWorlds/Art/BlockoutImports/Thornmaw_SculptReview/
 
+      - name: Run isolated Thornmaw UV/GLB review export
+        id: thornmaw_uv_review_export
+        if: steps.blender_setup.outcome == 'success' && steps.thornmaw_sculpt_starter.outcome == 'success'
+        continue-on-error: true
+        working-directory: mystery-worlds/UnityProject/Tools/Blender
+        run: |
+          review_dir="../../Assets/MysteryWorlds/Art/BlockoutImports/Thornmaw_SculptReview"
+          blender --background ../../Assets/MysteryWorlds/Art/BlockoutImports/ThornmawBoar_SculptStarter.blend --python Thornmaw_UV_GLTF_Review_Export.py -- --output-dir "$review_dir"
+          test -s "$review_dir/Thornmaw_UVReview_NOT_PRODUCTION.glb"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report_path = Path("../../Assets/MysteryWorlds/Art/BlockoutImports/Thornmaw_SculptReview/Thornmaw_UVReview_Export_Report.json")
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          assert report.get("result") == "REVIEW_EXPORT_CREATED_NOT_PRODUCTION", report
+          assert report.get("source_modified") is False, report
+          assert report.get("production_approval") is False, report
+          uv = report.get("uv_diagnostics", {})
+          assert uv.get("uv_loop_count", 0) > 0, report
+          assert uv.get("all_coordinates_finite") is True, report
+          glb = Path(report["export"]["file"])
+          assert glb.is_file() and glb.stat().st_size > 0, report
+          print("PASS: isolated Thornmaw UV review GLB and diagnostics were generated.")
+          print("LIMIT: review-only export; not production approval.")
+          PY
+
       - name: Validate the 14 creature IDs and production gates
         shell: bash
         run: |
