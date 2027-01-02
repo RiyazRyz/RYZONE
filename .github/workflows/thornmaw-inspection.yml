@@ -104,8 +104,12 @@ jobs:
           test -s thornmaw_followup/Thornmaw_024_025_Direct_Surface_Query.json
           test -s thornmaw_followup/Thornmaw_Attachment_Visual_Review.json
           test -s thornmaw_followup/Thornmaw_Bristle_Visual_Review.json
+          test -s thornmaw_followup/Thornmaw_Revised_Rig_Proposal.json
           python3 -m json.tool thornmaw_followup/Thornmaw_Bristle_And_Nearest_Correction.json >/dev/null
           python3 -m json.tool thornmaw_followup/Thornmaw_024_025_Direct_Surface_Query.json >/dev/null
+          python3 -m json.tool thornmaw_followup/Thornmaw_Attachment_Visual_Review.json >/dev/null
+          python3 -m json.tool thornmaw_followup/Thornmaw_Bristle_Visual_Review.json >/dev/null
+          python3 -m json.tool thornmaw_followup/Thornmaw_Revised_Rig_Proposal.json >/dev/null
 
       - name: Verify original Blend checksum before and after inspection
         if: always()
