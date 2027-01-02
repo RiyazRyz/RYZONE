@@ -119,6 +119,7 @@ jobs:
           name: thornmaw-deep-spatial-inspection
           path: |
             thornmaw_inspection/
-            source_blend_before.sha256\n            source_blend_after.sha256
+            source_blend_before.sha256
+            source_blend_after.sha256
           if-no-files-found: error
           retention-days: 14
