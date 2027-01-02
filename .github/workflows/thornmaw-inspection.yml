@@ -20,11 +20,13 @@ on:
       - ".github/workflows/thornmaw-inspection.yml"
       - "scripts/thornmaw_deep_spatial_inspection.py"
       - "scripts/thornmaw_followup_inspection.py"
+      - "scripts/thornmaw_bristle_surface_proposal.py"
   pull_request:
     paths:
       - ".github/workflows/thornmaw-inspection.yml"
       - "scripts/thornmaw_deep_spatial_inspection.py"
       - "scripts/thornmaw_followup_inspection.py"
+      - "scripts/thornmaw_bristle_surface_proposal.py"
 
 permissions:
   actions: read
@@ -111,6 +113,22 @@ jobs:
           python3 -m json.tool thornmaw_followup/Thornmaw_Bristle_Visual_Review.json >/dev/null
           python3 -m json.tool thornmaw_followup/Thornmaw_Revised_Rig_Proposal.json >/dev/null
 
+      - name: Generate read-only bristle placement options, thorn root distances and oblique tusk views
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p thornmaw_proposal
+          ./blender-5.0.1-linux-x64/blender -b "$BLEND" --python scripts/thornmaw_bristle_surface_proposal.py
+          test -s thornmaw_proposal/Thornmaw_Bristle_Options_And_Surface_Proposal.json
+          test -s thornmaw_proposal/Thornmaw_Bristle_Position_Proposal.csv
+          test -s thornmaw_proposal/Thornmaw_Thorn_Root_Distance_Review.json
+          test -s thornmaw_proposal/Thornmaw_Tusk_ObliqueA_01.png
+          test -s thornmaw_proposal/Thornmaw_Tusk_ObliqueB_01.png
+          test -s thornmaw_proposal/Thornmaw_Tusk_ObliqueA_02.png
+          test -s thornmaw_proposal/Thornmaw_Tusk_ObliqueB_02.png
+          python3 -m json.tool thornmaw_proposal/Thornmaw_Bristle_Options_And_Surface_Proposal.json >/dev/null
+          python3 -m json.tool thornmaw_proposal/Thornmaw_Thorn_Root_Distance_Review.json >/dev/null
+
       - name: Verify original Blend checksum before and after inspection
         if: always()
         shell: bash
@@ -143,6 +161,7 @@ jobs:
           path: |
             thornmaw_inspection/
             thornmaw_followup/
+            thornmaw_proposal/
             source_blend_before.sha256
             source_blend_after.sha256
           if-no-files-found: error
