@@ -96,6 +96,10 @@ jobs:
           test -s thornmaw_followup/Thornmaw_Bristle_Side_Orthographic.png
           test -s thornmaw_followup/Thornmaw_Bristle_Front_Orthographic.png
           test -s thornmaw_followup/Thornmaw_Bristle_Top_Orthographic.png
+          test -s thornmaw_followup/Thornmaw_Tusk_Root_SideA_Closeup.png
+          test -s thornmaw_followup/Thornmaw_Tusk_Root_SideB_Closeup.png
+          test -s thornmaw_followup/Thornmaw_Tail_Body_Root_Closeup.png
+          test -s thornmaw_followup/Thornmaw_Thorn_Backline_Closeup.png
           test -s thornmaw_followup/Thornmaw_Bristle_And_Nearest_Correction.json
           test -s thornmaw_followup/Thornmaw_024_025_Direct_Surface_Query.json
           python3 -m json.tool thornmaw_followup/Thornmaw_Bristle_And_Nearest_Correction.json >/dev/null
