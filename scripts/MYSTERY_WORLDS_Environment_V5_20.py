@@ -222,6 +222,8 @@ def generate_rocks():
             random.uniform(0.8, 1.3),
             random.uniform(0.6, 1.2)
         )
+        # Bake generated rock proportions into mesh data for clean FBX transforms.
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
         obj.data.materials.append(STONE)
         link_object(obj, COLLECTIONS["Rocks"])
 
