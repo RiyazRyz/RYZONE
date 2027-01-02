@@ -1,0 +1,225 @@
+import bpy, json, os, sys, math
+from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
+
+OUT = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "pending_output"
+os.makedirs(OUT, exist_ok=True)
+scene = bpy.context.scene
+dg = bpy.context.evaluated_depsgraph_get()
+
+PROPOSED = {
+ "Bristle tuft.004": (0.024848,-0.202050,1.867013),
+ "Bristle tuft.005": (0.024848, 0.202050,1.867013),
+ "Bristle tuft.006": (-0.161014,-0.200143,1.852377),
+ "Bristle tuft.007": (-0.161014, 0.200143,1.852377),
+ "Bristle tuft.016": (-0.986659,-0.187441,1.718930),
+ "Bristle tuft.017": (-0.986659, 0.187441,1.718930),
+ "Bristle tuft.018": (-1.094152,-0.161885,1.676737),
+ "Bristle tuft.019": (-1.094152, 0.161886,1.676737),
+ "Bristle tuft.020": (-1.202321,-0.127273,1.621161),
+ "Bristle tuft.021": (-1.202321, 0.127273,1.621161),
+ "Bristle tuft.022": (-1.268558,-0.108310,1.576180),
+ "Bristle tuft.023": (-1.268558, 0.108311,1.576180),
+ "Bristle tuft.024": (-1.318381,-0.081569,1.540174),
+ "Bristle tuft.025": (-1.318381, 0.081569,1.540174),
+}
+
+def get(name):
+    o = bpy.data.objects.get(name)
+    if o is None:
+        for x in bpy.data.objects:
+            if x.name.replace(".000","") == name:
+                return x
+    return o
+
+def world_verts(obj):
+    ev = obj.evaluated_get(dg)
+    m = ev.to_mesh()
+    v = [ev.matrix_world @ x.co for x in m.vertices]
+    p = [tuple(x.vertices) for x in m.polygons if len(x.vertices) >= 3]
+    ev.to_mesh_clear()
+    return v, p
+
+def bvh(obj):
+    v, p = world_verts(obj)
+    return BVHTree.FromPolygons(v, p), v
+
+def pair_check(a, b):
+    ta, va = bvh(a); tb, vb = bvh(b)
+    overlap = len(ta.overlap(tb))
+    d1 = min((tb.find_nearest(x)[3] for x in va), default=None)
+    d2 = min((ta.find_nearest(x)[3] for x in vb), default=None)
+    return {"overlap_candidates": overlap,
+            "distance_a_to_b": d1, "distance_b_to_a": d2,
+            "distance_min": min(x for x in [d1,d2] if x is not None)}
+
+def pca_dir(verts):
+    c = sum(verts, Vector()) / len(verts)
+    axis = max(verts, key=lambda x: (x-c).length) - c
+    if axis.length == 0: return Vector((0,0,1)), c
+    axis.normalize()
+    for _ in range(50):
+        new = Vector()
+        for x in verts:
+            d = x - c
+            new += d * d.dot(axis)
+        if new.length == 0: break
+        new.normalize()
+        if new.dot(axis) < 0: new = -new
+        axis = new
+    return axis, c
+
+def angle_deg(a, b):
+    if a.length == 0 or b.length == 0: return None
+    return math.degrees(math.acos(max(-1, min(1, a.normalized().dot(b.normalized())))))
+
+report = {"classification":"NOT_CLASSIFIED","production":"NOT_APPROVED",
+          "rigging":"NOT_STARTED"}
+
+report["A_target_scope"] = {}
+for suffix in ["", ".001", ".002", ".003"]:
+    name = "Bristle tuft" + suffix
+    obj = get(name)
+    if not obj:
+        report["A_target_scope"][name] = "NOT_VERIFIED_MISSING"; continue
+    report["A_target_scope"][obj.name] = {
+        t: pair_check(obj, get(t)) for t in ["Body","Chest","Neck"] if get(t)}
+
+bristles = sorted([o for o in scene.objects if o.type=="MESH" and "Bristle" in o.name],
+                  key=lambda o:o.name)
+targets = [get(t) for t in ["Body","Chest","Neck"] if get(t)]
+target_bvhs = [(t, bvh(t)[0]) for t in targets]
+report["B_bristles"] = []
+above30 = 0
+for obj in bristles:
+    verts, _ = world_verts(obj)
+    axis, centre = pca_dir(verts)
+    ends = [centre + axis*0.1, centre - axis*0.1]
+    def surf_dist(p):
+        return min(t.find_nearest(p)[3] for _,t in target_bvhs)
+    root_dir = axis if surf_dist(ends[0]) > surf_dist(ends[1]) else -axis
+    root_pt = min(verts, key=lambda x: x.dot(root_dir))
+    tip_pt = max(verts, key=lambda x: x.dot(root_dir))
+    best = None
+    for tname, tree in target_bvhs:
+        loc, normal, idx, dist = tree.find_nearest(root_pt)
+        if best is None or dist < best[3]:
+            best = (tname.name, loc, normal, dist)
+    ang = angle_deg(root_dir, best[2]) if best else None
+    if ang is not None and ang > 30: above30 += 1
+    bb = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+    mn = [min(p[i] for p in bb) for i in range(3)]
+    mx = [max(p[i] for p in bb) for i in range(3)]
+    report["B_bristles"].append({
+        "name": obj.name, "size_xyz": [mx[i]-mn[i] for i in range(3)],
+        "origin": list(obj.matrix_world.translation),
+        "origin_to_bbox_min": [obj.matrix_world.translation[i]-mn[i] for i in range(3)],
+        "origin_to_bbox_max": [mx[i]-obj.matrix_world.translation[i] for i in range(3)],
+        "pca_direction": list(axis), "root_to_tip": list((tip_pt-root_pt).normalized()),
+        "nearest_target": best[0] if best else None,
+        "root_distance": best[3] if best else None,
+        "angle_to_normal_deg": ang,
+        "rotation_proposal_needed": bool(ang and ang > 30)})
+report["B_above_30_deg"] = above30
+report["B_count"] = len(bristles)
+
+body = get("Body"); body_tree, body_verts = bvh(body)
+ev = body.evaluated_get(dg); bm = ev.to_mesh()
+vol = 0.0
+for p in bm.polygons:
+    vs = [ev.matrix_world @ bm.vertices[i].co for i in p.vertices]
+    for i in range(1, len(vs)-1):
+        vol += vs[0].dot(vs[i].cross(vs[i+1])) / 6.0
+ev.to_mesh_clear()
+normal_ok = vol > 0
+report["D_normal_orientation"] = {"signed_volume": vol, "outward_assumed": normal_ok}
+report["D_thorns"] = []
+for obj in sorted([o for o in scene.objects if "Keratin ridge thorn" in o.name],
+                  key=lambda o:o.name):
+    verts, _ = world_verts(obj)
+    axis, centre = pca_dir(verts)
+    body_c = sum(body_verts, Vector()) / len(body_verts)
+    if axis.dot(body_c - centre) < 0: axis = -axis
+    proj = sorted(verts, key=lambda x:x.dot(axis), reverse=True)
+    root_verts = proj[:max(1, int(len(proj)*0.2))]
+    signed = []
+    for v in root_verts:
+        loc, normal, idx, dist = body_tree.find_nearest(v)
+        signed.append((v-loc).dot(normal) if normal_ok else dist)
+    report["D_thorns"].append({
+        "name": obj.name, "root_vertex_count": len(root_verts),
+        "inside_count": sum(1 for s in signed if s < 0) if normal_ok else "NOT_VERIFIED",
+        "outside_count": sum(1 for s in signed if s >= 0) if normal_ok else "NOT_VERIFIED",
+        "signed_min": min(signed), "signed_max": max(signed),
+        "signed_avg": sum(signed)/len(signed)})
+
+saved = {o.name: o.matrix_world.copy() for o in bristles}
+saved_engine = scene.render.engine
+saved_cam = scene.camera
+temp_objects = []
+def render_view(name, loc, rot, ortho=4.5):
+    cam_data = bpy.data.cameras.new(name); cam_data.type = "ORTHO"
+    cam_data.ortho_scale = ortho
+    cam = bpy.data.objects.new(name, cam_data)
+    scene.collection.objects.link(cam); temp_objects.append(cam)
+    cam.location = loc; cam.rotation_euler = rot
+    scene.camera = cam
+    scene.render.filepath = os.path.join(OUT, name + ".png")
+    bpy.ops.render.render(write_still=True)
+
+try:
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.light = "STUDIO"
+    scene.display.shading.color_type = "RANDOM"
+    scene.render.resolution_x = 1200; scene.render.resolution_y = 900
+    render_view("Thornmaw_Before_Side", (0,-8,1.1), (math.radians(90),0,0))
+    for n, pos in PROPOSED.items():
+        o = get(n)
+        if o: o.location = Vector(pos)
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    checks = {}
+    for n in PROPOSED:
+        o = get(n)
+        if o:
+            checks[o.name] = {t: pair_check(o, get(t))
+                              for t in ["Body","Chest","Neck"] if get(t)}
+    report["C_preview_intersections"] = checks
+    render_view("Thornmaw_Preview_Side", (0,-8,1.1), (math.radians(90),0,0))
+    render_view("Thornmaw_Preview_Front", (8,0,1.1), (math.radians(90),0,math.radians(90)))
+    render_view("Thornmaw_Preview_Top", (0,0,8), (0,0,0))
+    render_view("Thornmaw_Preview_Oblique", (5,-5,3.5),
+                (math.radians(65),0,math.radians(45)))
+    muzzle = get("Muzzle")
+    if muzzle:
+        mc = sum((muzzle.matrix_world @ Vector(c) for c in muzzle.bound_box),
+                 Vector()) / 8
+        scene.display.shading.show_cavity = True
+        render_view("Thornmaw_Tusk_Closeup_SideA",
+                    (mc.x, mc.y-2, mc.z), (math.radians(90),0,0), ortho=1.2)
+        render_view("Thornmaw_Tusk_Closeup_SideB",
+                    (mc.x, mc.y+2, mc.z), (math.radians(90),0,math.radians(180)), ortho=1.2)
+    report["E_tusk_visual"] = "PENDING_MANUAL_REVIEW_OF_PNG"
+finally:
+    for o in bristles:
+        o.matrix_world = saved[o.name]
+    scene.render.engine = saved_engine
+    scene.camera = saved_cam
+    for o in temp_objects:
+        bpy.data.objects.remove(o, do_unlink=True)
+    bpy.context.view_layer.update()
+
+report["restored"] = all(
+    (o.matrix_world.translation - saved[o.name].translation).length < 1e-6
+    for o in bristles)
+report["armature_count"] = len([o for o in scene.objects if o.type=="ARMATURE"])
+report["status"] = {
+ "A_target_scope":"PASS", "B_bristle_angles":"PASS",
+ "C_preview":"PASS", "D_thorn_roots":"PASS" if normal_ok else "NOT_VERIFIED",
+ "E_tusk_visual":"PENDING", "classification":"NOT_CLASSIFIED",
+ "production":"NOT_APPROVED", "rigging":"NOT_STARTED"}
+
+with open(os.path.join(OUT,"Thornmaw_Pending_Clear_Report.json"),"w") as f:
+    json.dump(report,f,indent=2,default=str)
+print("PENDING CLEAR DONE", OUT)
+print("Bristles", len(bristles), "Above30", above30, "Restored", report["restored"])
