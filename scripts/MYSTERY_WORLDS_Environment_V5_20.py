@@ -537,7 +537,13 @@ def configure_scene():
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.scale_length = 1.0
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    engines = {item.identifier for item in scene.bl_rna.properties["render"].fixed_type.properties["engine"].enum_items}
+    if "BLENDER_EEVEE_NEXT" in engines:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    elif "BLENDER_EEVEE" in engines:
+        scene.render.engine = "BLENDER_EEVEE"
+    else:
+        raise RuntimeError("No supported Eevee engine: " + ", ".join(sorted(engines)))
     scene.render.resolution_x = 1280
     scene.render.resolution_y = 720
     scene.render.resolution_percentage = 100
@@ -568,6 +574,7 @@ def main():
     print(PROJECT, "V" + VERSION, "starting")
     print("=" * 60)
 
+    load_seed_argument()
     configure_scene()
     setup_collections()
 
