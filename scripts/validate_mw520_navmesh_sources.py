@@ -4,7 +4,6 @@
 This is deliberately NOT a Unity compiler or runtime test.
 """
 from pathlib import Path
-import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,9 +27,7 @@ if not errors:
     guide = GUIDE.read_text(encoding="utf-8")
     environment = ENVIRONMENT.read_text(encoding="utf-8")
 
-    # Basic source integrity checks (comments and string literals excluded for braces).
     def balanced_braces(source, label):
-        # Small lexer: ignore braces inside comments and quoted strings/chars.
         depth = 0
         i = 0
         state = "code"
@@ -54,14 +51,14 @@ if not errors:
                         errors.append(f"{label}: closing brace without opening brace")
                         return
             elif state == "line_comment":
-                if ch == "\\n":
+                if ch == "\n":
                     state = "code"
             elif state == "block_comment":
                 if ch == "*" and nxt == "/":
                     state = "code"; i += 2; continue
             elif state in ("string", "char"):
                 quote = '"' if state == "string" else "'"
-                if ch == "\\\\":
+                if ch == "\\":
                     i += 2; continue
                 if ch == quote:
                     state = "code"
@@ -107,7 +104,7 @@ if not errors:
             "Environment generator must include terrain and tree generation")
     require("def generate_rocks()" in environment and "def generate_bushes_and_grass()" in environment,
             "Environment generator must include rocks, bushes and grass")
-    require('"texture_baking": "NOT_IMPLEMENTED"' in environment,
+    require('REPORT["texture_baking"] = "NOT_IMPLEMENTED"' in environment,
             "Environment report must not claim texture baking is implemented")
     require('REPORT["production_ready"] = False' in environment,
             "Environment generator must not self-certify as production-ready")
