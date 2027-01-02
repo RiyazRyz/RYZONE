@@ -12,7 +12,7 @@ This game is being developed inside the existing RiyazRyz/RYZONE repository. Kee
 ## Core gameplay
 - 1,000 challenging but fair levels with varied exploration, creature encounters, powers, boss challenges, rescue/adventure missions and occasional puzzles. Avoid making every level a puzzle.
 - World 1: Mystery Forest. Level 1: “The Lost Golden Egg”.
-- Planned regions: Living Forest, Waterfall Valley, Rock Titan Territory, Secret Crystal Cave, Ancient Temple and Golden Egg Chamber.
+- Planned regions: Living Forest, Waterfall Valley, Rock Titan Territory, Secret Crystal Cave, Overgrown Root Cavern and Golden Egg Chamber.
 - Confirmed creature name: Rock Titan.
 - Hidden powers can be found through exploration and earned through fair creature/boss challenges. Optional purchases must not be required to finish levels or create pay-to-win advantages.
 - Weather and day/night changes can affect clues, routes and creature behaviour.
