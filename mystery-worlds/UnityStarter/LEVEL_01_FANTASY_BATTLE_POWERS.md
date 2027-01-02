@@ -21,7 +21,7 @@ Attach Level1FantasyBattlePowers and FantasyBattleVitals to the relevant player/
 ## Integration limits
 
 - This is local prototype logic only. It does not implement online authority, matchmaking, save data, anti-cheat, final visual effects, audio, animation clips, or a complete battle AI.
-- The avatar's movement controller does not yet consume FantasyBattleVitals.SpeedMultiplier; the Thornmaw AI/movement controller must also read that property for slow and Fury Aura to visibly affect movement.
+- RiyzoneController now reads the player's FantasyBattleVitals.SpeedMultiplier, so Earth Roar/Fury Aura can affect player movement when the corresponding effect is applied. Thornmaw AI/movement must also read its own SpeedMultiplier for Fury Aura to visibly affect creature movement.
 - ApplyPowerImpact is a local health hook; no complete attack/collision system is connected.
 - Unity import, compilation, scene wiring, UI button wiring, and Android gameplay testing remain required.
 - The source is additive and does not replace existing player, creature, or power-store scripts.
