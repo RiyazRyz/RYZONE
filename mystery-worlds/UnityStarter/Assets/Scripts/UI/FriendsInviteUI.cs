@@ -89,6 +89,16 @@ public sealed class FriendsInviteUI : MonoBehaviour
         panel.SetActive(false);
     }
 
+    /// <summary>Open the existing local friends invite panel from another UI.</summary>
+    public void OpenInvitePanel()
+    {
+        if (panel == null)
+            return;
+
+        panel.SetActive(true);
+        RefreshPending();
+    }
+
     private void TogglePanel()
     {
         if (panel == null) return;
