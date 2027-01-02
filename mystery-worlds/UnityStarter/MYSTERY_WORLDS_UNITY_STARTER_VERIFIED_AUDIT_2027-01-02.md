@@ -54,3 +54,11 @@ These are source inspections only. No Unity Editor compilation, scene execution,
 - A recursive Git tree check of the current `main` branch returned no paths under `mystery-worlds/UnityStarter/Packages/`, `ProjectSettings/`, or `Assets/Scenes/`.
 - The forest scene builder is therefore still an Editor menu script that must be run inside a correctly configured Unity project; no saved forest scene asset is currently evidenced in the repository tree.
 - The Android APK workflow currently packages `mystery-worlds/PlayableDemo/index.html` through Capacitor. It does not compile the UnityStarter C# project and cannot be used as evidence of a Unity build.
+
+## Mobile interaction routing correction — 2027-01-02
+
+- Updated `Assets/Scripts/UI/MobileControlUI.cs` so the INTERACT click handler returns immediately after dispatching to the first available interaction component.
+- This prevents a single tap from falling through and invoking several different nearby interaction systems in the same frame.
+- Change commit: `c8b7c1522b0b57b0f9339b38052b1b7af9418f5e`.
+- The updated source was fetched again from GitHub and matched the committed content.
+- This is a source-level routing correction only; Unity compilation and touch-device testing remain pending.
