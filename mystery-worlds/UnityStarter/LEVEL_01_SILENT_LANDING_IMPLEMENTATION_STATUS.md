@@ -42,3 +42,8 @@ Do not mark this level complete or Play Store ready until the four missions are 
 
 - Corrected the generated Level 1 player's `CharacterController.center` to `Vector3.zero`. The capsule mesh is centred on its root, so the previous `(0, 1, 0)` controller offset placed the collision capsule too high relative to the visible blockout.
 - This is a source-level alignment correction only. The scene builder still needs to be run in a configured Unity Editor project, then compiled and play-tested; no saved scene or Unity test result is claimed.
+
+## Follow-up visual-state correction — 2027-01-02
+
+- Parent each geological survey marker's cyan signal light to its marker object, and each reflector status light to its reflector panel. The mission controller deactivates the collected marker/panel; child indicators now deactivate with the objective instead of remaining visible as detached, misleading cues.
+- Verified the updated builder source by fetching it again from GitHub. Unity scene regeneration and play-testing remain pending.
