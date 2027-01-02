@@ -96,8 +96,22 @@ for obj in bristles:
     axis, centre = pca_dir(verts)
     ends = [centre + axis*0.1, centre - axis*0.1]
     def surf_dist(p):
-        return min(t.find_nearest(p)[3] for _,t in target_bvhs)
-    root_dir = axis if surf_dist(ends[0]) > surf_dist(ends[1]) else -axis
+        # BVHTree.find_nearest can return no hit for empty/non-surface targets.
+        # Treat unavailable distances as unknown; never call min() on an empty set.
+        distances = []
+        for _, tree in target_bvhs:
+            hit = tree.find_nearest(p)
+            if hit is not None and len(hit) > 3 and hit[3] is not None:
+                distances.append(float(hit[3]))
+        return min(distances) if distances else None
+    d0, d1 = surf_dist(ends[0]), surf_dist(ends[1])
+    if d0 is not None and d1 is not None and abs(d0-d1) > 1e-9:
+        root_dir = axis if d0 > d1 else -axis
+        root_selection_status = "HEURISTIC_DISTANCE_COMPARISON"
+    else:
+        # Keep PCA axis as a fallback only; this is not root confirmation.
+        root_dir = axis
+        root_selection_status = "NOT_VERIFIED_NO_USABLE_SURFACE_DISTANCE"
     root_pt = min(verts, key=lambda x: x.dot(root_dir))
     tip_pt = max(verts, key=lambda x: x.dot(root_dir))
     best = None
@@ -119,6 +133,7 @@ for obj in bristles:
         "nearest_target": best[0] if best else None,
         "root_distance": best[3] if best else None,
         "angle_to_normal_deg_estimate": ang,
+        "root_selection_status": root_selection_status,
         "angle_status": "NOT_VERIFIED_PCA_AND_ROOT_SELECTION_HEURISTIC",
         "rotation_proposal_needed": "NOT_VERIFIED",
         "measurement_limit": "PCA axis and root/tip selection are heuristic; reported angle is an estimate, not a validated orientation result."})
