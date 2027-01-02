@@ -424,13 +424,26 @@ def create_navigation_helper():
 def validate_scene(objects):
     mesh_count = len(objects)
     uv_missing = [obj.name for obj in objects if not obj.data.uv_layers]
+    uv_out_of_bounds = []
+    for obj in objects:
+        if obj.type != "MESH" or not obj.data.uv_layers:
+            continue
+        uv_layer = obj.data.uv_layers.active or obj.data.uv_layers[0]
+        if any(
+            uv.x < -1e-5 or uv.x > 1.00001
+            or uv.y < -1e-5 or uv.y > 1.00001
+            for uv in (item.uv for item in uv_layer.data)
+        ):
+            uv_out_of_bounds.append(obj.name)
     bad_scale = [
         obj.name for obj in objects
         if obj.type == "MESH" and any(abs(v - 1.0) > 0.001 for v in obj.scale)
     ]
     log_check("mesh_objects_present", mesh_count > 0, str(mesh_count) + " mesh objects")
-    log_check("uv_validation", len(uv_missing) == 0,
+    log_check("uv_layers_present", len(uv_missing) == 0,
               "Missing UV: " + ", ".join(uv_missing[:20]))
+    log_check("uv_0_1_bounds", len(uv_out_of_bounds) == 0,
+              "UV coordinates outside 0-1: " + ", ".join(uv_out_of_bounds[:20]))
     if bad_scale:
         REPORT["warnings"].append(
             "Non-applied object scale remains on: " + ", ".join(bad_scale[:20])
@@ -519,6 +532,9 @@ def save_reports(output_dir, objects):
     REPORT["production_ready"] = False
 
     report_path = os.path.join(output_dir, "MYSTERY_WORLDS_V5_20_validation.json")
+    manifest_path = os.path.join(output_dir, "MYSTERY_WORLDS_V5_20_manifest.json")
+    REPORT["exports"]["validation_report"] = report_path
+    REPORT["exports"]["manifest"] = manifest_path
     with open(report_path, "w", encoding="utf-8") as handle:
         json.dump(REPORT, handle, indent=2)
 
@@ -539,11 +555,8 @@ def save_reports(output_dir, objects):
             "Not a Thornmaw production character asset"
         ]
     }
-    manifest_path = os.path.join(output_dir, "MYSTERY_WORLDS_V5_20_manifest.json")
     with open(manifest_path, "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2)
-    REPORT["exports"]["validation_report"] = report_path
-    REPORT["exports"]["manifest"] = manifest_path
 
 
 def configure_scene():
