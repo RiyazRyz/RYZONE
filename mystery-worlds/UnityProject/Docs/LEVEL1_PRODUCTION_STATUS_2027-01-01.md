@@ -386,3 +386,11 @@ The branch already includes sequential 14-creature + Golden Egg progression, loc
 - Therefore, do not interpret the green Step 20/54 labels as accepted provenance or completed production packages. No gate bypass or change to the final enforcement is warranted.
 - The next required external input is a genuine artist delivery for Thornmaw: editable source, reviewed production mesh/UVs/LODs/collision, authored PBR maps, rig/weights, required clips, Unity prefab/materials, and verifiable creator/licence evidence. The existing sculpt starter and reference images remain staging/reference material only.
 - This status note records workflow semantics and does not claim that any missing art, rights evidence, Unity import, or Android test has been completed.
+
+
+## All-15-package external artist delivery preflight
+
+- Added `Tools/Blender/prepare_level1_artist_delivery.py`, a read-only intake tool for the 14 creature packages and Golden Egg. It checks non-empty editable source, model export, Unity prefab, material, texture, animation clip, Animator Controller, and the Golden Egg reveal VFX prefab; it also checks for a non-empty provenance manifest.
+- Staging/placeholder-labelled files are classified separately and cannot satisfy production categories. The tool can optionally write a JSON intake report outside the Unity Assets tree.
+- Added synthetic fixture tests for all-15 blocking, one-package-only completion, starter exclusion, Golden Egg reveal VFX, and JSON reporting. Wired the test into the production-gate workflow.
+- This improves delivery intake and prevents incomplete/staging handoffs from being mistaken for production assets. It does **not** create any model, prefab, material, texture, rig, animation, controller, VFX, or licence evidence. The existing production gate remains fail-closed; Unity import/compile, Play Mode, Android build and device QA remain outstanding.
