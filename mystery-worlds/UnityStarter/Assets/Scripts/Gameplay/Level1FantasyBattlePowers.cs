@@ -68,6 +68,9 @@ public sealed class Level1FantasyBattlePowers : MonoBehaviour
         if (powerUser != PowerUser.PlayerAvatar)
             return Reject("Player powers are not enabled on this unit.");
 
+        if (IsOwnerEliminated())
+            return Reject("Eliminated players cannot use powers while spectating.");
+
         if (!TryBeginPower())
             return false;
 
@@ -187,6 +190,9 @@ public sealed class Level1FantasyBattlePowers : MonoBehaviour
         if (powerUser != PowerUser.Thornmaw)
             return Reject("Thornmaw powers are not enabled on this unit.");
 
+        if (IsOwnerEliminated())
+            return Reject("Eliminated units cannot use powers.");
+
         if (!TryBeginPower())
             return false;
 
@@ -219,6 +225,15 @@ public sealed class Level1FantasyBattlePowers : MonoBehaviour
             default:
                 return RejectAndRefund("Unknown Thornmaw power.");
         }
+    }
+
+    private bool IsOwnerEliminated()
+    {
+        FantasyBattleVitals ownerVitals = GetComponent<FantasyBattleVitals>();
+        if (ownerVitals == null)
+            ownerVitals = GetComponentInParent<FantasyBattleVitals>();
+
+        return ownerVitals != null && ownerVitals.IsEliminated;
     }
 
     private bool TryBeginPower()
