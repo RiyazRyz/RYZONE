@@ -16,7 +16,7 @@ Status: additive local Unity prototype source. This is not a compiled or device-
 
 - Assets/Scripts/Gameplay/Level1FantasyBattlePowers.cs
 
-Attach Level1FantasyBattlePowers and FantasyBattleVitals to the relevant player/creature roots. Set Power Owner to Player Avatar or Thornmaw. Assign the opposing unit and the player's teammate vitals references in the Inspector. Wire UI buttons to ActivatePlayerPower(PlayerPower) or ActivateThornmawPower(ThornmawPower) using the appropriate enum values. Subscribe to PowerActivated, PowerRejected, HealthChanged, ShieldChanged, and SpeedMultiplierChanged for UI/animation/VFX feedback.
+Attach Level1FantasyBattlePowers and FantasyBattleVitals to the relevant player/creature roots. Set Power Owner to Player Avatar or Thornmaw. Assign the opposing unit and the player's teammate vitals references in the Inspector. Wire Unity UI Button OnClick events directly to the parameterless UseEnergyShield, UseLightningDash, UseHealingAura, UseThornShield, UseEarthRoar, or UseFuryAura methods on the matching unit. Subscribe to PowerActivated, PowerRejected, HealthChanged, ShieldChanged, and SpeedMultiplierChanged for UI/animation/VFX feedback.
 
 ## Integration limits
 
