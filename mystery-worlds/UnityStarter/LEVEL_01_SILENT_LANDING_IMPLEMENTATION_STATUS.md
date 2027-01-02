@@ -37,3 +37,8 @@ The mission controller gates later objective objects until the previous stage is
 ## Definition of Level 1 complete
 
 Do not mark this level complete or Play Store ready until the four missions are implemented as designed, progress saves and resumes correctly, production art/audio/cinematics are approved, controls/accessibility work, and Unity plus representative Android device tests pass.
+
+## Follow-up source correction — 2027-01-02
+
+- Corrected the generated Level 1 player's `CharacterController.center` to `Vector3.zero`. The capsule mesh is centred on its root, so the previous `(0, 1, 0)` controller offset placed the collision capsule too high relative to the visible blockout.
+- This is a source-level alignment correction only. The scene builder still needs to be run in a configured Unity Editor project, then compiled and play-tested; no saved scene or Unity test result is claimed.
